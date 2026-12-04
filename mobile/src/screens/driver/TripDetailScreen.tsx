@@ -105,7 +105,7 @@ export function TripDetailScreen({ route, navigation }: TripDetailProps) {
 
       {(state === "declared" || state === "expired") && trip.uit && trip.uitStartDate && trip.uitValidityDays ? (
         <View style={[styles.uitBlock, { backgroundColor: colors.accent }]}>
-          <Text style={[styles.uitLabel, { color: colors.onAccent }]}>UIT code</Text>
+          <Text style={[styles.uitLabel, { color: colors.onAccent }]}>UIT code · Simulated ANAF</Text>
           <Text selectable style={[styles.uitCode, { color: colors.onAccent }]} accessibilityLabel={`UIT ${trip.uit.split("").join(" ")}`}>
             {groupUit(trip.uit)}
           </Text>
