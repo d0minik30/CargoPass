@@ -22,6 +22,8 @@ export interface Palette {
   warning: string;
   warningSoft: string;
   danger: string;
+  /** Text and icons on a `danger` background. */
+  onDanger: string;
   dangerSoft: string;
 }
 
@@ -38,6 +40,7 @@ export const lightPalette: Palette = {
   warning: "#B45309",
   warningSoft: "#FEF3C7",
   danger: "#C62828",
+  onDanger: "#FFFFFF",
   dangerSoft: "#FDE4E4",
 };
 
@@ -54,6 +57,7 @@ export const darkPalette: Palette = {
   warning: "#FBBF24",
   warningSoft: "#3A2C0B",
   danger: "#F87171",
+  onDanger: "#0B1220",
   dangerSoft: "#3B1717",
 };
 
@@ -63,6 +67,19 @@ export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as cons
 export const radius = { sm: 8, md: 12, lg: 16, pill: 999 } as const;
 
 export const fontSize = { small: 13, body: 16, title: 20, heading: 28 } as const;
+
+export const fontWeight = { regular: "400", medium: "500", semibold: "600", bold: "700", heavy: "800" } as const;
+
+/** Line heights that pair with `fontSize`. */
+export const lineHeight = { small: 18, body: 22, title: 26, heading: 34 } as const;
+
+export const iconSize = { sm: 18, md: 22, lg: 28, xl: 56 } as const;
+
+/** Feedback for anything tappable: a small press-in, not a fade. */
+export const pressed = { scale: 0.97, opacity: 0.9 } as const;
+
+/** Opacity of disabled controls. */
+export const disabledOpacity = 0.45;
 
 /** Accessibility: tappable things are at least 48 dp high (Android guideline). */
 export const MIN_TOUCH_SIZE = 48;
