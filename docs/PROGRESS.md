@@ -20,7 +20,7 @@ Report template (keep it short):
 | Dominik (captain) | Backend: shipments, declaration, driver routes | All MUST backend done; next: BNR rate, truck change (SHOULD) |
 | Roby | AI: Qwen extraction (`backend/src/modules/ai`) | Setting up local model |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator done; open items listed below |
-| Dávid | Operator web app (Expo web) | Presentation page done; next: /extract + /confirm, final review |
+| Dávid | Operator web app (Expo web) | Operator app done and reviewed; next: side-by-side demo with Aron |
 | Aron | Driver Android app | Driver side ready for the demo (picker, real routes, 3 s refresh); next: TRUCK CHANGED, CMR upload |
 
 ---
@@ -195,6 +195,23 @@ _No report yet._
 - **Blocked by:** nothing.
 
 ## Dávid: operator web app
+
+### 2026-12-05 04:30 · Real reading and confirm, final review fixes
+- **Done:** the app uses the backend's `/extract` (Read documents) and `/confirm` (full / partial /
+  rejected, with an optional note for partial and rejected). A final review of the whole operator
+  app found 11 things; all are fixed: "Use demo document" works on web (expo-asset), the demo
+  invoice image shows line 2 net 480 kg, approved-but-unsent shipments stay in the Inbox (CLEAN or
+  FIX), the 1 DAY / Expired card opens the shipment with a clear next step, screens poll only while
+  visible (fewer requests against the 120/min limit), visible keyboard focus on web, and the
+  leftover mock code is gone.
+- **Changed:** `mobile/package.json` (+ `expo-asset`), `services/usePoll.ts` (was `useMockSync.ts`),
+  `components/focusRing.ts`; deleted `services/mockStore.ts`, `services/shipmentsCore.ts` (and their
+  tests). `mobile/assets/demo/invoice-fliesen-weber.png` regenerated.
+- **Others must do:** Dominik: thanks for the approve driver check; submit could refuse a
+  shipment with no driver too (see `HANDOFFS.md`). Everyone: after pulling, run `npm install` in `mobile`
+  (new `expo-asset`) and restart `npm run web`.
+- **Next:** the side-by-side demo with Aron once his driver app is on the real routes.
+- **Blocked by:** Aron, for the end-to-end demo only.
 
 ### 2026-12-05 03:20 · Presentation page
 - **Done:** `/presentation.html` (served by `npm run web` and included in `expo export`): OFFICE ·

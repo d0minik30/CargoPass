@@ -81,8 +81,10 @@ From the `// shortcut:` comments in `mobile/src` (12-05):
 - [ ] shortcut · web tokens in sessionStorage, not encrypted · `services/tokenStorage.ts`
 - [ ] shortcut · border crossing picker does not list all 38 · `ReviewScreen.tsx`
 - [ ] shortcut · no delivery company field; Inbox shows the town · `InboxScreen.tsx`
-- [ ] missing · "Use demo document" fails on web (react-native-web has no `Image.resolveAssetSource`); fix in progress · `CaptureScreen.tsx` (Dávid, 12-05)
-- [ ] missing · demo invoice PNG still shows line 2 net 520 kg (data is 480) · `mobile/assets/demo/` (Dávid, 12-05)
+- [x] missing · "Use demo document" fails on web · `CaptureScreen.tsx` (`be8fd88`)
+- [x] missing · demo invoice PNG still showed line 2 net 520 kg · `mobile/assets/demo/` (`be8fd88`)
+- [ ] shortcut · Approve all sends the card's `ready` ids without re-checking plate + driver on the fresh list (3 s window); server approve checks the driver (`ce95f7f`); a submit check asked of Dominik closes the rest · `InboxScreen.tsx` (Dávid, 12-05)
+- [ ] later · a shipment left in `draft` (capture abandoned) is not shown in the Inbox (Dávid, 12-05)
 
 ## Aron (driver Android)
 

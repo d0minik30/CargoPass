@@ -18,6 +18,8 @@ Rules (`AGENTS.md` → "Handoffs"):
 - [x] Approve checks on the server that a driver is assigned (409 `NO_DRIVER`): `ee696e3` (from Dávid, 12-05)
 - [x] Demo dates relative to server start (no re-seed before the demo): `58e9307` (from Dávid, 12-05)
 
+- [ ] `submitShipment`: also refuse a shipment with no `driverId` (approve checks it since `ce95f7f`, but a `ready` shipment can still lose its driver before Send) (from Dávid, 12-05)
+
 ## For Roby (AI)
 
 - [ ] Push the extraction task to `backend/src/modules/ai/tasks/` and write its name and output
