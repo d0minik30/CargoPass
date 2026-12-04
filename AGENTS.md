@@ -38,6 +38,12 @@ e-Transport schema, rules and examples are in `docs/etransport/anaf-reference/`.
 - Say what changed for others (routes, tables, types, shared files) and who must do what.
 - Edit only your own section and your row in the summary table.
 
+## Handoffs (`docs/HANDOFFS.md`)
+
+- Read **your** section before you start: it lists what teammates need from you.
+- Need something from someone? Add `- [ ] what (from <you>, <date>)` to **their** section, in your push.
+- When you finish one, tick it (`- [x]`, with the commit) in the same push.
+
 ## Shared files: change carefully, tell the team
 
 These are touched by everyone. Keep edits small and say in the commit message what changed:

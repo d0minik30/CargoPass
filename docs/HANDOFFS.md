@@ -1,0 +1,43 @@
+# Handoffs
+
+What one teammate needs from another, in one place. **One section per person: it lists what
+others ask of them.** `docs/PROGRESS.md` says what each of us did; this file says who waits on whom.
+
+Rules (`AGENTS.md` → "Handoffs"):
+- Need something from someone? Add a line to **their** section: `- [ ] what (from <you>, <date>)`.
+- Read **your** section before you start. When done, tick it `- [x]` and add the commit.
+- Remove ticked lines after a day, so each section stays short.
+
+## For Dominik (backend)
+
+- [ ] Seed the demo shipment's photos (`mobile/assets/demo/*-fliesen-weber.png`) so Review shows
+      them; seeded documents have `uri: ""` today (from Dávid, 12-05)
+- [ ] `POST /shipments/:id/extract` (mock values until Roby's task lands) (from Dávid, 12-05)
+- [ ] `POST /shipments/:id/confirm` full / partial / rejected → closed (from Dávid, 12-05)
+- [x] Review CORS change in `backend/src/app.ts`: correct, origins stay restricted (from Dávid, 12-05)
+- [x] A draft moves to review when its fields are written: `82ad525` (from Dávid, 12-05)
+
+## For Roby (AI)
+
+- [ ] Push the extraction task to `backend/src/modules/ai/tasks/` and write its name and output
+      fields here; the backend connects it to `POST /shipments/:id/extract` (from Dominik, 12-04)
+
+## For Krisztian (ANAF simulator)
+
+- [ ] Replace the "From git log" line in your `PROGRESS.md` section with your own report
+      (from Dominik, 12-04)
+
+## For Dávid (operator web)
+
+- [ ] Run `npm run seed -- --reset-shipments` once in `backend` to get the fixed s-demo weights
+      (from Dominik, 12-05)
+
+## For Aron (driver Android)
+
+- [ ] Drop the driver login: the driver picks their name from `GET /drivers` (`[{ id, name }]`,
+      no login) and the app keeps the id; replace the `role === "driver"` check in
+      `RootNavigator` (from Dominik, 12-04)
+- [ ] In `services/driver.ts` set `USE_MOCK=false` and use `GET /drivers/${driverId}/trips` and
+      `POST /drivers/${driverId}/trips/${tripId}/delivered` (from Dominik, 12-04)
+- [ ] Replace the "From git log" line in your `PROGRESS.md` section with your own report
+      (from Dominik, 12-04)
