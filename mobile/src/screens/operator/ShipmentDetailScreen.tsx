@@ -1,23 +1,153 @@
 /**
  * screens/operator/ShipmentDetailScreen.tsx
  *
- * What: placeholder, filled in by a later task.
+ * What: one shipment after it was sent: status, UIT and countdown, driver and plate, delivery
+ *       confirmation, timeline and audit log (spec §5.2 ShipmentDetail).
+ * Why:  the operator closes the loop here: confirm what arrived, and see what happened and when.
  */
-import React from "react";
-import { StyleSheet, Text } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { useFocusEffect } from "@react-navigation/native";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import React, { useCallback, useEffect, useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
+import { AppButton } from "../../components/AppButton";
+import { Card } from "../../components/Card";
 import { Screen } from "../../components/Screen";
+import { Banner, ErrorView, LoadingView } from "../../components/StateViews";
+import { StatusBadge } from "../../components/StatusBadge";
+import { UitCountdown } from "../../components/UitCountdown";
+import type { OperatorStackParamList } from "../../navigation/types";
+import { errorMessage } from "../../services/apiClient";
+import { confirmDelivery, getShipment, listDrivers } from "../../services/shipments";
+import { useMockSync } from "../../services/useMockSync";
 import { useTheme } from "../../theme/ThemeContext";
-import { fontFamily, fontSize, lineHeight, spacing } from "../../theme/tokens";
+import { fontFamily, fontSize, iconSize, lineHeight, spacing } from "../../theme/tokens";
+import type { Driver, Shipment, ShipmentStatus } from "../../types";
+import { uitValidity } from "../../utils/uitValidity";
 
-export function ShipmentDetailScreen() {
+type Props = NativeStackScreenProps<OperatorStackParamList, "ShipmentDetail">;
+
+/** PROJECT.md §2.5 order. */
+const TIMELINE: [ShipmentStatus, string][] = [
+  ["draft", "Draft"], ["needs_review", "Needs review"], ["ready", "Ready to send"], ["submitted", "Sent to ANAF"],
+  ["declared", "Declared"], ["delivered", "Delivered"], ["closed", "Closed"],
+];
+const CONFIRMED = { full: "full delivery", partial: "partial delivery", rejected: "rejection" } as const;
+
+export function ShipmentDetailScreen({ route }: Props) {
   const { colors } = useTheme();
+  const { shipmentId } = route.params;
+  const [shipment, setShipment] = useState<Shipment | null>(null);
+  const [drivers, setDrivers] = useState<Driver[]>([]);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState<"full" | "partial" | "rejected" | null>(null);
+  const [confirmError, setConfirmError] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    try {
+      setShipment(await getShipment(shipmentId));
+      setLoadError(null);
+    } catch (caught) {
+      setLoadError(errorMessage(caught));
+    }
+  }, [shipmentId]);
+
+  useFocusEffect(useCallback(() => void load(), [load]));
+  useMockSync(() => void load());
+  useEffect(() => void listDrivers().then(setDrivers).catch(() => {}), []); // the driver name is a nicety: the plate still shows
+
+  const confirm = async (kind: "full" | "partial" | "rejected") => {
+    if (confirming) return;
+    setConfirming(kind);
+    setConfirmError(null);
+    try {
+      setShipment(await confirmDelivery(shipmentId, kind));
+    } catch (caught) {
+      setConfirmError(errorMessage(caught));
+    } finally {
+      setConfirming(null);
+    }
+  };
+
+  if (loadError && !shipment) return <ErrorView message={loadError} onRetry={() => void load()} />;
+  if (!shipment) return <LoadingView label="Loading shipment..." />;
+
+  const validity = shipment.uitStartDate && shipment.uitValidityDays ? uitValidity(shipment.uitStartDate, shipment.uitValidityDays) : null;
+  const expired = shipment.status === "declared" && !!validity?.expired;
+  const driver = drivers.find((d) => d.id === shipment.driverId);
+  const reached = TIMELINE.findIndex(([s]) => s === shipment.status);
+  const canConfirm = shipment.status === "delivered";
+  const audit = [...shipment.audit].sort((a, b) => b.at.localeCompare(a.at));
+  const buttons: [string, "full" | "partial" | "rejected", "primary" | "secondary" | "danger"][] = [
+    ["Confirm full delivery", "full", "primary"], ["Confirm partial delivery", "partial", "secondary"], ["Reject delivery", "rejected", "danger"],
+  ];
+
   return (
-    <Screen>
-      <Text style={[styles.title, { color: colors.text }]}>Shipment</Text>
+    <Screen scroll>
+      <View style={styles.page}>
+        <View style={styles.row}>
+          <StatusBadge status={expired ? "expired" : shipment.status} />
+          <Text style={[styles.title, { color: colors.text }]}>{shipment.partner.name ?? shipment.id}</Text>
+        </View>
+        {loadError ? <Banner tone="warning" title="Could not refresh" message={loadError} /> : null}
+
+        {shipment.uit ? (
+          <Card title="UIT">
+            <Text selectable style={[styles.uit, { color: colors.text }]}>{shipment.uit}</Text>
+            {validity && shipment.uitStartDate && shipment.uitValidityDays ? <UitCountdown startDate={shipment.uitStartDate} validityDays={shipment.uitValidityDays} /> : null}
+          </Card>
+        ) : null}
+        {expired ? <Banner tone="danger" title="The UIT expired" message="The goods were never confirmed as delivered. This shipment has to be declared again." /> : null}
+
+        <Card title="Driver and truck">
+          <Text style={[styles.body, { color: colors.text }]}>{driver?.name ?? (shipment.driverId ? "Driver" : "No driver assigned")}</Text>
+          <Text style={[styles.plate, { color: colors.text }]}>{shipment.transport.plate ?? "No plate"}</Text>
+        </Card>
+
+        <Card title="Confirm delivery">
+          {shipment.confirmation ? (
+            <Text style={[styles.body, { color: colors.text }]}>You confirmed this shipment: {CONFIRMED[shipment.confirmation]}.</Text>
+          ) : (
+            <Text style={[styles.body, { color: colors.textMuted }]}>{canConfirm ? "The driver reported the delivery. Confirm what arrived." : "Available once the driver reports the delivery."}</Text>
+          )}
+          {confirmError ? <Banner tone="danger" title="Could not confirm" message={confirmError} /> : null}
+          <View style={styles.buttons}>
+            {buttons.map(([label, kind, variant]) => (
+              <AppButton key={kind} label={label} variant={variant} loading={confirming === kind} disabled={!canConfirm || !!confirming} onPress={() => void confirm(kind)} />
+            ))}
+          </View>
+        </Card>
+
+        <Card title="Timeline">
+          {TIMELINE.map(([status, label], i) => (
+            <View key={status} style={styles.row} accessibilityRole="text" accessibilityLabel={`${label}: ${i <= reached ? "reached" : "not yet"}`}>
+              <Ionicons name={i <= reached ? "checkmark-circle" : "ellipse-outline"} size={iconSize.md} color={i <= reached ? colors.success : colors.textMuted} />
+              <Text style={[styles.body, { color: i <= reached ? colors.text : colors.textMuted }]}>{label}</Text>
+            </View>
+          ))}
+        </Card>
+
+        <Card title="Audit log">
+          {audit.length ? audit.map((e, i) => (
+            <View key={i} style={styles.entry}>
+              <Text style={[styles.note, { color: colors.textMuted }]}>{new Date(e.at).toLocaleString("en-GB")} · {e.who}</Text>
+              <Text style={[styles.body, { color: colors.text }]}>{e.what}</Text>
+            </View>
+          )) : <Text style={[styles.body, { color: colors.textMuted }]}>Nothing recorded yet.</Text>}
+        </Card>
+      </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  title: { fontFamily: fontFamily.condensedBold, fontSize: fontSize.heading, lineHeight: lineHeight.heading, padding: spacing.lg },
+  page: { width: "100%", maxWidth: 960, alignSelf: "center", gap: spacing.lg },
+  row: { flexDirection: "row", alignItems: "center", gap: spacing.md },
+  title: { fontFamily: fontFamily.condensedBold, fontSize: fontSize.heading, lineHeight: lineHeight.heading },
+  uit: { fontFamily: fontFamily.condensedBold, fontSize: fontSize.heading, lineHeight: lineHeight.heading, letterSpacing: 1 },
+  plate: { fontFamily: fontFamily.condensedBold, fontSize: fontSize.title, lineHeight: lineHeight.title, letterSpacing: 1 },
+  body: { fontFamily: fontFamily.regular, fontSize: fontSize.body, lineHeight: lineHeight.body },
+  note: { fontFamily: fontFamily.medium, fontSize: fontSize.small, lineHeight: lineHeight.small },
+  entry: { gap: 2 },
+  buttons: { flexDirection: "row", flexWrap: "wrap", gap: spacing.md },
 });
