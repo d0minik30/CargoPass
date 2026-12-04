@@ -35,9 +35,15 @@ without one. _(verify against the ANAF e-Transport guide 2025)_
 - Data sits in a supplier invoice (often German, Italian, Hungarian), a CMR photo and
   an order email; someone retypes it into ANAF's SPV portal for every shipment.
 - The declaration must exist before the truck moves.
-- A UIT is valid **15 calendar days**; a delayed truck means an expired code. _(verify)_
+- A UIT is valid **5 calendar days** (15 for intra-EU acquisitions and some storage
+  operations), counted from the declared start date; a delayed truck means an expired code.
+  Declare at most 3 days before the start. (ANAF e-Transport guide 2025)
 - A new truck, plate or date means amending the declaration.
-- Exempt shipments (under 500 kg **and** under 10,000 lei) are often declared anyway. _(verify)_
+- Scope: vehicles of 2.5 t or more carrying a consignment over 500 kg gross **or** over
+  10,000 lei; below both, no UIT is needed. (OPANAF 1337/2024 art. 1(4))
+- Clearest unserved segment: **intra-EU acquisitions and imports**, where the data arrives
+  on a foreign supplier's invoice and CMR before anything is in the Romanian ERP.
+  Oblio, SmartBill and Saga generate declarations only from documents already typed in.
 - Fines: 20,000-100,000 lei per case for companies, possible confiscation. _(verify)_
 
 **Problem statement:** every cross-border shipment forces a small company to retype
