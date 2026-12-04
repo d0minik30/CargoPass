@@ -17,7 +17,7 @@ import { PROJECT } from "../config/project";
 import { useAuth } from "../services/AuthContext";
 import { ApiError, errorMessage } from "../services/apiClient";
 import { useTheme } from "../theme/ThemeContext";
-import { fontSize, spacing } from "../theme/tokens";
+import { fontSize, fontWeight, iconSize, lineHeight, radius, spacing } from "../theme/tokens";
 
 /** Same rule as the backend (POST /auth/register). */
 const MIN_PASSWORD_LENGTH = 12;
@@ -59,11 +59,17 @@ export function LoginScreen() {
   return (
     <Screen scroll edges={["top", "left", "right", "bottom"]}>
       <View style={styles.header}>
+        {/* Stand-in mark until the team has a logo. */}
+        <View style={[styles.mark, { backgroundColor: colors.primary }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <Text style={[styles.markText, { color: colors.onPrimary }]}>{PROJECT.displayName.charAt(0)}</Text>
+        </View>
         <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>
           {PROJECT.displayName}
         </Text>
         <Text style={[styles.subtitle, { color: colors.textMuted }]}>{PROJECT.tagline}</Text>
       </View>
+
+      <Text style={[styles.formTitle, { color: colors.text }]}>{registering ? "Create your account" : "Log in to continue"}</Text>
 
       <View style={styles.form}>
         <AppTextField
@@ -115,10 +121,13 @@ export function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: { alignItems: "center", gap: spacing.xs, marginTop: spacing.xxl },
-  title: { fontSize: fontSize.heading, fontWeight: "800" },
-  subtitle: { fontSize: fontSize.body },
-  form: { gap: spacing.lg, marginTop: spacing.lg },
+  header: { gap: spacing.xs, marginTop: spacing.xxl },
+  mark: { width: iconSize.xl, height: iconSize.xl, borderRadius: radius.lg, alignItems: "center", justifyContent: "center", marginBottom: spacing.md },
+  markText: { fontSize: fontSize.heading, fontWeight: fontWeight.heavy },
+  title: { fontSize: fontSize.heading, lineHeight: lineHeight.heading, fontWeight: fontWeight.heavy },
+  subtitle: { fontSize: fontSize.body, lineHeight: lineHeight.body },
+  formTitle: { fontSize: fontSize.title, lineHeight: lineHeight.title, fontWeight: fontWeight.bold, marginTop: spacing.xl },
+  form: { gap: spacing.lg },
   footer: { gap: spacing.sm, marginTop: "auto" },
   server: { fontSize: fontSize.small, textAlign: "center" },
 });
