@@ -14,6 +14,7 @@ import { MIN_TOUCH_SIZE, fontFamily, fontSize, iconSize, lineHeight, radius, spa
 import type { DocumentKind, ShipmentDocument } from "../types";
 import { AppButton } from "./AppButton";
 import { Card } from "./Card";
+import { focusRing } from "./focusRing";
 
 export const DOCUMENT_LABEL: Record<DocumentKind, string> = { invoice: "Invoice · Factură", cmr: "CMR", aviz: "Delivery note · Aviz" };
 const KINDS: DocumentKind[] = ["invoice", "cmr", "aviz"];
@@ -62,7 +63,7 @@ export function DocumentViewer({ documents }: { documents: ShipmentDocument[] })
             const on = d === active;
             return (
               <Pressable key={d.kind} onPress={() => setKind(d.kind)} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={DOCUMENT_LABEL[d.kind]}
-                style={[styles.tab, on ? { backgroundColor: colors.accent, borderColor: colors.accent } : { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                style={(state) => [styles.tab, on ? { backgroundColor: colors.accent, borderColor: colors.accent } : { backgroundColor: colors.surface, borderColor: colors.border }, focusRing(state, colors.text)]}>
                 <Text style={[styles.tabLabel, { color: on ? colors.onAccent : colors.text }]}>{DOCUMENT_LABEL[d.kind]}</Text>
               </Pressable>
             );

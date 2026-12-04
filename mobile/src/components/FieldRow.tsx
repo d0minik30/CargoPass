@@ -13,6 +13,7 @@ import { useTheme } from "../theme/ThemeContext";
 import { MIN_TOUCH_SIZE, fontFamily, fontSize, iconSize, lineHeight, radius, spacing } from "../theme/tokens";
 import type { CheckLevel, FieldCheck } from "../types";
 import { AppTextField } from "./AppTextField";
+import { focusRing } from "./focusRing";
 
 const LOOK: Record<CheckLevel, { icon: keyof typeof Ionicons.glyphMap; word: string }> = {
   error: { icon: "close-circle", word: "Error" },
@@ -86,7 +87,7 @@ export function FieldRow({ label, roLabel, value, check, onChange, hint, options
                   accessibilityRole="radio"
                   accessibilityLabel={option.label}
                   accessibilityState={{ checked: on, disabled: !onChange }}
-                  style={[styles.chip, on ? { backgroundColor: colors.primary, borderColor: colors.primary } : { backgroundColor: colors.surface, borderColor: tint ?? colors.border }]}
+                  style={(state) => [styles.chip, on ? { backgroundColor: colors.primary, borderColor: colors.primary } : { backgroundColor: colors.surface, borderColor: tint ?? colors.border }, focusRing(state, colors.text)]}
                 >
                   {on ? <Ionicons name="checkmark" size={iconSize.sm} color={colors.onPrimary} /> : null}
                   <Text style={[styles.chipLabel, { color: on ? colors.onPrimary : colors.text }]}>{option.label}</Text>
