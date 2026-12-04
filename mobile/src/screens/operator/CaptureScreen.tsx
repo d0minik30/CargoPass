@@ -7,7 +7,8 @@
  */
 import { Ionicons } from "@expo/vector-icons";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import React, { useEffect, useState } from "react";
+import { Asset } from "expo-asset";
+import React, { useEffect, useRef, useState } from "react";
 import { Image, Platform, StyleSheet, Text, View } from "react-native";
 import { AppButton } from "../../components/AppButton";
 import { Card } from "../../components/Card";
@@ -42,6 +43,7 @@ export function CaptureScreen({ navigation, route }: Props) {
   const [addError, setAddError] = useState<string | null>(null);
   const [readError, setReadError] = useState<string | null>(null);
   const [thumbs, setThumbs] = useState<Record<string, string>>({});
+  const requested = useRef(new Set<string>());
 
   useEffect(() => {
     getShipment(shipmentId).then(setShipment).catch((caught) => setAddError(errorMessage(caught)));
@@ -50,10 +52,11 @@ export function CaptureScreen({ navigation, route }: Props) {
   // Stored photos need the login header, so they are fetched once and shown as data URLs.
   useEffect(() => {
     for (const { uri } of shipment?.documents ?? []) {
-      if (!uri || thumbs[uri]) continue;
+      if (!uri || requested.current.has(uri)) continue;
+      requested.current.add(uri);
       fetchDocumentImage(uri).then((url) => setThumbs((t) => ({ ...t, [uri]: url }))).catch(() => undefined); // no preview: the slot still says "Added"
     }
-  }, [shipment, thumbs]);
+  }, [shipment]);
 
   // shortcut: adding to a filled slot appends another document; the slot shows the newest one.
   const uriOf = (kind: Kind) => shipment?.documents.filter((d) => d.kind === kind).pop()?.uri;
@@ -74,7 +77,11 @@ export function CaptureScreen({ navigation, route }: Props) {
   };
 
   const pick = () => async () => (await pickImageBase64())?.base64 ?? null;
-  const demo = (asset: number) => async () => urlToDataUrl(Image.resolveAssetSource(asset)!.uri);
+  const demo = (asset: number) => async () => {
+    const a = Asset.fromModule(asset);
+    await a.downloadAsync();
+    return urlToDataUrl(a.localUri ?? a.uri);
+  };
 
   const read = async () => {
     if (reading) return;
