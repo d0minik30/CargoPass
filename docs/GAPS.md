@@ -62,7 +62,10 @@ From his handover (12-04):
 ## Dávid (operator web)
 
 From the `// shortcut:` comments in `mobile/src` (12-05):
-- [ ] missing · Declaration, ShipmentDetail, presentation page (his next phases)
+- [x] missing · Declaration, ShipmentDetail (`81a63f3`), presentation page (`5d1f395`)
+- [ ] missing · end-to-end check on `/presentation.html` (driver pane switches to the UIT, Delivered → confirm): waits on Aron's driver picker and `driver.ts` on the real routes (Dávid, 12-05)
+- [ ] shortcut · `presentation.html` copies the look C hex values from `tokens.ts` and uses system fonts · `mobile/public/presentation.html` (Dávid, 12-05)
+- [ ] shortcut · Declaration XML uses the platform monospace font (no mono token) · `DeclarationScreen.tsx` (Dávid, 12-05)
 - [ ] shortcut · extract and confirm faked in `services/shipments.ts` until the backend routes exist
 - [ ] shortcut · no token refresh on 401 (the 3 s list poll keeps it fresh) · `services/shipments.ts`
 - [ ] shortcut · web tokens in sessionStorage, not encrypted · `services/tokenStorage.ts`

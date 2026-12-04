@@ -20,7 +20,7 @@ Report template (keep it short):
 | Dominik (captain) | Backend: shipments, declaration, driver routes | Extract done (demo values); next: declaration-needed rule |
 | Roby | AI: Qwen extraction (`backend/src/modules/ai`) | Setting up local model |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator done; open items listed below |
-| Dávid | Operator web app (Expo web) | Full operator path on the backend; next: presentation page |
+| Dávid | Operator web app (Expo web) | Presentation page done; next: /extract + /confirm, final review |
 | Aron | Driver Android app | Driver screens on main, on mock data |
 
 ---
@@ -173,6 +173,16 @@ _No report yet._
 - **Blocked by:** nothing.
 
 ## Dávid: operator web app
+
+### 2026-12-05 03:20 · Presentation page
+- **Done:** `/presentation.html` (served by `npm run web` and included in `expo export`): OFFICE ·
+  OPERATOR on the left (~70 %), ROAD · DRIVER in a phone frame on the right. Each pane logs in on
+  its own. The operator pane works; the driver pane shows the old login until Aron lands his part.
+- **Changed:** `mobile/public/presentation.html`.
+- **Others must do:** Aron: driver picker without login + `driver.ts` on the real routes, then
+  we run the side-by-side demo together.
+- **Next:** use `/extract` and `/confirm` in the app, then a final review of the operator app.
+- **Blocked by:** Aron, for the end-to-end demo check only.
 
 ### 2026-12-05 02:00 · Declaration and shipment detail
 - **Done:** the full operator path works against the backend: Review → Approve → Declaration
