@@ -1,0 +1,17 @@
+{
+ "source": "ANAF schema_ETR_v2_20230126.xsd (codes = xs:enumeration, names = xs:documentation)",
+ "items": [
+  {
+   "code": "10",
+   "name": "Confirmat"
+  },
+  {
+   "code": "20",
+   "name": "Confirmat parţial"
+  },
+  {
+   "code": "30",
+   "name": "Infirmat"
+  }
+ ]
+}

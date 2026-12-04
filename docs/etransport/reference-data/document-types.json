@@ -1,0 +1,21 @@
+{
+ "source": "ANAF schema_ETR_v2_20230126.xsd (codes = xs:enumeration, names = xs:documentation)",
+ "items": [
+  {
+   "code": "10",
+   "name": "CMR"
+  },
+  {
+   "code": "20",
+   "name": "Factura"
+  },
+  {
+   "code": "30",
+   "name": "Aviz de însoțire a mărfii"
+  },
+  {
+   "code": "9999",
+   "name": "Altele"
+  }
+ ]
+}

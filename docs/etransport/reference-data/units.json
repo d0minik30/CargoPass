@@ -1,0 +1,178 @@
+{
+ "source": "APPROXIMATED: common codes from UN/ECE Recommendation 20 (units) and 21 (packaging, prefixed X). The XSD only requires the pattern [0-9A-Z]{2,3}; the full lists are on unece.org. Aliases are our own guesses for text found on invoices/CMRs.",
+ "items": [
+  {
+   "code": "KGM",
+   "name": "kilogram",
+   "aliases": [
+    "kg",
+    "kilo",
+    "kilogramm"
+   ]
+  },
+  {
+   "code": "TNE",
+   "name": "tonne",
+   "aliases": [
+    "t",
+    "to",
+    "tonă",
+    "tonne"
+   ]
+  },
+  {
+   "code": "GRM",
+   "name": "gram",
+   "aliases": [
+    "g",
+    "gr"
+   ]
+  },
+  {
+   "code": "H87",
+   "name": "piece",
+   "aliases": [
+    "buc",
+    "bucăți",
+    "pcs",
+    "pc",
+    "stk",
+    "stück",
+    "st.",
+    "db",
+    "szt"
+   ]
+  },
+  {
+   "code": "C62",
+   "name": "one (unit)",
+   "aliases": [
+    "unit",
+    "ea"
+   ]
+  },
+  {
+   "code": "SET",
+   "name": "set",
+   "aliases": [
+    "set",
+    "satz"
+   ]
+  },
+  {
+   "code": "PR",
+   "name": "pair",
+   "aliases": [
+    "pereche",
+    "paar",
+    "pair"
+   ]
+  },
+  {
+   "code": "LTR",
+   "name": "litre",
+   "aliases": [
+    "l",
+    "ltr",
+    "litru",
+    "liter"
+   ]
+  },
+  {
+   "code": "MTQ",
+   "name": "cubic metre",
+   "aliases": [
+    "m3",
+    "m³",
+    "cbm",
+    "mc"
+   ]
+  },
+  {
+   "code": "MTK",
+   "name": "square metre",
+   "aliases": [
+    "m2",
+    "m²",
+    "qm",
+    "mp"
+   ]
+  },
+  {
+   "code": "MTR",
+   "name": "metre",
+   "aliases": [
+    "m",
+    "ml",
+    "metru",
+    "meter",
+    "lfm"
+   ]
+  },
+  {
+   "code": "XPX",
+   "name": "pallet",
+   "aliases": [
+    "palet",
+    "palette",
+    "pallet",
+    "pal"
+   ]
+  },
+  {
+   "code": "XCT",
+   "name": "carton",
+   "aliases": [
+    "carton",
+    "karton",
+    "ktn",
+    "cutie"
+   ]
+  },
+  {
+   "code": "XBX",
+   "name": "box",
+   "aliases": [
+    "box",
+    "kiste"
+   ]
+  },
+  {
+   "code": "XBG",
+   "name": "bag",
+   "aliases": [
+    "sac",
+    "sack",
+    "bag",
+    "beutel"
+   ]
+  },
+  {
+   "code": "XBJ",
+   "name": "bucket",
+   "aliases": [
+    "găleată",
+    "eimer",
+    "bucket"
+   ]
+  },
+  {
+   "code": "XRO",
+   "name": "roll",
+   "aliases": [
+    "rolă",
+    "rolle",
+    "roll"
+   ]
+  },
+  {
+   "code": "XDR",
+   "name": "drum",
+   "aliases": [
+    "butoi",
+    "fass",
+    "drum"
+   ]
+  }
+ ]
+}

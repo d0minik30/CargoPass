@@ -1,0 +1,455 @@
+{
+ "source": "ANAF schema_ETR_v2_20230126.xsd (codes = xs:enumeration, names = xs:documentation)",
+ "items": [
+  {
+   "code": "12801",
+   "name": "BVI Alba Iulia",
+   "eori_office": "ROBV0300"
+  },
+  {
+   "code": "22801",
+   "name": "BVI Arad",
+   "eori_office": "ROTM0200"
+  },
+  {
+   "code": "22901",
+   "name": "BVF Arad Aeroport",
+   "eori_office": "ROTM0230"
+  },
+  {
+   "code": "22902",
+   "name": "BVF Zona Liberă Curtici",
+   "eori_office": "ROTM2300"
+  },
+  {
+   "code": "32801",
+   "name": "BVI Pitești",
+   "eori_office": "ROCR7000"
+  },
+  {
+   "code": "42801",
+   "name": "BVI Bacău",
+   "eori_office": "ROIS0600"
+  },
+  {
+   "code": "42901",
+   "name": "BVF Bacău Aeroport",
+   "eori_office": "ROIS0620"
+  },
+  {
+   "code": "52801",
+   "name": "BVI Oradea",
+   "eori_office": "ROCJ6570"
+  },
+  {
+   "code": "52901",
+   "name": "BVF Oradea Aeroport",
+   "eori_office": "ROCJ6580"
+  },
+  {
+   "code": "62801",
+   "name": "BVI Bistriţa-Năsăud",
+   "eori_office": "ROCJ0400"
+  },
+  {
+   "code": "72801",
+   "name": "BVI Botoşani",
+   "eori_office": "ROIS1600"
+  },
+  {
+   "code": "72901",
+   "name": "BVF Stanca Costeşti",
+   "eori_office": "ROIS1610"
+  },
+  {
+   "code": "72902",
+   "name": "BVF Rădăuţi Prut",
+   "eori_office": "ROIS1620"
+  },
+  {
+   "code": "82801",
+   "name": "BVI Braşov",
+   "eori_office": "ROBV0900"
+  },
+  {
+   "code": "92901",
+   "name": "BVF Zona Liberă Brăila",
+   "eori_office": "ROGL0710"
+  },
+  {
+   "code": "92902",
+   "name": "BVF Brăila",
+   "eori_office": "ROGL0700"
+  },
+  {
+   "code": "102801",
+   "name": "BVI Buzău",
+   "eori_office": "ROGL1500"
+  },
+  {
+   "code": "112801",
+   "name": "BVI Reșița",
+   "eori_office": "ROTM7600"
+  },
+  {
+   "code": "112901",
+   "name": "BVF Naidăș",
+   "eori_office": "ROTM6100"
+  },
+  {
+   "code": "122801",
+   "name": "BVI Cluj Napoca",
+   "eori_office": "ROCJ1800"
+  },
+  {
+   "code": "122901",
+   "name": "BVF Cluj Napoca Aero",
+   "eori_office": "ROCJ1810"
+  },
+  {
+   "code": "132901",
+   "name": "BVF Constanţa Sud Agigea",
+   "eori_office": "ROCT1900"
+  },
+  {
+   "code": "132902",
+   "name": "BVF Mihail Kogălniceanu",
+   "eori_office": "ROCT5100"
+  },
+  {
+   "code": "132903",
+   "name": "BVF Mangalia",
+   "eori_office": "ROCT5400"
+  },
+  {
+   "code": "132904",
+   "name": "BVF Constanţa Port",
+   "eori_office": "ROCT1970"
+  },
+  {
+   "code": "142801",
+   "name": "BVI Sfântu Gheorghe",
+   "eori_office": "ROBV7820"
+  },
+  {
+   "code": "152801",
+   "name": "BVI Târgoviște",
+   "eori_office": "ROBU8600"
+  },
+  {
+   "code": "162801",
+   "name": "BVI Craiova",
+   "eori_office": "ROCR2100"
+  },
+  {
+   "code": "162901",
+   "name": "BVF Craiova Aeroport",
+   "eori_office": "ROCR2110"
+  },
+  {
+   "code": "162902",
+   "name": "BVF Bechet",
+   "eori_office": "ROCR1720"
+  },
+  {
+   "code": "162903",
+   "name": "BVF Calafat",
+   "eori_office": "ROCR1700"
+  },
+  {
+   "code": "172901",
+   "name": "BVF Zona Liberă Galaţi",
+   "eori_office": "ROGL3810"
+  },
+  {
+   "code": "172902",
+   "name": "BVF Giurgiuleşti",
+   "eori_office": "ROGL3850"
+  },
+  {
+   "code": "172903",
+   "name": "BVF Oancea",
+   "eori_office": "ROGL3610"
+  },
+  {
+   "code": "172904",
+   "name": "BVF Galaţi",
+   "eori_office": "ROGL3800"
+  },
+  {
+   "code": "182801",
+   "name": "BVI Târgu Jiu",
+   "eori_office": "ROCR8810"
+  },
+  {
+   "code": "192801",
+   "name": "BVI Miercurea Ciuc",
+   "eori_office": "ROBV5600"
+  },
+  {
+   "code": "202801",
+   "name": "BVI Deva",
+   "eori_office": "ROTM8100"
+  },
+  {
+   "code": "212801",
+   "name": "BVI Slobozia",
+   "eori_office": "ROCT8220"
+  },
+  {
+   "code": "222901",
+   "name": "BVF Iaşi Aero",
+   "eori_office": "ROIS4660"
+  },
+  {
+   "code": "222902",
+   "name": "BVF Sculeni",
+   "eori_office": "ROIS4990"
+  },
+  {
+   "code": "222903",
+   "name": "BVF Iaşi",
+   "eori_office": "ROIS4650"
+  },
+  {
+   "code": "232801",
+   "name": "BVI Antrepozite/Ilfov",
+   "eori_office": "ROBU1200"
+  },
+  {
+   "code": "232901",
+   "name": "BVF Otopeni Călători",
+   "eori_office": "ROBU1030"
+  },
+  {
+   "code": "242801",
+   "name": "BVI Baia Mare",
+   "eori_office": "ROCJ0500"
+  },
+  {
+   "code": "242901",
+   "name": "BVF Aero Baia Mare",
+   "eori_office": "ROCJ0510"
+  },
+  {
+   "code": "242902",
+   "name": "BVF Sighet",
+   "eori_office": "ROCJ8000"
+  },
+  {
+   "code": "252901",
+   "name": "BVF Orşova",
+   "eori_office": "ROCR7280"
+  },
+  {
+   "code": "252902",
+   "name": "BVF Porţile De Fier I",
+   "eori_office": "ROCR7270"
+  },
+  {
+   "code": "252903",
+   "name": "BVF Porţile De Fier II",
+   "eori_office": "ROCR7200"
+  },
+  {
+   "code": "252904",
+   "name": "BVF Drobeta Turnu Severin",
+   "eori_office": "ROCR9000"
+  },
+  {
+   "code": "262801",
+   "name": "BVI Târgu Mureş",
+   "eori_office": "ROBV8800"
+  },
+  {
+   "code": "262901",
+   "name": "BVF Târgu Mureş Aeroport",
+   "eori_office": "ROBV8820"
+  },
+  {
+   "code": "272801",
+   "name": "BVI Piatra Neamţ",
+   "eori_office": "ROIS7400"
+  },
+  {
+   "code": "282801",
+   "name": "BVI Corabia",
+   "eori_office": "ROCR2000"
+  },
+  {
+   "code": "282802",
+   "name": "BVI Olt",
+   "eori_office": "ROCR8210"
+  },
+  {
+   "code": "292801",
+   "name": "BVI Ploiești",
+   "eori_office": "ROBU7100"
+  },
+  {
+   "code": "302801",
+   "name": "BVI Satu-Mare",
+   "eori_office": "ROCJ7810"
+  },
+  {
+   "code": "302901",
+   "name": "BVF Halmeu",
+   "eori_office": "ROCJ4310"
+  },
+  {
+   "code": "302902",
+   "name": "BVF Aeroport Satu Mare",
+   "eori_office": "ROCJ7830"
+  },
+  {
+   "code": "312801",
+   "name": "BVI Zalău",
+   "eori_office": "ROCJ9700"
+  },
+  {
+   "code": "322801",
+   "name": "BVI Sibiu",
+   "eori_office": "ROBV7900"
+  },
+  {
+   "code": "322901",
+   "name": "BVF Sibiu Aeroport",
+   "eori_office": "ROBV7910"
+  },
+  {
+   "code": "332801",
+   "name": "BVI Suceava",
+   "eori_office": "ROIS8230"
+  },
+  {
+   "code": "332901",
+   "name": "BVF Dorneşti",
+   "eori_office": "ROIS2700"
+  },
+  {
+   "code": "332902",
+   "name": "BVF Siret",
+   "eori_office": "ROIS8200"
+  },
+  {
+   "code": "332903",
+   "name": "BVF Suceava Aero",
+   "eori_office": "ROIS8250"
+  },
+  {
+   "code": "332904",
+   "name": "BVF Vicovu De Sus",
+   "eori_office": "ROIS9620"
+  },
+  {
+   "code": "342801",
+   "name": "BVI Alexandria",
+   "eori_office": "ROCR0310"
+  },
+  {
+   "code": "342901",
+   "name": "BVF Turnu Măgurele",
+   "eori_office": "ROCR9100"
+  },
+  {
+   "code": "342902",
+   "name": "BVF Zimnicea",
+   "eori_office": "ROCR5800"
+  },
+  {
+   "code": "352802",
+   "name": "BVI Timişoara Bază",
+   "eori_office": "ROTM8720"
+  },
+  {
+   "code": "352901",
+   "name": "BVF Jimbolia",
+   "eori_office": "ROTM5010"
+  },
+  {
+   "code": "352902",
+   "name": "BVF Moraviţa",
+   "eori_office": "ROTM5510"
+  },
+  {
+   "code": "352903",
+   "name": "BVF Timişoara Aeroport",
+   "eori_office": "ROTM8730"
+  },
+  {
+   "code": "362901",
+   "name": "BVF Sulina",
+   "eori_office": "ROCT8300"
+  },
+  {
+   "code": "362902",
+   "name": "BVF Aeroport Delta Dunării Tulcea",
+   "eori_office": "ROGL8910"
+  },
+  {
+   "code": "362903",
+   "name": "BVF Tulcea",
+   "eori_office": "ROGL8900"
+  },
+  {
+   "code": "362904",
+   "name": "BVF Isaccea",
+   "eori_office": "ROGL8920"
+  },
+  {
+   "code": "372801",
+   "name": "BVI Vaslui",
+   "eori_office": "ROIS9610"
+  },
+  {
+   "code": "372901",
+   "name": "BVF Fălciu",
+   "eori_office": null
+  },
+  {
+   "code": "372902",
+   "name": "BVF Albiţa",
+   "eori_office": "ROIS0100"
+  },
+  {
+   "code": "382801",
+   "name": "BVI Râmnicu Vâlcea",
+   "eori_office": "ROCR7700"
+  },
+  {
+   "code": "392801",
+   "name": "BVI Focșani",
+   "eori_office": "ROGL3600"
+  },
+  {
+   "code": "402801",
+   "name": "BVI Bucureşti Poştă",
+   "eori_office": "ROBU1380"
+  },
+  {
+   "code": "402802",
+   "name": "BVI Târguri și Expoziții",
+   "eori_office": "ROBU1400"
+  },
+  {
+   "code": "402901",
+   "name": "BVF Băneasa",
+   "eori_office": "ROBU1040"
+  },
+  {
+   "code": "512801",
+   "name": "BVI Călăraşi",
+   "eori_office": "ROCT1710"
+  },
+  {
+   "code": "522801",
+   "name": "BVI Giurgiu",
+   "eori_office": "ROBU3910"
+  },
+  {
+   "code": "522901",
+   "name": "BVF Zona Liberă Giurgiu",
+   "eori_office": "ROBU3980"
+  }
+ ]
+}

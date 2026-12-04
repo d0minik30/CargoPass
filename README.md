@@ -124,7 +124,7 @@ npm run typecheck
 | File | What it is for |
 |---|---|
 | [docs/PROJECT.md](docs/PROJECT.md) | **Start here:** the product, demo scope, backend contract, screens, research |
-| [docs/etransport/anaf-reference/](docs/etransport/anaf-reference/) | ANAF's official e-Transport XSD, Schematron rules and example XMLs |
+| [docs/etransport/](docs/etransport/README.md) | ANAF's official schema, rules and examples; code lists; API formats for the simulator; demo invoice + CMR; what is still missing |
 | [docs/research/past-winners.md](docs/research/past-winners.md) | Past PoliHack AppDev winners and what to take from them |
 | [docs/LOCAL-AI.md](docs/LOCAL-AI.md) | Set up LFM3 on Windows (LM Studio, Ollama, llama.cpp), safety, troubleshooting |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How the parts fit together, data model, how `runAi` works |

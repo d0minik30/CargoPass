@@ -1,0 +1,60 @@
+{
+ "source": "ANAF schema_ETR_v2_20230126.xsd (codes = xs:enumeration, names = xs:documentation)",
+ "items": [
+  {
+   "code": "10",
+   "abbr": "AIC",
+   "name": "Achiziţie intracomunitară"
+  },
+  {
+   "code": "12",
+   "abbr": "LHI",
+   "name": "Operațiuni în sistem lohn (UE) - intrare"
+  },
+  {
+   "code": "14",
+   "abbr": "SCI",
+   "name": "Stocuri la dispoziția clientului (Call-off stock) - intrare"
+  },
+  {
+   "code": "20",
+   "abbr": "LIC",
+   "name": "Livrare intracomunitară"
+  },
+  {
+   "code": "22",
+   "abbr": "LHE",
+   "name": "Operațiuni în sistem lohn (UE) - ieșire"
+  },
+  {
+   "code": "24",
+   "abbr": "SCE",
+   "name": "Stocuri la dispoziția clientului (Call-off stock) - ieșire"
+  },
+  {
+   "code": "30",
+   "abbr": "TTN",
+   "name": "Transport pe teritoriul naţional"
+  },
+  {
+   "code": "40",
+   "abbr": "IMP",
+   "name": "Import"
+  },
+  {
+   "code": "50",
+   "abbr": "EXP",
+   "name": "Export"
+  },
+  {
+   "code": "60",
+   "abbr": "DIN",
+   "name": "Tranzacţie intracomunitară - Intrare pentru depozitare/formare nou transport"
+  },
+  {
+   "code": "70",
+   "abbr": "DIE",
+   "name": "Tranzacţie intracomunitară - Ieşire după depozitare/formare nou transport"
+  }
+ ]
+}

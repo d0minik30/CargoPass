@@ -1,0 +1,116 @@
+{
+ "what": "Ground truth for the demo shipment (invoice.png + cmr.png). DEMO DATA, all companies fictitious.",
+ "on_paper": {
+  "invoice": {
+   "number": "RE-2026-04817",
+   "date": "2026-12-03",
+   "supplier": {
+    "name": "Musterbau Baustoffe GmbH",
+    "vat_id": "DE123456789",
+    "country": "DE",
+    "address": "Am Beispielweg 12, 81379 München"
+   },
+   "buyer": {
+    "name": "DEMO MATERIALE CONSTRUCȚII SRL",
+    "vat_id": "RO90000650",
+    "address": "Str. Exemplului nr. 1, 400000 Cluj-Napoca, Jud. Cluj"
+   },
+   "currency": "EUR",
+   "incoterms": "FCA München",
+   "lines": [
+    {
+     "description": "Fliesenkleber flexibel C2TE, 25 kg Sack",
+     "cn_code": "32149000",
+     "quantity": 40,
+     "unit_text": "Sack",
+     "net_kg": 1000,
+     "unit_price": 18.5,
+     "amount": 740.0
+    },
+    {
+     "description": "Fugenmörtel zementgrau, 5 kg Eimer",
+     "cn_code": null,
+     "quantity": 48,
+     "unit_text": "Eimer",
+     "net_kg": 240,
+     "unit_price": 9.8,
+     "amount": 470.4
+    }
+   ],
+   "total_net_eur": 1210.4,
+   "total_net_kg": 1240,
+   "total_gross_kg": 1290
+  },
+  "cmr": {
+   "number": "0047731",
+   "established": "2026-12-03",
+   "taking_over": {
+    "place": "München, DE",
+    "date": "2026-12-05"
+   },
+   "delivery": "Cluj-Napoca, Str. Exemplului nr. 1, RO",
+   "carrier": {
+    "name": "TRANSCLUJ DEMO LOGISTIC SRL",
+    "cui": "90000669",
+    "country": "RO"
+   },
+   "vehicle_plate": "CJ 12 ABC",
+   "trailer_plate": "CJ 34 XYZ",
+   "lines": [
+    {
+     "marks": "MB-1",
+     "packages": 1,
+     "packing": "Palette",
+     "goods": "Fliesenkleber C2TE, 40 Sack",
+     "stat_no": "32149000",
+     "gross_kg": 1045
+    },
+    {
+     "marks": "MB-2",
+     "packages": 1,
+     "packing": "Palette",
+     "goods": "Fugenmörtel, 48 Eimer",
+     "stat_no": null,
+     "gross_kg": 275
+    }
+   ],
+   "total_gross_kg": 1320,
+   "driver": "I. Popescu"
+  }
+ },
+ "planted_problems": [
+  {
+   "field": "dateTransport.nrVehicul",
+   "severity": "error",
+   "why": "'CJ 12 ABC' has spaces; XSD pattern [0-9A-Z]{2,20}",
+   "fix": "CJ12ABC (also trailer CJ34XYZ)"
+  },
+  {
+   "field": "bunuriTransportate[2].codTarifar",
+   "severity": "error",
+   "why": "CN code missing on both documents; required for op 10",
+   "fix": "operator enters 38245090 (our plausible classification for cement grout; not verified)"
+  },
+  {
+   "field": "greutateBruta",
+   "severity": "warning",
+   "why": "invoice says gross 1,290 kg, CMR says 1,320 kg",
+   "fix": "keep CMR per-line gross (1045 / 275); warning stays visible"
+  }
+ ],
+ "expected_decisions": {
+  "declaration_required": true,
+  "reason": "vehicle ≥ 2.5 t and gross 1,320 kg > 500 kg (value ≈ 6,022 lei is under 10,000)",
+  "operation_type": "10 AIC",
+  "uit_validity_days": 15,
+  "border_crossing": "38 Borș 2 - A3 (HU), operator picks it on Review",
+  "purpose_code": "101"
+ },
+ "assumptions": {
+  "eur_ron_rate": 4.975,
+  "rate_note": "APPROXIMATED placeholder; the app must use the BNR rate of the invoice date (bnr.ro/nbrfxrates.xml), not reachable from our build environment",
+  "units": "Sack → XBG, Eimer → XBJ (UN/ECE Rec 21)"
+ },
+ "expected_xml": "expected-declaration.xml (passes ANAF XSD; Schematron not yet run)",
+ "demo_uit": "DEM4T7K2P9XWAC74 (valid format and check digit; what the simulator may return)"
+}

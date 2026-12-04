@@ -1,0 +1,56 @@
+{
+ "source": "SECONDARY: summary of OPANAF 802/2022 (high fiscal risk goods) as written in docs/PROJECT.md section 4. Verify against the order's annex before relying on it (static.anaf.ro/static/10/Anaf/legislatie/OPANAF_802_2022.pdf).",
+ "note": "Ranges are 4-digit CN headings, inclusive. Matters for domestic transport (op 30); international transport is always in scope.",
+ "ranges": [
+  [
+   "0701",
+   "0714",
+   "vegetables"
+  ],
+  [
+   "0801",
+   "0814",
+   "fruit and nuts"
+  ],
+  [
+   "2201",
+   "2208",
+   "beverages"
+  ],
+  [
+   "2505",
+   "2505",
+   "natural sands"
+  ],
+  [
+   "2517",
+   "2517",
+   "pebbles, gravel, crushed stone"
+  ],
+  [
+   "6101",
+   "6117",
+   "knitted clothing"
+  ],
+  [
+   "6201",
+   "6212",
+   "clothing, not knitted"
+  ],
+  [
+   "6214",
+   "6217",
+   "clothing accessories"
+  ],
+  [
+   "6401",
+   "6405",
+   "footwear"
+  ],
+  [
+   "7213",
+   "7214",
+   "bars and rods of iron or steel"
+  ]
+ ]
+}

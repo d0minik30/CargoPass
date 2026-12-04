@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- DEMO DATA. The declaration our app should produce for invoice.png + cmr.png AFTER the operator
+     fixes the planted problems (see expected.json). Fictitious companies; CUIs 90000650 / 90000669
+     are the test identifiers ANAF uses in its own examples. -->
+<eTransport xmlns="mfp:anaf:dgti:eTransport:declaratie:v2" codDeclarant="90000650" refDeclarant="RE-2026-04817">
+  <notificare codTipOperatiune="10">
+    <bunuriTransportate codScopOperatiune="101" codTarifar="32149000" denumireMarfa="Fliesenkleber flexibel C2TE, 25 kg Sack" cantitate="40" codUnitateMasura="XBG" greutateNeta="1000" greutateBruta="1045" valoareLeiFaraTva="3681.50"/>
+    <bunuriTransportate codScopOperatiune="101" codTarifar="38245090" denumireMarfa="Fugenmörtel zementgrau, 5 kg Eimer" cantitate="48" codUnitateMasura="XBJ" greutateNeta="240" greutateBruta="275" valoareLeiFaraTva="2340.24"/>
+    <partenerComercial codTara="DE" cod="DE123456789" denumire="Musterbau Baustoffe GmbH"/>
+    <dateTransport nrVehicul="CJ12ABC" nrRemorca1="CJ34XYZ" codTaraOrgTransport="RO" codOrgTransport="90000669" denumireOrgTransport="TRANSCLUJ DEMO LOGISTIC SRL" dataTransport="2026-12-05"/>
+    <locStartTraseuRutier codPtf="38"/>
+    <locFinalTraseuRutier>
+      <locatie codJudet="12" denumireLocalitate="Cluj-Napoca" denumireStrada="Str. Exemplului" numar="1" codPostal="400000"/>
+    </locFinalTraseuRutier>
+    <documenteTransport tipDocument="10" numarDocument="0047731" dataDocument="2026-12-03"/>
+    <documenteTransport tipDocument="20" numarDocument="RE-2026-04817" dataDocument="2026-12-03"/>
+  </notificare>
+</eTransport>

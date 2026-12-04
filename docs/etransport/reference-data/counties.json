@@ -1,0 +1,173 @@
+{
+ "source": "ANAF schema_ETR_v2_20230126.xsd (codes = xs:enumeration, names = xs:documentation)",
+ "items": [
+  {
+   "code": "1",
+   "name": "Alba"
+  },
+  {
+   "code": "2",
+   "name": "Arad"
+  },
+  {
+   "code": "3",
+   "name": "Argeş"
+  },
+  {
+   "code": "4",
+   "name": "Bacău"
+  },
+  {
+   "code": "5",
+   "name": "Bihor"
+  },
+  {
+   "code": "6",
+   "name": "Bistriţa-Năsăud"
+  },
+  {
+   "code": "7",
+   "name": "Botoşani"
+  },
+  {
+   "code": "8",
+   "name": "Braşov"
+  },
+  {
+   "code": "9",
+   "name": "Brăila"
+  },
+  {
+   "code": "10",
+   "name": "Buzău"
+  },
+  {
+   "code": "11",
+   "name": "Caraş-Severin"
+  },
+  {
+   "code": "51",
+   "name": "Călăraşi"
+  },
+  {
+   "code": "12",
+   "name": "Cluj"
+  },
+  {
+   "code": "13",
+   "name": "Constanţa"
+  },
+  {
+   "code": "14",
+   "name": "Covasna"
+  },
+  {
+   "code": "15",
+   "name": "Dâmboviţa"
+  },
+  {
+   "code": "16",
+   "name": "Dolj"
+  },
+  {
+   "code": "17",
+   "name": "Galaţi"
+  },
+  {
+   "code": "52",
+   "name": "Giurgiu"
+  },
+  {
+   "code": "18",
+   "name": "Gorj"
+  },
+  {
+   "code": "19",
+   "name": "Harghita"
+  },
+  {
+   "code": "20",
+   "name": "Hunedoara"
+  },
+  {
+   "code": "21",
+   "name": "Ialomiţa"
+  },
+  {
+   "code": "22",
+   "name": "Iaşi"
+  },
+  {
+   "code": "23",
+   "name": "Ilfov"
+  },
+  {
+   "code": "24",
+   "name": "Maramureş"
+  },
+  {
+   "code": "25",
+   "name": "Mehedinţi"
+  },
+  {
+   "code": "26",
+   "name": "Mureş"
+  },
+  {
+   "code": "27",
+   "name": "Neamţ"
+  },
+  {
+   "code": "28",
+   "name": "Olt"
+  },
+  {
+   "code": "29",
+   "name": "Prahova"
+  },
+  {
+   "code": "30",
+   "name": "Satu Mare"
+  },
+  {
+   "code": "31",
+   "name": "Sălaj"
+  },
+  {
+   "code": "32",
+   "name": "Sibiu"
+  },
+  {
+   "code": "33",
+   "name": "Suceava"
+  },
+  {
+   "code": "34",
+   "name": "Teleorman"
+  },
+  {
+   "code": "35",
+   "name": "Timiş"
+  },
+  {
+   "code": "36",
+   "name": "Tulcea"
+  },
+  {
+   "code": "37",
+   "name": "Vaslui"
+  },
+  {
+   "code": "38",
+   "name": "Vâlcea"
+  },
+  {
+   "code": "39",
+   "name": "Vrancea"
+  },
+  {
+   "code": "40",
+   "name": "Municipiul Bucureşti"
+  }
+ ]
+}

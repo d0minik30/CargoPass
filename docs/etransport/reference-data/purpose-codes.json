@@ -1,0 +1,124 @@
+{
+ "source": "ANAF schema_ETR_v2_20230126.xsd (codes = xs:enumeration, names = xs:documentation)",
+ "allowed_by_operation_type": {
+  "10": [
+   "101",
+   "201",
+   "301",
+   "401",
+   "501",
+   "601",
+   "703",
+   "801",
+   "802",
+   "901",
+   "1001",
+   "1101",
+   "9901"
+  ],
+  "12": [
+   "9999"
+  ],
+  "14": [
+   "9999"
+  ],
+  "20": [
+   "101",
+   "301",
+   "703",
+   "801",
+   "802",
+   "9901"
+  ],
+  "22": [
+   "9999"
+  ],
+  "24": [
+   "9999"
+  ],
+  "30": [
+   "101",
+   "704",
+   "705",
+   "9901"
+  ],
+  "40": [
+   "9999"
+  ],
+  "50": [
+   "9999"
+  ],
+  "60": [
+   "9999"
+  ],
+  "70": [
+   "9999"
+  ]
+ },
+ "items": [
+  {
+   "code": "101",
+   "name": "Comercializare"
+  },
+  {
+   "code": "201",
+   "name": "Producție"
+  },
+  {
+   "code": "301",
+   "name": "Gratuități"
+  },
+  {
+   "code": "401",
+   "name": "Echipament comercial"
+  },
+  {
+   "code": "501",
+   "name": "Mijloace fixe"
+  },
+  {
+   "code": "601",
+   "name": "Consum propriu"
+  },
+  {
+   "code": "703",
+   "name": "Operațiuni de livrare cu instalare"
+  },
+  {
+   "code": "704",
+   "name": "Transfer între gestiuni"
+  },
+  {
+   "code": "705",
+   "name": "Bunuri puse la dispoziția clientului"
+  },
+  {
+   "code": "801",
+   "name": "Leasing financiar/operațional"
+  },
+  {
+   "code": "802",
+   "name": "Bunuri în garanție"
+  },
+  {
+   "code": "901",
+   "name": "Operațiuni scutite"
+  },
+  {
+   "code": "1001",
+   "name": "Investiție in curs"
+  },
+  {
+   "code": "1101",
+   "name": "Donații, ajutoare"
+  },
+  {
+   "code": "9901",
+   "name": "Altele"
+  },
+  {
+   "code": "9999",
+   "name": "Același cu operațiunea"
+  }
+ ]
+}

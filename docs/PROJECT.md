@@ -368,6 +368,7 @@ within 12 months of the first fine: 2nd offence 15%, 3rd 50%, 4th+ 100%. Drivers
 
 ## 5. Technical reference
 
+- Index of all e-Transport material (official, derived, demo) and what is still missing: `docs/etransport/README.md`.
 - Official files in the repo: `docs/etransport/anaf-reference/` (XSD v2 of 2023-01-26,
   Schematron v2.0.2 of 2024-08-12, 7 official v2 examples). All examples pass the XSD with 0 errors.
 - **Offline validation works** with the XSD (any XML library) and the Schematron (XSLT-based).

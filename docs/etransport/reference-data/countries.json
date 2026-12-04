@@ -1,0 +1,1281 @@
+{
+ "source": "ANAF schema_ETR_v2_20230126.xsd (codes = xs:enumeration, names = xs:documentation)",
+ "eu_list_source": "eTransport-validation_v2.0.2_20240812.sch ISO-3166-EU-CODES",
+ "items": [
+  {
+   "code": "AD",
+   "name": "Andorra",
+   "eu": false
+  },
+  {
+   "code": "AE",
+   "name": "Emiratele Arabe Unite",
+   "eu": false
+  },
+  {
+   "code": "AF",
+   "name": "Afganistan",
+   "eu": false
+  },
+  {
+   "code": "AG",
+   "name": "Antigua şi Barbuda",
+   "eu": false
+  },
+  {
+   "code": "AI",
+   "name": "Anguilla",
+   "eu": false
+  },
+  {
+   "code": "AL",
+   "name": "Albania",
+   "eu": false
+  },
+  {
+   "code": "AM",
+   "name": "Armenia",
+   "eu": false
+  },
+  {
+   "code": "AN",
+   "name": "NETHERLANDS ANTILLES",
+   "eu": false
+  },
+  {
+   "code": "AO",
+   "name": "Angola",
+   "eu": false
+  },
+  {
+   "code": "AQ",
+   "name": "Antarctica",
+   "eu": false
+  },
+  {
+   "code": "AR",
+   "name": "Argentina",
+   "eu": false
+  },
+  {
+   "code": "AS",
+   "name": "Samoa Americană",
+   "eu": false
+  },
+  {
+   "code": "AT",
+   "name": "Austria",
+   "eu": true
+  },
+  {
+   "code": "AU",
+   "name": "Australia",
+   "eu": false
+  },
+  {
+   "code": "AW",
+   "name": "Aruba",
+   "eu": false
+  },
+  {
+   "code": "AX",
+   "name": "Insulele Aland",
+   "eu": false
+  },
+  {
+   "code": "AZ",
+   "name": "Azerbaidjan",
+   "eu": false
+  },
+  {
+   "code": "BA",
+   "name": "Bosnia şi Herţegovina",
+   "eu": false
+  },
+  {
+   "code": "BB",
+   "name": "Barbados",
+   "eu": false
+  },
+  {
+   "code": "BD",
+   "name": "Bangladesh",
+   "eu": false
+  },
+  {
+   "code": "BE",
+   "name": "Belgia",
+   "eu": true
+  },
+  {
+   "code": "BF",
+   "name": "Burkina Faso",
+   "eu": false
+  },
+  {
+   "code": "BG",
+   "name": "Bulgaria",
+   "eu": true
+  },
+  {
+   "code": "BH",
+   "name": "Bahrain",
+   "eu": false
+  },
+  {
+   "code": "BI",
+   "name": "Burundi",
+   "eu": false
+  },
+  {
+   "code": "BJ",
+   "name": "Benin",
+   "eu": false
+  },
+  {
+   "code": "BL",
+   "name": "Saint-Barthélemy",
+   "eu": false
+  },
+  {
+   "code": "BM",
+   "name": "Bermuda",
+   "eu": false
+  },
+  {
+   "code": "BN",
+   "name": "Brunei",
+   "eu": false
+  },
+  {
+   "code": "BO",
+   "name": "Bolivia",
+   "eu": false
+  },
+  {
+   "code": "BQ",
+   "name": "Bonaire, Sint Eustatius si Saba (ins. Olandeze)",
+   "eu": false
+  },
+  {
+   "code": "BR",
+   "name": "Brazilia",
+   "eu": false
+  },
+  {
+   "code": "BS",
+   "name": "Bahamas",
+   "eu": false
+  },
+  {
+   "code": "BT",
+   "name": "Bhutan",
+   "eu": false
+  },
+  {
+   "code": "BV",
+   "name": "Insula Bouvet",
+   "eu": false
+  },
+  {
+   "code": "BW",
+   "name": "Botswana",
+   "eu": false
+  },
+  {
+   "code": "BY",
+   "name": "Belarus",
+   "eu": false
+  },
+  {
+   "code": "BZ",
+   "name": "Belize",
+   "eu": false
+  },
+  {
+   "code": "CA",
+   "name": "Canada",
+   "eu": false
+  },
+  {
+   "code": "CC",
+   "name": "Insulele Cocos (Keeling)",
+   "eu": false
+  },
+  {
+   "code": "CD",
+   "name": "Republica Democratică Congo",
+   "eu": false
+  },
+  {
+   "code": "CF",
+   "name": "Republica Centrafricană",
+   "eu": false
+  },
+  {
+   "code": "CG",
+   "name": "Congo",
+   "eu": false
+  },
+  {
+   "code": "CH",
+   "name": "Elveţia",
+   "eu": false
+  },
+  {
+   "code": "CI",
+   "name": "Côte d'Ivoire",
+   "eu": false
+  },
+  {
+   "code": "CK",
+   "name": "Insulele Cook",
+   "eu": false
+  },
+  {
+   "code": "CL",
+   "name": "Chile",
+   "eu": false
+  },
+  {
+   "code": "CM",
+   "name": "Camerun",
+   "eu": false
+  },
+  {
+   "code": "CN",
+   "name": "China",
+   "eu": false
+  },
+  {
+   "code": "CO",
+   "name": "Columbia",
+   "eu": false
+  },
+  {
+   "code": "CR",
+   "name": "Costa Rica",
+   "eu": false
+  },
+  {
+   "code": "CU",
+   "name": "Cuba",
+   "eu": false
+  },
+  {
+   "code": "CV",
+   "name": "Capul Verde",
+   "eu": false
+  },
+  {
+   "code": "CW",
+   "name": "Curaçao",
+   "eu": false
+  },
+  {
+   "code": "CX",
+   "name": "Insula Christmas",
+   "eu": false
+  },
+  {
+   "code": "CY",
+   "name": "Cipru",
+   "eu": true
+  },
+  {
+   "code": "CZ",
+   "name": "Cehia",
+   "eu": true
+  },
+  {
+   "code": "DE",
+   "name": "Germania",
+   "eu": true
+  },
+  {
+   "code": "DJ",
+   "name": "Djibouti",
+   "eu": false
+  },
+  {
+   "code": "DK",
+   "name": "Danemarca",
+   "eu": true
+  },
+  {
+   "code": "DM",
+   "name": "Dominica",
+   "eu": false
+  },
+  {
+   "code": "DO",
+   "name": "Republica Dominicană",
+   "eu": false
+  },
+  {
+   "code": "DZ",
+   "name": "Algeria",
+   "eu": false
+  },
+  {
+   "code": "EC",
+   "name": "Ecuador",
+   "eu": false
+  },
+  {
+   "code": "EE",
+   "name": "Estonia",
+   "eu": true
+  },
+  {
+   "code": "EG",
+   "name": "Egipt",
+   "eu": false
+  },
+  {
+   "code": "EH",
+   "name": "Sahara Occidentală",
+   "eu": false
+  },
+  {
+   "code": "EL",
+   "name": "Grecia",
+   "eu": true
+  },
+  {
+   "code": "ER",
+   "name": "Eritreea",
+   "eu": false
+  },
+  {
+   "code": "ES",
+   "name": "Spania",
+   "eu": true
+  },
+  {
+   "code": "ET",
+   "name": "Etiopia",
+   "eu": false
+  },
+  {
+   "code": "FI",
+   "name": "Finlanda",
+   "eu": true
+  },
+  {
+   "code": "FJ",
+   "name": "Fiji",
+   "eu": false
+  },
+  {
+   "code": "FK",
+   "name": "Insulele Falkland",
+   "eu": false
+  },
+  {
+   "code": "FM",
+   "name": "Micronezia",
+   "eu": false
+  },
+  {
+   "code": "FO",
+   "name": "Insulele Feroe",
+   "eu": false
+  },
+  {
+   "code": "FR",
+   "name": "Franţa",
+   "eu": true
+  },
+  {
+   "code": "GA",
+   "name": "Gabon",
+   "eu": false
+  },
+  {
+   "code": "GB",
+   "name": "Regatul Unit",
+   "eu": false
+  },
+  {
+   "code": "GD",
+   "name": "Grenada",
+   "eu": false
+  },
+  {
+   "code": "GE",
+   "name": "Georgia",
+   "eu": false
+  },
+  {
+   "code": "GF",
+   "name": "Guyana Franceză",
+   "eu": false
+  },
+  {
+   "code": "GG",
+   "name": "Guernsey",
+   "eu": false
+  },
+  {
+   "code": "GH",
+   "name": "Ghana",
+   "eu": false
+  },
+  {
+   "code": "GI",
+   "name": "Gibraltar",
+   "eu": false
+  },
+  {
+   "code": "GL",
+   "name": "Groenlanda",
+   "eu": false
+  },
+  {
+   "code": "GM",
+   "name": "Gambia",
+   "eu": false
+  },
+  {
+   "code": "GN",
+   "name": "Guineea",
+   "eu": false
+  },
+  {
+   "code": "GP",
+   "name": "Guadelupa",
+   "eu": false
+  },
+  {
+   "code": "GQ",
+   "name": "Guineea Ecuatorială",
+   "eu": false
+  },
+  {
+   "code": "GS",
+   "name": "Georgia de Sud şi Insulele Sandwich de Sud",
+   "eu": false
+  },
+  {
+   "code": "GT",
+   "name": "Guatemala",
+   "eu": false
+  },
+  {
+   "code": "GU",
+   "name": "Guam",
+   "eu": false
+  },
+  {
+   "code": "GW",
+   "name": "Guineea-Bissau",
+   "eu": false
+  },
+  {
+   "code": "GY",
+   "name": "Guyana",
+   "eu": false
+  },
+  {
+   "code": "HK",
+   "name": "Hong Kong",
+   "eu": false
+  },
+  {
+   "code": "HM",
+   "name": "Insula Heard şi Insulele McDonald",
+   "eu": false
+  },
+  {
+   "code": "HN",
+   "name": "Honduras",
+   "eu": false
+  },
+  {
+   "code": "HR",
+   "name": "Croaţia",
+   "eu": true
+  },
+  {
+   "code": "HT",
+   "name": "Haiti",
+   "eu": false
+  },
+  {
+   "code": "HU",
+   "name": "Ungaria",
+   "eu": true
+  },
+  {
+   "code": "ID",
+   "name": "Indonezia",
+   "eu": false
+  },
+  {
+   "code": "IE",
+   "name": "Irlanda",
+   "eu": true
+  },
+  {
+   "code": "IL",
+   "name": "Israel",
+   "eu": false
+  },
+  {
+   "code": "IM",
+   "name": "Insula Man",
+   "eu": false
+  },
+  {
+   "code": "IN",
+   "name": "India",
+   "eu": false
+  },
+  {
+   "code": "IO",
+   "name": "Teritoriul Britanic din Oceanul Indian",
+   "eu": false
+  },
+  {
+   "code": "IQ",
+   "name": "Irak",
+   "eu": false
+  },
+  {
+   "code": "IR",
+   "name": "Iran",
+   "eu": false
+  },
+  {
+   "code": "IS",
+   "name": "Islanda",
+   "eu": false
+  },
+  {
+   "code": "IT",
+   "name": "Italia",
+   "eu": true
+  },
+  {
+   "code": "JE",
+   "name": "Jersey",
+   "eu": false
+  },
+  {
+   "code": "JM",
+   "name": "Jamaica",
+   "eu": false
+  },
+  {
+   "code": "JO",
+   "name": "Iordania",
+   "eu": false
+  },
+  {
+   "code": "JP",
+   "name": "Japonia",
+   "eu": false
+  },
+  {
+   "code": "KE",
+   "name": "Kenya",
+   "eu": false
+  },
+  {
+   "code": "KG",
+   "name": "Kârgâzstan",
+   "eu": false
+  },
+  {
+   "code": "KH",
+   "name": "Cambodgia",
+   "eu": false
+  },
+  {
+   "code": "KI",
+   "name": "Kiribati",
+   "eu": false
+  },
+  {
+   "code": "KM",
+   "name": "Comore",
+   "eu": false
+  },
+  {
+   "code": "KN",
+   "name": "Saint Kitts şi Nevis",
+   "eu": false
+  },
+  {
+   "code": "KP",
+   "name": "Coreea de Nord",
+   "eu": false
+  },
+  {
+   "code": "KR",
+   "name": "Coreea de Sud",
+   "eu": false
+  },
+  {
+   "code": "KW",
+   "name": "Kuweit",
+   "eu": false
+  },
+  {
+   "code": "KY",
+   "name": "Insulele Cayman",
+   "eu": false
+  },
+  {
+   "code": "KZ",
+   "name": "Kazahstan",
+   "eu": false
+  },
+  {
+   "code": "LA",
+   "name": "Laos",
+   "eu": false
+  },
+  {
+   "code": "LB",
+   "name": "Liban",
+   "eu": false
+  },
+  {
+   "code": "LC",
+   "name": "Saint Lucia",
+   "eu": false
+  },
+  {
+   "code": "LI",
+   "name": "Liechtenstein",
+   "eu": false
+  },
+  {
+   "code": "LK",
+   "name": "Sri Lanka",
+   "eu": false
+  },
+  {
+   "code": "LR",
+   "name": "Liberia",
+   "eu": false
+  },
+  {
+   "code": "LS",
+   "name": "Lesotho",
+   "eu": false
+  },
+  {
+   "code": "LT",
+   "name": "Lituania",
+   "eu": true
+  },
+  {
+   "code": "LU",
+   "name": "Luxemburg",
+   "eu": true
+  },
+  {
+   "code": "LV",
+   "name": "Letonia",
+   "eu": true
+  },
+  {
+   "code": "LY",
+   "name": "Libia",
+   "eu": false
+  },
+  {
+   "code": "MA",
+   "name": "Maroc",
+   "eu": false
+  },
+  {
+   "code": "MC",
+   "name": "Monaco",
+   "eu": false
+  },
+  {
+   "code": "MD",
+   "name": "Moldova",
+   "eu": false
+  },
+  {
+   "code": "ME",
+   "name": "Muntenegru",
+   "eu": false
+  },
+  {
+   "code": "MF",
+   "name": "Saint-Martin",
+   "eu": false
+  },
+  {
+   "code": "MG",
+   "name": "Madagascar",
+   "eu": false
+  },
+  {
+   "code": "MH",
+   "name": "Insulele Marshall",
+   "eu": false
+  },
+  {
+   "code": "MK",
+   "name": "Macedonia de Nord",
+   "eu": false
+  },
+  {
+   "code": "ML",
+   "name": "Mali",
+   "eu": false
+  },
+  {
+   "code": "MM",
+   "name": "Myanmar/Birmania",
+   "eu": false
+  },
+  {
+   "code": "MN",
+   "name": "Mongolia",
+   "eu": false
+  },
+  {
+   "code": "MO",
+   "name": "Macao",
+   "eu": false
+  },
+  {
+   "code": "MP",
+   "name": "Insulele Mariane de Nord",
+   "eu": false
+  },
+  {
+   "code": "MQ",
+   "name": "Martinica",
+   "eu": false
+  },
+  {
+   "code": "MR",
+   "name": "Mauritania",
+   "eu": false
+  },
+  {
+   "code": "MS",
+   "name": "Montserrat",
+   "eu": false
+  },
+  {
+   "code": "MT",
+   "name": "Malta",
+   "eu": true
+  },
+  {
+   "code": "MU",
+   "name": "Mauritius",
+   "eu": false
+  },
+  {
+   "code": "MV",
+   "name": "Maldive",
+   "eu": false
+  },
+  {
+   "code": "MW",
+   "name": "Malawi",
+   "eu": false
+  },
+  {
+   "code": "MX",
+   "name": "Mexic",
+   "eu": false
+  },
+  {
+   "code": "MY",
+   "name": "Malaysia",
+   "eu": false
+  },
+  {
+   "code": "MZ",
+   "name": "Mozambic",
+   "eu": false
+  },
+  {
+   "code": "NA",
+   "name": "Namibia",
+   "eu": false
+  },
+  {
+   "code": "NC",
+   "name": "Noua Caledonie",
+   "eu": false
+  },
+  {
+   "code": "NE",
+   "name": "Niger",
+   "eu": false
+  },
+  {
+   "code": "NF",
+   "name": "Insula Norfolk",
+   "eu": false
+  },
+  {
+   "code": "NG",
+   "name": "Nigeria",
+   "eu": false
+  },
+  {
+   "code": "NI",
+   "name": "Nicaragua",
+   "eu": false
+  },
+  {
+   "code": "NL",
+   "name": "Ţările de Jos",
+   "eu": true
+  },
+  {
+   "code": "NO",
+   "name": "Norvegia",
+   "eu": false
+  },
+  {
+   "code": "NP",
+   "name": "Nepal",
+   "eu": false
+  },
+  {
+   "code": "NR",
+   "name": "Nauru",
+   "eu": false
+  },
+  {
+   "code": "NU",
+   "name": "Niue",
+   "eu": false
+  },
+  {
+   "code": "NZ",
+   "name": "Noua Zeelandă",
+   "eu": false
+  },
+  {
+   "code": "OM",
+   "name": "Oman",
+   "eu": false
+  },
+  {
+   "code": "PA",
+   "name": "Panama",
+   "eu": false
+  },
+  {
+   "code": "PE",
+   "name": "Peru",
+   "eu": false
+  },
+  {
+   "code": "PF",
+   "name": "Polinezia Franceză",
+   "eu": false
+  },
+  {
+   "code": "PG",
+   "name": "Papua-Noua Guinee",
+   "eu": false
+  },
+  {
+   "code": "PH",
+   "name": "Filipine",
+   "eu": false
+  },
+  {
+   "code": "PK",
+   "name": "Pakistan",
+   "eu": false
+  },
+  {
+   "code": "PL",
+   "name": "Polonia",
+   "eu": true
+  },
+  {
+   "code": "PM",
+   "name": "Saint-Pierre şi Miquelon",
+   "eu": false
+  },
+  {
+   "code": "PN",
+   "name": "Insulele Pitcairn",
+   "eu": false
+  },
+  {
+   "code": "PR",
+   "name": "Puerto Rico",
+   "eu": false
+  },
+  {
+   "code": "PS",
+   "name": "PALESTINA",
+   "eu": false
+  },
+  {
+   "code": "PS",
+   "name": "PALESTINA",
+   "eu": false
+  },
+  {
+   "code": "PT",
+   "name": "Portugalia",
+   "eu": true
+  },
+  {
+   "code": "PW",
+   "name": "Palau",
+   "eu": false
+  },
+  {
+   "code": "PY",
+   "name": "Paraguay",
+   "eu": false
+  },
+  {
+   "code": "QA",
+   "name": "Qatar",
+   "eu": false
+  },
+  {
+   "code": "RE",
+   "name": "Réunion",
+   "eu": false
+  },
+  {
+   "code": "RO",
+   "name": "România",
+   "eu": true
+  },
+  {
+   "code": "RS",
+   "name": "Serbia",
+   "eu": false
+  },
+  {
+   "code": "RU",
+   "name": "Rusia",
+   "eu": false
+  },
+  {
+   "code": "RW",
+   "name": "Rwanda",
+   "eu": false
+  },
+  {
+   "code": "SA",
+   "name": "Arabia Saudită",
+   "eu": false
+  },
+  {
+   "code": "SB",
+   "name": "Insulele Solomon",
+   "eu": false
+  },
+  {
+   "code": "SC",
+   "name": "Seychelles",
+   "eu": false
+  },
+  {
+   "code": "SD",
+   "name": "Sudan",
+   "eu": false
+  },
+  {
+   "code": "SE",
+   "name": "Suedia",
+   "eu": true
+  },
+  {
+   "code": "SG",
+   "name": "Singapore",
+   "eu": false
+  },
+  {
+   "code": "SH",
+   "name": "Sfânta Elena, Ascension şi Tristan da Cunha",
+   "eu": false
+  },
+  {
+   "code": "SI",
+   "name": "Slovenia",
+   "eu": true
+  },
+  {
+   "code": "SJ",
+   "name": "Svalbard şi Jan Mayen",
+   "eu": false
+  },
+  {
+   "code": "SK",
+   "name": "Slovacia",
+   "eu": true
+  },
+  {
+   "code": "SL",
+   "name": "Sierra Leone",
+   "eu": false
+  },
+  {
+   "code": "SM",
+   "name": "San Marino",
+   "eu": false
+  },
+  {
+   "code": "SN",
+   "name": "Senegal",
+   "eu": false
+  },
+  {
+   "code": "SO",
+   "name": "Somalia",
+   "eu": false
+  },
+  {
+   "code": "SR",
+   "name": "Suriname",
+   "eu": false
+  },
+  {
+   "code": "SS",
+   "name": "Sudanul de Sud",
+   "eu": false
+  },
+  {
+   "code": "ST",
+   "name": "Sao Tomé şi Príncipe",
+   "eu": false
+  },
+  {
+   "code": "SV",
+   "name": "El Salvador",
+   "eu": false
+  },
+  {
+   "code": "SX",
+   "name": "Sint-Maarten",
+   "eu": false
+  },
+  {
+   "code": "SY",
+   "name": "Siria",
+   "eu": false
+  },
+  {
+   "code": "SZ",
+   "name": "Eswatini",
+   "eu": false
+  },
+  {
+   "code": "TC",
+   "name": "Insulele Turks şi Caicos",
+   "eu": false
+  },
+  {
+   "code": "TD",
+   "name": "Ciad",
+   "eu": false
+  },
+  {
+   "code": "TF",
+   "name": "Teritoriile Australe şi Antarctice Franceze",
+   "eu": false
+  },
+  {
+   "code": "TG",
+   "name": "Togo",
+   "eu": false
+  },
+  {
+   "code": "TH",
+   "name": "Thailanda",
+   "eu": false
+  },
+  {
+   "code": "TJ",
+   "name": "Tadjikistan",
+   "eu": false
+  },
+  {
+   "code": "TK",
+   "name": "Tokelau",
+   "eu": false
+  },
+  {
+   "code": "TL",
+   "name": "Timorul de Est",
+   "eu": false
+  },
+  {
+   "code": "TM",
+   "name": "Turkmenistan",
+   "eu": false
+  },
+  {
+   "code": "TN",
+   "name": "Tunisia",
+   "eu": false
+  },
+  {
+   "code": "TO",
+   "name": "Tonga",
+   "eu": false
+  },
+  {
+   "code": "TR",
+   "name": "Turcia",
+   "eu": false
+  },
+  {
+   "code": "TT",
+   "name": "Trinidad şi Tobago",
+   "eu": false
+  },
+  {
+   "code": "TV",
+   "name": "Tuvalu",
+   "eu": false
+  },
+  {
+   "code": "TW",
+   "name": "Taiwan",
+   "eu": false
+  },
+  {
+   "code": "TZ",
+   "name": "Tanzania",
+   "eu": false
+  },
+  {
+   "code": "UA",
+   "name": "Ucraina",
+   "eu": false
+  },
+  {
+   "code": "UG",
+   "name": "Uganda",
+   "eu": false
+  },
+  {
+   "code": "UM",
+   "name": "Insulele Minore Îndepărtate ale Statelor Unite",
+   "eu": false
+  },
+  {
+   "code": "US",
+   "name": "S.U.A",
+   "eu": false
+  },
+  {
+   "code": "UY",
+   "name": "Uruguay",
+   "eu": false
+  },
+  {
+   "code": "UZ",
+   "name": "Uzbekistan",
+   "eu": false
+  },
+  {
+   "code": "VA",
+   "name": "Vatican",
+   "eu": false
+  },
+  {
+   "code": "VC",
+   "name": "Saint Vincent şi Grenadinele",
+   "eu": false
+  },
+  {
+   "code": "VE",
+   "name": "Venezuela",
+   "eu": false
+  },
+  {
+   "code": "VG",
+   "name": "Insulele Virgine Britanice",
+   "eu": false
+  },
+  {
+   "code": "VI",
+   "name": "Insulele Virgine Americane",
+   "eu": false
+  },
+  {
+   "code": "VN",
+   "name": "Vietnam",
+   "eu": false
+  },
+  {
+   "code": "VU",
+   "name": "Vanuatu",
+   "eu": false
+  },
+  {
+   "code": "WF",
+   "name": "Wallis şi Futuna",
+   "eu": false
+  },
+  {
+   "code": "WS",
+   "name": "Samoa",
+   "eu": false
+  },
+  {
+   "code": "XC",
+   "name": "Poses. Spaniole Africa de Nord",
+   "eu": false
+  },
+  {
+   "code": "XI",
+   "name": "Irlanda de Nord",
+   "eu": true
+  },
+  {
+   "code": "XK",
+   "name": "Kosovo",
+   "eu": false
+  },
+  {
+   "code": "XL",
+   "name": "Melila",
+   "eu": false
+  },
+  {
+   "code": "YE",
+   "name": "Yemen",
+   "eu": false
+  },
+  {
+   "code": "YT",
+   "name": "Mayotte",
+   "eu": false
+  },
+  {
+   "code": "ZA",
+   "name": "Africa de Sud",
+   "eu": false
+  },
+  {
+   "code": "ZM",
+   "name": "Zambia",
+   "eu": false
+  },
+  {
+   "code": "ZW",
+   "name": "Zimbabwe",
+   "eu": false
+  }
+ ]
+}
