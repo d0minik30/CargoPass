@@ -18,6 +18,13 @@ Rules (`AGENTS.md` → "Handoffs"):
 - [x] Approve checks on the server that a driver is assigned (409 `NO_DRIVER`): `ee696e3` (from Dávid, 12-05)
 - [x] Demo dates relative to server start (no re-seed before the demo): `58e9307` (from Dávid, 12-05)
 
+- [ ] Driver photo upload, for the CMR / papers the driver photographs on the road (from Aron, 12-05):
+      `POST /drivers/:driverId/trips/:tripId/documents` `{ kind: "cmr" | "aviz", imageBase64 }`,
+      no login like the other driver routes; the trip must be that driver's (else 404) and not
+      `closed` (else 409); same image checks and body limit as `POST /shipments/:id/documents`.
+      Answers the updated `DriverTrip`. The photo lands in the shipment's `documents` (the
+      operator sees it on Review / ShipmentDetail) with an audit line "Driver <name>". Optional:
+      `documentCount` on `DriverTrip` so the phone can show "2 photos sent".
 - [ ] `submitShipment`: also refuse a shipment with no `driverId` (approve checks it since `ce95f7f`, but a `ready` shipment can still lose its driver before Send) (from Dávid, 12-05)
 
 ## For Roby (AI)

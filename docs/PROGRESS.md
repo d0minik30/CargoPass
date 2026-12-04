@@ -21,7 +21,7 @@ Report template (keep it short):
 | Roby | AI: Qwen extraction (`backend/src/modules/ai`) | Setting up local model |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator done; open items listed below |
 | Dávid | Operator web app (Expo web) | Operator app done and reviewed; next: side-by-side demo with Aron |
-| Aron | Driver Android app | Driver side ready for the demo (picker, real routes, 3 s refresh); next: TRUCK CHANGED, CMR upload |
+| Aron | Driver Android app | Driver side ready for the demo; CMR upload asked of Dominik; next: joint demo run with Dávid |
 
 ---
 
@@ -283,6 +283,13 @@ _No report yet._
 - **Blocked by:** nothing.
 
 ## Aron: driver Android app
+
+### 2026-12-05 01:33 · Asked Dominik for the driver photo upload route
+- **Done:** wrote the route the driver CMR / papers upload needs (`HANDOFFS.md`, For Dominik).
+- **Changed:** docs only.
+- **Others must do:** Dominik: `POST /drivers/:driverId/trips/:tripId/documents` (details in `HANDOFFS.md`).
+- **Next:** full demo run with Dávid on `/presentation.html`; then `usePoll` in the driver screens.
+- **Blocked by:** Dominik, for the upload screen only.
 
 ### 2026-12-05 01:35 · Driver screens refresh every 3 s (demo loop checked)
 - **Done:** My trips and Trip reload every 3 s (Dávid's `useMockSync`), so a new UIT and
