@@ -65,14 +65,16 @@ describe("POST /shipments/:id/submit", () => {
   });
 
   it("a busy ANAF leaves it submitted; submitting again only asks for the status", async () => {
-    const slow = createSimulatedAnafClient(server.ctx.db, { processingMs: 100 });
+    // A controllable clock: ANAF stays "in prelucrare" until the test moves time on.
+    let clock = Date.now();
+    const slow = createSimulatedAnafClient(server.ctx.db, { processingMs: 60_000, now: () => clock });
     let uploads = 0;
     server.ctx.anaf = { ...slow, upload: (...args) => (uploads++, slow.upload(...args)) };
     await approve("s-clean-3");
 
     const first = await submitShipment(server.ctx, { ...operator.user, role: "user" }, "s-clean-3", { intervalMs: 10, maxWaitMs: 0 });
     expect(first.status).toBe("submitted");
-    await new Promise((resolve) => setTimeout(resolve, 150));
+    clock += 61_000;
     const second = (await call("POST", "/shipments/s-clean-3/submit")).json<Shipment>();
     expect(second.status).toBe("declared");
     expect(uploads).toBe(1);
