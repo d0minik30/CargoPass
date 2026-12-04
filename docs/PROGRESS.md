@@ -20,7 +20,7 @@ Report template (keep it short):
 | Dominik (captain) | Backend: shipments, declaration, driver routes | Photo upload done; next: extract (mock AI until Roby's task), confirm |
 | Roby | AI: Qwen extraction (`backend/src/modules/ai`) | Setting up local model |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator done; open items listed below |
-| Dávid | Operator web app (Expo web) | Operator stack on main, on mock data |
+| Dávid | Operator web app (Expo web) | Inbox + Capture on main (mock store); next: backend routes, Review |
 | Aron | Driver Android app | Driver screens on main, on mock data |
 
 ---
@@ -142,9 +142,21 @@ _No report yet._
 
 ## Dávid: operator web app
 
-_No report yet. From git log (22:37–23:08): frontend sections of PROJECT.md, approved design and
-plan, shipment types and shared mock store, inbox rules, shipments service, status guards, items
-template replaced by the operator stack, one login per browser pane._
+### 2026-12-05 00:40 · Operator web app: inbox and capture (plan tasks 1-7)
+- **Done:** the operator app runs on the web (`npm run web`). Login → Inbox (NEEDS YOU / RUNNING,
+  cards FIX, CHECK, CLEAN with *Approve all*, 1 DAY, DELIVERED, TRUCK) → New shipment → Capture
+  (invoice / CMR / aviz from a photo or a demo document, *Read documents* with loading and retry).
+  Settings has *Reset demo data*; AI Playground moved under Settings. Still on the app's mock store.
+- **Changed:** `mobile/src/types.ts` (Shipment types; Item types removed), navigation (operator
+  stack: Inbox, Capture, Review, Declaration, ShipmentDetail; tabs Shipments | Settings),
+  `services/shipments.ts`, `mockStore.ts`, `mockSeed.ts`, `operator/inbox.ts`, `tokenStorage.ts`
+  (web: sessionStorage per `?pane=`), `mobile/tsconfig.json` (`"types": ["node"]` for tests),
+  web deps (react-dom, react-native-web, @expo/metro-runtime), `npm test` in mobile.
+- **Others must do:** nothing yet. Dominik: the s-demo line-2 weight fix comes with the next push.
+- **Next:** switch `services/shipments.ts` to the backend routes (extract and confirm stay mock
+  until they exist), then Review (with Carrier CUI and ANAF errors), Declaration, detail,
+  presentation page.
+- **Blocked by:** nothing.
 
 ## Aron: driver Android app
 
