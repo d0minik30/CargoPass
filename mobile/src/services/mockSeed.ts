@@ -53,23 +53,23 @@ export function seedData(now: Date = new Date()): MockData {
   demo.declarationNeeded = { required: true, reason: "1,240 kg > 500 kg · intra-EU acquisition · 15-day UIT" };
 
   const notNeeded: Shipment = {
-    ...base("s-not-needed", "closed", "Kovács Építő Kft.", "HU", "HU12345678", "Str. Garii 3, Oradea", "BH 07 XYZ",
+    ...base("s-not-needed", "closed", "Kovács Építő Kft.", "HU", "HU12345678", "Str. Garii 3, Oradea", "BH07XYZ",
       [line("Cement sealant, 20 kg", "32141010", 420, 6200, 430)], 6),
     checks: okChecks(), driverId: "d-2",
   };
   notNeeded.declarationNeeded = { required: false, reason: "420 kg, 6,200 lei: below both thresholds" };
 
   return {
-    version: 1,
+    version: 2,
     drivers: [{ id: "d-1", name: "Kovács István" }, { id: "d-2", name: "Pop Andrei" }],
     shipments: [
       demo,
-      clean("s-clean-1", "Dachstein Bau GmbH", "AT", "ATU54218307", "Str. Industriilor 8, Arad", "AR 21 MKT", [line("Roof tiles, concrete", "68101100", 1800, 21400)], "d-1"),
-      clean("s-clean-2", "Mátra Fa Kft.", "HU", "HU23871945", "Str. Pădurii 5, Satu Mare", "SM 05 TRK", [line("Pine timber boards", "44071200", 2400, 17900)], "d-2"),
-      clean("s-clean-3", "Stahl Lang GmbH", "DE", "DE311905672", "Calea Aradului 40, Timișoara", "TM 33 BCD", [line("Steel mesh panels", "73142000", 1500, 15200)], "d-1"),
-      declared("s-expiring", "Weinberg Metall GmbH", "AT", "ATU61547802", "Str. Uzinei 2, Baia Mare", "MM 11 ZRT", [line("Aluminium profiles", "76042100", 960, 12800)], 14, "d-1", "4K7PQ2XRT9M3LF"),
-      declared("s-road-1", "Szabó Gép Kft.", "HU", "HU98124356", "Str. Cuza Vodă 19, Oradea", "BH 07 XYZ", [line("Garden tools, mixed", "82011000", 640, 8700)], 2, "d-2", "8K3MXT6W2Q9D4F"),
-      declared("s-road-2", "Kraus Elektro GmbH", "DE", "DE402716395", "Bd. Eroilor 7, Cluj-Napoca", "CJ 12 ABC", [line("Electrical cable drums", "85444290", 1100, 24600)], 1, "d-1", "4P7RCN1V8H2L5E"),
+      clean("s-clean-1", "Dachstein Bau GmbH", "AT", "ATU54218307", "Str. Industriilor 8, Arad", "AR21MKT", [line("Roof tiles, concrete", "68101100", 1800, 21400)], "d-1"),
+      clean("s-clean-2", "Mátra Fa Kft.", "HU", "HU23871945", "Str. Pădurii 5, Satu Mare", "SM05TRK", [line("Pine timber boards", "44071200", 2400, 17900)], "d-2"),
+      clean("s-clean-3", "Stahl Lang GmbH", "DE", "DE311905672", "Calea Aradului 40, Timișoara", "TM33BCD", [line("Steel mesh panels", "73142000", 1500, 15200)], "d-1"),
+      declared("s-expiring", "Weinberg Metall GmbH", "AT", "ATU61547802", "Str. Uzinei 2, Baia Mare", "MM11ZRT", [line("Aluminium profiles", "76042100", 960, 12800)], 14, "d-1", "4K7PQ2XRT9M3LF"),
+      declared("s-road-1", "Szabó Gép Kft.", "HU", "HU98124356", "Str. Cuza Vodă 19, Oradea", "BH07XYZ", [line("Garden tools, mixed", "82011000", 640, 8700)], 2, "d-2", "8K3MXT6W2Q9D4F"),
+      declared("s-road-2", "Kraus Elektro GmbH", "DE", "DE402716395", "Bd. Eroilor 7, Cluj-Napoca", "CJ12ABC", [line("Electrical cable drums", "85444290", 1100, 24600)], 1, "d-1", "4P7RCN1V8H2L5E"),
       notNeeded,
     ],
   };

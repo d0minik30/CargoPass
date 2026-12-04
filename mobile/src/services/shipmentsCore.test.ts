@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { applyLocalChecks, toDriverTrip } from "./shipmentsCore.ts";
 import { seedData } from "./mockSeed.ts";
+import { isClean } from "../operator/inbox.ts";
 
 const base = () => structuredClone(seedData().shipments.find((s) => s.id === "s-clean-1")!);
 
@@ -33,7 +34,6 @@ test("gross below net is an error", () => {
 
 test("a clean shipment has no errors", () => {
   const s = base();
-  s.transport.plate = "AR21MKT"; // the seed plates carry spaces, which the check rightly rejects
   assert.equal(applyLocalChecks(s).some((c) => c.level !== "ok"), false);
 });
 
@@ -44,4 +44,10 @@ test("toDriverTrip carries no prices or partner", () => {
   assert.equal(trip.uit, s.uit);
   assert.equal(trip.routeFrom, "Petea");
   assert.equal(trip.routeTo, "Oradea");
+});
+
+test("every clean seed shipment passes the local checks", () => {
+  const clean = seedData().shipments.filter(isClean);
+  assert.ok(clean.length > 0);
+  for (const s of clean) assert.equal(applyLocalChecks(s).some((c) => c.level === "error"), false, s.id);
 });
