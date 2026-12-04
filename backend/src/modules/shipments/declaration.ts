@@ -7,6 +7,7 @@
  *       then check it. Field map: docs/PROJECT.md §2.5; target example:
  *       docs/etransport/demo-shipment/expected-declaration.xml.
  */
+import { cuiDigits } from "../companies/cui";
 import type { DocumentKind, Shipment } from "./shipments.types";
 
 /** Our company (the declarant). shortcut: one company per installation; 90000650 is ANAF's own test CUI. */
@@ -23,6 +24,10 @@ export const BORDER_CROSSINGS: Record<number, string> = {
   28: "Jimbolia", 29: "Halmeu", 30: "Stânca Costești", 31: "Sculeni", 32: "Albița", 33: "Oancea", 34: "Galați Giurgiulești", 35: "Constanța Sud Agigea",
   36: "Siret", 37: "Nădlac 2 - A1", 38: "Borș 2 - A3",
 };
+
+/** A Romanian carrier's CUI goes to ANAF as digits only ("RO 14399840" → "14399840"). */
+const carrierCode = (s: Shipment): string | null | undefined =>
+  s.transport.carrierCountry === "RO" && s.transport.carrierCode ? (cuiDigits(s.transport.carrierCode) ?? s.transport.carrierCode) : s.transport.carrierCode;
 
 /** codScopOperatiune 101 = Comercializare (resale), the default for op 10 (PROJECT.md §2.1b). */
 const PURPOSE_CODE = "101";
@@ -108,7 +113,7 @@ export function buildXml(s: Shipment): string {
     ...goods,
     `    <partenerComercial${attr("codTara", s.partner.country)}${attr("cod", s.partner.taxId)}${attr("denumire", s.partner.name)}/>`,
     `    <dateTransport${attr("nrVehicul", s.transport.plate)}${attr("codTaraOrgTransport", s.transport.carrierCountry)}` +
-      `${attr("codOrgTransport", s.transport.carrierCode)}${attr("denumireOrgTransport", s.transport.carrierName)}${attr("dataTransport", s.transport.date)}/>`,
+      `${attr("codOrgTransport", carrierCode(s))}${attr("denumireOrgTransport", s.transport.carrierName)}${attr("dataTransport", s.transport.date)}/>`,
     `    <locStartTraseuRutier${attr("codPtf", s.route.borderCrossing)}/>`,
     `    <locFinalTraseuRutier>`,
     `      <locatie${attr("codJudet", end.county)}${attr("denumireLocalitate", end.town)}${attr("denumireStrada", end.street)}/>`,

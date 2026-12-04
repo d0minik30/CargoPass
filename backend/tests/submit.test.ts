@@ -52,10 +52,12 @@ describe("POST /shipments/:id/submit", () => {
 
   it("ANAF's refusal sends it back to review with ANAF's messages, cleared by the next edit", async () => {
     const s = (await call("GET", "/shipments/s-clean-2")).json<Shipment>();
-    // Passes our checks (a carrier CUI is there) but not ANAF's rule BR-043 (not a valid CUI).
-    await call("PATCH", "/shipments/s-clean-2", { transport: { ...s.transport, carrierCode: "NOT-A-CUI" } });
     await approve("s-clean-2");
+    // A mistake our checks cannot see: the XML reaches ANAF with a bad carrier CUI (BR-043).
+    const real = server.ctx.anaf;
+    server.ctx.anaf = { ...real, upload: (xml, ...rest) => real.upload(xml.replace(/codOrgTransport="\d+"/, 'codOrgTransport="NOT-A-CUI"'), ...rest) };
     const refused = (await call("POST", "/shipments/s-clean-2/submit")).json<Shipment>();
+    server.ctx.anaf = real;
     expect(refused.status).toBe("needs_review");
     expect(refused.uit).toBeNull();
     expect(refused.checks.some((c) => c.field === "anaf" && c.message.includes("BR-043"))).toBe(true);

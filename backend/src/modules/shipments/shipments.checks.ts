@@ -7,6 +7,7 @@
  * Why:  the operator sees exactly which field is red. ANAF's own XSD and Schematron run on
  *       the XML afterwards (GET /shipments/:id/xml) as the final word.
  */
+import { isValidCui } from "../companies/cui";
 import { EU_PARTNER_COUNTRIES, splitAddress, unitCode } from "./declaration";
 import type { FieldCheck, Shipment } from "./shipments.types";
 
@@ -56,8 +57,9 @@ export function fieldChecks(s: Shipment): FieldCheck[] {
   else checks.push({ field: "transport.plate", level: "ok", message: "Plate format is valid" });
   if (blank(s.transport.carrierName)) error("transport.carrierName", "Carrier name is missing");
   if (blank(s.transport.carrierCountry)) error("transport.carrierCountry", "Carrier country is missing");
-  else if (s.transport.carrierCountry === "RO" && blank(s.transport.carrierCode)) {
-    error("transport.carrierCode", "Carrier CUI is missing (needed for a Romanian carrier)");
+  else if (s.transport.carrierCountry === "RO") {
+    if (blank(s.transport.carrierCode)) error("transport.carrierCode", "Carrier CUI is missing (needed for a Romanian carrier)");
+    else if (!isValidCui(s.transport.carrierCode!)) error("transport.carrierCode", "Carrier CUI is not valid (check digit)");
   }
   if (blank(s.transport.date)) error("transport.date", "Transport date is missing");
 
