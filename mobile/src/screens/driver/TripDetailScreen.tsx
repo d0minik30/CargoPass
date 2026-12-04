@@ -20,6 +20,7 @@ import { StatusBadge } from "../../components/StatusBadge";
 import { UitCountdown } from "../../components/UitCountdown";
 import type { TripDetailProps } from "../../navigation/types";
 import { errorMessage } from "../../services/apiClient";
+import { useCurrentDriver } from "../../services/DriverContext";
 import { listMyTrips, markDelivered } from "../../services/driver";
 import { useTheme } from "../../theme/ThemeContext";
 import { fontFamily, fontSize, iconSize, lineHeight, qrColors, radius, spacing } from "../../theme/tokens";
@@ -34,21 +35,22 @@ const groupUit = (uit: string): string => uit.replace(/(.{4})(?=.)/g, "$1 ");
 export function TripDetailScreen({ route, navigation }: TripDetailProps) {
   const { tripId } = route.params;
   const { colors } = useTheme();
+  const driver = useCurrentDriver();
   const [trip, setTrip] = useState<DriverTrip | null | undefined>(undefined); // undefined = loading, null = not found
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  // shortcut: no GET /driver/shipments/:id in the contract, so the list is filtered; fine for a driver's few trips.
+  // shortcut: no single-trip route (GET /drivers/:id/trips/:tripId), so the list is filtered; fine for a driver's few trips.
   const load = useCallback(async () => {
     try {
-      setTrip((await listMyTrips()).find((t) => t.id === tripId) ?? null);
+      setTrip((await listMyTrips(driver.id)).find((t) => t.id === tripId) ?? null);
       setError(null);
     } catch (caught) {
       setError(errorMessage(caught));
     }
-  }, [tripId]);
+  }, [driver.id, tripId]);
 
   useFocusEffect(
     useCallback(() => {
@@ -65,7 +67,7 @@ export function TripDetailScreen({ route, navigation }: TripDetailProps) {
   const deliver = async (): Promise<void> => {
     setSaving(true);
     try {
-      await markDelivered(tripId);
+      await markDelivered(driver.id, tripId);
       setConfirming(false);
       await load();
     } catch (caught) {

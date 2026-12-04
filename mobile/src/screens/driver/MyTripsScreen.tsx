@@ -14,7 +14,7 @@ import { EmptyView, ErrorView, LoadingView } from "../../components/StateViews";
 import { StatusBadge } from "../../components/StatusBadge";
 import { UitCountdown } from "../../components/UitCountdown";
 import type { MyTripsProps } from "../../navigation/types";
-import { useAuth } from "../../services/AuthContext";
+import { useCurrentDriver, useDriver } from "../../services/DriverContext";
 import { errorMessage } from "../../services/apiClient";
 import { listMyTrips } from "../../services/driver";
 import { useTheme } from "../../theme/ThemeContext";
@@ -27,20 +27,21 @@ export const DRIVER_MAX_WIDTH = 480;
 
 export function MyTripsScreen({ navigation }: MyTripsProps) {
   const { colors } = useTheme();
-  const { signOut } = useAuth();
+  const { forget } = useDriver();
+  const driver = useCurrentDriver();
   const [trips, setTrips] = useState<DriverTrip[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
     try {
-      const list = await listMyTrips();
+      const list = await listMyTrips(driver.id);
       setTrips(list.sort((a, b) => TRIP_ORDER[tripState(a)] - TRIP_ORDER[tripState(b)]));
       setError(null);
     } catch (caught) {
       setError(errorMessage(caught));
     }
-  }, []);
+  }, [driver.id]);
 
   useFocusEffect(
     useCallback(() => {
@@ -50,9 +51,10 @@ export function MyTripsScreen({ navigation }: MyTripsProps) {
 
   useLayoutEffect(() => {
     navigation.setOptions({
-      headerRight: () => <AppButton label="Log out" icon="log-out-outline" variant="ghost" onPress={() => void signOut()} />,
+      title: driver.name,
+      headerRight: () => <AppButton label="Not you?" icon="swap-horizontal" variant="ghost" accessibilityHint="Pick another driver" onPress={() => void forget()} />,
     });
-  }, [navigation, signOut]);
+  }, [navigation, forget, driver.name]);
 
   const refresh = async (): Promise<void> => {
     setRefreshing(true);

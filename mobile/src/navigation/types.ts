@@ -27,7 +27,12 @@ export type SettingsStackParamList = {
   AiPlayground: undefined;
 };
 
-/** Logged in as a driver: no tabs, just the trips. */
+/** Driver side before a name is picked (drivers have no login). */
+export type DriverPickerStackParamList = {
+  DriverPicker: undefined;
+};
+
+/** Driver side once a name is picked: no tabs, just the trips. */
 export type DriverStackParamList = {
   MyTrips: undefined;
   TripDetail: { tripId: string };
