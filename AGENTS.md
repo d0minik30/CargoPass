@@ -30,6 +30,14 @@ e-Transport schema, rules and examples are in `docs/etransport/anaf-reference/`.
   Do not add AI co-author trailers. Small commits, imperative messages ("Add receipt scan task").
 - Never commit secrets: `.env` files, keys, passwords, model files (`*.gguf`, `*.safetensors`).
 
+## Progress reports (`docs/PROGRESS.md`)
+
+- Read `docs/PROGRESS.md` before you start: it shows what everyone has done and what they need.
+- **After every phase** (each finished step you push), add a situation report at the **top of
+  your own section**, using the template in that file, **in the same push**.
+- Say what changed for others (routes, tables, types, shared files) and who must do what.
+- Edit only your own section and your row in the summary table.
+
 ## Shared files: change carefully, tell the team
 
 These are touched by everyone. Keep edits small and say in the commit message what changed:
