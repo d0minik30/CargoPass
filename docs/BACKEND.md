@@ -72,9 +72,9 @@ Every change adds an audit line (who, when, what) to the shipment.
 - [x] Demo photos for `s-demo`: `2fcc2b0`
 - [x] Delivery confirmation to ANAF → closed: `04d7725`, `e43157a`
 - [x] Document reading `/extract` (demo values until Roby's task): `a43f61c`, `b38ec25`
-- [x] "Is a declaration needed?" rule (500 kg / 10,000 lei, high-risk goods named): `49bd1fb`
-- [x] Validators: CUI check digit `0cf4985`, live ANAF company lookup `a610d61`, border crossing
-      vs supplier country `8f9e22d`, lines vs document total `51be410`
+- [x] "Is a declaration needed?" rule (500 kg / 10,000 lei, high-risk goods named): `4c2a6bd`
+- [x] Validators: CUI check digit `8dd678e`, live ANAF company lookup `f6b0622`, border crossing
+      vs supplier country `ccd89f2`, lines vs document total `6afb6a8`
 - [x] Team tracking files (PROGRESS, HANDOFFS, GAPS): `7ce77f9`, `a11fb76`, `d66cf64`
 
 ## 4. Left

@@ -19,8 +19,8 @@ delete ticked lines after a day.
       wait); a value not in lei stays empty with a warning · `extract.ts`, `extraction.ts` (Dominik, 12-05)
 - [x] missing · `POST /shipments/:id/confirm` full / partial / rejected → `closed` (SHOULD): `e43157a`
 - [ ] missing · `POST /shipments/:id/vehicle` truck change (SHOULD) (Dominik, 12-05)
-- [x] missing · "Is a declaration needed?" rule: `49bd1fb`
-- [x] missing · validators: CUI check digit, live ANAF lookup, sums, border side: `0cf4985`, `a610d61`, `8f9e22d`, `51be410`
+- [x] missing · "Is a declaration needed?" rule: `4c2a6bd`
+- [x] missing · validators: CUI check digit, live ANAF lookup, sums, border side: `8dd678e`, `f6b0622`, `ccd89f2`, `6afb6a8`
 - [ ] shortcut · ANAF register answer shape taken from ANAF's docs, never called live (ANAF is
       blocked from the dev container); anything unexpected → warning · `modules/companies/companyLookup.ts` (Dominik, 12-05)
 - [ ] shortcut · ANAF's test CUIs (90000669, 90000650) are not looked up: the demo carrier uses one
