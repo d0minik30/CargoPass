@@ -17,7 +17,7 @@ Report template (keep it short):
 
 | Who | Area | Current phase |
 |---|---|---|
-| Dominik (captain) | Backend: shipments, declaration, driver routes | Step 3 done (checks + XML); next step 4 (send to ANAF simulator) |
+| Dominik (captain) | Backend: shipments, declaration, driver routes | Step 4 done (send to ANAF, UIT); next step 5 (connect Roby's extraction) |
 | Roby | AI: Qwen extraction (`backend/src/modules/ai`) | Setting up local model |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator done; open items listed below |
 | Dávid | Operator web app (Expo web) | Operator stack on main, on mock data |
@@ -26,6 +26,21 @@ Report template (keep it short):
 ---
 
 ## Dominik: backend
+
+### 2026-12-04 21:50 · Step 4: send to ANAF, get the UIT
+- **Done:** `POST /shipments/:id/submit` (approved shipment) builds the XML, uploads it to
+  Krisztian's simulator (`ctx.anaf`), waits for the verdict (~2 s) and returns the Shipment:
+  `declared` with `uit`, `uitStartDate` (= transport date) and `uitValidityDays` 15. If ANAF
+  refuses, the shipment goes back to `needs_review` with ANAF's messages as checks on field
+  `anaf` (cleared by the next edit). ANAF down → 502, shipment stays `ready`. A double click
+  uploads once.
+- **Changed:** `modules/shipments/submit.ts`; backend extra `Shipment.anaf` (upload index and
+  state; the app can ignore it).
+- **Others must do:** Dávid: `submitShipment` can use the real route; show `anaf` checks on
+  Review (they are general errors, not tied to one input). Krisztian: nothing; uploads go
+  through `ctx.anaf.upload(xml, "90000650", userId)`.
+- **Next:** step 5, `POST /shipments/:id/extract` with Roby's AI task.
+- **Blocked by:** nothing for step 5 itself; needs Roby's task name and output shape.
 
 ### 2026-12-04 21:40 · Step 3: declaration checks + XML
 - **Done:** `GET /shipments/:id/xml` → `{ xml, valid, errors }`. The XML is ANAF e-Transport v2,
