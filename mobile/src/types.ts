@@ -6,8 +6,8 @@
  *       agreement. Mirrors backend/src/modules/{auth,items,ai}.
  */
 
-/** Exactly the two backend roles. */
-export type Role = "user" | "admin";
+/** The backend roles. "user" = office operator; "driver" sees only their own trips. */
+export type Role = "user" | "admin" | "driver";
 
 export interface User {
   id: string;

@@ -10,7 +10,11 @@
  *   RootNavigator         the screens
  *
  * Why this order: each provider may use the ones above it.
+ * The Barlow fonts load first; if they fail, the app runs on system fonts.
  */
+import { Barlow_400Regular, Barlow_500Medium, Barlow_600SemiBold, Barlow_700Bold } from "@expo-google-fonts/barlow";
+import { BarlowCondensed_600SemiBold, BarlowCondensed_700Bold } from "@expo-google-fonts/barlow-condensed";
+import { useFonts } from "expo-font";
 import { StatusBar } from "expo-status-bar";
 import React from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -25,6 +29,16 @@ function ThemedStatusBar() {
 }
 
 export default function App() {
+  const [fontsLoaded, fontError] = useFonts({
+    Barlow_400Regular,
+    Barlow_500Medium,
+    Barlow_600SemiBold,
+    Barlow_700Bold,
+    BarlowCondensed_600SemiBold,
+    BarlowCondensed_700Bold,
+  });
+  if (!fontsLoaded && !fontError) return null; // the splash screen stays up meanwhile
+
   return (
     <SafeAreaProvider>
       <ThemeProvider>

@@ -21,44 +21,55 @@ export interface Palette {
   success: string;
   warning: string;
   warningSoft: string;
+  successSoft: string;
   danger: string;
   /** Text and icons on a `danger` background. */
   onDanger: string;
   dangerSoft: string;
+  /** Road-sign yellow: the UIT block and highlights. Never as text on white. */
+  accent: string;
+  onAccent: string;
 }
 
+// Look "C · Road sign": EU road-sign blue, sign yellow, ink on light grey.
 export const lightPalette: Palette = {
-  background: "#F4F6FB",
+  background: "#ECEEF1",
   surface: "#FFFFFF",
-  text: "#0F172A",
-  textMuted: "#5B6B82",
-  border: "#DDE3EE",
+  text: "#0A0A0A",
+  textMuted: "#4A5058",
+  border: "#D3D7DD",
   primary: PROJECT.colors.primaryLight,
   onPrimary: "#FFFFFF",
-  primarySoft: "#E3EBFD",
-  success: "#15803D",
-  warning: "#B45309",
-  warningSoft: "#FEF3C7",
-  danger: "#C62828",
+  primarySoft: "#DCE6F4",
+  success: "#1C7C3C",
+  successSoft: "#DDF0E3",
+  warning: "#8A5A00",
+  warningSoft: "#FFF1BF",
+  danger: "#D7261E",
   onDanger: "#FFFFFF",
-  dangerSoft: "#FDE4E4",
+  dangerSoft: "#FBE1DF",
+  accent: "#FFCE00",
+  onAccent: "#0A0A0A",
 };
 
 export const darkPalette: Palette = {
-  background: "#0B1220",
-  surface: "#141D2E",
-  text: "#F1F5F9",
-  textMuted: "#9AA8BD",
-  border: "#27344D",
+  background: "#0A0A0A",
+  surface: "#17191C",
+  text: "#F2F3F5",
+  textMuted: "#A3A9B2",
+  border: "#2C3036",
   primary: PROJECT.colors.primaryDark,
-  onPrimary: "#0B1220",
-  primarySoft: "#1B2B4D",
-  success: "#4ADE80",
-  warning: "#FBBF24",
-  warningSoft: "#3A2C0B",
-  danger: "#F87171",
-  onDanger: "#0B1220",
-  dangerSoft: "#3B1717",
+  onPrimary: "#0A0A0A",
+  primarySoft: "#14294A",
+  success: "#5CC27D",
+  successSoft: "#12301C",
+  warning: "#FFCE00",
+  warningSoft: "#332900",
+  danger: "#FF6B63",
+  onDanger: "#0A0A0A",
+  dangerSoft: "#3A1412",
+  accent: "#FFCE00",
+  onAccent: "#0A0A0A",
 };
 
 /** Distances between things, in density-independent pixels. */
@@ -67,6 +78,20 @@ export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as cons
 export const radius = { sm: 8, md: 12, lg: 16, pill: 999 } as const;
 
 export const fontSize = { small: 13, body: 16, title: 20, heading: 28 } as const;
+
+/**
+ * Barlow for text, Barlow Condensed for headings, labels, buttons and codes
+ * (loaded in App.tsx). Each weight is its own family: set `fontFamily`, not `fontWeight`,
+ * or Android falls back to the system font.
+ */
+export const fontFamily = {
+  regular: "Barlow_400Regular",
+  medium: "Barlow_500Medium",
+  semibold: "Barlow_600SemiBold",
+  bold: "Barlow_700Bold",
+  condensed: "BarlowCondensed_600SemiBold",
+  condensedBold: "BarlowCondensed_700Bold",
+} as const;
 
 export const fontWeight = { regular: "400", medium: "500", semibold: "600", bold: "700", heavy: "800" } as const;
 

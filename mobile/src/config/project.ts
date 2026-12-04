@@ -20,8 +20,8 @@ export const PROJECT = {
   tagline: "Hackathon template",
   /** Brand colours, also used for the Android adaptive icon background. */
   colors: {
-    primaryLight: "#2457D6",
-    primaryDark: "#7AA7FF",
-    iconBackground: "#0B1220",
+    primaryLight: "#0B4EA2",
+    primaryDark: "#6FA3F0",
+    iconBackground: "#0B4EA2",
   },
 } as const;
