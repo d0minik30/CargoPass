@@ -20,7 +20,7 @@ Report template (keep it short):
 | Dominik (captain) | Backend: shipments, declaration, driver routes | Photo upload done; next: extract (mock AI until Roby's task), confirm |
 | Roby | AI: Qwen extraction (`backend/src/modules/ai`) | Setting up local model |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator done; open items listed below |
-| Dávid | Operator web app (Expo web) | Review on the backend; next: Declaration, detail |
+| Dávid | Operator web app (Expo web) | Full operator path on the backend; next: presentation page |
 | Aron | Driver Android app | Driver screens on main, on mock data |
 
 ---
@@ -151,6 +151,19 @@ _No report yet._
 - **Blocked by:** nothing.
 
 ## Dávid: operator web app
+
+### 2026-12-05 02:00 · Declaration and shipment detail
+- **Done:** the full operator path works against the backend: Review → Approve → Declaration
+  (the backend's XML, "Valid against ANAF schema v2") → Send to ANAF (simulated) → shipment
+  detail with UIT, countdown, driver and truck, timeline and audit log. ANAF refusal sends the
+  operator back to Review; ANAF down shows "Try again".
+- **Changed:** `mobile/src/screens/operator/{DeclarationScreen,ShipmentDetailScreen}.tsx`.
+- **Others must do:** Dominik: `POST /shipments/:id/confirm` (full / partial / rejected) when you
+  get to it; the app fakes it in memory until then. Note: the UIT countdown starts on the
+  transport date, and the seed sets that to the seeding day, so a demo the day after seeding
+  shows 14 days left, not 15.
+- **Next:** presentation page (operator and driver side by side).
+- **Blocked by:** nothing.
 
 ### 2026-12-05 01:40 · Review screen (+ one backend line)
 - **Done:** Review works against the backend: document viewer (invoice / CMR, photos via
