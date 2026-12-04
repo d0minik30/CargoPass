@@ -10,9 +10,9 @@ Rules (`AGENTS.md` → "Handoffs"):
 
 ## For Dominik (backend)
 
-- [x] Seed the demo shipment's photos: `28bfa6d` (from Dávid, 12-05)
+- [x] Seed the demo shipment's photos: `2fcc2b0` (from Dávid, 12-05)
 - [ ] `POST /shipments/:id/extract` (mock values until Roby's task lands) (from Dávid, 12-05)
-- [x] `POST /shipments/:id/confirm` full / partial / rejected → closed: `d9bdba2` (from Dávid, 12-05)
+- [x] `POST /shipments/:id/confirm` full / partial / rejected → closed: `e43157a` (from Dávid, 12-05)
 - [x] Review CORS change in `backend/src/app.ts`: correct, origins stay restricted (from Dávid, 12-05)
 - [x] A draft moves to review when its fields are written: `82ad525` (from Dávid, 12-05)
 

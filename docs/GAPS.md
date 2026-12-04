@@ -13,7 +13,7 @@ delete ticked lines after a day.
 ## Dominik (backend)
 
 - [ ] missing · `POST /shipments/:id/extract`: needs Roby's task; until then the app fakes it (Dominik, 12-05)
-- [x] missing · `POST /shipments/:id/confirm` full / partial / rejected → `closed` (SHOULD): `d9bdba2`
+- [x] missing · `POST /shipments/:id/confirm` full / partial / rejected → `closed` (SHOULD): `e43157a`
 - [ ] missing · `POST /shipments/:id/vehicle` truck change (SHOULD) (Dominik, 12-05)
 - [ ] missing · "Is a declaration needed?" rule (MUST 4: 500 kg / 10,000 lei / high-risk NC):
       `declarationNeeded` is only set in the seed, never computed (Dominik, 12-05)
@@ -21,7 +21,7 @@ delete ticked lines after a day.
       live ANAF company lookup, sums, border-crossing side vs partner country (Dominik, 12-05)
 - [ ] missing · BNR exchange rate: `valueLei` is taken as already in lei; invoices in EUR need the
       BNR rate of the invoice date (Dominik, 12-05)
-- [x] missing · demo photos of s-demo not seeded: `28bfa6d`
+- [x] missing · demo photos of s-demo not seeded: `2fcc2b0`
 - [ ] shortcut · demo photos are read from `mobile/assets/demo` at seed time; a backend-only deploy
       seeds s-demo without photos · `db/demoShipments.ts` (Dominik, 12-05)
 - [ ] shortcut · a confirmation still busy at ANAF after 15 s answers 504; trying again sends a
