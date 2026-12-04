@@ -13,6 +13,7 @@ import { PROJECT_NAME } from "./config/project";
 import type { AppContext } from "./context";
 import { openDatabase } from "./db/database";
 import { createAiProvider } from "./modules/ai/providers";
+import { createAnafClient } from "./modules/anaf/anafClient";
 
 async function main(): Promise<void> {
   let config: AppConfig;
@@ -27,7 +28,7 @@ async function main(): Promise<void> {
   const db = openDatabase(config.dbPath);
 
   // AI_PROVIDER picks a local model (default), Claude or the offline mock.
-  const ctx: AppContext = { config, db, ai: createAiProvider(config.ai) };
+  const ctx: AppContext = { config, db, ai: createAiProvider(config.ai), anaf: createAnafClient(config, db) };
 
   const app = await buildApp(ctx);
 

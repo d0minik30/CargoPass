@@ -10,10 +10,13 @@
 import type { AppConfig } from "./config/env";
 import type { Db } from "./db/database";
 import type { AiProvider } from "./modules/ai/modelCall";
+import type { AnafClient } from "./modules/anaf/anafClient";
 
 export interface AppContext {
   config: AppConfig;
   db: Db;
   /** The AI provider chosen by AI_PROVIDER (local model, Claude or mock). */
   ai: AiProvider;
+  /** ANAF e-Transport (simulator unless ANAF_MODE=real). */
+  anaf: AnafClient;
 }

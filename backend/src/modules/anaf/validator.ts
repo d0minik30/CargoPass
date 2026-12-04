@@ -15,6 +15,8 @@ import { validateXML } from "xmllint-wasm";
 export type DeclarationKind = "notificare" | "corectie" | "confirmare" | "modifVehicul" | "stergere";
 
 export interface ValidationResult {
+  /** False when the text is not XML at all (xmllint parser errors). */
+  wellFormed: boolean;
   /** XSD errors (xmllint text). When present, the business rules are not run. */
   schemaErrors: string[];
   /** Failed Schematron rules as "[RULE-ID]-message", ANAF's own text. */
@@ -45,7 +47,12 @@ export async function validateDeclaration(xml: string): Promise<ValidationResult
     schema: [{ fileName: "schema_ETR_v2.xsd", contents: XSD }],
   });
   if (!xsd.valid) {
-    return { schemaErrors: xsd.errors.map((e) => e.message.trim()), ruleErrors: [], kind: null };
+    return {
+      wellFormed: !xsd.errors.some((e) => e.rawMessage.includes("parser error")),
+      schemaErrors: xsd.errors.map((e) => e.message.trim()),
+      ruleErrors: [],
+      kind: null,
+    };
   }
 
   const svrl = SaxonJS.transform({ stylesheetText: SEF, sourceText: xml, destination: "document" }, "sync")
@@ -66,5 +73,5 @@ export async function validateDeclaration(xml: string): Promise<ValidationResult
       ruleErrors.push(f.text);
     }
   }
-  return { schemaErrors: [], ruleErrors, kind };
+  return { wellFormed: true, schemaErrors: [], ruleErrors, kind };
 }

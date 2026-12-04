@@ -19,6 +19,7 @@ import { insertUser } from "../src/db/users.repo";
 import { hashPassword } from "../src/security/passwords";
 import type { AiProvider } from "../src/modules/ai/modelCall";
 import { createMockProvider } from "../src/modules/ai/providers/mock";
+import { createAnafClient } from "../src/modules/anaf/anafClient";
 
 /** The seeded admin and demo user, plus a second normal user created only for tests. */
 export const ADMIN = `admin@${PROJECT_NAME}.test`;
@@ -64,7 +65,7 @@ export interface TestServer {
 export async function createTestServer(options: { env?: Record<string, string>; ai?: AiProvider } = {}): Promise<TestServer> {
   const config = testConfig(options.env);
   const db = openDatabase(":memory:");
-  const ctx: AppContext = { config, db, ai: options.ai ?? createMockProvider() };
+  const ctx: AppContext = { config, db, ai: options.ai ?? createMockProvider(), anaf: createAnafClient(config, db) };
 
   const passwords: Record<string, string> = {};
   for (const user of await seedDemoUsers(db, {}, false)) {

@@ -41,4 +41,18 @@ CREATE TABLE IF NOT EXISTS items (
   UNIQUE (owner_id, client_request_id)
 );
 CREATE INDEX IF NOT EXISTS idx_items_owner ON items(owner_id);
+
+-- ANAF e-Transport simulator (modules/anaf): one row per uploaded XML.
+CREATE TABLE IF NOT EXISTS anaf_uploads (
+  idx         INTEGER PRIMARY KEY,                    -- index_incarcare, starts at 5000000001
+  owner_id    TEXT NOT NULL REFERENCES users(id),
+  cif         TEXT NOT NULL,                         -- declarant CUI without RO
+  xml         TEXT NOT NULL,
+  kind        TEXT,                                  -- notificare, corectie, confirmare, ...
+  state       TEXT NOT NULL,                         -- ok, nok, XML cu erori nepreluat de sistem
+  uit         TEXT,
+  errors      TEXT NOT NULL DEFAULT '[]',            -- JSON array of ANAF error texts
+  created_at  TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_anaf_uploads_owner ON anaf_uploads(owner_id, cif);
 `;

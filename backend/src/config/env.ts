@@ -78,6 +78,9 @@ const envSchema = z
     AI_MAX_BODY_BYTES: z.coerce.number().int().min(65_536).max(20_971_520).default(6_291_456),
     AI_RATE_LIMIT_MAX: z.coerce.number().int().min(1).default(20),
     AI_REFUSAL_FALLBACK: z.enum(["true", "false"]).default("true"),
+
+    // --- ANAF e-Transport --------------------------------------------------
+    ANAF_MODE: z.enum(["simulated", "real"]).default("simulated"),
   })
   // A misconfigured AI provider must stop the server at startup, not on the
   // first request during a demo.
@@ -107,6 +110,8 @@ export interface AppConfig {
   loginRateLimitMax: number;
   bodyLimitBytes: number;
   ai: AiConfig;
+  /** simulated = local ANAF stand-in (modules/anaf); real needs a qualified certificate (not built). */
+  anafMode: "simulated" | "real";
 }
 
 export interface AiConfig {
@@ -176,5 +181,6 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): AppConfig {
       rateLimitMax: env.AI_RATE_LIMIT_MAX,
       refusalFallback: env.AI_REFUSAL_FALLBACK === "true",
     },
+    anafMode: env.ANAF_MODE,
   };
 }
