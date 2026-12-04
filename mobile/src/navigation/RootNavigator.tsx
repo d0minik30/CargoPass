@@ -60,7 +60,7 @@ function DriverSide() {
   if (driver === undefined) return <LoadingView label="Starting..." />;
   if (driver === null) {
     return (
-      <DriverPickerStack.Navigator screenOptions={{ headerShown: false }}>
+      <DriverPickerStack.Navigator screenOptions={{ headerTitleStyle: { fontFamily: fontFamily.condensedBold, fontSize: fontSize.title + 2 } }}>
         <DriverPickerStack.Screen name="DriverPicker" component={DriverPickerScreen} options={{ title: "Who's driving?" }} />
       </DriverPickerStack.Navigator>
     );

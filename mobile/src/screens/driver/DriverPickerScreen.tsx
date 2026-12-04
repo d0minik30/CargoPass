@@ -2,7 +2,7 @@
  * screens/driver/DriverPickerScreen.tsx
  *
  * What: the driver side's first page, "Who's driving?": the names from GET /drivers,
- *       one big button each. A tap keeps that driver on this device and opens My trips.
+ *       one big button each (the screen title comes from the navigator header). A tap keeps that driver on this device and opens My trips.
  * Why:  drivers have no login; picking a name is the only step before their trips.
  */
 import { Ionicons } from "@expo/vector-icons";
@@ -66,9 +66,6 @@ export function DriverPickerScreen() {
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} tintColor={colors.primary} />}
       ListHeaderComponent={
         <View style={styles.header}>
-          <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>
-            Who's driving?
-          </Text>
           <Text style={[styles.hint, { color: colors.textMuted }]}>Tap your name. Your trips and UIT codes from the office show up here.</Text>
           {error ? <Text style={[styles.hint, { color: colors.danger }]}>{error}</Text> : null}
         </View>
@@ -106,7 +103,6 @@ export function DriverPickerScreen() {
 const styles = StyleSheet.create({
   list: { padding: spacing.lg, gap: spacing.md, width: "100%", maxWidth: DRIVER_MAX_WIDTH, alignSelf: "center", flexGrow: 1 },
   header: { gap: spacing.sm, marginBottom: spacing.sm },
-  title: { fontFamily: fontFamily.condensedBold, fontSize: fontSize.heading, lineHeight: lineHeight.heading, textTransform: "uppercase" },
   hint: { fontFamily: fontFamily.medium, fontSize: fontSize.body, lineHeight: lineHeight.body },
   row: { minHeight: MIN_TOUCH_SIZE + spacing.lg, flexDirection: "row", alignItems: "center", gap: spacing.md, borderWidth: 1, borderRadius: radius.md, padding: spacing.lg },
   avatar: { width: MIN_TOUCH_SIZE, height: MIN_TOUCH_SIZE, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },
