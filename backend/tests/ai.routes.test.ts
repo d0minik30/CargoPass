@@ -76,8 +76,8 @@ describe("AI routes", () => {
     expect(response.json().output).toEqual({ name: "Ana", city: null });
 
     // The same size is still refused on other routes.
-    const items = await server.app.inject({ method: "POST", url: "/items", headers: user.auth, payload: { title: "x", data: { blob: padded } } });
-    expect(items.statusCode).toBe(413);
+    const other = await server.app.inject({ method: "POST", url: "/shipments/s-demo/documents", headers: user.auth, payload: { kind: "cmr", uri: padded } });
+    expect(other.statusCode).toBe(413);
   });
 });
 

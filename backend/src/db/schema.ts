@@ -4,10 +4,7 @@
  * What: the SQL that creates every table (run at each start; it only creates
  *       what is missing).
  * Why:  one readable place that shows exactly what is stored.
- *
- * `items` is the generic example entity of this template. On theme day it
- * gets renamed to the real domain entity, and the fields that matter most
- * move out of the `data` JSON into real columns.
+
  */
 export const SCHEMA_SQL = `
 CREATE TABLE IF NOT EXISTS users (
@@ -29,18 +26,8 @@ CREATE TABLE IF NOT EXISTS refresh_tokens (
 );
 CREATE INDEX IF NOT EXISTS idx_refresh_tokens_family ON refresh_tokens(family_id);
 
-CREATE TABLE IF NOT EXISTS items (
-  id                TEXT PRIMARY KEY,
-  owner_id          TEXT NOT NULL REFERENCES users(id),
-  title             TEXT NOT NULL,
-  status            TEXT NOT NULL DEFAULT 'open',
-  data              TEXT NOT NULL DEFAULT '{}',      -- JSON object for theme-specific fields
-  client_request_id TEXT,                            -- lets the phone retry safely (no duplicates)
-  created_at        TEXT NOT NULL,
-  updated_at        TEXT NOT NULL,
-  UNIQUE (owner_id, client_request_id)
-);
-CREATE INDEX IF NOT EXISTS idx_items_owner ON items(owner_id);
+-- The template's example table, replaced by shipments: removed from older databases.
+DROP TABLE IF EXISTS items;
 
 -- ANAF e-Transport simulator (modules/anaf): one row per uploaded XML.
 CREATE TABLE IF NOT EXISTS anaf_uploads (

@@ -101,18 +101,3 @@ export async function createTestServer(options: { env?: Record<string, string>; 
   };
 }
 
-/** Creates an item through the API and returns its id. */
-export async function createItem(
-  server: TestServer,
-  session: Session,
-  overrides: Partial<{ title: string; status: string; data: Record<string, unknown>; clientRequestId: string }> = {},
-): Promise<string> {
-  const response = await server.app.inject({
-    method: "POST",
-    url: "/items",
-    headers: session.auth,
-    payload: { title: "Example item", ...overrides },
-  });
-  if (response.statusCode !== 201) throw new Error(`Test item creation failed: ${response.statusCode} ${response.body}`);
-  return response.json<{ item: { id: string } }>().item.id;
-}

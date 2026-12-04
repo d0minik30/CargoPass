@@ -32,9 +32,9 @@ backend/
 │  │  ├─ project.ts      PROJECT_NAME (rename here on theme day)
 │  │  └─ env.ts          validates env with zod; fails fast on weak/missing secrets
 │  ├─ db/
-│  │  ├─ schema.ts       CREATE TABLE statements (users, refresh_tokens, items, drivers, shipments)
+│  │  ├─ schema.ts       CREATE TABLE statements (users, refresh_tokens, drivers, shipments, anaf_uploads)
 │  │  ├─ database.ts     opens SQLite (WAL, foreign keys)
-│  │  ├─ *.repo.ts       ALL SQL lives here (users, refreshTokens, items, drivers, shipments)
+│  │  ├─ *.repo.ts       ALL SQL lives here (users, refreshTokens, drivers, shipments, anaf)
 │  │  ├─ demoShipments.ts the 8 demo shipments (same as the app's mockSeed.ts)
 │  │  └─ seed.ts         creates the demo admin and user (`-- --reset-shipments` resets shipments)
 │  ├─ security/
@@ -49,7 +49,6 @@ backend/
 │  │  └─ errorHandler.ts generic error answers, details only in the log
 │  └─ modules/
 │     ├─ auth/           register, login, refresh rotation + reuse detection, logout, /me
-│     ├─ items/          generic example entity: CRUD with an owner check
 │     ├─ shipments/      operator's shipments: routes, status rules, field checks
 │     └─ ai/             provider switch, task registry, runner, /ai routes
 │        ├─ providers/   openai-compatible (local LFM3), anthropic, mock
@@ -77,11 +76,6 @@ call service), `*.service.ts` (the rules), `*.schema.ts` (zod input shapes).
 | `PATCH /shipments/:id` | operator, admin | replace `partner`, `goods`, `transport`, `route` (until sent to ANAF; re-runs field checks; `ready` → `needs_review`) and/or `driverId` (until delivered) |
 | `POST /shipments/:id/documents` | operator, admin | `{ kind: invoice\|cmr\|aviz, uri }` (draft, needs_review) |
 | `POST /shipments/:id/approve` | operator, admin | `needs_review` → `ready`; 409 if a check is an error |
-| `GET /items` | logged in | user: own items; admin: all |
-| `POST /items` | logged in | `{title, status?, data?, clientRequestId?}` (idempotent with `clientRequestId`) |
-| `GET /items/:id` | owner, admin | one item |
-| `PATCH /items/:id` | owner, admin | change `title`, `status` and/or `data` |
-| `DELETE /items/:id` | owner, admin | delete the item |
 | `GET /ai/tasks` | logged in | `[{id, description, acceptsImage}]` |
 | `POST /ai/run` | logged in (20/min per user, 6 MB body) | `{task, input}` → `{task, output, provider, model, durationMs}` |
 | `GET /ai/health` | logged in | `{provider, model, reachable}` |
@@ -102,8 +96,8 @@ Useful codes: `VALIDATION_ERROR`, `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`,
 | `crypto.test.ts` | round trip, unique IVs, tamper detection, row binding, wrong key |
 | `redaction.test.ts` | every redaction type + adversarial cases (zero-width, full-width, defanged, obfuscated) |
 | `auth.test.ts` | register (user role only), login leaks nothing, strict JWT checks, refresh rotation, **reuse revokes the family**, rate limits |
-| `items.test.ts` | CRUD, validation, idempotent create, JSON `data` |
-| `rbac.test.ts` | **user A cannot read/change/delete user B's item**, admin sees all, role guard, 401 everywhere without a token |
+| `shipments.test.ts` | demo data, list/read/create/edit/approve, field checks, status rules, no client-set status |
+| `rbac.test.ts` | role guard, role read from the database, 401 everywhere without a token |
 | `ai.runner.test.ts` | fake provider: valid JSON, fences, extra text, retry once, fail safely, redaction, delimiters |
 | `ai.openai.test.ts` | local HTTP server: request shape, Bearer only with a key, image part, 400 → retry without `response_format` |
 | `ai.routes.test.ts` | login required, unknown task, mock end to end, photo body limit, per-user rate limit |
