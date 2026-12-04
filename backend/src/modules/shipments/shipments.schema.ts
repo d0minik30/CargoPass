@@ -5,6 +5,7 @@
  *       client cannot set status, checks, UIT or audit through PATCH.
  */
 import { z } from "zod";
+import { imageBase64Schema } from "../ai/image";
 import { DOCUMENT_KINDS } from "./shipments.types";
 
 const text = (max: number) => z.string().trim().max(max);
@@ -60,12 +61,22 @@ export const updateShipmentSchema = z
 export const addDocumentSchema = z
   .object({
     kind: z.enum(DOCUMENT_KINDS),
-    // shortcut: a reference to the photo for now; the real upload comes with the AI step.
-    uri: z.string().max(2048),
+    /** The photo (JPEG, PNG, WebP or GIF), base64 or a data: URL. Size capped by AI_MAX_BODY_BYTES. */
+    imageBase64: imageBase64Schema.optional(),
+    /** Only a reference, no photo (the app's older calls). */
+    uri: z.string().max(2048).optional(),
     number: text(50).nullable().optional(),
     date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "use YYYY-MM-DD").nullable().optional(),
   })
-  .strict();
+  .strict()
+  .refine((value) => (value.imageBase64 === undefined) !== (value.uri === undefined), {
+    message: "send either imageBase64 or uri",
+  });
+
+export const documentParamsSchema = z.object({
+  id: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),
+  documentId: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),
+});
 
 export const shipmentIdParamSchema = z.object({ id: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/) });
 

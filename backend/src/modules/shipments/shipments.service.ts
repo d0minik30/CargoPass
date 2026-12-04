@@ -8,10 +8,12 @@
  */
 import { randomUUID } from "node:crypto";
 import type { AppContext } from "../../context";
+import { findDocumentImage, insertDocumentImage, type DocumentImage } from "../../db/documentImages.repo";
 import { driverExists } from "../../db/drivers.repo";
 import { findShipment, insertShipment, listShipments as listRows, saveShipment } from "../../db/shipments.repo";
 import type { AuthUser } from "../../middleware/authGuard";
 import { AppError, notFound } from "../../middleware/errors";
+import { toModelImage } from "../ai/image";
 import { validateDeclaration } from "../anaf/validator";
 import { buildXml } from "./declaration";
 import { fieldChecks, normaliseNc, recheck } from "./shipments.checks";
@@ -90,8 +92,23 @@ export function updateShipment(ctx: AppContext, user: AuthUser, id: string, patc
 export function addDocument(ctx: AppContext, user: AuthUser, id: string, doc: AddDocumentInput): Shipment {
   const s = load(ctx, id);
   mustBeIn(s, ["draft", "needs_review"], "Add documents to a draft or a shipment in review");
-  s.documents.push({ id: randomUUID(), kind: doc.kind, uri: doc.uri, number: doc.number ?? null, date: doc.date ?? null });
-  return save(ctx, user, s, `Document added (${doc.kind})`);
+  const documentId = randomUUID();
+  // Checked BEFORE anything is stored: the first bytes must be a real JPEG/PNG/WebP/GIF.
+  const image = doc.imageBase64 === undefined ? undefined : toModelImage(doc.imageBase64);
+  const uri = image ? `/shipments/${s.id}/documents/${documentId}/image` : doc.uri!;
+  s.documents.push({ id: documentId, kind: doc.kind, uri, number: doc.number ?? null, date: doc.date ?? null });
+  ctx.db.transaction(() => {
+    if (image) insertDocumentImage(ctx.db, documentId, s.id, { mediaType: image.mediaType, data: Buffer.from(image.base64, "base64") });
+    save(ctx, user, s, `Document added (${doc.kind}${image ? ", photo" : ""})`);
+  })();
+  return s;
+}
+
+/** The stored photo of one document; 404 when the shipment or photo does not exist. */
+export function getDocumentImage(ctx: AppContext, shipmentId: string, documentId: string): DocumentImage {
+  const image = findDocumentImage(ctx.db, shipmentId, documentId);
+  if (!image) throw notFound();
+  return image;
 }
 
 export function approveShipment(ctx: AppContext, user: AuthUser, id: string): Shipment {

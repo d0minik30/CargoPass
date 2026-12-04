@@ -240,9 +240,9 @@ describe("ANAF simulator routes", () => {
     const huge = await server.app.inject({ method: "POST", url: `/anaf-sim/upload/ETRANSP/${CIF}/2`, payload: pad(6), headers: xmlHeaders(a) });
     expect(huge.statusCode).toBe(413);
     // Other routes: no XML parser at all, and JSON keeps the small default limit.
-    const xmlElsewhere = await server.app.inject({ method: "POST", url: "/shipments/s-demo/documents", payload: DEMO_XML, headers: xmlHeaders(a) });
+    const xmlElsewhere = await server.app.inject({ method: "PATCH", url: "/shipments/s-demo", payload: DEMO_XML, headers: xmlHeaders(a) });
     expect(xmlElsewhere.statusCode).toBe(415);
-    const bigJson = await server.app.inject({ method: "POST", url: "/shipments/s-demo/documents", payload: { kind: "cmr", uri: "x".repeat(1024 * 1024) }, headers: a.auth });
+    const bigJson = await server.app.inject({ method: "PATCH", url: "/shipments/s-demo", payload: { route: { borderCrossing: 1, endAddress: "x".repeat(1024 * 1024) } }, headers: a.auth });
     expect(bigJson.statusCode).toBe(413);
   });
 });

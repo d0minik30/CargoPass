@@ -63,4 +63,14 @@ CREATE TABLE IF NOT EXISTS shipments (
   updated_at  TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_shipments_driver ON shipments(driver_id);
+
+-- The photo of a shipment document (invoice, CMR), checked to be a real image on upload.
+CREATE TABLE IF NOT EXISTS document_images (
+  document_id  TEXT PRIMARY KEY,                     -- Shipment.documents[].id
+  shipment_id  TEXT NOT NULL REFERENCES shipments(id) ON DELETE CASCADE,
+  media_type   TEXT NOT NULL,                        -- image/jpeg, image/png, image/webp, image/gif
+  data         BLOB NOT NULL,
+  created_at   TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_document_images_shipment ON document_images(shipment_id);
 `;

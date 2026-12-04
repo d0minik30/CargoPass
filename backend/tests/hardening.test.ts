@@ -96,10 +96,10 @@ describe("HTTP hardening", () => {
   it("rejects bodies larger than the limit", async () => {
     const session = await server.login(USER_A);
     const response = await server.app.inject({
-      method: "POST",
-      url: "/shipments/s-demo/documents",
+      method: "PATCH",
+      url: "/shipments/s-demo",
       headers: session.auth,
-      payload: { kind: "cmr", uri: "x".repeat(200_000) },
+      payload: { route: { borderCrossing: 1, endAddress: "x".repeat(200_000) } },
     });
     expect(response.statusCode).toBe(413);
     expect(response.json().error.code).toBe("PAYLOAD_TOO_LARGE");

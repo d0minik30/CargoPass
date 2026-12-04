@@ -9,9 +9,9 @@ import type { FastifyInstance } from "fastify";
 import type { RouteDeps } from "../../app";
 import { currentUser } from "../../middleware/authGuard";
 import { parseInput } from "../../middleware/errors";
-import { addDocumentSchema, shipmentIdParamSchema, updateShipmentSchema } from "./shipments.schema";
+import { addDocumentSchema, documentParamsSchema, shipmentIdParamSchema, updateShipmentSchema } from "./shipments.schema";
 import { submitShipment } from "./submit";
-import { addDocument, approveShipment, createShipment, getShipment, getXml, listShipments, updateShipment } from "./shipments.service";
+import { addDocument, approveShipment, getDocumentImage, createShipment, getShipment, getXml, listShipments, updateShipment } from "./shipments.service";
 
 export function registerShipmentRoutes(app: FastifyInstance, deps: RouteDeps): void {
   const { ctx, requireAuth, requireRole } = deps;
@@ -34,10 +34,17 @@ export function registerShipmentRoutes(app: FastifyInstance, deps: RouteDeps): v
     return updateShipment(ctx, currentUser(request), id, body);
   });
 
-  app.post("/shipments/:id/documents", operators, async (request) => {
+  // Photos are bigger than the global body limit: this route takes up to AI_MAX_BODY_BYTES.
+  app.post("/shipments/:id/documents", { ...operators, bodyLimit: ctx.config.ai.maxBodyBytes }, async (request) => {
     const { id } = parseInput(shipmentIdParamSchema, request.params);
     const body = parseInput(addDocumentSchema, request.body);
     return addDocument(ctx, currentUser(request), id, body);
+  });
+
+  app.get("/shipments/:id/documents/:documentId/image", operators, async (request, reply) => {
+    const { id, documentId } = parseInput(documentParamsSchema, request.params);
+    const image = getDocumentImage(ctx, id, documentId);
+    return reply.type(image.mediaType).send(image.data);
   });
 
   app.post("/shipments/:id/approve", operators, async (request) => {
