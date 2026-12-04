@@ -5,9 +5,9 @@
  * Why:  consistent form fields with a visible label (better for
  *       accessibility than placeholder-only inputs).
  */
-import React from "react";
+import React, { useState } from "react";
 import { StyleSheet, Text, TextInput, View, type TextInputProps } from "react-native";
-import { MIN_TOUCH_SIZE, fontSize, radius, spacing } from "../theme/tokens";
+import { MIN_TOUCH_SIZE, fontSize, fontWeight, radius, spacing } from "../theme/tokens";
 import { useTheme } from "../theme/ThemeContext";
 
 interface AppTextFieldProps extends TextInputProps {
@@ -16,8 +16,9 @@ interface AppTextFieldProps extends TextInputProps {
   showCounter?: boolean;
 }
 
-export function AppTextField({ label, showCounter = false, style, multiline, value, maxLength, ...inputProps }: AppTextFieldProps) {
+export function AppTextField({ label, showCounter = false, style, multiline, value, maxLength, onFocus, onBlur, ...inputProps }: AppTextFieldProps) {
   const { colors } = useTheme();
+  const [focused, setFocused] = useState(false);
 
   return (
     <View style={styles.wrapper}>
@@ -28,9 +29,18 @@ export function AppTextField({ label, showCounter = false, style, multiline, val
         multiline={multiline}
         value={value}
         maxLength={maxLength}
+        onFocus={(event) => {
+          setFocused(true);
+          onFocus?.(event);
+        }}
+        onBlur={(event) => {
+          setFocused(false);
+          onBlur?.(event);
+        }}
         style={[
           styles.input,
-          { backgroundColor: colors.surface, borderColor: colors.border, color: colors.text },
+          { backgroundColor: colors.surface, borderColor: focused ? colors.primary : colors.border, color: colors.text },
+          focused && styles.focused,
           multiline && styles.multiline,
           style,
         ]}
@@ -47,7 +57,7 @@ export function AppTextField({ label, showCounter = false, style, multiline, val
 
 const styles = StyleSheet.create({
   wrapper: { gap: spacing.xs },
-  label: { fontSize: fontSize.small, fontWeight: "600" },
+  label: { fontSize: fontSize.small, fontWeight: fontWeight.semibold },
   input: {
     minHeight: MIN_TOUCH_SIZE,
     borderWidth: 1,
@@ -56,6 +66,8 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
     fontSize: fontSize.body,
   },
+  // Thicker border instead of a glow: Android has no focus shadow.
+  focused: { borderWidth: 2, paddingHorizontal: spacing.md - 1, paddingVertical: spacing.md - 1 },
   multiline: { minHeight: 140, textAlignVertical: "top" },
   counter: { fontSize: fontSize.small, textAlign: "right" },
 });

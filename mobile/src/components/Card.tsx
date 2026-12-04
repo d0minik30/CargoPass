@@ -6,7 +6,7 @@
  */
 import React from "react";
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
-import { fontSize, radius, spacing } from "../theme/tokens";
+import { fontSize, fontWeight, radius, spacing } from "../theme/tokens";
 import { useTheme } from "../theme/ThemeContext";
 
 interface CardProps {
@@ -21,7 +21,7 @@ export function Card({ title, children, style }: CardProps) {
     <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }, style]}>
       {title ? (
         <Text accessibilityRole="header" style={[styles.title, { color: colors.textMuted }]}>
-          {title.toUpperCase()}
+          {title}
         </Text>
       ) : null}
       {children}
@@ -31,5 +31,5 @@ export function Card({ title, children, style }: CardProps) {
 
 const styles = StyleSheet.create({
   card: { borderRadius: radius.lg, borderWidth: 1, padding: spacing.lg, gap: spacing.md },
-  title: { fontSize: fontSize.small, fontWeight: "700", letterSpacing: 0.8 },
+  title: { fontSize: fontSize.small, fontWeight: fontWeight.bold, letterSpacing: 0.8, textTransform: "uppercase" },
 });

@@ -8,7 +8,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import React from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, type StyleProp, type ViewStyle } from "react-native";
-import { MIN_TOUCH_SIZE, fontSize, radius, spacing } from "../theme/tokens";
+import { MIN_TOUCH_SIZE, disabledOpacity, fontSize, fontWeight, iconSize, pressed as pressedStyle, radius, spacing } from "../theme/tokens";
 import { useTheme } from "../theme/ThemeContext";
 
 type Variant = "primary" | "secondary" | "danger" | "ghost";
@@ -30,7 +30,7 @@ export function AppButton({ label, onPress, variant = "primary", icon, loading =
   const inactive = disabled || loading;
 
   const background = { primary: colors.primary, secondary: colors.surface, danger: colors.danger, ghost: "transparent" }[variant];
-  const foreground = { primary: colors.onPrimary, secondary: colors.text, danger: "#FFFFFF", ghost: colors.primary }[variant];
+  const foreground = { primary: colors.onPrimary, secondary: colors.text, danger: colors.onDanger, ghost: colors.primary }[variant];
 
   return (
     <Pressable
@@ -42,7 +42,9 @@ export function AppButton({ label, onPress, variant = "primary", icon, loading =
       accessibilityState={{ disabled: inactive, busy: loading }}
       style={({ pressed }) => [
         styles.button,
-        { backgroundColor: background, opacity: inactive ? 0.5 : pressed ? 0.8 : 1 },
+        { backgroundColor: background, opacity: inactive ? disabledOpacity : pressed ? pressedStyle.opacity : 1 },
+        pressed && !inactive && { transform: [{ scale: pressedStyle.scale }] },
+        variant === "ghost" && pressed && { backgroundColor: colors.primarySoft },
         variant === "secondary" && { borderWidth: 1, borderColor: colors.border },
         style,
       ]}
@@ -51,7 +53,7 @@ export function AppButton({ label, onPress, variant = "primary", icon, loading =
         <ActivityIndicator color={foreground} />
       ) : (
         <>
-          {icon ? <Ionicons name={icon} size={20} color={foreground} /> : null}
+          {icon ? <Ionicons name={icon} size={iconSize.md} color={foreground} /> : null}
           <Text style={[styles.label, { color: foreground }]}>{label}</Text>
         </>
       )}
@@ -70,5 +72,5 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: spacing.sm,
   },
-  label: { fontSize: fontSize.body, fontWeight: "600" },
+  label: { fontSize: fontSize.body, fontWeight: fontWeight.semibold },
 });

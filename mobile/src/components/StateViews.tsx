@@ -9,7 +9,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import React from "react";
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
-import { fontSize, radius, spacing } from "../theme/tokens";
+import { fontSize, fontWeight, iconSize, lineHeight, radius, spacing } from "../theme/tokens";
 import { useTheme } from "../theme/ThemeContext";
 import { AppButton } from "./AppButton";
 
@@ -27,15 +27,20 @@ interface EmptyViewProps {
   icon?: keyof typeof Ionicons.glyphMap;
   title: string;
   hint?: string;
+  /** The one thing to do next, e.g. create the first item. */
+  action?: { label: string; icon?: keyof typeof Ionicons.glyphMap; onPress: () => void };
 }
 
-export function EmptyView({ icon = "file-tray-outline", title, hint }: EmptyViewProps) {
+export function EmptyView({ icon = "file-tray-outline", title, hint, action }: EmptyViewProps) {
   const { colors } = useTheme();
   return (
     <View style={styles.center}>
-      <Ionicons name={icon} size={56} color={colors.textMuted} />
-      <Text style={[styles.title, { color: colors.text }]}>{title}</Text>
+      <View style={[styles.disc, { backgroundColor: colors.primarySoft }]}>
+        <Ionicons name={icon} size={iconSize.lg} color={colors.primary} />
+      </View>
+      <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>{title}</Text>
       {hint ? <Text style={[styles.text, { color: colors.textMuted }]}>{hint}</Text> : null}
+      {action ? <AppButton label={action.label} icon={action.icon} onPress={action.onPress} style={styles.action} /> : null}
     </View>
   );
 }
@@ -44,10 +49,12 @@ export function ErrorView({ message, onRetry }: { message: string; onRetry?: () 
   const { colors } = useTheme();
   return (
     <View style={styles.center} accessibilityRole="alert">
-      <Ionicons name="cloud-offline-outline" size={56} color={colors.danger} />
+      <View style={[styles.disc, { backgroundColor: colors.dangerSoft }]}>
+        <Ionicons name="cloud-offline-outline" size={iconSize.lg} color={colors.danger} />
+      </View>
       <Text style={[styles.title, { color: colors.text }]}>Could not load</Text>
       <Text style={[styles.text, { color: colors.textMuted }]}>{message}</Text>
-      {onRetry ? <AppButton label="Try again" icon="refresh" variant="secondary" onPress={onRetry} /> : null}
+      {onRetry ? <AppButton label="Try again" icon="refresh" variant="secondary" onPress={onRetry} style={styles.action} /> : null}
     </View>
   );
 }
@@ -71,7 +78,7 @@ export function Banner({ tone, title, message }: { tone: BannerTone; title?: str
 
   return (
     <View style={[styles.banner, { backgroundColor: palette.background }]} accessibilityRole={tone === "danger" ? "alert" : "text"}>
-      <Ionicons name={BANNER_ICONS[tone]} size={22} color={palette.text} />
+      <Ionicons name={BANNER_ICONS[tone]} size={iconSize.md} color={palette.text} />
       <View style={styles.bannerText}>
         {title ? <Text style={[styles.bannerTitle, { color: palette.text }]}>{title}</Text> : null}
         <Text style={[styles.bannerMessage, { color: colors.text }]}>{message}</Text>
@@ -82,10 +89,12 @@ export function Banner({ tone, title, message }: { tone: BannerTone; title?: str
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: "center", justifyContent: "center", padding: spacing.xl, gap: spacing.md },
-  title: { fontSize: fontSize.title, fontWeight: "700", textAlign: "center" },
-  text: { fontSize: fontSize.body, textAlign: "center", lineHeight: 22 },
+  disc: { width: iconSize.xl + spacing.lg, height: iconSize.xl + spacing.lg, borderRadius: radius.pill, alignItems: "center", justifyContent: "center", marginBottom: spacing.xs },
+  title: { fontSize: fontSize.title, lineHeight: lineHeight.title, fontWeight: fontWeight.bold, textAlign: "center" },
+  text: { fontSize: fontSize.body, textAlign: "center", lineHeight: lineHeight.body, maxWidth: 320 },
+  action: { marginTop: spacing.sm, minWidth: 200 },
   banner: { flexDirection: "row", gap: spacing.md, padding: spacing.md, borderRadius: radius.md, alignItems: "flex-start" },
   bannerText: { flex: 1, gap: 2 },
-  bannerTitle: { fontSize: fontSize.body, fontWeight: "700" },
-  bannerMessage: { fontSize: fontSize.small + 1, lineHeight: 20 },
+  bannerTitle: { fontSize: fontSize.body, fontWeight: fontWeight.bold },
+  bannerMessage: { fontSize: fontSize.small, lineHeight: lineHeight.small },
 });
