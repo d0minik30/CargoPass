@@ -59,6 +59,85 @@ Every change adds an audit line (who, when, what) to the shipment.
 | Database | `db/schema.ts`, `db/*.repo.ts` | SQLite: users, drivers, shipments (JSON), document_images, anaf_uploads |
 | Demo data | `db/demoShipments.ts` | 8 shipments incl. `s-demo` with planted mistakes + photos |
 
+## 2b. What we check, and against what (for the pitch)
+
+Every shipment passes **four layers of checks**. The first two run while the operator is still
+on the Review screen, in English, on the exact field; ANAF itself only answers after sending,
+in Romanian, with "ok" or "nok" and a list of rule codes. Why it matters: a wrong or missing
+declaration costs **20,000-100,000 lei per offence**, the driver 5,000-10,000 lei, and repeat
+offences confiscate 15% → 50% → 100% of the goods' value (`PROJECT.md` §4).
+
+### Layer 1: our own checks (no internet, instant, on every edit)
+
+| What | Rule | Level | Why it matters |
+|---|---|---|---|
+| Is a declaration needed? | over 500 kg gross **or** over 10,000 lei → needed, with the reason | answer | The operator does not have to know the law; below both, no declaration (no wasted UIT) |
+| High-risk goods | NC heading on the OPANAF 802/2022 list (vegetables, fruit, drinks, sand/gravel, clothing, footwear, steel bars) | named in the reason | These are what ANAF inspects hardest |
+| Supplier | name and country present; country must be another EU state (op 10 = intra-EU purchase) | error | Wrong operation type = wrong declaration |
+| Goods lines | description, NC code (4/6/8 digits), quantity > 0, known unit (UN/ECE), net > 0, gross > 0, **gross ≥ net**, value in lei | error | Each one is an ANAF refusal (BR-020, BR-028, BR-034 ...) |
+| Truck plate | no spaces, capitals and digits only (`HU ABC 123` ✗ → `HUABC123`) | error | ANAF BR-031; the most common paper-to-form mistake |
+| Carrier | name and country; a Romanian carrier needs its CUI, with a valid **check digit** | error | ANAF BR-043; a typo is caught before sending |
+| Border crossing | must be one of ANAF's 38 codes; **side vs supplier country** (goods from DE via Calafat? from outside the EU?) | error / warning | A crossing that does not match the route is a red flag at a road check |
+| Delivery address | "Street, Town"; town must resolve to a county | error | ANAF needs the county code |
+| Documents | at least one invoice or CMR | error | The declaration lists the documents |
+| **Invoice vs CMR** (from the photos) | gross weight on the invoice vs on the CMR (more than 1% apart) | warning | Two papers for one load that disagree = a wrong quantity fine |
+| **Sums** (from the photos) | the document's lines add up to the total written on it | warning | Catches a misread line or a missing line |
+| Currency | a value not in lei is left empty | warning | ANAF wants lei; the operator enters the BNR value |
+
+### Layer 2: ANAF's public company register (live, internet)
+
+`POST webservicesp.anaf.ro/api/PlatitorTvaRest/v9/tva` (public, no certificate), for a Romanian
+carrier's CUI. Answers kept a day.
+
+| ANAF says | We show |
+|---|---|
+| CUI not in the register | **error**: "No company with this CUI in ANAF's register" (blocks approval) |
+| company inactive or deregistered | **error**: "<name> is inactive or deregistered at ANAF" |
+| company exists, other name than on the CMR | warning: "ANAF has this CUI as <name>" |
+| company exists, same name | ok: "Registered at ANAF: <name>" |
+| ANAF does not answer | warning: check the CUI by hand (never blocks) |
+
+Pitch line: *"We check the carrier against ANAF's own register before you declare: a fake or
+dissolved carrier is caught on the Review screen, not at the border."*
+
+### Layer 3: ANAF's official rules, run by us before sending
+
+`GET /shipments/:id/xml` (the Declaration screen) runs the XML through **ANAF's own files**
+(`docs/etransport/anaf-reference/`): the **XSD v2** (structure, types, code lists) and the
+**Schematron v2.0.2** (66 business rules); the simulator runs the same files on every upload.
+Groups of rules:
+- Message type: one of notification / correction / confirmation / deletion / vehicle change.
+- Declarant: CUI format valid in Romania (BR-002).
+- Operation type vs partner: e.g. intra-EU purchase needs an EU partner (BR-004..BR-007).
+- Goods: gross ≥ net (BR-020), positive weights, no negative quantity or value, max 2 decimals,
+  NC code 4/6/8 digits (BR-020, BR-027..BR-042).
+- Transport: plate and trailer plates 2-20 capitals/digits (BR-031..BR-033), Romanian carrier
+  CUI valid (BR-043).
+- Route: start and end each exactly one of border crossing / customs office / address
+  (BR-210, BR-211), town and street 2-100 characters.
+- Code lists: country (ISO, Greece = EL), county, unit, operation type, purpose, border crossing,
+  customs office, confirmation type, document type (BR-CL-001..010).
+- UIT: format and check digit (BR-003, BR-019).
+
+Pitch line: *"Before it leaves the office, the XML is checked with ANAF's own schema and all 66
+business rules: the operator sees a refusal before ANAF does."*
+
+### Layer 4: ANAF e-Transport itself (simulated today)
+
+Krisztian's simulator (`modules/anaf`) has the real API's shape: upload XML →
+`index_incarcare` → poll `stareMesaj` → `ok` + **UIT** (official format, valid check digit) or
+`nok` + the rule codes. A refusal puts the shipment back in review with ANAF's messages on it.
+After delivery we send the **`confirmare`** (full / partial / rejected) for the UIT, which
+intra-EU purchases need. Switching to real ANAF = a qualified certificate + OAuth (`later`).
+
+### What ANAF cannot do, and we do
+
+- ANAF never sees the paper: only we compare the invoice, the CMR and the form.
+- ANAF does not say whether you need to declare at all: we do, with the reason.
+- ANAF answers after you send, in Romanian, per rule code: we answer while you type, in plain
+  English, on the field.
+- ANAF does not tell the driver: the UIT goes straight to the driver's app.
+
 ## 3. Built
 
 - [x] Shipments table + 8 demo shipments: `21fef56`
