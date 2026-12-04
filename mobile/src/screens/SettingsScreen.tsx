@@ -1,24 +1,23 @@
 /**
  * screens/SettingsScreen.tsx
  *
- * What: who is logged in, which server and AI model the app uses
- *       (GET /ai/health), the light/dark choice, and logout.
- * Why:  the first thing to check when a demo misbehaves: wrong server
- *       address, or the model server is not running.
+ * What: who is logged in, which server the app uses, the light/dark choice,
+ *       reset of the demo data, logout, and a low-key link to the team's
+ *       debug playground.
+ * Why:  the first thing to check when a demo misbehaves: wrong server address.
  */
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { AppButton } from "../components/AppButton";
 import { Card } from "../components/Card";
 import { Screen } from "../components/Screen";
 import { Banner } from "../components/StateViews";
 import { API_BASE_URL, API_USES_HTTPS } from "../config/api";
+import type { SettingsProps } from "../navigation/types";
 import { useAuth, useCurrentUser } from "../services/AuthContext";
-import { getAiHealth } from "../services/ai";
-import { errorMessage } from "../services/apiClient";
+import { resetDemo } from "../services/shipments";
 import { useTheme, type ThemeMode } from "../theme/ThemeContext";
-import { MIN_TOUCH_SIZE, fontSize, fontWeight, lineHeight, pressed as pressedStyle, radius, spacing } from "../theme/tokens";
-import type { AiHealth } from "../types";
+import { MIN_TOUCH_SIZE, fontFamily, fontSize, fontWeight, lineHeight, pressed as pressedStyle, radius, spacing } from "../theme/tokens";
 
 const THEME_OPTIONS: Array<{ mode: ThemeMode; label: string }> = [
   { mode: "system", label: "System" },
@@ -38,30 +37,13 @@ function Row({ label, value }: { label: string; value: string }) {
   );
 }
 
-export function SettingsScreen() {
+export function SettingsScreen({ navigation }: SettingsProps) {
   const { colors, mode, setMode } = useTheme();
   const { signOut } = useAuth();
   const user = useCurrentUser();
-  const [health, setHealth] = useState<AiHealth | null>(null);
-  const [healthError, setHealthError] = useState<string | null>(null);
-  const [checking, setChecking] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
-
-  const checkAi = useCallback(async () => {
-    setChecking(true);
-    setHealthError(null);
-    try {
-      setHealth(await getAiHealth());
-    } catch (caught) {
-      setHealthError(errorMessage(caught));
-    } finally {
-      setChecking(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    void checkAi();
-  }, [checkAi]);
+  const [confirmReset, setConfirmReset] = useState(false);
+  const [resetDone, setResetDone] = useState(false);
 
   return (
     <Screen scroll>
@@ -73,18 +55,6 @@ export function SettingsScreen() {
       <Card title="Server">
         <Row label="API URL" value={API_BASE_URL} />
         {!API_USES_HTTPS ? <Banner tone="warning" message="Plain HTTP: development only, on a trusted network." /> : null}
-      </Card>
-
-      <Card title="AI">
-        {health ? (
-          <>
-            <Row label="Provider" value={health.provider} />
-            <Row label="Model" value={health.model} />
-            <Row label="Reachable" value={health.reachable ? "yes" : "no - is the model server running?"} />
-          </>
-        ) : null}
-        {healthError ? <Banner tone="danger" message={healthError} /> : null}
-        <AppButton label="Check again" icon="refresh" variant="secondary" loading={checking} onPress={() => void checkAi()} />
       </Card>
 
       <Card title="Appearance">
@@ -111,6 +81,36 @@ export function SettingsScreen() {
         </View>
       </Card>
 
+      <Card title="Demo data">
+        {resetDone ? <Banner tone="info" message="Demo data reset." /> : null}
+        {confirmReset ? (
+          <>
+            <Text style={[styles.value, { color: colors.text }]}>Replace all shipments with the demo set?</Text>
+            <AppButton
+              label="Reset demo data"
+              icon="refresh"
+              variant="danger"
+              onPress={() => {
+                resetDemo();
+                setConfirmReset(false);
+                setResetDone(true);
+              }}
+            />
+            <AppButton label="Keep current data" variant="secondary" onPress={() => setConfirmReset(false)} />
+          </>
+        ) : (
+          <AppButton
+            label="Reset demo data"
+            icon="refresh"
+            variant="secondary"
+            onPress={() => {
+              setResetDone(false);
+              setConfirmReset(true);
+            }}
+          />
+        )}
+      </Card>
+
       <AppButton
         label="Log out"
         icon="log-out-outline"
@@ -121,11 +121,18 @@ export function SettingsScreen() {
           void signOut();
         }}
       />
+
+      {/* Team debug tool, kept low-key and out of the demo. */}
+      <Pressable accessibilityRole="link" onPress={() => navigation.navigate("AiPlayground")} style={styles.debugLink}>
+        <Text style={[styles.debugText, { color: colors.textMuted }]}>Developer tools: AI Playground</Text>
+      </Pressable>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  debugLink: { minHeight: MIN_TOUCH_SIZE, alignItems: "center", justifyContent: "center" },
+  debugText: { fontFamily: fontFamily.regular, fontSize: fontSize.small, lineHeight: lineHeight.small, textDecorationLine: "underline" },
   row: { gap: 2 },
   label: { fontSize: fontSize.small, lineHeight: lineHeight.small },
   value: { fontSize: fontSize.body, lineHeight: lineHeight.body },

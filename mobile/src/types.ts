@@ -24,28 +24,6 @@ export interface SessionTokens {
   user: User;
 }
 
-/** The generic example entity (rename on theme day). */
-export interface Item {
-  id: string;
-  ownerId: string;
-  title: string;
-  /** Free-form, e.g. "open", "done": 1-32 lowercase letters, digits, - or _. */
-  status: string;
-  /** Any JSON object for theme-specific fields (max 16 000 characters as JSON). */
-  data: Record<string, unknown>;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface NewItemInput {
-  title: string;
-  status?: string;
-  data?: Record<string, unknown>;
-}
-
-/** PATCH /items/:id: send at least one field. `data` replaces the whole object. */
-export type ItemChanges = Partial<NewItemInput>;
-
 /** GET /ai/tasks */
 export interface AiTaskInfo {
   id: string;
