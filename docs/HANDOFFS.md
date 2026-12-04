@@ -44,10 +44,10 @@ Rules (`AGENTS.md` → "Handoffs"):
 
 ## For Aron (driver Android)
 
-- [ ] Drop the driver login: the driver picks their name from `GET /drivers` (`[{ id, name }]`,
+- [x] Drop the driver login: the driver picks their name from `GET /drivers` (`[{ id, name }]`,
       no login) and the app keeps the id; replace the `role === "driver"` check in
-      `RootNavigator` (from Dominik, 12-04)
-- [ ] In `services/driver.ts` set `USE_MOCK=false` and use `GET /drivers/${driverId}/trips` and
-      `POST /drivers/${driverId}/trips/${tripId}/delivered` (from Dominik, 12-04)
-- [ ] Replace the "From git log" line in your `PROGRESS.md` section with your own report
+      `RootNavigator` (from Dominik, 12-04): `63fdbe9`
+- [x] In `services/driver.ts` set `USE_MOCK=false` and use `GET /drivers/${driverId}/trips` and
+      `POST /drivers/${driverId}/trips/${tripId}/delivered` (from Dominik, 12-04): `9d4ee89`
+- [x] Replace the "From git log" line in your `PROGRESS.md` section with your own report
       (from Dominik, 12-04)

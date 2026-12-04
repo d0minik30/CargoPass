@@ -87,9 +87,11 @@ From the `// shortcut:` comments in `mobile/src` (12-05):
 ## Aron (driver Android)
 
 From the `// shortcut:` comments in `mobile/src` (12-05):
-- [ ] missing · driver picks their name (no login) and the app uses the backend routes; still mock · `services/driver.ts`
+- [x] missing · driver picks their name (no login) and the app uses the backend routes; still mock · `services/driver.ts` (`9d4ee89`, `63fdbe9`)
 - [ ] missing · TRUCK CHANGED button (SHOULD), expiry push notification (SHOULD)
 - [ ] shortcut · trip detail filters the list (no single-trip route) · `TripDetailScreen.tsx`
+- [ ] missing · CMR / papers photo upload from the driver app (decided 12-05; needs backend routes) (Aron, 12-05)
+- [ ] shortcut · a saved driver the server no longer knows shows "Not found" until the driver taps "Not you?" · `MyTripsScreen.tsx` (Aron, 12-05)
 
 ## Nobody yet
 

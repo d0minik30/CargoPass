@@ -62,6 +62,7 @@ export function MyTripsScreen({ navigation }: MyTripsProps) {
     setRefreshing(false);
   };
 
+  // shortcut: a saved driver the server no longer knows (DB reset) shows the error until "Not you?"; auto-forget on 404 if it bites in the demo.
   if (error && !trips) return <ErrorView message={error} onRetry={() => void load()} />;
   if (!trips) return <LoadingView label="Loading your trips..." />;
 

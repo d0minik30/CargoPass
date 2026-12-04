@@ -39,8 +39,11 @@ export function DriverProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const forget = useCallback(async () => {
-    await clearDriver();
-    setDriver(null);
+    try {
+      await clearDriver();
+    } finally {
+      setDriver(null); // never leave the driver stuck on a dead "Not you?"
+    }
   }, []);
 
   const value = useMemo(() => ({ driver, pick, forget }), [driver, pick, forget]);

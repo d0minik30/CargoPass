@@ -21,7 +21,7 @@ Report template (keep it short):
 | Roby | AI: Qwen extraction (`backend/src/modules/ai`) | Setting up local model |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator done; open items listed below |
 | Dávid | Operator web app (Expo web) | Presentation page done; next: /extract + /confirm, final review |
-| Aron | Driver Android app | Driver screens on main, on mock data |
+| Aron | Driver Android app | Driver picker (no login) on the real driver routes; next: TRUCK CHANGED, CMR upload |
 
 ---
 
@@ -257,5 +257,23 @@ _No report yet._
 
 ## Aron: driver Android app
 
-_No report yet. From git log (22:36–22:42): road-sign palette, Barlow fonts, driver role; MyTrips
-and TripDetail screens with UIT, QR and countdown._
+### 2026-12-05 01:25 · Driver picker, real driver routes
+- **Done:** the driver side opens on **"Who's driving?"**: names from `GET /drivers`, one tap
+  keeps the driver on the device (secure store; on web sessionStorage per `?pane`) and opens
+  My trips. My trips / Trip use `GET /drivers/:id/trips` and `POST .../delivered` (mock removed).
+  "Not you?" in the My trips header goes back to the list. Driver side = the Android app, or the
+  web page `?pane=driver`; everything else is the operator app, unchanged. Checked on the Android
+  emulator and in the web pane against the local backend.
+- **Changed:** shared `navigation/RootNavigator.tsx` + `navigation/types.ts` (driver side no
+  longer needs a login; the `role === "driver"` branch is gone). Dávid's `services/pane.ts`
+  (`isDriverMode`, with a test) and `services/tokenStorage.ts` (`saveDriver`, `getStoredDriver`,
+  `clearDriver`), additions only. New `services/DriverContext.tsx`,
+  `screens/driver/DriverPickerScreen.tsx`.
+- **Others must do:** Dávid: nothing for the operator side; the presentation's driver pane now
+  shows the picker first. Android emulator: if the app says "Cannot reach the server", start
+  Expo with `EXPO_PUBLIC_API_URL=http://<your Mac's LAN IP>:3000` (`10.0.2.2` hung in Expo Go here).
+- **Next:** TRUCK CHANGED (SHOULD), driver CMR photo upload (needs backend routes, ask Dominik).
+- **Blocked by:** nothing.
+
+### 2026-12-04 22:42 · Driver screens on mock data (from git log)
+- **Done:** road-sign palette, Barlow fonts; MyTrips and TripDetail with UIT, QR and countdown.
