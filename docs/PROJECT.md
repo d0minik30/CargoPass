@@ -209,8 +209,9 @@ Android app (Expo)  ──HTTP──▶  backend (Fastify + SQLite)  ──▶  
 3. Fix both, keep the warning → Approve.
 4. XML: *valid against ANAF schema v2* → **Send to ANAF** → status *in processing → ok* →
    UIT issued, countdown *15 days left*.
-5. Assign truck + driver → on the second phone (driver login) the shipment appears with the
-   UIT and QR code. Driver taps *Delivered*; the office sees it closed. Show the audit log.
+5. On the presentation view the driver side (right) switches from *Waiting for the office* to
+   the UIT and QR code the moment ANAF answers; Aron holds up the real phone showing the same.
+   Driver taps *Delivered*; the office confirms and both sides show it closed. Show the audit log.
 6. Close with the roadmap (real ANAF filing with the certificate). Keep a recorded backup video.
 
 ### 2.4 Success criteria (measure, never invent)
@@ -264,38 +265,71 @@ POST   /shipments/:id/confirm         (SHOULD) full / partial / rejected
 GET    /shipments/:id/audit           audit log
 ```
 
-### 2.7 Mobile app tree
+### 2.7 Frontend (decided in Dávid's design brainstorm, 2026-12-05)
+
+**Platforms and owners.** One Expo codebase, two builds:
+- **Operator = web** (Expo web on the office laptop): **Dávid**.
+- **Driver = Android app** (role `driver`): **Aron**. The driver screens must also run in the
+  web build (presentation view), so no Android-only APIs in them and a max width (~390 px).
+- Backend is out of scope for the frontend work for now: build against mock data
+  (`USE_MOCK` flag in the services), switch to the routes in §2.6 when they land.
+
+**Look "C · Road sign"** for both sides: EU road-sign blue `#0B4EA2`, sign yellow `#FFCE00`,
+ink `#0A0A0A`, surface `#ECEEF1`, white cards, error `#D7261E`, success `#1C7C3C`; Barlow for
+text, Barlow Condensed for headings, labels, buttons and codes (uppercase only for short labels
+and buttons). Colours and fonts only from `mobile/src/theme/tokens.ts`. No violet, gradients,
+glass or invented stats. Status always icon + word; tap targets ≥ 48 dp.
+
+**Operator (web): a human-in-the-loop inbox, following the 9-step workflow.** Automation runs
+the steps; the operator only decides:
+- **Inbox**: "Needs you" cards, one decision each (fix fields → Review, approve a truck change,
+  decide on an expiring UIT, confirm a delivery, *Approve all* for clean shipments), plus a calm
+  "Running" view (on the road, delivered awaiting close). Shipment list by status lives here.
+- **Review** (the hero screen, wide): document on the left, fields on the right; summary card
+  (UIT required + reason, error/warning counts) → "Needs your attention" first → groups
+  (Operation, Partner, Goods, Transport, Route, Documents). Labels show English + the Romanian
+  SPV term. **The operator picks the truck plate and the driver here, before sending** (the plate
+  is part of the XML), then Approve → Declaration (XML + Send to ANAF simulator).
+- **ShipmentDetail**: UIT + countdown, driver, actions (vehicle change, confirm delivery),
+  timeline, audit log.
+
+**Driver (Android): MyTrips → TripDetail**, four states:
+1. *Waiting for the office* (assigned on Review, no UIT yet): route, client, plate.
+2. *Declared*: yellow UIT block with the code, a **real QR code** (`react-native-qrcode-svg`),
+   countdown (amber at 2 days, red at 1), "valid until"; buttons **DELIVERED** (MUST) and
+   **TRUCK CHANGED** (SHOULD).
+3. *Delivered, waiting for the office*.
+4. *Trip closed by the office* (after the operator confirms).
+The driver never sees prices or supplier details.
+
+**Presentation view (layout A)**: one web page on the projector, two parallel screens: the
+operator's real screens on the left (~70%), the driver's real screens on the right (~30%, in a
+phone frame), same live data; each side keeps its own login. Aron's real phone shows the same
+state at the "UIT arrives" moment. No time fast-forward: office → driver is instant; near-expiry
+states come from seed data.
+
+**Shared components**: `UitCountdown({ startDate, validityDays })` and `StatusBadge({ status })`
+(Aron builds, both sides use); `FieldRow`, `GoodsLineCard`, `CheckSummary`, `DocumentViewer`
+(Dávid).
 
 ```
-Operator tabs: Shipments (stack) | Settings (→ AI Playground as debug)
-Shipments stack: ShipmentsList → Capture → Review ★ → Declaration (XML + Send) → ShipmentDetail (+ VehicleChange, SHOULD)
-Driver (role "driver"): MyTrips → TripDetail (UIT, QR, countdown, Delivered)
-
 mobile/src/
-  navigation/types.ts, RootNavigator.tsx      EDIT (shared)
-  screens/shipments/ShipmentsListScreen.tsx   replaces HomeScreen
-  screens/shipments/CaptureScreen.tsx
-  screens/shipments/ReviewScreen.tsx          the hero screen
-  screens/shipments/ShipmentDetailScreen.tsx  UIT, countdown, actions, audit log
-  screens/shipments/DeclarationScreen.tsx     XML preview + validation + Send to ANAF
-  screens/driver/MyTripsScreen.tsx, TripDetailScreen.tsx
-  components/ StatusBadge, UitCountdown, FieldRow, GoodsLineCard, CheckSummary, DocumentViewer
-  services/shipments.ts                       replaces items.ts
+  navigation/types.ts, RootNavigator.tsx      EDIT (shared): role "driver" → driver stack
+  screens/shipments/  Inbox, Capture, Review ★, Declaration, ShipmentDetail   (Dávid, web)
+  screens/driver/     MyTripsScreen, TripDetailScreen                          (Aron, Android)
+  components/         UitCountdown, StatusBadge, UitQr (Aron); FieldRow, GoodsLineCard,
+                      CheckSummary, DocumentViewer (Dávid)
+  services/           shipments.ts (Dávid), driver.ts (Aron), web-safe token storage (Dávid)
   types.ts, theme/tokens.ts, config/project.ts  EDIT (shared)
   delete: HomeScreen, ItemDetailScreen, services/items.ts
 ```
-
-Review screen: summary card (UIT required + reason, error/warning counts) → "Needs your
-attention" first → collapsible groups (Operation, Partner, Goods, Transport, Route, Documents).
-Labels show English + the Romanian SPV term. Detail screen: UIT + countdown (amber at 2 days,
-red at 1), Share UIT, Change vehicle, Confirm delivery, timeline, audit log. Colours only from
-tokens; status always icon + word; tap targets ≥ 44 px.
 
 ### 2.8 Team split (proposal)
 
 | Who | What |
 |---|---|
-| Dávid | Mobile screens (list, capture, review, detail) |
+| Dávid | Operator frontend on the web (inbox, capture, review, declaration, detail, presentation view) |
+| Aron | Driver frontend on Android (my trips, trip detail, UIT + QR + countdown), shared tokens |
 | 1 | Backend: shipments module, rules, validators, XML, ANAF simulator, driver routes, audit |
 | 1 | AI: extraction task, model test and choice, evaluation |
 | 1 | Data: test documents, NC high-risk list, ANAF reference, sample shipments |
