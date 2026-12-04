@@ -6,7 +6,6 @@
  * Why:  the operator closes the loop here: confirm what arrived, and see what happened and when.
  */
 import { Ionicons } from "@expo/vector-icons";
-import { useFocusEffect } from "@react-navigation/native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import React, { useCallback, useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
@@ -20,7 +19,7 @@ import { UitCountdown } from "../../components/UitCountdown";
 import type { OperatorStackParamList } from "../../navigation/types";
 import { errorMessage } from "../../services/apiClient";
 import { confirmDelivery, getShipment, listDrivers } from "../../services/shipments";
-import { useMockSync } from "../../services/useMockSync";
+import { usePoll } from "../../services/usePoll";
 import { useTheme } from "../../theme/ThemeContext";
 import { fontFamily, fontSize, iconSize, lineHeight, spacing } from "../../theme/tokens";
 import type { Driver, Shipment, ShipmentStatus } from "../../types";
@@ -54,8 +53,7 @@ export function ShipmentDetailScreen({ route }: Props) {
     }
   }, [shipmentId]);
 
-  useFocusEffect(useCallback(() => void load(), [load]));
-  useMockSync(() => void load());
+  usePoll(load);
   useEffect(() => void listDrivers().then(setDrivers).catch(() => {}), []); // the driver name is a nicety: the plate still shows
 
   const confirm = async (kind: "full" | "partial" | "rejected") => {
@@ -76,6 +74,7 @@ export function ShipmentDetailScreen({ route }: Props) {
 
   const validity = shipment.uitStartDate && shipment.uitValidityDays ? uitValidity(shipment.uitStartDate, shipment.uitValidityDays) : null;
   const expired = shipment.status === "declared" && !!validity?.expired;
+  const endsSoon = shipment.status === "declared" && !!validity && !validity.expired && validity.daysLeft <= 1;
   const driver = drivers.find((d) => d.id === shipment.driverId);
   const reached = TIMELINE.findIndex(([s]) => s === shipment.status);
   const canConfirm = shipment.status === "delivered";
@@ -99,7 +98,8 @@ export function ShipmentDetailScreen({ route }: Props) {
             {validity && shipment.uitStartDate && shipment.uitValidityDays ? <UitCountdown startDate={shipment.uitStartDate} validityDays={shipment.uitValidityDays} /> : null}
           </Card>
         ) : null}
-        {expired ? <Banner tone="danger" title="The UIT expired" message="The goods were never confirmed as delivered. This shipment has to be declared again." /> : null}
+        {expired ? <Banner tone="danger" title="The UIT expired" message="The goods were never confirmed as delivered. Start a new shipment to declare it again." /> : null}
+        {endsSoon ? <Banner tone="warning" message="The UIT ends tomorrow. Ask the driver to report the delivery." /> : null}
 
         <Card title="Driver and truck">
           <Text style={[styles.body, { color: colors.text }]}>{driver?.name ?? (shipment.driverId ? "Driver" : "No driver assigned")}</Text>

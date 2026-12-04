@@ -6,12 +6,12 @@
  * Why:  the operator only looks at what needs a decision; the rest runs on its own.
  */
 import { Ionicons } from "@expo/vector-icons";
-import { useFocusEffect } from "@react-navigation/native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import React, { useCallback, useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { AppButton } from "../../components/AppButton";
 import { Card } from "../../components/Card";
+import { focusRing } from "../../components/focusRing";
 import { Screen } from "../../components/Screen";
 import { Banner, EmptyView, ErrorView, LoadingView } from "../../components/StateViews";
 import { StatusBadge } from "../../components/StatusBadge";
@@ -20,7 +20,7 @@ import type { OperatorStackParamList } from "../../navigation/types";
 import { deriveInbox, type InboxCard, type InboxKind } from "../../operator/inbox";
 import { errorMessage } from "../../services/apiClient";
 import { approveAll, createShipment, listShipments, submitShipment } from "../../services/shipments";
-import { useMockSync } from "../../services/useMockSync";
+import { usePoll } from "../../services/usePoll";
 import { useTheme } from "../../theme/ThemeContext";
 import { MIN_TOUCH_SIZE, fontFamily, fontSize, iconSize, lineHeight, radius, spacing, type Palette } from "../../theme/tokens";
 import type { Shipment } from "../../types";
@@ -35,7 +35,7 @@ const KIND: Record<InboxKind, { icon: keyof typeof Ionicons.glyphMap; tone: "dan
   fix: { icon: "close-circle", tone: "danger", action: "Review shipment" },
   check: { icon: "warning", tone: "sign", action: "Review shipment" },
   clean: { icon: "checkmark-done-circle", tone: "success", action: "Approve all" },
-  expiring: { icon: "time", tone: "danger", action: "Decide" },
+  expiring: { icon: "time", tone: "danger", action: "Open shipment" },
   delivered: { icon: "cube", tone: "success", action: "Confirm delivery" },
   truck: { icon: "swap-horizontal", tone: "sign", action: "Approve vehicle change" },
 };
@@ -89,8 +89,7 @@ export function InboxScreen({ navigation }: Props) {
     }
   }, []);
 
-  useFocusEffect(useCallback(() => void load(), [load]));
-  useMockSync(() => void load());
+  usePoll(load);
 
   const inbox = useMemo(() => (shipments ? deriveInbox(shipments) : null), [shipments]);
   const byId = useMemo(() => new Map((shipments ?? []).map((s) => [s.id, s])), [shipments]);
@@ -201,7 +200,7 @@ function TabButton({ label, active, onPress }: { label: string; active: boolean;
       accessibilityRole="tab"
       accessibilityState={{ selected: active }}
       accessibilityLabel={label}
-      style={[styles.tab, active ? { backgroundColor: colors.accent, borderColor: colors.accent } : { backgroundColor: colors.surface, borderColor: colors.border }]}
+      style={(state) => [styles.tab, active ? { backgroundColor: colors.accent, borderColor: colors.accent } : { backgroundColor: colors.surface, borderColor: colors.border }, focusRing(state, colors.text)]}
     >
       <Text style={[styles.tabLabel, { color: active ? colors.onAccent : colors.text }]}>{label}</Text>
     </Pressable>
@@ -240,7 +239,7 @@ function Section({ title, items, wide, onOpen, extra }: { title: string; items: 
           onPress={() => onOpen(s.id)}
           accessibilityRole="button"
           accessibilityLabel={`Open shipment ${whoToWhom(s)}`}
-          style={({ pressed }) => [styles.runRow, wide && styles.runRowWide, { backgroundColor: pressed ? colors.primarySoft : colors.surface, borderColor: colors.border }]}
+          style={(state) => [styles.runRow, wide && styles.runRowWide, { backgroundColor: state.pressed ? colors.primarySoft : colors.surface, borderColor: colors.border }, focusRing(state, colors.text)]}
         >
           <View style={[styles.runMain, styles.gapSm]}>
             <Text style={[styles.heading, { color: colors.text }]}>{whoToWhom(s)}</Text>

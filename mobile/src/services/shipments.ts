@@ -6,7 +6,7 @@
  */
 import type { Driver, DocumentKind, Shipment } from "../types";
 import { API_BASE_URL } from "../config/api";
-import { apiRequest } from "./apiClient";
+import { ApiError, apiRequest } from "./apiClient";
 import { getAccessToken } from "./tokenStorage";
 import { isClean } from "../operator/inbox";
 
@@ -37,7 +37,7 @@ export async function addDocument(id: string, kind: DocumentKind, image: string)
  */
 export async function urlToDataUrl(url: string, headers?: Record<string, string>): Promise<string> {
   const response = await fetch(url, { headers });
-  if (!response.ok) throw new Error("Could not load the image.");
+  if (!response.ok) throw new ApiError(response.status, "IMAGE_ERROR", "Could not load the image.");
   const blob = await response.blob();
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -50,9 +50,17 @@ export async function urlToDataUrl(url: string, headers?: Record<string, string>
 /** A stored document's photo as a data URL. The route needs the login header, which <Image> cannot send. */
 export async function fetchDocumentImage(uri: string): Promise<string> {
   if (uri.startsWith("data:") || !uri.startsWith("/")) return uri;
-  // shortcut: no refresh on 401; the 3 s list poll keeps the cached access token fresh.
-  const token = await getAccessToken();
-  return urlToDataUrl(`${API_BASE_URL}${uri}`, token ? { Authorization: `Bearer ${token}` } : undefined);
+  const get = async () => {
+    const token = await getAccessToken();
+    return urlToDataUrl(`${API_BASE_URL}${uri}`, token ? { Authorization: `Bearer ${token}` } : undefined);
+  };
+  try {
+    return await get();
+  } catch (caught) {
+    if (!(caught instanceof ApiError) || caught.status !== 401) throw caught;
+    await apiRequest("GET", "/me"); // cheap call; apiRequest refreshes the expired token
+    return get();
+  }
 }
 
 const failedOnce = new Set<string>();
@@ -78,10 +86,10 @@ export async function approveShipment(id: string): Promise<Shipment> {
   return apiRequest<Shipment>("POST", path(id, "/approve"));
 }
 
-/** Approves the clean ones and skips the rest. */
+/** Approves the clean ones still in review and skips the rest (already approved ones only need sending). */
 export async function approveAll(ids: string[]): Promise<Shipment[]> {
   const all = await listShipments();
-  const clean = ids.filter((id) => all.some((s) => s.id === id && isClean(s)));
+  const clean = ids.filter((id) => all.some((s) => s.id === id && s.status === "needs_review" && isClean(s)));
   return Promise.all(clean.map(approveShipment));
 }
 

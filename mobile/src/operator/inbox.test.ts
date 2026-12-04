@@ -60,3 +60,18 @@ test("truck change card, check card and ordering", () => {
   const kinds = deriveInbox(seed().concat(warn, truck), NOW).needsYou.map((c) => c.kind);
   assert.deepEqual(kinds, ["fix", "expiring", "truck", "check", "clean"]);
 });
+
+test("approved (ready) shipment with plate and driver is in the clean card", () => {
+  const s = { ...byId("s-clean-1"), status: "ready" as const };
+  const clean = deriveInbox([s], NOW).needsYou.filter((c) => c.kind === "clean");
+  assert.deepEqual(clean.map((c) => c.shipmentIds), [["s-clean-1"]]);
+  assert.equal(clean[0].title, "1 shipment ready");
+});
+
+test("approved (ready) shipment without a driver is a fix card, not clean", () => {
+  const s = { ...byId("s-clean-1"), status: "ready" as const, driverId: null };
+  assert.equal(isClean(s), false);
+  const cards = deriveInbox([s], NOW).needsYou;
+  assert.deepEqual(cards.map((c) => c.kind), ["fix"]);
+  assert.match(cards[0].reason, /Driver is not assigned/);
+});

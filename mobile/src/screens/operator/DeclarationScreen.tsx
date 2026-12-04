@@ -14,7 +14,7 @@ import { Screen } from "../../components/Screen";
 import { Banner, ErrorView, LoadingView } from "../../components/StateViews";
 import { StatusBadge } from "../../components/StatusBadge";
 import type { OperatorStackParamList } from "../../navigation/types";
-import { errorMessage } from "../../services/apiClient";
+import { ApiError, errorMessage } from "../../services/apiClient";
 import { getShipment, getXml, submitShipment } from "../../services/shipments";
 import { useTheme } from "../../theme/ThemeContext";
 import { fontFamily, fontSize, iconSize, lineHeight, radius, spacing } from "../../theme/tokens";
@@ -33,7 +33,7 @@ export function DeclarationScreen({ navigation, route }: Props) {
   const [xml, setXml] = useState<Xml | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
-  const [sendError, setSendError] = useState<string | null>(null);
+  const [sendError, setSendError] = useState<{ message: string; anafDown: boolean } | null>(null);
   const [refused, setRefused] = useState(false);
 
   const load = useCallback(async () => {
@@ -58,7 +58,7 @@ export function DeclarationScreen({ navigation, route }: Props) {
       if (s.status === "needs_review") setRefused(true);
       else navigation.replace("ShipmentDetail", { shipmentId });
     } catch (caught) {
-      setSendError(errorMessage(caught));
+      setSendError({ message: errorMessage(caught), anafDown: caught instanceof ApiError && caught.status === 502 });
     } finally {
       setSending(false);
     }
@@ -102,7 +102,9 @@ export function DeclarationScreen({ navigation, route }: Props) {
             <Card title="Declaration XML">
               <Text selectable style={[styles.xml, { color: colors.text, backgroundColor: colors.background }]}>{xml.xml}</Text>
             </Card>
-            {sendError ? <Banner tone="danger" title="Could not reach ANAF" message={`${sendError} The shipment is still ready to send.`} /> : null}
+            {sendError ? (
+              <Banner tone="danger" title={sendError.anafDown ? "Could not reach ANAF" : "Could not send"} message={sendError.anafDown ? `${sendError.message} The shipment is still ready to send.` : sendError.message} />
+            ) : null}
             {sending ? <Text style={[styles.body, { color: colors.textMuted }]} accessibilityLiveRegion="polite">Sending to ANAF… In processing</Text> : null}
             <View style={styles.row}>
               <AppButton label={sendError ? "Try again" : "Send to ANAF"} icon="send" loading={sending} disabled={!xml.valid} onPress={() => void send()} />
