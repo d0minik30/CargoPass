@@ -17,7 +17,7 @@ import { useAuth, useCurrentUser } from "../services/AuthContext";
 import { getAiHealth } from "../services/ai";
 import { errorMessage } from "../services/apiClient";
 import { useTheme, type ThemeMode } from "../theme/ThemeContext";
-import { MIN_TOUCH_SIZE, fontSize, radius, spacing } from "../theme/tokens";
+import { MIN_TOUCH_SIZE, fontSize, fontWeight, lineHeight, pressed as pressedStyle, radius, spacing } from "../theme/tokens";
 import type { AiHealth } from "../types";
 
 const THEME_OPTIONS: Array<{ mode: ThemeMode; label: string }> = [
@@ -88,18 +88,23 @@ export function SettingsScreen() {
       </Card>
 
       <Card title="Appearance">
-        <View style={styles.segments}>
+        <View style={styles.segments} accessibilityRole="radiogroup">
           {THEME_OPTIONS.map((option) => {
             const selected = option.mode === mode;
             return (
               <Pressable
                 key={option.mode}
                 accessibilityRole="radio"
-                accessibilityState={{ selected }}
+                accessibilityLabel={`${option.label} theme`}
+                accessibilityState={{ checked: selected }}
                 onPress={() => setMode(option.mode)}
-                style={[styles.segment, { borderColor: colors.border, backgroundColor: selected ? colors.primarySoft : colors.surface }]}
+                style={({ pressed }) => [
+                  styles.segment,
+                  { borderColor: selected ? colors.primary : colors.border, backgroundColor: selected ? colors.primarySoft : colors.surface },
+                  pressed && { opacity: pressedStyle.opacity, transform: [{ scale: pressedStyle.scale }] },
+                ]}
               >
-                <Text style={{ color: selected ? colors.primary : colors.text, fontWeight: "600" }}>{option.label}</Text>
+                <Text style={[styles.segmentText, { color: selected ? colors.primary : colors.text }]}>{option.label}</Text>
               </Pressable>
             );
           })}
@@ -122,8 +127,8 @@ export function SettingsScreen() {
 
 const styles = StyleSheet.create({
   row: { gap: 2 },
-  label: { fontSize: fontSize.small },
-  value: { fontSize: fontSize.body },
+  label: { fontSize: fontSize.small, lineHeight: lineHeight.small },
+  value: { fontSize: fontSize.body, lineHeight: lineHeight.body },
   segments: { flexDirection: "row", gap: spacing.sm },
   segment: {
     flex: 1,
@@ -133,4 +138,5 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: radius.md,
   },
+  segmentText: { fontSize: fontSize.body, fontWeight: fontWeight.semibold },
 });
