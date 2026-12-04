@@ -17,7 +17,7 @@ Report template (keep it short):
 
 | Who | Area | Current phase |
 |---|---|---|
-| Dominik (captain) | Backend: shipments, declaration, driver routes | Step 4 done (send to ANAF, UIT); next step 5 (connect Roby's extraction) |
+| Dominik (captain) | Backend: shipments, declaration, driver routes | Step 6 done (driver routes); next: photo upload, extract (mock), confirm |
 | Roby | AI: Qwen extraction (`backend/src/modules/ai`) | Setting up local model |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator done; open items listed below |
 | Dávid | Operator web app (Expo web) | Operator stack on main, on mock data |
@@ -26,6 +26,21 @@ Report template (keep it short):
 ---
 
 ## Dominik: backend
+
+### 2026-12-04 22:00 · Step 6: driver routes
+- **Done:** the driver app's routes, no login: `GET /drivers/:driverId/trips` → `DriverTrip[]`
+  (the driver's shipments from `ready` on; no prices, no supplier; `routeFrom` = border crossing
+  name, `routeTo` = delivery town, `clientName` = our company "BuildCo SRL") and
+  `POST /drivers/:driverId/trips/:tripId/delivered` (declared → delivered; a second tap changes
+  nothing; another driver's trip → 404; no UIT → 409). The operator sees `delivered` and an
+  audit line "Driver <name>".
+- **Changed:** `modules/drivers/` (service + routes), `listDriverShipments` in `shipments.repo.ts`.
+- **Others must do:** Aron: in `services/driver.ts` set `USE_MOCK=false` and use
+  `GET /drivers/${driverId}/trips` and `POST /drivers/${driverId}/trips/${tripId}/delivered`
+  (the driver id the app picked from `GET /drivers`), instead of `/driver/shipments`.
+- **Next:** photo upload for documents, `POST /shipments/:id/extract` on the mock AI until Roby's
+  task lands, `POST /shipments/:id/confirm`.
+- **Blocked by:** nothing.
 
 ### 2026-12-04 21:50 · Step 4: send to ANAF, get the UIT
 - **Done:** `POST /shipments/:id/submit` (approved shipment) builds the XML, uploads it to
