@@ -9,7 +9,7 @@
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import Database from "better-sqlite3";
-import { seedDemoShipments } from "./demoShipments";
+import { refreshDemoDates, seedDemoShipments } from "./demoShipments";
 import { SCHEMA_SQL } from "./schema";
 
 export type Db = Database.Database;
@@ -26,5 +26,6 @@ export function openDatabase(path: string): Db {
   db.pragma("foreign_keys = ON");
   db.exec(SCHEMA_SQL);
   seedDemoShipments(db);
+  refreshDemoDates(db);
   return db;
 }

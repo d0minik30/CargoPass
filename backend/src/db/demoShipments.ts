@@ -14,7 +14,7 @@ import { declarationNeeded } from "../modules/shipments/declarationRule";
 import type { FieldCheck, GoodsLine, Shipment } from "../modules/shipments/shipments.types";
 import type { Db } from "./database";
 import { insertDocumentImage } from "./documentImages.repo";
-import { countShipments, deleteAllShipments, insertShipment } from "./shipments.repo";
+import { countShipments, deleteAllShipments, findShipment, insertShipment, saveShipmentDates } from "./shipments.repo";
 
 /** The app's demo documents (Fliesen Weber invoice + CMR), from src/db or dist/db alike. */
 const DEMO_PHOTO_DIR = join(__dirname, "..", "..", "..", "mobile", "assets", "demo");
@@ -110,4 +110,38 @@ function readDemoPhoto(file: string): Buffer | null {
   } catch {
     return null;
   }
+}
+
+const DAY_MS = 86_400_000;
+const ISO_START = /^\d{4}-\d{2}-\d{2}/;
+
+/** Every date in the shipment ("2026-12-04", "2026-12-04T08:00:00.000Z") moved by `days`. */
+function shiftDates<T>(value: T, days: number): T {
+  if (typeof value === "string" && ISO_START.test(value)) {
+    const moved = new Date(Date.parse(value) + days * DAY_MS).toISOString();
+    return (value.length === 10 ? moved.slice(0, 10) : moved) as T;
+  }
+  if (Array.isArray(value)) return value.map((v) => shiftDates(v, days)) as T;
+  if (value && typeof value === "object") {
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, shiftDates(v, days)])) as T;
+  }
+  return value;
+}
+
+/**
+ * Keeps the demo relative to today: a demo shipment seeded N days ago has all its dates moved
+ * N days on (transport date, UIT start, audit times...), so the countdowns read the same on
+ * demo day as on seeding day. Runs on every server start; operators' own shipments are untouched.
+ */
+export function refreshDemoDates(db: Db, now: Date = new Date()): number {
+  let moved = 0;
+  for (const fresh of demoShipments(now)) {
+    const s = findShipment(db, fresh.id);
+    if (!s) continue;
+    const days = Math.round((Date.parse(fresh.createdAt) - Date.parse(s.createdAt)) / DAY_MS);
+    if (days === 0) continue;
+    saveShipmentDates(db, shiftDates(s, days));
+    moved++;
+  }
+  return moved;
 }
