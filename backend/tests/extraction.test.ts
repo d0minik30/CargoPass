@@ -39,6 +39,14 @@ describe("document readings", () => {
     expect(warnings).toEqual([{ field: "goods", level: "warning", message: "Gross weight 1240 kg differs from CMR 1180 kg" }]);
   });
 
+  it("lines that do not add up to the document's total give a warning", () => {
+    const s = draft();
+    const invoice = demoReading("invoice", "2026-12-05");
+    invoice.totalGrossKg = 1300;
+    const warnings = applyReadings(s, [{ documentId: "inv", kind: "invoice", reading: invoice }]);
+    expect(warnings).toEqual([{ field: "goods", level: "warning", message: "Lines add up to 1240 kg, the document's total says 1300 kg" }]);
+  });
+
   it("a value in EUR stays empty with a warning (no BNR rate yet)", () => {
     const s = draft();
     const invoice = demoReading("invoice", "2026-12-05");

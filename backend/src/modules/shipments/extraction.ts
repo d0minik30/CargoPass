@@ -75,6 +75,9 @@ function toGoodsLine(g: DocumentReading["goods"][number]): GoodsLine {
   };
 }
 
+/** More than 1 kg and 1% apart (rounding on paper is fine). */
+const differ = (a: number, b: number): boolean => Math.abs(a - b) > Math.max(1, b * 0.01);
+
 /**
  * Writes the readings into the shipment. The invoice wins for supplier and goods; the CMR wins
  * for transport and delivery address; whatever one leaves empty, the other may fill. Returns the
@@ -120,9 +123,15 @@ export function applyReadings(s: Shipment, docs: ReadDocument[]): FieldCheck[] {
   if (s.goods.some((g, i) => g.valueLei === null && goodsSource?.goods[i]?.value !== null)) {
     warnings.push({ field: "goods", level: "warning", message: "Some values are not in lei: enter the lei value (BNR rate)" });
   }
+  // Sums: the lines must add up to the total written on the same document.
+  const linesGross = goodsSource?.goods.reduce<number | null>((sum, g) => (sum === null || g.grossKg === null ? null : sum + g.grossKg), 0) ?? null;
+  const writtenGross = goodsSource?.totalGrossKg ?? null;
+  if (linesGross !== null && writtenGross !== null && differ(linesGross, writtenGross)) {
+    warnings.push({ field: "goods", level: "warning", message: `Lines add up to ${linesGross} kg, the document's total says ${writtenGross} kg` });
+  }
   const invoiceGross = first((r) => r.totalGrossKg, invoice);
   const cmrGross = first((r) => r.totalGrossKg, cmr);
-  if (invoiceGross !== null && cmrGross !== null && Math.abs(invoiceGross - cmrGross) > Math.max(1, cmrGross * 0.01)) {
+  if (invoiceGross !== null && cmrGross !== null && differ(invoiceGross, cmrGross)) {
     warnings.push({ field: "goods", level: "warning", message: `Gross weight ${invoiceGross} kg differs from CMR ${cmrGross} kg` });
   }
   return warnings;
