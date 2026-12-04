@@ -7,13 +7,31 @@
  *       (iOS: Keychain). They are NEVER written to AsyncStorage, which is a
  *       plain unencrypted file.
  */
+import { Platform } from "react-native";
 import * as SecureStore from "expo-secure-store";
 import { PROJECT } from "../config/project";
+import { paneFromSearch, storageKey } from "./pane";
 import type { SessionTokens, User } from "../types";
 
-const ACCESS_KEY = `${PROJECT.slug}.accessToken`;
-const REFRESH_KEY = `${PROJECT.slug}.refreshToken`;
-const USER_KEY = `${PROJECT.slug}.user`;
+const ACCESS_KEY = "accessToken";
+const REFRESH_KEY = "refreshToken";
+const USER_KEY = "user";
+
+/**
+ * Web: one session per browser pane, so ?pane=operator and ?pane=driver can be
+ * logged in side by side. Only touched when Platform.OS === "web".
+ * shortcut: sessionStorage is not encrypted; fine on the demo laptop, revisit before any real deployment
+ */
+const web = Platform.OS === "web";
+const webKey = (name: string) => storageKey(paneFromSearch(location.search), name);
+const nativeKey = (name: string) => `${PROJECT.slug}.${name}`;
+
+const setItem = async (name: string, value: string) =>
+  web ? sessionStorage.setItem(webKey(name), value) : SecureStore.setItemAsync(nativeKey(name), value, OPTIONS);
+const getItem = async (name: string) =>
+  web ? sessionStorage.getItem(webKey(name)) : SecureStore.getItemAsync(nativeKey(name), OPTIONS);
+const deleteItem = async (name: string) =>
+  web ? sessionStorage.removeItem(webKey(name)) : SecureStore.deleteItemAsync(nativeKey(name), OPTIONS);
 
 /**
  * - readable only while the phone is unlocked
@@ -28,23 +46,23 @@ let cachedAccessToken: string | null = null;
 
 export async function saveSession(tokens: SessionTokens): Promise<void> {
   cachedAccessToken = tokens.accessToken;
-  await SecureStore.setItemAsync(ACCESS_KEY, tokens.accessToken, OPTIONS);
-  await SecureStore.setItemAsync(REFRESH_KEY, tokens.refreshToken, OPTIONS);
+  await setItem(ACCESS_KEY, tokens.accessToken);
+  await setItem(REFRESH_KEY, tokens.refreshToken);
   // The user object (id, email, role) is small and lets the app start offline.
-  await SecureStore.setItemAsync(USER_KEY, JSON.stringify(tokens.user), OPTIONS);
+  await setItem(USER_KEY, JSON.stringify(tokens.user));
 }
 
 export async function getAccessToken(): Promise<string | null> {
-  cachedAccessToken ??= await SecureStore.getItemAsync(ACCESS_KEY, OPTIONS);
+  cachedAccessToken ??= await getItem(ACCESS_KEY);
   return cachedAccessToken;
 }
 
 export function getRefreshToken(): Promise<string | null> {
-  return SecureStore.getItemAsync(REFRESH_KEY, OPTIONS);
+  return getItem(REFRESH_KEY);
 }
 
 export async function getStoredUser(): Promise<User | null> {
-  const raw = await SecureStore.getItemAsync(USER_KEY, OPTIONS);
+  const raw = await getItem(USER_KEY);
   if (!raw) return null;
   try {
     return JSON.parse(raw) as User;
@@ -55,7 +73,7 @@ export async function getStoredUser(): Promise<User | null> {
 
 export async function clearSession(): Promise<void> {
   cachedAccessToken = null;
-  await SecureStore.deleteItemAsync(ACCESS_KEY, OPTIONS);
-  await SecureStore.deleteItemAsync(REFRESH_KEY, OPTIONS);
-  await SecureStore.deleteItemAsync(USER_KEY, OPTIONS);
+  await deleteItem(ACCESS_KEY);
+  await deleteItem(REFRESH_KEY);
+  await deleteItem(USER_KEY);
 }
