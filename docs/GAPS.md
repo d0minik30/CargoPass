@@ -31,6 +31,7 @@ delete ticked lines after a day.
       transport, not built) · `modules/shipments/declarationRule.ts` (Dominik, 12-05)
 - [ ] shortcut · border side by supplier country only (BG/EL/CY via Bulgaria, others via Hungary),
       a warning not an error · `shipments.checks.ts` (Dominik, 12-05)
+- [ ] missing · CMR vs invoice cross-check: gross weight done; plate and date not compared yet · `extraction.ts` (Dominik, 12-05)
 - [ ] shortcut · sums checked for gross weight only (lines vs the document's total); no value total
       is read · `extraction.ts` (Dominik, 12-05)
 - [ ] missing · BNR exchange rate: `valueLei` is taken as already in lei; invoices in EUR need the
@@ -48,7 +49,7 @@ delete ticked lines after a day.
 - [ ] shortcut · all operators share all shipments (one company per installation), no owner check
       · `shipments.service.ts` (Dominik, 12-05)
 - [ ] shortcut · XML fixed choices: purpose code 101, no trailer plates (`nrRemorca`), street not
-      split into `numar` / `codPostal`, vehicle ≥ 2.5 t assumed · `declaration.ts` (Dominik, 12-05)
+      split into `numar` / `codPostal` · `declaration.ts` (Dominik, 12-05)
 - [ ] shortcut · `submit` waits up to 15 s on one request; if ANAF is still busy the app must call
       submit again · `modules/shipments/submit.ts` (Dominik, 12-05)
 - [ ] later · real ANAF API (qualified certificate + OAuth); `ANAF_MODE=real` throws today (Dominik, 12-05)
@@ -58,7 +59,6 @@ delete ticked lines after a day.
 - [ ] missing · extraction task (invoice/CMR photo → shipment fields) in `backend/src/modules/ai/tasks/` (Dominik, 12-05)
 - [ ] missing · model test on Romanian + German documents, measured accuracy (MUST: "measure, never invent") (Dominik, 12-05)
 - [ ] missing · Claude fallback when the small model leaves required fields empty (SHOULD) (Dominik, 12-05)
-- [ ] missing · CMR vs invoice cross-check: gross weight done in `extraction.ts`; plate and date not yet (Dominik, 12-05)
 
 ## Krisztian (ANAF simulator)
 

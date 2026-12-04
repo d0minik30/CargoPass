@@ -29,9 +29,6 @@ Rules (`AGENTS.md` → "Handoffs"):
 
 ## For Roby (AI)
 
-- [ ] Push the extraction task to `backend/src/modules/ai/tasks/` and write its name and output
-      fields here; the backend connects it to `POST /shipments/:id/extract` (from Dominik, 12-04)
-
 - [ ] Register your extraction task with id **`shipment-extract`** in `ai/tasks/index.ts`:
       input `{ kind: "invoice"|"cmr"|"aviz", imageBase64 }`, output **one document's reading** =
       `documentReadingSchema` in `backend/src/modules/shipments/extraction.ts` (null when unsure).
