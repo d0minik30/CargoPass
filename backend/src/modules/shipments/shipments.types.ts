@@ -16,7 +16,8 @@ export interface GoodsLine {
 }
 export const DOCUMENT_KINDS = ["invoice", "cmr", "aviz"] as const;
 export type DocumentKind = (typeof DOCUMENT_KINDS)[number];
-export interface ShipmentDocument { id: string; kind: DocumentKind; uri: string }
+/** `number` and `date` are backend extras (the app may ignore them); without a date the XML uses the transport date. */
+export interface ShipmentDocument { id: string; kind: DocumentKind; uri: string; number?: string | null; date?: string | null }
 export interface AuditEntry { at: string; who: string; what: string }
 
 export interface Shipment {
@@ -24,7 +25,8 @@ export interface Shipment {
   operationType: 10;
   partner: { name: string | null; country: string | null; taxId: string | null };
   goods: GoodsLine[];
-  transport: { plate: string | null; carrierName: string | null; carrierCountry: string | null; date: string | null };
+  /** `carrierCode` (carrier CUI / VAT code) is a backend extra: ANAF needs it for a Romanian carrier (BR-043). */
+  transport: { plate: string | null; carrierName: string | null; carrierCountry: string | null; carrierCode?: string | null; date: string | null };
   route: { borderCrossing: number | null; endAddress: string };
   documents: ShipmentDocument[];
   checks: FieldCheck[];

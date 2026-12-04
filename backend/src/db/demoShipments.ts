@@ -31,7 +31,8 @@ export function demoShipments(now: Date = new Date()): Shipment[] {
     id, status, createdAt: at(days), operationType: 10,
     partner: { name: partner, country, taxId },
     goods,
-    transport: { plate, carrierName: "Transcarpat SRL", carrierCountry: "RO", date: day(days) },
+    // 90000669: ANAF's own test CUI (as in docs/etransport/demo-shipment), so BR-043 passes.
+    transport: { plate, carrierName: "Transcarpat SRL", carrierCountry: "RO", carrierCode: "90000669", date: day(days) },
     route: { borderCrossing: 1, endAddress: end },
     documents: [{ id: `${id}-inv`, kind: "invoice", uri: "" }, { id: `${id}-cmr`, kind: "cmr", uri: "" }],
     checks: [], declarationNeeded: { required: true, reason: `${goods.reduce((s, g) => s + (g.grossKg ?? 0), 0)} kg > 500 kg · intra-EU acquisition · 15-day UIT` },

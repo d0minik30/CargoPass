@@ -10,7 +10,7 @@ import type { RouteDeps } from "../../app";
 import { currentUser } from "../../middleware/authGuard";
 import { parseInput } from "../../middleware/errors";
 import { addDocumentSchema, shipmentIdParamSchema, updateShipmentSchema } from "./shipments.schema";
-import { addDocument, approveShipment, createShipment, getShipment, listShipments, updateShipment } from "./shipments.service";
+import { addDocument, approveShipment, createShipment, getShipment, getXml, listShipments, updateShipment } from "./shipments.service";
 
 export function registerShipmentRoutes(app: FastifyInstance, deps: RouteDeps): void {
   const { ctx, requireAuth, requireRole } = deps;
@@ -42,5 +42,10 @@ export function registerShipmentRoutes(app: FastifyInstance, deps: RouteDeps): v
   app.post("/shipments/:id/approve", operators, async (request) => {
     const { id } = parseInput(shipmentIdParamSchema, request.params);
     return approveShipment(ctx, currentUser(request), id);
+  });
+
+  app.get("/shipments/:id/xml", operators, async (request) => {
+    const { id } = parseInput(shipmentIdParamSchema, request.params);
+    return getXml(ctx, id);
   });
 }

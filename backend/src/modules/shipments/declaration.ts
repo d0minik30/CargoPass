@@ -1,0 +1,109 @@
+/**
+ * modules/shipments/declaration.ts
+ *
+ * What: turns a Shipment into the ANAF e-Transport v2 XML (operation 10, intra-EU
+ *       acquisition), plus the lookups it needs: unit codes, county codes, EU countries.
+ * Why:  deterministic code builds the XML; ANAF's own XSD and Schematron (modules/anaf)
+ *       then check it. Field map: docs/PROJECT.md §2.5; target example:
+ *       docs/etransport/demo-shipment/expected-declaration.xml.
+ */
+import type { DocumentKind, Shipment } from "./shipments.types";
+
+/** Our company (the declarant). shortcut: one company per installation; 90000650 is ANAF's own test CUI. */
+export const DECLARANT_CUI = "90000650";
+
+/** codScopOperatiune 101 = Comercializare (resale), the default for op 10 (PROJECT.md §2.1b). */
+const PURPOSE_CODE = "101";
+
+const DOCUMENT_TYPE: Record<DocumentKind, string> = { cmr: "10", invoice: "20", aviz: "30" };
+
+/** ANAF partner countries for op 10: the EU without Romania (Greece is EL; XI = Northern Ireland). */
+export const EU_PARTNER_COUNTRIES = new Set(["AT", "BE", "BG", "CY", "CZ", "DE", "DK", "EE", "EL", "ES", "FI", "FR", "HR", "HU", "IE", "IT", "LT", "LU", "LV", "MT", "NL", "PL", "PT", "SE", "SI", "SK", "XI"]);
+
+/** Invoice/CMR unit text → UN/ECE code (docs/etransport/reference-data/units.json). */
+const UNIT_ALIASES: Record<string, string> = {
+  kg: "KGM", kilo: "KGM", kilogramm: "KGM", t: "TNE", to: "TNE", "tonă": "TNE", tonne: "TNE", g: "GRM", gr: "GRM",
+  buc: "H87", "bucăți": "H87", pcs: "H87", pc: "H87", stk: "H87", "stück": "H87", "st.": "H87", db: "H87", szt: "H87",
+  unit: "C62", ea: "C62", set: "SET", satz: "SET", pereche: "PR", paar: "PR", pair: "PR",
+  l: "LTR", ltr: "LTR", litru: "LTR", liter: "LTR", m3: "MTQ", "m³": "MTQ", cbm: "MTQ", mc: "MTQ",
+  m2: "MTK", "m²": "MTK", qm: "MTK", mp: "MTK", m: "MTR", ml: "MTR", metru: "MTR", meter: "MTR", lfm: "MTR",
+  palet: "XPX", palette: "XPX", pallet: "XPX", pal: "XPX", carton: "XCT", karton: "XCT", ktn: "XCT", cutie: "XCT",
+  box: "XBX", kiste: "XBX", sac: "XBG", sack: "XBG", bag: "XBG", beutel: "XBG", "găleată": "XBJ", eimer: "XBJ",
+  bucket: "XBJ", "rolă": "XRO", rolle: "XRO", roll: "XRO", butoi: "XDR", fass: "XDR", drum: "XDR",
+};
+
+/** A unit code ANAF accepts (XSD pattern), from a code or a known alias; null when unknown. */
+export function unitCode(unit: string | null): string | null {
+  if (!unit) return null;
+  const alias = UNIT_ALIASES[unit.trim().toLowerCase()];
+  if (alias) return alias;
+  return /^[0-9A-Z]{2,3}$/.test(unit.trim()) ? unit.trim() : null;
+}
+
+const plain = (text: string): string =>
+  text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+
+// shortcut: only county seats are recognised; a town elsewhere needs its county picked (not in the UI yet).
+const COUNTY_BY_SEAT: Record<string, string> = Object.fromEntries(
+  Object.entries({
+    "Alba Iulia": "1", Arad: "2", "Pitești": "3", "Bacău": "4", Oradea: "5", "Bistrița": "6", "Botoșani": "7",
+    "Brașov": "8", "Brăila": "9", "Buzău": "10", "Reșița": "11", "Călărași": "51", "Cluj-Napoca": "12",
+    "Constanța": "13", "Sfântu Gheorghe": "14", "Târgoviște": "15", Craiova: "16", "Galați": "17", Giurgiu: "52",
+    "Târgu Jiu": "18", "Miercurea Ciuc": "19", Deva: "20", Slobozia: "21", "Iași": "22", Buftea: "23",
+    "Baia Mare": "24", "Drobeta-Turnu Severin": "25", "Târgu Mureș": "26", "Piatra Neamț": "27", Slatina: "28",
+    "Ploiești": "29", "Satu Mare": "30", "Zalău": "31", Sibiu: "32", Suceava: "33", Alexandria: "34",
+    "Timișoara": "35", Tulcea: "36", Vaslui: "37", "Râmnicu Vâlcea": "38", "Focșani": "39", "București": "40",
+  }).map(([town, code]) => [plain(town), code]),
+);
+
+/** "Str. Fabricii 12, Cluj-Napoca" → street, town and ANAF county code (null when unknown). */
+export function splitAddress(endAddress: string): { street: string; town: string; county: string | null } {
+  const parts = endAddress.split(",").map((p) => p.trim()).filter(Boolean);
+  const town = parts.length > 1 ? parts.pop()! : "";
+  return { street: parts.join(", "), town, county: COUNTY_BY_SEAT[plain(town)] ?? null };
+}
+
+const esc = (value: string | number): string =>
+  String(value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[c]!);
+
+/** Numbers with at most 2 decimals, as the XSD's Dec_12_2 types want. */
+const dec = (n: number): string => String(Math.round(n * 100) / 100);
+
+/** One XML attribute, or nothing when the value is empty (the XSD then reports a missing one). */
+function attr(name: string, value: string | number | null | undefined): string {
+  return value === null || value === undefined || value === "" ? "" : ` ${name}="${esc(value)}"`;
+}
+
+const num = (name: string, value: number | null): string => attr(name, value === null ? null : dec(value));
+
+export function buildXml(s: Shipment): string {
+  const end = splitAddress(s.route.endAddress);
+  const goods = s.goods.map(
+    (g) =>
+      `    <bunuriTransportate${attr("codScopOperatiune", PURPOSE_CODE)}${attr("codTarifar", g.ncCode)}${attr("denumireMarfa", g.description)}` +
+      `${num("cantitate", g.quantity)}${attr("codUnitateMasura", unitCode(g.unit) ?? g.unit)}${num("greutateNeta", g.netKg)}` +
+      `${num("greutateBruta", g.grossKg)}${num("valoareLeiFaraTva", g.valueLei)}/>`,
+  );
+  const documents = s.documents.map(
+    (d) =>
+      `    <documenteTransport${attr("tipDocument", DOCUMENT_TYPE[d.kind])}${attr("numarDocument", d.number)}` +
+      `${attr("dataDocument", d.date ?? s.transport.date)}/>`,
+  );
+  return [
+    `<?xml version="1.0" encoding="UTF-8"?>`,
+    `<eTransport xmlns="mfp:anaf:dgti:eTransport:declaratie:v2"${attr("codDeclarant", DECLARANT_CUI)}${attr("refDeclarant", s.id)}>`,
+    `  <notificare${attr("codTipOperatiune", s.operationType)}>`,
+    ...goods,
+    `    <partenerComercial${attr("codTara", s.partner.country)}${attr("cod", s.partner.taxId)}${attr("denumire", s.partner.name)}/>`,
+    `    <dateTransport${attr("nrVehicul", s.transport.plate)}${attr("codTaraOrgTransport", s.transport.carrierCountry)}` +
+      `${attr("codOrgTransport", s.transport.carrierCode)}${attr("denumireOrgTransport", s.transport.carrierName)}${attr("dataTransport", s.transport.date)}/>`,
+    `    <locStartTraseuRutier${attr("codPtf", s.route.borderCrossing)}/>`,
+    `    <locFinalTraseuRutier>`,
+    `      <locatie${attr("codJudet", end.county)}${attr("denumireLocalitate", end.town)}${attr("denumireStrada", end.street)}/>`,
+    `    </locFinalTraseuRutier>`,
+    ...documents,
+    `  </notificare>`,
+    `</eTransport>`,
+    ``,
+  ].join("\n");
+}

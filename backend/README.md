@@ -75,7 +75,8 @@ call service), `*.service.ts` (the rules), `*.schema.ts` (zod input shapes).
 | `GET /shipments/:id` | operator, admin | one `Shipment` |
 | `PATCH /shipments/:id` | operator, admin | replace `partner`, `goods`, `transport`, `route` (until sent to ANAF; re-runs field checks; `ready` → `needs_review`) and/or `driverId` (until delivered) |
 | `POST /shipments/:id/documents` | operator, admin | `{ kind: invoice\|cmr\|aviz, uri }` (draft, needs_review) |
-| `POST /shipments/:id/approve` | operator, admin | `needs_review` → `ready`; 409 if a check is an error |
+| `POST /shipments/:id/approve` | operator, admin | re-runs the checks; `needs_review` → `ready`; 409 if a check is an error |
+| `GET /shipments/:id/xml` | operator, admin | `{ xml, valid, errors }`: ANAF v2 XML (op 10); errors = our field checks + ANAF's XSD + ANAF's business rules |
 | `GET /ai/tasks` | logged in | `[{id, description, acceptsImage}]` |
 | `POST /ai/run` | logged in (20/min per user, 6 MB body) | `{task, input}` → `{task, output, provider, model, durationMs}` |
 | `GET /ai/health` | logged in | `{provider, model, reachable}` |
@@ -96,6 +97,7 @@ Useful codes: `VALIDATION_ERROR`, `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`,
 | `crypto.test.ts` | round trip, unique IVs, tamper detection, row binding, wrong key |
 | `redaction.test.ts` | every redaction type + adversarial cases (zero-width, full-width, defanged, obfuscated) |
 | `auth.test.ts` | register (user role only), login leaks nothing, strict JWT checks, refresh rotation, **reuse revokes the family**, rate limits |
+| `declaration.test.ts` | XML passes ANAF's XSD + Schematron (demo documents, clean seeds), field errors, approve re-check, unit/county lookups |
 | `shipments.test.ts` | demo data, list/read/create/edit/approve, field checks, status rules, no client-set status |
 | `rbac.test.ts` | role guard, role read from the database, 401 everywhere without a token |
 | `ai.runner.test.ts` | fake provider: valid JSON, fences, extra text, retry once, fail safely, redaction, delimiters |

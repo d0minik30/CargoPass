@@ -31,6 +31,8 @@ const transportSchema = z
     plate: z.string().max(30).nullable(),
     carrierName: text(200).nullable(),
     carrierCountry: country,
+    /** Optional; when left out, the stored one is kept (the app does not send it yet). */
+    carrierCode: text(30).nullable().optional(),
     date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "use YYYY-MM-DD").nullable(),
   })
   .strict();
@@ -60,6 +62,8 @@ export const addDocumentSchema = z
     kind: z.enum(DOCUMENT_KINDS),
     // shortcut: a reference to the photo for now; the real upload comes with the AI step.
     uri: z.string().max(2048),
+    number: text(50).nullable().optional(),
+    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "use YYYY-MM-DD").nullable().optional(),
   })
   .strict();
 

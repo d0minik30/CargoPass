@@ -1,7 +1,7 @@
 /**
  * modules/shipments/shipments.service.ts
  *
- * What: list, read, create, edit, add a document to and approve shipments.
+ * What: list, read, create, edit, add a document to, approve shipments and build their XML.
  * Why:  the status rules live here. Every change adds an audit line with the
  *       operator's email. All operators of the company share the shipments
  *       (one company per installation), so there is no per-user owner check.
@@ -12,7 +12,9 @@ import { driverExists } from "../../db/drivers.repo";
 import { findShipment, insertShipment, listShipments as listRows, saveShipment } from "../../db/shipments.repo";
 import type { AuthUser } from "../../middleware/authGuard";
 import { AppError, notFound } from "../../middleware/errors";
-import { normaliseNc, recheck } from "./shipments.checks";
+import { validateDeclaration } from "../anaf/validator";
+import { buildXml } from "./declaration";
+import { fieldChecks, normaliseNc, recheck } from "./shipments.checks";
 import type { AddDocumentInput, UpdateShipmentInput } from "./shipments.schema";
 import type { Shipment, ShipmentStatus } from "./shipments.types";
 
@@ -67,7 +69,9 @@ export function updateShipment(ctx: AppContext, user: AuthUser, id: string, patc
 
   if (Object.keys(paper).length > 0) {
     mustBeIn(s, EDITABLE, "This shipment was already sent to ANAF; its fields can no longer change");
+    const carrierCode = s.transport.carrierCode;
     Object.assign(s, paper);
+    if (paper.transport && paper.transport.carrierCode === undefined) s.transport.carrierCode = carrierCode;
     for (const g of s.goods) if (g.ncCode) g.ncCode = normaliseNc(g.ncCode);
     s.checks = recheck(s);
     // An approved shipment that changed must be reviewed again.
@@ -86,14 +90,36 @@ export function updateShipment(ctx: AppContext, user: AuthUser, id: string, patc
 export function addDocument(ctx: AppContext, user: AuthUser, id: string, doc: AddDocumentInput): Shipment {
   const s = load(ctx, id);
   mustBeIn(s, ["draft", "needs_review"], "Add documents to a draft or a shipment in review");
-  s.documents.push({ id: randomUUID(), kind: doc.kind, uri: doc.uri });
+  s.documents.push({ id: randomUUID(), kind: doc.kind, uri: doc.uri, number: doc.number ?? null, date: doc.date ?? null });
   return save(ctx, user, s, `Document added (${doc.kind})`);
 }
 
 export function approveShipment(ctx: AppContext, user: AuthUser, id: string): Shipment {
   const s = load(ctx, id);
   mustBeIn(s, ["needs_review"], "Approve only a shipment in review");
-  if (s.checks.some((c) => c.level === "error")) throw new AppError(409, "HAS_ERRORS", "Fix the errors before approving");
+  // Re-check on the server: stored checks may predate a rule.
+  s.checks = recheck(s);
+  if (s.checks.some((c) => c.level === "error")) {
+    saveShipment(ctx.db, s);
+    throw new AppError(409, "HAS_ERRORS", "Fix the errors before approving");
+  }
   s.status = "ready";
   return save(ctx, user, s, "Approved");
+}
+
+export interface XmlResult {
+  xml: string;
+  /** True only when our field checks, ANAF's XSD and ANAF's business rules all pass. */
+  valid: boolean;
+  /** Our field errors first (English), then ANAF's XSD and Schematron texts (Romanian). */
+  errors: string[];
+}
+
+export async function getXml(ctx: AppContext, id: string): Promise<XmlResult> {
+  const s = load(ctx, id);
+  const xml = buildXml(s);
+  const ours = fieldChecks(s).filter((c) => c.level === "error").map((c) => `${c.field}: ${c.message}`);
+  const anaf = await validateDeclaration(xml);
+  const errors = [...ours, ...anaf.schemaErrors, ...anaf.ruleErrors];
+  return { xml, valid: anaf.wellFormed && errors.length === 0, errors };
 }
