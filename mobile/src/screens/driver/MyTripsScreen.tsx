@@ -17,6 +17,7 @@ import type { MyTripsProps } from "../../navigation/types";
 import { useCurrentDriver, useDriver } from "../../services/DriverContext";
 import { errorMessage } from "../../services/apiClient";
 import { listMyTrips } from "../../services/driver";
+import { useMockSync } from "../../services/useMockSync";
 import { useTheme } from "../../theme/ThemeContext";
 import { MIN_TOUCH_SIZE, fontFamily, fontSize, iconSize, lineHeight, pressed as pressedStyle, radius, spacing } from "../../theme/tokens";
 import type { DriverTrip } from "../../types";
@@ -48,6 +49,8 @@ export function MyTripsScreen({ navigation }: MyTripsProps) {
       void load();
     }, [load]),
   );
+  // The office's changes (new UIT, closed) show up within 3 s, with no pull to refresh.
+  useMockSync(() => void load());
 
   useLayoutEffect(() => {
     navigation.setOptions({

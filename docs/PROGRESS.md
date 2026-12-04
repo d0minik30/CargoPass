@@ -21,7 +21,7 @@ Report template (keep it short):
 | Roby | AI: Qwen extraction (`backend/src/modules/ai`) | Setting up local model |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator done; open items listed below |
 | Dávid | Operator web app (Expo web) | Presentation page done; next: /extract + /confirm, final review |
-| Aron | Driver Android app | Driver picker (no login) on the real driver routes; next: TRUCK CHANGED, CMR upload |
+| Aron | Driver Android app | Driver side ready for the demo (picker, real routes, 3 s refresh); next: TRUCK CHANGED, CMR upload |
 
 ---
 
@@ -266,6 +266,17 @@ _No report yet._
 - **Blocked by:** nothing.
 
 ## Aron: driver Android app
+
+### 2026-12-05 01:35 · Driver screens refresh every 3 s (demo loop checked)
+- **Done:** My trips and Trip reload every 3 s (Dávid's `useMockSync`), so a new UIT and
+  "closed by the office" appear on the phone without pull to refresh. Ran the full loop on
+  `presentation.html` and on the Android emulator: Send to ANAF → UIT on the phone (same code) →
+  Delivered → office confirm → phone shows closed. A failed Delivered tap keeps its "Not saved"
+  message (the refresh no longer clears it).
+- **Changed:** `screens/driver/MyTripsScreen.tsx`, `TripDetailScreen.tsx` only. `?pane=` handling untouched.
+- **Others must do:** Dávid: nothing; ready for the joint demo run.
+- **Next:** TRUCK CHANGED (SHOULD), driver CMR photo upload.
+- **Blocked by:** nothing.
 
 ### 2026-12-05 01:25 · Driver picker, real driver routes
 - **Done:** the driver side opens on **"Who's driving?"**: names from `GET /drivers`, one tap

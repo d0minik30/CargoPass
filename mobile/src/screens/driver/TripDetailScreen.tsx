@@ -22,6 +22,7 @@ import type { TripDetailProps } from "../../navigation/types";
 import { errorMessage } from "../../services/apiClient";
 import { useCurrentDriver } from "../../services/DriverContext";
 import { listMyTrips, markDelivered } from "../../services/driver";
+import { useMockSync } from "../../services/useMockSync";
 import { useTheme } from "../../theme/ThemeContext";
 import { fontFamily, fontSize, iconSize, lineHeight, qrColors, radius, spacing } from "../../theme/tokens";
 import type { DriverTrip } from "../../types";
@@ -37,7 +38,8 @@ export function TripDetailScreen({ route, navigation }: TripDetailProps) {
   const { colors } = useTheme();
   const driver = useCurrentDriver();
   const [trip, setTrip] = useState<DriverTrip | null | undefined>(undefined); // undefined = loading, null = not found
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null); // loading the trip
+  const [saveError, setSaveError] = useState<string | null>(null); // the Delivered tap; the 3 s refresh must not clear it
   const [refreshing, setRefreshing] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -57,6 +59,8 @@ export function TripDetailScreen({ route, navigation }: TripDetailProps) {
       void load();
     }, [load]),
   );
+  // The office's changes (new UIT, closed) show up within 3 s, with no pull to refresh.
+  useMockSync(() => void load());
 
   const refresh = async (): Promise<void> => {
     setRefreshing(true);
@@ -66,12 +70,13 @@ export function TripDetailScreen({ route, navigation }: TripDetailProps) {
 
   const deliver = async (): Promise<void> => {
     setSaving(true);
+    setSaveError(null);
     try {
       await markDelivered(driver.id, tripId);
       setConfirming(false);
       await load();
     } catch (caught) {
-      setError(errorMessage(caught));
+      setSaveError(errorMessage(caught));
     } finally {
       setSaving(false);
     }
@@ -99,7 +104,7 @@ export function TripDetailScreen({ route, navigation }: TripDetailProps) {
         </Text>
       </View>
 
-      {error ? <Banner tone="danger" title="Not saved" message={error} /> : null}
+      {saveError ? <Banner tone="danger" title="Not saved" message={saveError} /> : null}
 
       {state === "waiting" ? (
         <Notice icon="hourglass-outline" title="Waiting for the office" text="The UIT code appears here as soon as ANAF issues it. Pull down to check again." />
