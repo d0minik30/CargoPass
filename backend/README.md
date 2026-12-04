@@ -32,10 +32,11 @@ backend/
 │  │  ├─ project.ts      PROJECT_NAME (rename here on theme day)
 │  │  └─ env.ts          validates env with zod; fails fast on weak/missing secrets
 │  ├─ db/
-│  │  ├─ schema.ts       CREATE TABLE statements (users, refresh_tokens, items, drivers)
+│  │  ├─ schema.ts       CREATE TABLE statements (users, refresh_tokens, items, drivers, shipments)
 │  │  ├─ database.ts     opens SQLite (WAL, foreign keys)
-│  │  ├─ *.repo.ts       ALL SQL lives here (users, refreshTokens, items, drivers)
-│  │  └─ seed.ts         creates the demo admin and user
+│  │  ├─ *.repo.ts       ALL SQL lives here (users, refreshTokens, items, drivers, shipments)
+│  │  ├─ demoShipments.ts the 8 demo shipments (same as the app's mockSeed.ts)
+│  │  └─ seed.ts         creates the demo admin and user (`-- --reset-shipments` resets shipments)
 │  ├─ security/
 │  │  ├─ crypto.ts       optional AES-256-GCM field encryption with DATA_KEY
 │  │  ├─ passwords.ts    argon2id hash/verify
@@ -49,6 +50,7 @@ backend/
 │  └─ modules/
 │     ├─ auth/           register, login, refresh rotation + reuse detection, logout, /me
 │     ├─ items/          generic example entity: CRUD with an owner check
+│     ├─ shipments/      operator's shipments: routes, status rules, field checks
 │     └─ ai/             provider switch, task registry, runner, /ai routes
 │        ├─ providers/   openai-compatible (local LFM3), anthropic, mock
 │        └─ tasks/       one file per AI task (extract, classify)
@@ -69,6 +71,12 @@ call service), `*.service.ts` (the rules), `*.schema.ts` (zod input shapes).
 | `POST /auth/logout` | anyone with a refresh token | revoke the session |
 | `GET /me` | logged in | current user |
 | `GET /drivers` | anyone (drivers have no login) | `[{ id, name }]` |
+| `GET /shipments` | operator, admin | `Shipment[]` (type in `mobile/src/types.ts`), newest first |
+| `POST /shipments` | operator, admin | new empty draft → `Shipment` |
+| `GET /shipments/:id` | operator, admin | one `Shipment` |
+| `PATCH /shipments/:id` | operator, admin | replace `partner`, `goods`, `transport`, `route` (until sent to ANAF; re-runs field checks; `ready` → `needs_review`) and/or `driverId` (until delivered) |
+| `POST /shipments/:id/documents` | operator, admin | `{ kind: invoice\|cmr\|aviz, uri }` (draft, needs_review) |
+| `POST /shipments/:id/approve` | operator, admin | `needs_review` → `ready`; 409 if a check is an error |
 | `GET /items` | logged in | user: own items; admin: all |
 | `POST /items` | logged in | `{title, status?, data?, clientRequestId?}` (idempotent with `clientRequestId`) |
 | `GET /items/:id` | owner, admin | one item |

@@ -13,3 +13,7 @@ export interface DriverRow {
 export function listDrivers(db: Db): DriverRow[] {
   return db.prepare(`SELECT id, name FROM drivers ORDER BY name`).all() as DriverRow[];
 }
+
+export function driverExists(db: Db, id: string): boolean {
+  return db.prepare(`SELECT 1 FROM drivers WHERE id = ?`).get(id) !== undefined;
+}

@@ -21,6 +21,7 @@ import { registerAnafRoutes } from "./modules/anaf/anaf.routes";
 import { registerAuthRoutes } from "./modules/auth/auth.routes";
 import { registerDriverRoutes } from "./modules/drivers/drivers.routes";
 import { registerItemRoutes } from "./modules/items/items.routes";
+import { registerShipmentRoutes } from "./modules/shipments/shipments.routes";
 
 /** What every route file receives. */
 export interface RouteDeps {
@@ -86,6 +87,7 @@ export async function buildApp(ctx: AppContext): Promise<FastifyInstance> {
   registerAuthRoutes(app, deps);
   registerItemRoutes(app, deps);
   registerDriverRoutes(app, deps);
+  registerShipmentRoutes(app, deps);
   registerAiRoutes(app, deps);
   registerAgentRoutes(app, deps);
   registerAnafRoutes(app, deps);

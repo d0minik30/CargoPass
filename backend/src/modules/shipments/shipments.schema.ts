@@ -1,0 +1,69 @@
+/**
+ * modules/shipments/shipments.schema.ts
+ *
+ * What: the exact input the shipment routes accept. `.strict()` everywhere, so a
+ *       client cannot set status, checks, UIT or audit through PATCH.
+ */
+import { z } from "zod";
+import { DOCUMENT_KINDS } from "./shipments.types";
+
+const text = (max: number) => z.string().trim().max(max);
+const country = z.string().regex(/^[A-Z]{2}$/, "use a 2-letter country code").nullable();
+const amount = z.number().finite().nonnegative().nullable();
+
+const partnerSchema = z.object({ name: text(200).nullable(), country, taxId: text(30).nullable() }).strict();
+
+const goodsLineSchema = z
+  .object({
+    description: text(300),
+    ncCode: text(20).nullable(),
+    quantity: amount,
+    unit: text(10).nullable(),
+    netKg: amount,
+    grossKg: amount,
+    valueLei: amount,
+  })
+  .strict();
+
+const transportSchema = z
+  .object({
+    // Not trimmed: a plate with spaces must reach the check that flags it.
+    plate: z.string().max(30).nullable(),
+    carrierName: text(200).nullable(),
+    carrierCountry: country,
+    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "use YYYY-MM-DD").nullable(),
+  })
+  .strict();
+
+const routeSchema = z
+  .object({
+    /** ANAF border crossing code (codPtf), 1-38. */
+    borderCrossing: z.number().int().min(1).max(38).nullable(),
+    endAddress: text(300),
+  })
+  .strict();
+
+/** PATCH replaces whole parts (partner, goods...), never merges inside them. */
+export const updateShipmentSchema = z
+  .object({
+    partner: partnerSchema.optional(),
+    goods: z.array(goodsLineSchema).max(50).optional(),
+    transport: transportSchema.optional(),
+    route: routeSchema.optional(),
+    driverId: z.string().min(1).max(64).nullable().optional(),
+  })
+  .strict()
+  .refine((value) => Object.keys(value).length > 0, { message: "send at least one field to change" });
+
+export const addDocumentSchema = z
+  .object({
+    kind: z.enum(DOCUMENT_KINDS),
+    // shortcut: a reference to the photo for now; the real upload comes with the AI step.
+    uri: z.string().max(2048),
+  })
+  .strict();
+
+export const shipmentIdParamSchema = z.object({ id: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/) });
+
+export type UpdateShipmentInput = z.infer<typeof updateShipmentSchema>;
+export type AddDocumentInput = z.infer<typeof addDocumentSchema>;
