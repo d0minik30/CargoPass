@@ -29,6 +29,8 @@ export interface DriverTrip {
   uitValidityDays: number | null;
   /** Photos this trip's driver sent from the road ("2 photos sent"). */
   documentCount: number;
+  /** The new truck the driver reported, until the office sends it to ANAF (or refuses it). */
+  truckChange: { plate: string } | null;
 }
 
 /** Built field by field, so nothing else of the shipment (prices, supplier) can leak. */
@@ -44,6 +46,7 @@ export function toDriverTrip(s: Shipment): DriverTrip {
     uitStartDate: s.uitStartDate,
     uitValidityDays: s.uitValidityDays,
     documentCount: s.documents.filter((d) => d.byDriver).length,
+    truckChange: s.truckChange,
   };
 }
 
@@ -81,6 +84,18 @@ export function addTripPhoto(ctx: AppContext, driverId: string, tripId: string, 
     insertDocumentImage(ctx.db, documentId, s.id, { mediaType: image.mediaType, data: Buffer.from(image.base64, "base64") });
     saveShipment(ctx.db, s);
   })();
+  return toDriverTrip(s);
+}
+
+/** TRUCK CHANGED on the road: the office approves it and sends it to ANAF (POST /shipments/:id/vehicle). */
+export function reportTruckChange(ctx: AppContext, driverId: string, tripId: string, plate: string): DriverTrip {
+  const driver = driverOr404(ctx, driverId);
+  const s = driverTripOr404(ctx, driverId, tripId);
+  if (s.status !== "declared") throw new AppError(409, "WRONG_STATUS", "The truck can change only on a trip with a UIT, before delivery");
+  if (plate === s.transport.plate) throw new AppError(409, "SAME_PLATE", "This is already the declared truck");
+  s.truckChange = { plate };
+  s.audit.push({ at: new Date().toISOString(), who: `Driver ${driver.name}`, what: `Truck changed to ${plate} (waiting for the office)` });
+  saveShipment(ctx.db, s);
   return toDriverTrip(s);
 }
 

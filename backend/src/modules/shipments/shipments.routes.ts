@@ -9,9 +9,10 @@ import type { FastifyInstance } from "fastify";
 import type { RouteDeps } from "../../app";
 import { currentUser } from "../../middleware/authGuard";
 import { parseInput } from "../../middleware/errors";
-import { addDocumentSchema, confirmSchema, documentParamsSchema, shipmentIdParamSchema, updateShipmentSchema } from "./shipments.schema";
+import { addDocumentSchema, confirmSchema, vehicleChangeSchema, documentParamsSchema, shipmentIdParamSchema, updateShipmentSchema } from "./shipments.schema";
 import { perUserAiLimit } from "../ai/ai.routes";
 import { confirmDelivery } from "./confirm";
+import { changeVehicle, refuseTruckChange } from "./vehicle";
 import { extractShipment } from "./extract";
 import { submitShipment } from "./submit";
 import { addDocument, approveShipment, getDocumentImage, createShipment, getShipment, getXml, listShipments, updateShipment } from "./shipments.service";
@@ -70,6 +71,17 @@ export function registerShipmentRoutes(app: FastifyInstance, deps: RouteDeps): v
     const { id } = parseInput(shipmentIdParamSchema, request.params);
     const body = parseInput(confirmSchema, request.body);
     return confirmDelivery(ctx, currentUser(request), id, body);
+  });
+
+  app.post("/shipments/:id/vehicle", operators, async (request) => {
+    const { id } = parseInput(shipmentIdParamSchema, request.params);
+    const body = parseInput(vehicleChangeSchema, request.body ?? {});
+    return changeVehicle(ctx, currentUser(request), id, body);
+  });
+
+  app.delete("/shipments/:id/truck-change", operators, async (request) => {
+    const { id } = parseInput(shipmentIdParamSchema, request.params);
+    return refuseTruckChange(ctx, currentUser(request), id);
   });
 
   app.get("/shipments/:id/xml", operators, async (request) => {

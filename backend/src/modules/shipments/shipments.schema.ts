@@ -73,6 +73,22 @@ export const addDocumentSchema = z
     message: "send either imageBase64 or uri",
   });
 
+/** A plate as typed on the road ("cj 99-new") → ANAF's form ("CJ99NEW": capitals and digits, 2-20). */
+export const plateSchema = z
+  .string()
+  .max(30)
+  .transform((v) => v.toUpperCase().replace(/[\s-]/g, ""))
+  .pipe(z.string().regex(/^[0-9A-Z]{2,20}$/, "use capitals and digits, 2-20 characters"));
+
+export const vehicleChangeSchema = z
+  .object({
+    /** The new plate; left out = the plate the driver reported. */
+    plate: plateSchema.optional(),
+    /** Why, sent to ANAF as `observatii`. */
+    note: text(200).nullable().optional(),
+  })
+  .strict();
+
 export const confirmSchema = z
   .object({
     kind: z.enum(["full", "partial", "rejected"]),

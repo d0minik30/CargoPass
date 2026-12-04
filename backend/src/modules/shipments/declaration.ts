@@ -140,3 +140,19 @@ export function buildConfirmationXml(uit: string, kind: ConfirmationKind, note?:
     ``,
   ].join("\n");
 }
+
+/** "2026-12-05T14:30:00" in Romanian time: ANAF's dataModificare has no zone (BR-203). */
+export function romanianDateTime(at: Date): string {
+  return at.toLocaleString("sv-SE", { timeZone: "Europe/Bucharest" }).replace(" ", "T");
+}
+
+/** ANAF's `modifVehicul` message: the truck of a declared UIT changed (example: aic_01_modifVehicul_v2.xml). */
+export function buildVehicleChangeXml(uit: string, plate: string, at: Date, note?: string | null): string {
+  return [
+    `<?xml version="1.0" encoding="UTF-8"?>`,
+    `<eTransport xmlns="mfp:anaf:dgti:eTransport:declaratie:v2"${attr("codDeclarant", DECLARANT_CUI)}>`,
+    `  <modifVehicul${attr("uit", uit)}${attr("dataModificare", romanianDateTime(at))}${attr("nrVehicul", plate)}${attr("observatii", note)}/>`,
+    `</eTransport>`,
+    ``,
+  ].join("\n");
+}
