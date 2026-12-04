@@ -68,6 +68,7 @@ call service), `*.service.ts` (the rules), `*.schema.ts` (zod input shapes).
 | `POST /auth/refresh` | anyone with a refresh token | rotate tokens |
 | `POST /auth/logout` | anyone with a refresh token | revoke the session |
 | `GET /me` | logged in | current user |
+| `GET /drivers` | operator (`user`), admin | `{ drivers: [{ id, name }] }` for the driver picker |
 | `GET /items` | logged in | user: own items; admin: all |
 | `POST /items` | logged in | `{title, status?, data?, clientRequestId?}` (idempotent with `clientRequestId`) |
 | `GET /items/:id` | owner, admin | one item |
