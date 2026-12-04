@@ -25,7 +25,6 @@ import { createAnafClient } from "../src/modules/anaf/anafClient";
 export const ADMIN = `admin@${PROJECT_NAME}.test`;
 export const USER_A = `user@${PROJECT_NAME}.test`;
 export const USER_B = `user-b@${PROJECT_NAME}.test`;
-export const DRIVER_1 = `driver1@${PROJECT_NAME}.test`;
 
 export function testEnvVars(overrides: Record<string, string> = {}): Record<string, string> {
   return {

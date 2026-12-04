@@ -14,7 +14,7 @@ First-time setup is in the [root README](../README.md).
 | `npm run typecheck` | TypeScript check of `src`, `tests` and `../scripts` |
 | `npm run build` then `npm start` | compile to `dist/` and run the compiled server |
 | `npm run secrets` | print fresh `DATA_KEY` and `JWT_SECRET` |
-| `npm run seed` | create the demo admin, operator and two drivers (`-- --reset` to reset their passwords) |
+| `npm run seed` | create the demo admin and user (`-- --reset` to reset their passwords) |
 | `npm run ai:smoke` | with the server running: AI valid-output rate and speed per task |
 
 ## Folder map
@@ -32,10 +32,10 @@ backend/
 │  │  ├─ project.ts      PROJECT_NAME (rename here on theme day)
 │  │  └─ env.ts          validates env with zod; fails fast on weak/missing secrets
 │  ├─ db/
-│  │  ├─ schema.ts       CREATE TABLE statements (users, refresh_tokens, items)
+│  │  ├─ schema.ts       CREATE TABLE statements (users, refresh_tokens, items, drivers)
 │  │  ├─ database.ts     opens SQLite (WAL, foreign keys)
-│  │  ├─ *.repo.ts       ALL SQL lives here (users, refreshTokens, items)
-│  │  └─ seed.ts         creates the demo admin, operator and drivers
+│  │  ├─ *.repo.ts       ALL SQL lives here (users, refreshTokens, items, drivers)
+│  │  └─ seed.ts         creates the demo admin and user
 │  ├─ security/
 │  │  ├─ crypto.ts       optional AES-256-GCM field encryption with DATA_KEY
 │  │  ├─ passwords.ts    argon2id hash/verify
@@ -68,7 +68,7 @@ call service), `*.service.ts` (the rules), `*.schema.ts` (zod input shapes).
 | `POST /auth/refresh` | anyone with a refresh token | rotate tokens |
 | `POST /auth/logout` | anyone with a refresh token | revoke the session |
 | `GET /me` | logged in | current user |
-| `GET /drivers` | operator (`user`), admin | `{ drivers: [{ id, name }] }` for the driver picker |
+| `GET /drivers` | anyone (drivers have no login) | `[{ id, name }]` |
 | `GET /items` | logged in | user: own items; admin: all |
 | `POST /items` | logged in | `{title, status?, data?, clientRequestId?}` (idempotent with `clientRequestId`) |
 | `GET /items/:id` | owner, admin | one item |

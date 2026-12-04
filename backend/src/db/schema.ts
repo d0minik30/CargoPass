@@ -14,8 +14,7 @@ CREATE TABLE IF NOT EXISTS users (
   id            TEXT PRIMARY KEY,
   email         TEXT NOT NULL UNIQUE,
   password_hash TEXT NOT NULL,                       -- argon2id hash, never the password
-  role          TEXT NOT NULL CHECK (role IN ('user', 'admin', 'driver')),
-  name          TEXT,                                -- display name, shown for drivers
+  role          TEXT NOT NULL CHECK (role IN ('user', 'admin')),
   created_at    TEXT NOT NULL
 );
 
@@ -57,4 +56,12 @@ CREATE TABLE IF NOT EXISTS anaf_uploads (
   created_at  TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_anaf_uploads_owner ON anaf_uploads(owner_id, cif);
+
+-- Drivers have no login (demo shortcut): the driver app picks its driver by id.
+CREATE TABLE IF NOT EXISTS drivers (
+  id    TEXT PRIMARY KEY,
+  name  TEXT NOT NULL
+);
+-- The two demo drivers, same ids as the app's mock data.
+INSERT OR IGNORE INTO drivers (id, name) VALUES ('d-1', 'Kovács István'), ('d-2', 'Pop Andrei');
 `;

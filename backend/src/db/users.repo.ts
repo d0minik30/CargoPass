@@ -7,8 +7,8 @@
  */
 import type { Db } from "./database";
 
-/** user = office operator, admin = sees everything, driver = sees only their own trips. */
-export const ROLES = ["user", "admin", "driver"] as const;
+/** Exactly two roles: normal users and admins (who can see everything). */
+export const ROLES = ["user", "admin"] as const;
 export type Role = (typeof ROLES)[number];
 
 export interface UserRow {
@@ -16,13 +16,11 @@ export interface UserRow {
   email: string;
   passwordHash: string;
   role: Role;
-  /** Display name; set for drivers, optional for everyone else. */
-  name?: string | null;
   createdAt: string;
 }
 
 const SELECT_USER = `
-  SELECT id, email, password_hash AS passwordHash, role, name, created_at AS createdAt
+  SELECT id, email, password_hash AS passwordHash, role, created_at AS createdAt
   FROM users`;
 
 export function findUserByEmail(db: Db, email: string): UserRow | undefined {
@@ -34,23 +32,15 @@ export function findUserById(db: Db, id: string): UserRow | undefined {
 }
 
 export function insertUser(db: Db, user: UserRow): void {
-  db.prepare(`INSERT INTO users (id, email, password_hash, role, name, created_at) VALUES (?, ?, ?, ?, ?, ?)`).run(
+  db.prepare(`INSERT INTO users (id, email, password_hash, role, created_at) VALUES (?, ?, ?, ?, ?)`).run(
     user.id,
     user.email.toLowerCase(),
     user.passwordHash,
     user.role,
-    user.name ?? null,
     user.createdAt,
   );
 }
 
 export function updateUserPassword(db: Db, userId: string, passwordHash: string): void {
   db.prepare(`UPDATE users SET password_hash = ? WHERE id = ?`).run(passwordHash, userId);
-}
-
-/** Every driver account, for the operator's driver picker. */
-export function listDrivers(db: Db): { id: string; name: string }[] {
-  return db
-    .prepare(`SELECT id, COALESCE(name, email) AS name FROM users WHERE role = 'driver' ORDER BY name`)
-    .all() as { id: string; name: string }[];
 }
