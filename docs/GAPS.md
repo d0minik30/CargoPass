@@ -1,0 +1,77 @@
+# Gaps: missing, skipped, shortcuts
+
+Everything we know is **not done, done halfway, or done the quick way**. One section per
+person (what lies in their area) plus **Nobody yet**. Rules: `AGENTS.md` → "Gaps".
+
+- `missing`: in scope (`PROJECT.md` §2.1), not built yet
+- `shortcut`: built the quick way; there is a `// shortcut:` comment at the place in the code
+- `later`: deliberately out of the hackathon (WON'T / real product), keep for the pitch
+
+Format: `- [ ] <kind> · what · where (who added, date)`. Tick `[x]` with the commit when fixed;
+delete ticked lines after a day.
+
+## Dominik (backend)
+
+- [ ] missing · `POST /shipments/:id/extract`: needs Roby's task; until then the app fakes it (Dominik, 12-05)
+- [ ] missing · `POST /shipments/:id/confirm` full / partial / rejected → `closed` (SHOULD) (Dominik, 12-05)
+- [ ] missing · `POST /shipments/:id/vehicle` truck change (SHOULD) (Dominik, 12-05)
+- [ ] missing · "Is a declaration needed?" rule (MUST 4: 500 kg / 10,000 lei / high-risk NC):
+      `declarationNeeded` is only set in the seed, never computed (Dominik, 12-05)
+- [ ] missing · validators from MUST 5: CUI check digit (ANAF's Schematron checks the format),
+      live ANAF company lookup, sums, border-crossing side vs partner country (Dominik, 12-05)
+- [ ] missing · BNR exchange rate: `valueLei` is taken as already in lei; invoices in EUR need the
+      BNR rate of the invoice date (Dominik, 12-05)
+- [ ] missing · demo photos of s-demo (`mobile/assets/demo/*-fliesen-weber.png`) not seeded (Dominik, 12-05)
+- [ ] shortcut · company profile is constants: declarant CUI `90000650` (ANAF test CUI), name
+      "BuildCo SRL" · `modules/shipments/declaration.ts` (Dominik, 12-05)
+- [ ] shortcut · delivery county known only for the 42 county seats · `declaration.ts` (Dominik, 12-05)
+- [ ] shortcut · drivers have no login: anyone who knows `d-1` sees that driver's trips and can
+      mark them delivered · `modules/drivers` (Dominik, 12-05)
+- [ ] shortcut · all operators share all shipments (one company per installation), no owner check
+      · `shipments.service.ts` (Dominik, 12-05)
+- [ ] shortcut · XML fixed choices: purpose code 101, no trailer plates (`nrRemorca`), street not
+      split into `numar` / `codPostal`, vehicle ≥ 2.5 t assumed · `declaration.ts` (Dominik, 12-05)
+- [ ] shortcut · `submit` waits up to 15 s on one request; if ANAF is still busy the app must call
+      submit again · `modules/shipments/submit.ts` (Dominik, 12-05)
+- [ ] later · real ANAF API (qualified certificate + OAuth); `ANAF_MODE=real` throws today (Dominik, 12-05)
+
+## Roby (AI)
+
+- [ ] missing · extraction task (invoice/CMR photo → shipment fields) in `backend/src/modules/ai/tasks/` (Dominik, 12-05)
+- [ ] missing · model test on Romanian + German documents, measured accuracy (MUST: "measure, never invent") (Dominik, 12-05)
+- [ ] missing · Claude fallback when the small model leaves required fields empty (SHOULD) (Dominik, 12-05)
+- [ ] missing · CMR vs invoice cross-check (weight, plate, date) as warnings: the "goods" warning is seed-only (Dominik, 12-05)
+
+## Krisztian (ANAF simulator)
+
+From his handover (12-04):
+- [ ] shortcut · BR-216 and BR-217 have no id in `business-rules.json`
+- [ ] shortcut · the CIF in the upload URL is not compared with `codDeclarant` in the XML
+- [ ] shortcut · a crash inside the Schematron engine answers 500, not a clean error
+- [ ] shortcut · `confirmare`, `modifVehicul`, `stergere` do not look up the referenced UIT
+- [ ] shortcut · guessed: 2 s "in prelucrare", index from 5000000001, 60/min, 5 MB, `dateResponse` format
+
+## Dávid (operator web)
+
+From the `// shortcut:` comments in `mobile/src` (12-05):
+- [ ] missing · Declaration, ShipmentDetail, presentation page (his next phases)
+- [ ] shortcut · extract and confirm faked in `services/shipments.ts` until the backend routes exist
+- [ ] shortcut · no token refresh on 401 (the 3 s list poll keeps it fresh) · `services/shipments.ts`
+- [ ] shortcut · web tokens in sessionStorage, not encrypted · `services/tokenStorage.ts`
+- [ ] shortcut · border crossing picker does not list all 38 · `ReviewScreen.tsx`
+- [ ] shortcut · no delivery company field; Inbox shows the town · `InboxScreen.tsx`
+
+## Aron (driver Android)
+
+From the `// shortcut:` comments in `mobile/src` (12-05):
+- [ ] missing · driver picks their name (no login) and the app uses the backend routes; still mock · `services/driver.ts`
+- [ ] missing · TRUCK CHANGED button (SHOULD), expiry push notification (SHOULD)
+- [ ] shortcut · trip detail filters the list (no single-trip route) · `TripDetailScreen.tsx`
+
+## Nobody yet
+
+- [ ] missing · test documents: real (anonymised) foreign invoices and CMRs (`docs/etransport/README.md`)
+- [ ] missing · correct CN code for the demo's cement grout line (38245090 is a guess)
+- [ ] missing · interview a forwarder: time per declaration, pain, willingness to pay
+- [ ] missing · pitch, demo script rehearsal, backup video
+- [ ] later · other operation types (TTN 30, IMP 40...), GPS, multi-company accounts, on-phone model
