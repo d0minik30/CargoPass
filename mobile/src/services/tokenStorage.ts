@@ -2,10 +2,11 @@
  * services/tokenStorage.ts
  *
  * What: saves, loads and deletes the login tokens.
- * Why:  tokens are the keys to the account, so they are stored ONLY in
+ * Why:  tokens are the keys to the account. On the phone they are stored in
  *       expo-secure-store, which encrypts them with the Android Keystore
- *       (iOS: Keychain). They are NEVER written to AsyncStorage, which is a
- *       plain unencrypted file.
+ *       (iOS: Keychain), and NEVER in AsyncStorage, which is a plain unencrypted
+ *       file. On web they live in sessionStorage, one session per pane (see the
+ *       shortcut below).
  */
 import { Platform } from "react-native";
 import * as SecureStore from "expo-secure-store";
