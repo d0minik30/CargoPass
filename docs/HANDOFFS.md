@@ -29,7 +29,7 @@ Rules (`AGENTS.md` → "Handoffs"):
 
 ## For Dávid (operator web)
 
-- [ ] Run `npm run seed -- --reset-shipments` once in `backend` to get the fixed s-demo weights
+- [x] Run `npm run seed -- --reset-shipments` once in `backend` to get the fixed s-demo weights
       (from Dominik, 12-05)
 
 ## For Aron (driver Android)
