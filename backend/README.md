@@ -72,6 +72,8 @@ call service), `*.service.ts` (the rules), `*.schema.ts` (zod input shapes).
 | `GET /drivers` | anyone (drivers have no login) | `[{ id, name }]` |
 | `GET /drivers/:driverId/trips` | anyone | that driver's `DriverTrip[]` (status `ready` and later; no prices, no supplier) |
 | `POST /drivers/:driverId/trips/:tripId/delivered` | anyone | `declared` → `delivered`, returns the `DriverTrip`; 404 for another driver's trip, 409 without a UIT |
+| `POST /drivers/:driverId/trips/:tripId/documents` | anyone (AI rate limit, photo body limit) | `{ kind: cmr\|aviz, imageBase64 }`: photo from the road onto the shipment (`byDriver: true`, not in the XML); returns the `DriverTrip` (`documentCount`); 404 another driver's trip, 409 closed |
+| `POST /drivers/:driverId/trips/:tripId/truck-change` | anyone | `{ plate }` (spaces/dashes removed, capitals): sets `truckChange` on a `declared` trip for the office; 409 other status or same plate |
 | `GET /shipments` | operator, admin | `Shipment[]` (type in `mobile/src/types.ts`), newest first |
 | `POST /shipments` | operator, admin | new empty draft → `Shipment` |
 | `GET /shipments/:id` | operator, admin | one `Shipment` |
@@ -79,9 +81,12 @@ call service), `*.service.ts` (the rules), `*.schema.ts` (zod input shapes).
 | `POST /shipments/:id/documents` | operator, admin | `{ kind: invoice\|cmr\|aviz, imageBase64 }` (a real JPEG/PNG/WebP/GIF, up to `AI_MAX_BODY_BYTES`) or `{ kind, uri }`; optional `number`, `date` (draft, needs_review) |
 | `GET /shipments/:id/documents/:documentId/image` | operator, admin | the stored photo (the document's `uri`) |
 | `POST /shipments/:id/approve` | operator, admin | re-runs the checks (incl. the live ANAF lookup); `needs_review` → `ready`; 409 `HAS_ERRORS` if a check is an error, 409 `NO_DRIVER` if no driver is assigned |
-| `POST /shipments/:id/submit` | operator, admin | `ready` → ANAF (simulator) → `declared` with `uit`, `uitStartDate` (= transport date), `uitValidityDays` 15; refused → `needs_review` with ANAF's messages as `anaf` checks; 502 if ANAF is down. Waits up to 15 s; still busy → stays `submitted`, call again to re-check |
+| `POST /shipments/:id/submit` | operator, admin | `ready` (driver assigned, else 409 `NO_DRIVER`) → ANAF (simulator) → `declared` with `uit`, `uitStartDate` (= transport date), `uitValidityDays` 15; refused → `needs_review` with ANAF's messages as `anaf` checks; 502 if ANAF is down. Waits up to 15 s; still busy → stays `submitted`, call again to re-check |
 | `POST /shipments/:id/confirm` | operator, admin | `{ kind: full\|partial\|rejected, note? }`: sends ANAF's `confirmare` for the UIT; `delivered` → `closed` with `confirmation`; 409 if not delivered or ANAF refuses, 502 if ANAF is down |
 | `POST /shipments/:id/extract` | operator, admin | reads every stored photo (AI task `shipment-extract`; demo Fliesen Weber values while it is not registered), merges invoice + CMR into the fields, runs the checks; `draft`/`needs_review` → `needs_review`; 409 `NO_PHOTOS` / wrong status, 502 bad AI output, AI rate limit per user |
+| `POST /shipments/:id/vehicle` | operator, admin | `{ plate?, note? }` (plate left out = the driver's `truckChange`): sends ANAF's `modifVehicul` for the UIT; then `transport.plate` = new plate, `truckChange` = null, same UIT; 409 not declared / same plate / ANAF refused, 502 ANAF down |
+| `DELETE /shipments/:id/truck-change` | operator, admin | refuses the driver's truck change (nothing to ANAF); 409 if there is none |
+| `GET /exchange-rates/:currency?date=` | operator, admin | `{ currency, rate, date }`: lei per unit, BNR reference rate of that day or the latest earlier; 404 none / BNR silent |
 | `GET /shipments/:id/xml` | operator, admin | `{ xml, valid, errors }`: ANAF v2 XML (op 10); errors = our field checks + ANAF's XSD + ANAF's business rules |
 | `GET /ai/tasks` | logged in | `[{id, description, acceptsImage}]` |
 | `POST /ai/run` | logged in (20/min per user, 6 MB body) | `{task, input}` → `{task, output, provider, model, durationMs}` |
@@ -100,7 +105,8 @@ Every edit, document reading, approve and submit re-runs all checks (`modules/sh
 and sets `declarationNeeded`: `{ required, reason }` (over 500 kg or over 10,000 lei), or `null`
 while weights/values are missing. A Romanian carrier's CUI is checked live in ANAF's public
 register (`COMPANY_LOOKUP=anaf`, the default; `off` skips it). ANAF not answering gives a
-warning, never an error.
+warning, never an error. Values in another currency are converted to lei at BNR's reference
+rate of the document's date (`EXCHANGE_RATES=bnr`, the default; `off` leaves them to the operator).
 
 ## Tests
 
@@ -115,6 +121,9 @@ warning, never an error.
 | `extraction.test.ts`, `extract.test.ts` | reading contract, invoice + CMR merge and warnings; extract fills a draft, needs a photo, uses the AI task when registered, refuses bad output |
 | `declarationRule.test.ts` | 500 kg / 10,000 lei thresholds with the reason, unknown goods → no answer, high-risk goods named, recomputed on edit |
 | `cui.test.ts`, `companyLookup.test.ts` | CUI check digit; ANAF register answer → found / inactive / not found, ANAF down → warning, cache, unknown CUI blocks approval |
+| `driverPhotos.test.ts` | driver photo onto the shipment, counted, not in the XML; own open trip only, images only |
+| `vehicle.test.ts` | modifVehicul XML passes ANAF's rules; report → send → new plate, same UIT; refuse; wrong status/plate; ANAF down |
+| `bnrRates.test.ts` | BNR XML with multipliers, weekend and early-January fallback, BNR down, one fetch per year, EUR invoice → lei, `/exchange-rates` |
 | `demoDates.test.ts` | demo shipments' dates move with the server start; operators' own shipments untouched |
 | `borderSide.test.ts` | border crossing vs supplier country, non-EU border, port, unknown code |
 | `submit.test.ts` | UIT from the simulator, ANAF refusal → review, busy ANAF, ANAF down, double click uploads once |

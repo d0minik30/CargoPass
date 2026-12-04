@@ -18,7 +18,7 @@ Rules (`AGENTS.md` → "Handoffs"):
 - [x] Approve checks on the server that a driver is assigned (409 `NO_DRIVER`): `ee696e3` (from Dávid, 12-05)
 - [x] Demo dates relative to server start (no re-seed before the demo): `58e9307` (from Dávid, 12-05)
 
-- [ ] Driver photo upload, for the CMR / papers the driver photographs on the road (from Aron, 12-05):
+- [x] Driver photo upload, for the CMR / papers the driver photographs on the road (from Aron, 12-05): `e2cbb89`
       `POST /drivers/:driverId/trips/:tripId/documents` `{ kind: "cmr" | "aviz", imageBase64 }`,
       no login like the other driver routes; the trip must be that driver's (else 404) and not
       `closed` (else 409); same image checks and body limit as `POST /shipments/:id/documents`.
@@ -27,7 +27,7 @@ Rules (`AGENTS.md` → "Handoffs"):
       `documentCount` on `DriverTrip` so the phone can show "2 photos sent".
 - [ ] Date "today" in Romanian time, not UTC (`db/demoShipments.ts`): before 02:00 a new UIT shows
       14 days left instead of 15 (see `GAPS.md`) (from Aron, 12-05)
-- [ ] `submitShipment`: also refuse a shipment with no `driverId` (approve checks it since `ce95f7f`, but a `ready` shipment can still lose its driver before Send) (from Dávid, 12-05)
+- [x] `submitShipment`: also refuse a shipment with no `driverId` (`c5185ca`) (approve checks it since `ce95f7f`, but a `ready` shipment can still lose its driver before Send) (from Dávid, 12-05)
 
 ## For Roby (AI)
 
@@ -52,7 +52,20 @@ Rules (`AGENTS.md` → "Handoffs"):
 - [x] `confirmDelivery` can use `POST /shipments/:id/confirm` `{ kind, note? }` (note = what was
       missing/refused, max 200 chars, goes to ANAF); it returns the closed `Shipment` (from Dominik, 12-05) `c669263`
 
+- [ ] Inbox "Truck changed" card: Approve = `POST /shipments/:id/vehicle` (no body, or `{ plate, note }`),
+      sends ANAF's `modifVehicul`; Refuse = `DELETE /shipments/:id/truck-change`. Both return the `Shipment` (from Dominik, 12-05)
+- [ ] Review: values from EUR invoices now arrive in lei (note on `goods`); for a value typed by hand,
+      `GET /exchange-rates/EUR?date=YYYY-MM-DD` → `{ rate, date }`. Driver photos are documents with
+      `byDriver: true` (show them on ShipmentDetail) (from Dominik, 12-05)
+
 ## For Aron (driver Android)
+
+- [ ] `DriverTrip` has two new fields: `documentCount` (photos the driver sent) and
+      `truckChange: { plate } | null`; add them to `DriverTrip` in `mobile/src/types.ts` (from Dominik, 12-05)
+- [ ] Photo upload is live: `POST /drivers/${driverId}/trips/${tripId}/documents` `{ kind: "cmr"|"aviz", imageBase64 }`
+      as you specified; returns the `DriverTrip` (from Dominik, 12-05)
+- [ ] TRUCK CHANGED: `POST /drivers/${driverId}/trips/${tripId}/truck-change` `{ plate }` on a declared trip;
+      the trip shows `truckChange` until the office sends it to ANAF, then `plate` is the new one (from Dominik, 12-05)
 
 - [ ] Driver screens: import `usePoll` from `services/usePoll` instead of `useMockSync` (renamed; `useMockSync.ts` is now a small alias so the build stays green). Pass `load` itself (it returns a promise) so a slow reload is never stacked (from Dávid, 12-05)
 

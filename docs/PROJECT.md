@@ -264,7 +264,10 @@ As built (details and status codes: `backend/README.md`). ✓ = on main.
 ✓ GET    /drivers                       driver list (no login: drivers have none, demo shortcut)
 ✓ GET    /drivers/:driverId/trips       driver: own trips with UIT, no prices / supplier
 ✓ POST   /drivers/:driverId/trips/:tripId/delivered   driver marks delivered
-  POST   /shipments/:id/vehicle         (SHOULD) vehicle change
+✓ POST   /shipments/:id/vehicle         (SHOULD) vehicle change → ANAF modifVehicul (DELETE .../truck-change refuses)
+✓ POST   /drivers/:driverId/trips/:tripId/truck-change   driver reports a new truck
+✓ POST   /drivers/:driverId/trips/:tripId/documents      driver sends a CMR / aviz photo
+✓ GET    /exchange-rates/:currency      BNR rate (values from EUR invoices are converted on /extract)
 ✓ POST   /shipments/:id/confirm         (SHOULD) full / partial / rejected → ANAF confirmare → closed
 ```
 

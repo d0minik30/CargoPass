@@ -18,7 +18,7 @@ delete ticked lines after a day.
 - [ ] shortcut · `/extract` reads the photos one after another in one request (slow model = long
       wait); a value not in lei stays empty with a warning · `extract.ts`, `extraction.ts` (Dominik, 12-05)
 - [x] missing · `POST /shipments/:id/confirm` full / partial / rejected → `closed` (SHOULD): `e43157a`
-- [ ] missing · `POST /shipments/:id/vehicle` truck change (SHOULD) (Dominik, 12-05)
+- [x] missing · `POST /shipments/:id/vehicle` truck change (SHOULD): `4d5c34e`
 - [x] missing · "Is a declaration needed?" rule: `4c2a6bd`
 - [x] missing · validators: CUI check digit, live ANAF lookup, sums, border side: `8dd678e`, `f6b0622`, `ccd89f2`, `6afb6a8`
 - [ ] shortcut · ANAF register answer shape taken from ANAF's docs, never called live (ANAF is
@@ -31,11 +31,19 @@ delete ticked lines after a day.
       transport, not built) · `modules/shipments/declarationRule.ts` (Dominik, 12-05)
 - [ ] shortcut · border side by supplier country only (BG/EL/CY via Bulgaria, others via Hungary),
       a warning not an error · `shipments.checks.ts` (Dominik, 12-05)
-- [ ] missing · CMR vs invoice cross-check: gross weight done; plate and date not compared yet · `extraction.ts` (Dominik, 12-05)
+- [x] missing · CMR vs invoice cross-check: weight and plate (`19bb79d`); dates are not compared on purpose
+      (an invoice is often dated before or after the transport)
 - [ ] shortcut · sums checked for gross weight only (lines vs the document's total); no value total
       is read · `extraction.ts` (Dominik, 12-05)
-- [ ] missing · BNR exchange rate: `valueLei` is taken as already in lei; invoices in EUR need the
-      BNR rate of the invoice date (Dominik, 12-05)
+- [x] missing · BNR exchange rate: `92e67f6`
+- [ ] shortcut · BNR's XML format taken from BNR's published files, never fetched live (blocked from
+      the dev container); no rate → the value stays empty with a warning · `modules/rates/bnrRates.ts` (Dominik, 12-05)
+- [ ] shortcut · the rate of the invoice date (weekend → the day before); VAT rules can ask for
+      another day in some cases · `modules/shipments/extract.ts` (Dominik, 12-05)
+- [ ] shortcut · truck change and road photos are public driver routes like Delivered: anyone with a
+      driver and trip id can send them (photos rate-limited) · `modules/drivers` (Dominik, 12-05)
+- [ ] shortcut · a vehicle change still busy at ANAF after 15 s answers 504; trying again sends a
+      second `modifVehicul` · `modules/shipments/vehicle.ts` (Dominik, 12-05)
 - [x] missing · demo photos of s-demo not seeded: `2fcc2b0`
 - [ ] shortcut · demo photos are read from `mobile/assets/demo` at seed time; a backend-only deploy
       seeds s-demo without photos · `db/demoShipments.ts` (Dominik, 12-05)

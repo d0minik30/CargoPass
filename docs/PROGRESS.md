@@ -17,7 +17,7 @@ Report template (keep it short):
 
 | Who | Area | Current phase |
 |---|---|---|
-| Dominik (captain) | Backend: shipments, declaration, driver routes | All MUST backend done; next: BNR rate, truck change (SHOULD) |
+| Dominik (captain) | Backend: shipments, declaration, driver routes | All MUST + SHOULD backend done; next: live test of ANAF lookup + BNR, help with the demo |
 | Roby | AI: Qwen extraction (`backend/src/modules/ai`) | Setting up local model |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator done; open items listed below |
 | Dávid | Operator web app (Expo web) | Demo runs end to end with the driver app; next: driver-papers brainstorm |
@@ -28,6 +28,19 @@ Report template (keep it short):
 ## Dominik: backend
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
+
+### 2026-12-05 06:00 · All backend SHOULD items + Aron's and Dávid's asks
+- **Done:** truck change end to end (driver `truck-change` → operator `POST /shipments/:id/vehicle`
+  sends ANAF's `modifVehicul`, passes ANAF's rules; or `DELETE .../truck-change` refuses). Driver
+  photos from the road (Aron's spec). BNR rates: EUR/HUF values become lei at the document date's
+  rate on `/extract`, `GET /exchange-rates/:currency` for typed values. Submit refuses a shipment
+  without a driver. Invoice vs CMR plate warning. 193 tests.
+- **Changed:** new `modules/shipments/vehicle.ts`, `modules/rates/`, driver routes; `DriverTrip`
+  + `documentCount`, `truckChange`; documents + `byDriver`; `AppContext` + `rates`; env
+  `EXCHANGE_RATES=bnr|off`; `app.ts` registers the rate route.
+- **Others must do:** Aron and Dávid: see `HANDOFFS.md` (new fields and routes to use).
+- **Next:** try the ANAF lookup and BNR rates live on a laptop; support the demo.
+- **Blocked by:** nothing.
 
 ### 2026-12-05 05:00 · Dávid's two asks
 - **Done:** approve refuses a shipment without a driver (409 `NO_DRIVER`, after the error

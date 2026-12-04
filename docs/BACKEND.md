@@ -12,6 +12,7 @@ Route details and status codes: `backend/README.md`. Shortcuts and gaps: `docs/G
  New shipment ───────────────▶ POST /shipments                 → draft
  Photo of invoice / CMR ─────▶ POST /shipments/:id/documents   → photo stored (SQLite BLOB)
  "Read documents" ───────────▶ POST /shipments/:id/extract     → AI reads each photo,
+                                                                 EUR/HUF... → lei (BNR rate),
                                                                  invoice + CMR merged,
                                                                  all checks run → needs_review
  Fix fields by hand ─────────▶ PATCH /shipments/:id            → checks run again (incl. live
@@ -27,9 +28,14 @@ Route details and status codes: `backend/README.md`. Shortcuts and gaps: `docs/G
  ──────────────────────
  Pick own name ──────────────▶ GET  /drivers
  See trips + UIT ────────────▶ GET  /drivers/:driverId/trips   (no prices, no supplier)
+ Photo of CMR on the road ───▶ POST /drivers/:driverId/trips/:tripId/documents → on the shipment
+ "TRUCK CHANGED" ────────────▶ POST /drivers/:driverId/trips/:tripId/truck-change → truckChange
  "Delivered" ────────────────▶ POST /drivers/:driverId/trips/:tripId/delivered → delivered
 
  operator again
+ Approve truck change ───────▶ POST /shipments/:id/vehicle     ──modifVehicul XML─▶ simulator
+                                                               → new plate, same UIT
+ Refuse truck change ────────▶ DELETE /shipments/:id/truck-change
  Confirm goods ──────────────▶ POST /shipments/:id/confirm     ──confirmare XML──▶ simulator
                                  full | partial | rejected     → closed
 ```
@@ -52,7 +58,9 @@ Every change adds an audit line (who, when, what) to the shipment.
 | ANAF XML | `modules/shipments/declaration.ts` | builds the e-Transport v2 XML (op 10 = intra-EU purchase) and the `confirmare` XML |
 | Send to ANAF | `modules/shipments/submit.ts` | upload → poll status → store UIT; ANAF refusal → back to review |
 | Confirm delivery | `modules/shipments/confirm.ts` | `confirmare` for the UIT → closed |
-| Driver routes | `modules/drivers/` | trip list without prices, Delivered tap |
+| Truck change | `modules/shipments/vehicle.ts` | driver's request → `modifVehicul` for the UIT → new plate; or refuse |
+| Exchange rates | `modules/rates/` | BNR reference rates (`EXCHANGE_RATES=bnr\|off`), `GET /exchange-rates/:currency` |
+| Driver routes | `modules/drivers/` | trip list without prices, Delivered tap, photos from the road, truck change |
 | ANAF simulator | `modules/anaf/` (Krisztian) | validates with ANAF's real XSD + Schematron, gives UITs |
 | AI tasks | `modules/ai/tasks/` (Roby) | the model call; `shipment-extract` plugs into `/extract` |
 | Database | `db/schema.ts`, `db/*.repo.ts` | SQLite: users, drivers, shipments (JSON), document_images, anaf_uploads |
@@ -81,7 +89,9 @@ offences confiscate 15% → 50% → 100% of the goods' value (`PROJECT.md` §4).
 | Documents | at least one invoice or CMR | error | The declaration lists the documents |
 | **Invoice vs CMR** (from the photos) | gross weight on the invoice vs on the CMR (more than 1% apart) | warning | Two papers for one load that disagree = a wrong quantity fine |
 | **Sums** (from the photos) | the document's lines add up to the total written on it | warning | Catches a misread line or a missing line |
-| Currency | a value not in lei is left empty | warning | ANAF wants lei; the operator enters the BNR value |
+| Currency | EUR, HUF... converted to lei at **BNR's rate** of the invoice date (weekend → Friday's) | ok note | ANAF wants lei; nobody looks up a rate by hand |
+| Currency, BNR silent | the value stays empty | warning | The operator enters it (the app can ask `GET /exchange-rates`) |
+| **Invoice vs CMR truck** (from the photos) | the plate on both papers (spaces ignored) | warning | The declared truck must be the one on the CMR |
 
 ### Layer 2: ANAF's public company register (live, internet)
 
@@ -123,7 +133,8 @@ business rules: the operator sees a refusal before ANAF does."*
 
 ### Layer 4: ANAF e-Transport itself (simulated today)
 
-Krisztian's simulator (`modules/anaf`) has the real API's shape: upload XML →
+Messages we send: `notificare` (the declaration), `modifVehicul` (truck changed on the road,
+same UIT) and `confirmare` (delivery). Krisztian's simulator (`modules/anaf`) has the real API's shape: upload XML →
 `index_incarcare` → poll `stareMesaj` → `ok` + **UIT** (official format, valid check digit) or
 `nok` + the rule codes. A refusal puts the shipment back in review with ANAF's messages on it.
 After delivery we send the **`confirmare`** (full / partial / rejected) for the UIT, which
@@ -155,16 +166,23 @@ intra-EU purchases need. Switching to real ANAF = a qualified certificate + OAut
       vs supplier country `ccd89f2`, lines vs document total `6afb6a8`
 - [x] Approve needs a driver (409 `NO_DRIVER`): `ee696e3`
 - [x] Demo dates follow the server start (countdowns read the same on demo day): `58e9307`
+- [x] Submit refuses a shipment whose driver was removed: `c5185ca`
+- [x] Driver photos from the road (CMR / aviz) on the shipment, not in the XML: `e2cbb89`
+- [x] Truck change: driver reports, operator sends `modifVehicul` or refuses: `4d5c34e`
+- [x] BNR exchange rate: EUR/HUF... → lei at the document date's rate; `GET /exchange-rates`: `92e67f6`
+- [x] Invoice vs CMR truck plate warning: `19bb79d`
 - [x] Team tracking files (PROGRESS, HANDOFFS, GAPS): `7ce77f9`, `a11fb76`, `d66cf64`
 
 ## 4. Left
 
-MUST (hackathon scope, `PROJECT.md` §2): all built. To try once on a laptop with internet:
-- [ ] The live ANAF lookup with a real CUI (`COMPANY_LOOKUP=anaf`; this container cannot reach ANAF)
+Backend MUST and SHOULD: **all built**. To try once on a laptop with internet (this container
+cannot reach ANAF or BNR):
+- [ ] The live ANAF company lookup with a real CUI (`COMPANY_LOOKUP=anaf`)
+- [ ] BNR rates (`EXCHANGE_RATES=bnr`): `GET /exchange-rates/EUR` should answer today's rate
 
-SHOULD:
-- [ ] BNR exchange rate: EUR invoices → lei at the invoice date's rate
-- [ ] `POST /shipments/:id/vehicle`: truck change (`modifVehicul`)
+Not backend (SHOULD in other areas):
+- [ ] Expiry push notification to the driver: Aron (Expo push); the trip already has the UIT dates
+- [ ] Highlight on the photo where a field came from, Claude fallback: Roby (AI output)
 
 Waiting on others (no backend work):
 - [ ] Roby registers AI task `shipment-extract` → `/extract` reads real photos
