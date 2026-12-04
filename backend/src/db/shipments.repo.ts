@@ -36,6 +36,14 @@ export function listShipments(db: Db, limit = 200): Shipment[] {
   return rows.map(toShipment);
 }
 
+/** A driver's trips: shipments assigned to them that left review (ready and later). */
+export function listDriverShipments(db: Db, driverId: string): Shipment[] {
+  const rows = db
+    .prepare(`${SELECT_SHIPMENT} WHERE driver_id = ? AND status NOT IN ('draft', 'needs_review') ORDER BY created_at DESC, id`)
+    .all(driverId) as ShipmentRow[];
+  return rows.map(toShipment);
+}
+
 export function findShipment(db: Db, id: string): Shipment | undefined {
   const row = db.prepare(`${SELECT_SHIPMENT} WHERE id = ?`).get(id) as ShipmentRow | undefined;
   return row ? toShipment(row) : undefined;

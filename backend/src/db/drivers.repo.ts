@@ -17,3 +17,7 @@ export function listDrivers(db: Db): DriverRow[] {
 export function driverExists(db: Db, id: string): boolean {
   return db.prepare(`SELECT 1 FROM drivers WHERE id = ?`).get(id) !== undefined;
 }
+
+export function findDriver(db: Db, id: string): DriverRow | undefined {
+  return db.prepare(`SELECT id, name FROM drivers WHERE id = ?`).get(id) as DriverRow | undefined;
+}

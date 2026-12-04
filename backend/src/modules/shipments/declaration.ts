@@ -12,6 +12,18 @@ import type { DocumentKind, Shipment } from "./shipments.types";
 /** Our company (the declarant). shortcut: one company per installation; 90000650 is ANAF's own test CUI. */
 export const DECLARANT_CUI = "90000650";
 
+/** Our company's name, shown to the driver as the client the goods go to. shortcut: one company per installation. */
+export const COMPANY_NAME = "BuildCo SRL";
+
+/** ANAF border crossing codes (codPtf) → names (docs/etransport/reference-data/border-crossings.json). */
+export const BORDER_CROSSINGS: Record<number, string> = {
+  1: "Petea", 2: "Borș", 3: "Vărșand", 4: "Nădlac", 5: "Calafat", 6: "Bechet", 7: "Turnu Măgurele", 8: "Zimnicea", 9: "Giurgiu", 10: "Ostrov",
+  11: "Negru Vodă", 12: "Vama Veche", 13: "Călărași", 14: "Corabia", 15: "Oltenița", 16: "Carei", 17: "Cenad", 18: "Episcopia Bihor", 19: "Salonta",
+  20: "Săcuieni", 21: "Turnu", 22: "Urziceni", 23: "Valea lui Mihai", 24: "Vladimirescu", 25: "Porțile de Fier 1", 26: "Naidăș", 27: "Stamora Moravița",
+  28: "Jimbolia", 29: "Halmeu", 30: "Stânca Costești", 31: "Sculeni", 32: "Albița", 33: "Oancea", 34: "Galați Giurgiulești", 35: "Constanța Sud Agigea",
+  36: "Siret", 37: "Nădlac 2 - A1", 38: "Borș 2 - A3",
+};
+
 /** codScopOperatiune 101 = Comercializare (resale), the default for op 10 (PROJECT.md §2.1b). */
 const PURPOSE_CODE = "101";
 

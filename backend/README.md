@@ -70,6 +70,8 @@ call service), `*.service.ts` (the rules), `*.schema.ts` (zod input shapes).
 | `POST /auth/logout` | anyone with a refresh token | revoke the session |
 | `GET /me` | logged in | current user |
 | `GET /drivers` | anyone (drivers have no login) | `[{ id, name }]` |
+| `GET /drivers/:driverId/trips` | anyone | that driver's `DriverTrip[]` (status `ready` and later; no prices, no supplier) |
+| `POST /drivers/:driverId/trips/:tripId/delivered` | anyone | `declared` → `delivered`, returns the `DriverTrip`; 404 for another driver's trip, 409 without a UIT |
 | `GET /shipments` | operator, admin | `Shipment[]` (type in `mobile/src/types.ts`), newest first |
 | `POST /shipments` | operator, admin | new empty draft → `Shipment` |
 | `GET /shipments/:id` | operator, admin | one `Shipment` |
@@ -98,6 +100,7 @@ Useful codes: `VALIDATION_ERROR`, `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`,
 | `crypto.test.ts` | round trip, unique IVs, tamper detection, row binding, wrong key |
 | `redaction.test.ts` | every redaction type + adversarial cases (zero-width, full-width, defanged, obfuscated) |
 | `auth.test.ts` | register (user role only), login leaks nothing, strict JWT checks, refresh rotation, **reuse revokes the family**, rate limits |
+| `drivers.test.ts` | driver list, own trips only, no prices/supplier, Delivered once and only on a declared trip |
 | `submit.test.ts` | UIT from the simulator, ANAF refusal → review, busy ANAF, ANAF down, double click uploads once |
 | `declaration.test.ts` | XML passes ANAF's XSD + Schematron (demo documents, clean seeds), field errors, approve re-check, unit/county lookups |
 | `shipments.test.ts` | demo data, list/read/create/edit/approve, field checks, status rules, no client-set status |
