@@ -11,6 +11,7 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import React, { useCallback, useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { AppButton } from "../../components/AppButton";
+import { AppTextField } from "../../components/AppTextField";
 import { Card } from "../../components/Card";
 import { Screen } from "../../components/Screen";
 import { Banner, ErrorView, LoadingView } from "../../components/StateViews";
@@ -42,6 +43,7 @@ export function ShipmentDetailScreen({ route }: Props) {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [confirming, setConfirming] = useState<"full" | "partial" | "rejected" | null>(null);
   const [confirmError, setConfirmError] = useState<string | null>(null);
+  const [note, setNote] = useState("");
 
   const load = useCallback(async () => {
     try {
@@ -61,7 +63,7 @@ export function ShipmentDetailScreen({ route }: Props) {
     setConfirming(kind);
     setConfirmError(null);
     try {
-      setShipment(await confirmDelivery(shipmentId, kind));
+      setShipment(await confirmDelivery(shipmentId, kind, kind === "full" ? undefined : note.trim() || undefined));
     } catch (caught) {
       setConfirmError(errorMessage(caught));
     } finally {
@@ -116,6 +118,9 @@ export function ShipmentDetailScreen({ route }: Props) {
               <AppButton key={kind} label={label} variant={variant} loading={confirming === kind} disabled={!canConfirm || !!confirming} onPress={() => void confirm(kind)} />
             ))}
           </View>
+          {canConfirm ? (
+            <AppTextField label="Note for a partial or rejected delivery (optional)" placeholder="What was missing or refused" value={note} onChangeText={setNote} maxLength={200} showCounter multiline />
+          ) : null}
         </Card>
 
         <Card title="Timeline">

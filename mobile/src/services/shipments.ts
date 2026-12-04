@@ -8,29 +8,18 @@ import type { Driver, DocumentKind, Shipment } from "../types";
 import { API_BASE_URL } from "../config/api";
 import { apiRequest } from "./apiClient";
 import { getAccessToken } from "./tokenStorage";
-import { seedData } from "./mockSeed";
 import { isClean } from "../operator/inbox";
-import { mustBeIn } from "./shipmentsCore";
 
-// The backend serves every route except /extract and /confirm; those two stay mocked below.
-const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 const path = (id: string, tail = "") => `/shipments/${encodeURIComponent(id)}${tail}`;
 
 type Patch = Partial<Pick<Shipment, "partner" | "goods" | "transport" | "route" | "driverId">>;
 
-/** Delivery confirmations of the mocked /confirm, laid over what the backend returns. */
-const confirmed = new Map<string, "full" | "partial" | "rejected">();
-const withConfirmation = (s: Shipment): Shipment => {
-  const kind = confirmed.get(s.id);
-  return kind ? { ...s, confirmation: kind, status: "closed" } : s;
-};
-
 export async function listShipments(): Promise<Shipment[]> {
-  return (await apiRequest<Shipment[]>("GET", "/shipments")).map(withConfirmation);
+  return apiRequest<Shipment[]>("GET", "/shipments");
 }
 
 export async function getShipment(id: string): Promise<Shipment> {
-  return withConfirmation(await apiRequest<Shipment>("GET", path(id)));
+  return apiRequest<Shipment>("GET", path(id));
 }
 
 export async function createShipment(): Promise<Shipment> {
@@ -68,16 +57,13 @@ export async function fetchDocumentImage(uri: string): Promise<string> {
 
 const failedOnce = new Set<string>();
 
+/** Reads the stored photos into the shipment (needs_review). Slow, so the timeout is long; `failOnce` is a dev switch. */
 export async function readDocuments(id: string, opts: { failOnce?: boolean } = {}): Promise<Shipment> {
-  // shortcut: the backend has no POST /shipments/:id/extract yet; fake the reading with the s-demo values, saved
-  // through PATCH so the backend runs its own checks. Replace with the real route (and drop seedData) when it lands.
-  await wait(1500);
   if (opts.failOnce && !failedOnce.has(id)) {
     failedOnce.add(id);
     throw new Error("Could not read the documents. Try again.");
   }
-  const { partner, goods, transport, route } = seedData().shipments.find((x) => x.id === "s-demo")!;
-  return apiRequest<Shipment>("PATCH", path(id), { body: { partner, goods, transport, route } });
+  return apiRequest<Shipment>("POST", path(id, "/extract"), { timeoutMs: 60_000 });
 }
 
 export async function updateShipment(id: string, patch: Patch): Promise<Shipment> {
@@ -108,10 +94,7 @@ export async function submitShipment(id: string): Promise<Shipment> {
   return apiRequest<Shipment>("POST", path(id, "/submit"), { timeoutMs: 30_000 });
 }
 
-export async function confirmDelivery(id: string, kind: "full" | "partial" | "rejected"): Promise<Shipment> {
-  // shortcut: the backend has no POST /shipments/:id/confirm yet; remembered in memory only (gone on reload).
-  const s = await getShipment(id);
-  mustBeIn(s, ["delivered"], "Confirm only a delivered shipment");
-  confirmed.set(id, kind);
-  return withConfirmation(s);
+/** `note` (max 200 characters) is sent to ANAF with a partial or rejected delivery. */
+export async function confirmDelivery(id: string, kind: "full" | "partial" | "rejected", note?: string): Promise<Shipment> {
+  return apiRequest<Shipment>("POST", path(id, "/confirm"), { body: { kind, note } });
 }
