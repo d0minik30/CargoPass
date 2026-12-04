@@ -67,7 +67,7 @@ npm run seed
 npm run dev
 ```
 
-`npm run seed` prints the demo admin and user passwords **once**; keep them.
+`npm run seed` prints the demo admin, operator and driver passwords **once**; keep them.
 Check `http://localhost:3000/health` in a browser: it shows `"status":"ok"`
 and the AI provider.
 
