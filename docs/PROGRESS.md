@@ -27,6 +27,8 @@ Report template (keep it short):
 
 ## Dominik: backend
 
+Pipeline, built and left as a checklist: `docs/BACKEND.md`.
+
 ### 2026-12-05 03:00 · Document reading (`/extract`)
 - **Done:** `POST /shipments/:id/extract` reads every stored photo, merges invoice + CMR (invoice:
   supplier, goods; CMR: transport, address), runs all checks → `needs_review`. Warns on CMR vs
