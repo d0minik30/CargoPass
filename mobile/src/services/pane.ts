@@ -15,3 +15,8 @@ export function paneFromSearch(search: string): Pane {
 export function storageKey(pane: Pane, name: string): string {
   return `${PROJECT.slug}.${pane}.${name}`;
 }
+
+/** The driver side: the phone app (any OS but web), or the web presentation's ?pane=driver. */
+export function isDriverMode(os: string, search: string): boolean {
+  return os !== "web" || paneFromSearch(search) === "driver";
+}
