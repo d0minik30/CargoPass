@@ -4,8 +4,7 @@ Read by Codex directly and by Claude Code through `CLAUDE.md`. These rules apply
 every agent working on this repo. Five people, one repo: keep in sync, keep it small.
 
 Project context: PoliHack v.20, AppDev, theme "Zero-Friction Living". Read
-`README.md`, then `docs/ARCHITECTURE.md` and `docs/THEME-DAY.md` before changing
-structure.
+`README.md`, then `docs/ARCHITECTURE.md` before changing structure.
 
 **What we are building: read `docs/PROJECT.md` first.** It defines the product
 (e-Transport Copilot), the hackathon scope (MUST / SHOULD / WON'T), the backend contract,
