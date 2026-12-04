@@ -52,6 +52,7 @@ CREATE TABLE IF NOT EXISTS anaf_uploads (
   state       TEXT NOT NULL,                         -- ok, nok, XML cu erori nepreluat de sistem
   uit         TEXT,
   errors      TEXT NOT NULL DEFAULT '[]',            -- JSON array of ANAF error texts
+  summary     TEXT NOT NULL DEFAULT '{}',            -- JSON lista fields, worked out once at upload
   created_at  TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_anaf_uploads_owner ON anaf_uploads(owner_id, cif);

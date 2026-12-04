@@ -28,7 +28,8 @@ export interface ValidationResult {
 // Read once at startup: a missing file stops the server instead of failing the first upload.
 const RULES_DIR = join(__dirname, "rules");
 const XSD = readFileSync(join(RULES_DIR, "schema_ETR_v2_20230126.xsd"), "utf8");
-const SEF = readFileSync(join(RULES_DIR, "schematron.sef.json"), "utf8");
+/** Parsed once: SaxonJS would otherwise re-read the ~1 MB compiled rules on every upload. */
+const SEF: unknown = JSON.parse(readFileSync(join(RULES_DIR, "schematron.sef.json"), "utf8"));
 
 /** ANAF's report ids that say which message type the XML is. */
 const KIND_REPORTS: Record<string, DeclarationKind> = {
@@ -42,20 +43,24 @@ const KIND_REPORTS: Record<string, DeclarationKind> = {
 const SVRL = "http://purl.oclc.org/dsdl/svrl";
 
 export async function validateDeclaration(xml: string): Promise<ValidationResult> {
+  // e-Transport XML never needs a DTD; refusing it rules out entity tricks in every later parser.
+  if (/<!DOCTYPE/i.test(xml)) {
+    return { wellFormed: false, schemaErrors: ["DOCTYPE is not allowed in an e-Transport declaration."], ruleErrors: [], kind: null };
+  }
   const xsd = await validateXML({
     xml: [{ fileName: "declaratie.xml", contents: xml }],
     schema: [{ fileName: "schema_ETR_v2.xsd", contents: XSD }],
   });
   if (!xsd.valid) {
     return {
-      wellFormed: !xsd.errors.some((e) => e.rawMessage.includes("parser error")),
+      wellFormed: !xsd.errors.some((e) => /parser error|namespace error/.test(e.rawMessage)),
       schemaErrors: xsd.errors.map((e) => e.message.trim()),
       ruleErrors: [],
       kind: null,
     };
   }
 
-  const svrl = SaxonJS.transform({ stylesheetText: SEF, sourceText: xml, destination: "document" }, "sync")
+  const svrl = SaxonJS.transform({ stylesheetInternal: SEF, sourceText: xml, destination: "document" }, "sync")
     .principalResult;
   const findings = SaxonJS.XPath.evaluate(
     "//(svrl:failed-assert | svrl:successful-report) ! map { 'id': string(@id), 'flag': string(@flag), 'text': normalize-space(svrl:text) }",

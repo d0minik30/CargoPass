@@ -49,18 +49,29 @@ const SUMMARY_XPATH = `
   }`;
 const NUMERIC = new Set(["cod_decl", "tip_op", "gr_tot_bruta", "gr_tot_neta", "val_tot", "nr_linii"]);
 
-function summarize(row: AnafUploadRow): ListMessage {
-  const fields = SaxonJS.XPath.evaluate(SUMMARY_XPATH, null, { params: { xml: row.xml } }) as Record<string, string>;
+/** Works out the lista fields once, at upload, so lista never parses stored XML. */
+function summaryFields(xml: string, kind: string | null): Record<string, string | number> {
+  let fields: Record<string, string>;
+  try {
+    fields = SaxonJS.XPath.evaluate(SUMMARY_XPATH, null, { params: { xml } }) as Record<string, string>;
+  } catch {
+    return {};
+  }
   const out: Record<string, string | number> = {};
-  const isNotificare = row.kind === "notificare" || row.kind === "corectie";
+  const isNotificare = kind === "notificare" || kind === "corectie";
   for (const [key, value] of Object.entries(fields)) {
     if (value === "" || (!isNotificare && key !== "cod_decl" && key !== "ref_decl")) continue;
     out[key] = NUMERIC.has(key) ? Number(value) : value;
   }
+  return out;
+}
+
+function summarize(row: AnafUploadRow): ListMessage {
+  const fields = JSON.parse(row.summary) as Partial<ListMessage>;
   const errors = JSON.parse(row.errors) as string[];
   return {
-    ...(out as Partial<ListMessage>),
-    cod_decl: Number(fields.cod_decl ?? row.cif),
+    ...fields,
+    cod_decl: fields.cod_decl || Number(row.cif),
     ...(row.uit ? { uit: row.uit } : {}),
     sursa: "SIMULATOR",
     id_incarcare: row.idx,
@@ -101,6 +112,7 @@ export function createSimulatedAnafClient(db: Db, options: SimulatorOptions = {}
         state,
         uit,
         errors: JSON.stringify(errors),
+        summary: JSON.stringify(summaryFields(xml, result.kind)),
         created_at: new Date(at).toISOString(),
       });
       return {

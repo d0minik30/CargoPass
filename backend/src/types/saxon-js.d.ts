@@ -2,7 +2,7 @@
 declare module "saxon-js" {
   const SaxonJS: {
     transform(
-      options: { stylesheetText: string; sourceText: string; destination: "document" | "serialized" },
+      options: { stylesheetText?: string; stylesheetInternal?: unknown; sourceText: string; destination: "document" | "serialized" },
       mode: "sync",
     ): { principalResult: unknown };
     XPath: {

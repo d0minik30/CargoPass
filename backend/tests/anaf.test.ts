@@ -134,6 +134,16 @@ describe("simulated ANAF client", () => {
     expect((await client().list(60, CIF, ownerA)).mesaje).toHaveLength(before);
   });
 
+  it.each([
+    ["an unbound namespace prefix", "<a:b/>"],
+    ["a DOCTYPE with entities", '<!DOCTYPE x [<!ENTITY e "hi">]><x>&e;</x>'],
+  ])("rejects %s with ExecutionStatus 1, so lista keeps working", async (_name, body) => {
+    const up = await client().upload(body, CIF, ownerA);
+    expect(up.ExecutionStatus).toBe(1);
+    expect(up.index_incarcare).toBeUndefined();
+    await expect(client().list(60, CIF, ownerA)).resolves.toMatchObject({ ExecutionStatus: 0 });
+  });
+
   it("accepts a confirmare without issuing a new UIT", async () => {
     const up = await client().upload(CONFIRMARE, CIF, ownerA);
     expect(up.ExecutionStatus).toBe(0);
@@ -208,6 +218,19 @@ describe("ANAF simulator routes", () => {
     const res = await server.app.inject({ method: "POST", url: `/anaf-sim/upload/ETRANSP/${CIF}/2`, payload: "", headers: xmlHeaders(a) });
     expect(res.statusCode).toBe(200);
     expect(res.json<{ ExecutionStatus: number }>().ExecutionStatus).toBe(1);
+  });
+
+  it("rate limits uploads per user (60 a minute)", async () => {
+    const own = await createTestServer();
+    const s = await own.login(USER_A);
+    const codes: number[] = [];
+    for (let i = 0; i < 61; i++) {
+      const res = await own.app.inject({ method: "POST", url: `/anaf-sim/upload/ETRANSP/${CIF}/2`, payload: "", headers: xmlHeaders(s) });
+      codes.push(res.statusCode);
+    }
+    await own.close();
+    expect(codes.slice(0, 60).every((c) => c === 200)).toBe(true);
+    expect(codes[60]).toBe(429);
   });
 
   it("takes a 4 MB XML on upload, refuses 6 MB, and keeps the small limit elsewhere", async () => {

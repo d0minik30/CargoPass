@@ -12,10 +12,12 @@ import type { FastifyInstance } from "fastify";
 import type { RouteDeps } from "../../app";
 import { currentUser } from "../../middleware/authGuard";
 import { notFound, parseInput } from "../../middleware/errors";
+import { perUserAiLimit } from "../ai/ai.routes";
 import { listParamsSchema, statusParamsSchema, uploadParamsSchema, xmlBodySchema } from "./anaf.schema";
 
 /** Bigger than the API's default limit, on the upload route only. */
 const XML_BODY_LIMIT = 5 * 1024 * 1024;
+const UPLOADS_PER_MINUTE = 60;
 
 export function registerAnafRoutes(app: FastifyInstance, deps: RouteDeps): void {
   const { ctx, requireAuth } = deps;
@@ -30,7 +32,12 @@ export function registerAnafRoutes(app: FastifyInstance, deps: RouteDeps): void 
 
     scope.post(
       "/anaf-sim/upload/ETRANSP/:cif/2",
-      { preHandler: [requireAuth], bodyLimit: XML_BODY_LIMIT },
+      {
+        preHandler: [requireAuth],
+        bodyLimit: XML_BODY_LIMIT,
+        // Each upload runs the full ANAF rule set; cap it per user (same per-user key as the AI routes).
+        config: { rateLimit: { ...perUserAiLimit(ctx).rateLimit, max: UPLOADS_PER_MINUTE } },
+      },
       async (request) => {
         const { cif } = parseInput(uploadParamsSchema, request.params);
         const xml = parseInput(xmlBodySchema, request.body);

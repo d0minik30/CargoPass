@@ -15,17 +15,18 @@ export interface AnafUploadRow {
   state: string;
   uit: string | null;
   errors: string; // JSON array of error messages
+  summary: string; // JSON object of lista fields
   created_at: string;
 }
 
 export function insertUpload(db: Db, row: Omit<AnafUploadRow, "idx">): number {
   const result = db
     .prepare(
-      `INSERT INTO anaf_uploads (idx, owner_id, cif, xml, kind, state, uit, errors, created_at)
-       VALUES ((SELECT COALESCE(MAX(idx), ?) + 1 FROM anaf_uploads), ?, ?, ?, ?, ?, ?, ?, ?)
+      `INSERT INTO anaf_uploads (idx, owner_id, cif, xml, kind, state, uit, errors, summary, created_at)
+       VALUES ((SELECT COALESCE(MAX(idx), ?) + 1 FROM anaf_uploads), ?, ?, ?, ?, ?, ?, ?, ?, ?)
        RETURNING idx`,
     )
-    .get(FIRST_INDEX, row.owner_id, row.cif, row.xml, row.kind, row.state, row.uit, row.errors, row.created_at) as {
+    .get(FIRST_INDEX, row.owner_id, row.cif, row.xml, row.kind, row.state, row.uit, row.errors, row.summary, row.created_at) as {
     idx: number;
   };
   return result.idx;
