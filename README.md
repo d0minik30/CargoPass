@@ -15,7 +15,7 @@ sends the UIT to the driver on WhatsApp. One slip costs 20,000-100,000 lei.
 3. **Check**: plain code applies ANAF's official schema and rules; the operator fixes only the red fields.
 4. **Declare**: one tap builds the e-Transport XML and sends it to ANAF (a built-in ANAF simulator in
    the demo, same API shape as the real one).
-5. **Hand off**: the UIT appears on the driver's phone with a QR code and a validity countdown; the
+5. **Hand off**: the UIT appears in the driver's view of the same Android app, with a QR code and a validity countdown; the
    driver taps *Delivered*.
 
 The company's documents never leave its own machine. Full product spec, scope and research:

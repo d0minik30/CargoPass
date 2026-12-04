@@ -137,13 +137,13 @@ Judge one-liners:
    `index_incarcare` → `stareMesaj` → UIT in the official format with a valid check digit; a
    schema error comes back as `nok`). One adapter interface, so the real API plugs in later.
    Labelled "simulated ANAF" on screen.
-9. **UIT to the driver**: assign truck plate + driver; the driver's app shows their shipments
-   with UIT, QR code and countdown, and a "Delivered" button.
+9. **UIT to the driver, inside our Android app** (the AppDev core of the demo): assign truck
+   plate + driver; the same app, logged in as the driver, shows their shipments with UIT,
+   QR code and countdown, and a "Delivered" button. No WhatsApp, SMS or share sheet.
 10. Shipment list by status with the validity countdown.
 11. Audit log (AI output, edits, approval, submission, driver hand-off).
 
-**SHOULD (only when MUST is stable):** expiry warning notification; share UIT by Android
-share sheet (for drivers without the app); highlight on the photo where a field came from; Claude
+**SHOULD (only when MUST is stable):** expiry warning push notification to the driver; highlight on the photo where a field came from; Claude
 fallback when the small model is unsure; vehicle change; delivery confirmation; a German or
 Hungarian document in the demo; measured results on our test set.
 
