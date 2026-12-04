@@ -47,6 +47,16 @@ describe("document readings", () => {
     expect(warnings).toEqual([{ field: "goods", level: "warning", message: "Lines add up to 1240 kg, the document's total says 1300 kg" }]);
   });
 
+  it("a different truck on the invoice and the CMR gives a warning", () => {
+    const invoice = demoReading("invoice", "2026-12-05");
+    invoice.transport = { ...invoice.transport, plate: "CJ 12 XYZ" };
+    const warnings = applyReadings(draft(), [
+      { documentId: "inv", kind: "invoice", reading: invoice },
+      { documentId: "cmr", kind: "cmr", reading: demoReading("cmr", "2026-12-05") },
+    ]);
+    expect(warnings).toContainEqual({ field: "transport.plate", level: "warning", message: "The invoice names truck CJ12XYZ, the CMR HUABC123" });
+  });
+
   it("a value in EUR stays empty with a warning (no BNR rate yet)", () => {
     const s = draft();
     const invoice = demoReading("invoice", "2026-12-05");

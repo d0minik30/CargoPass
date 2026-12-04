@@ -134,6 +134,14 @@ export function applyReadings(s: Shipment, docs: ReadDocument[]): FieldCheck[] {
   if (invoiceGross !== null && cmrGross !== null && differ(invoiceGross, cmrGross)) {
     warnings.push({ field: "goods", level: "warning", message: `Gross weight ${invoiceGross} kg differs from CMR ${cmrGross} kg` });
   }
+  // The same truck on both papers (spaces and dashes do not count). On the plate field, so the
+  // next edit (the operator picking the plate) clears it.
+  const plain = (p: string | null) => (p ? p.toUpperCase().replace(/[\s-]/g, "") : null);
+  const invoicePlate = plain(first((r) => r.transport.plate, invoice));
+  const cmrPlate = plain(first((r) => r.transport.plate, cmr));
+  if (invoicePlate && cmrPlate && invoicePlate !== cmrPlate) {
+    warnings.push({ field: "transport.plate", level: "warning", message: `The invoice names truck ${invoicePlate}, the CMR ${cmrPlate}` });
+  }
   return warnings;
 }
 
