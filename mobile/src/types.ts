@@ -70,3 +70,27 @@ export interface AiRunResult<T> {
   model: string;
   durationMs: number;
 }
+
+/** Shipment lifecycle (docs/PROJECT.md §2.5). `expired` is derived from the UIT, never stored. */
+export type ShipmentStatus = "draft" | "needs_review" | "ready" | "submitted" | "declared" | "delivered" | "closed";
+
+/**
+ * GET /driver/shipments: one trip as the driver sees it. No prices and no
+ * supplier details: the backend leaves them out, the app does not just hide them.
+ */
+export interface DriverTrip {
+  id: string;
+  status: ShipmentStatus;
+  /** Route start and end as shown on the road, e.g. "Petea" and "Cluj-Napoca". */
+  routeFrom: string;
+  routeTo: string;
+  /** The company the goods are delivered to. */
+  clientName: string;
+  plate: string;
+  /** Set once ANAF issued it (status "declared" and later). */
+  uit: string | null;
+  /** "YYYY-MM-DD", the declared transport start. */
+  uitStartDate: string | null;
+  /** 5 or 15 calendar days. */
+  uitValidityDays: number | null;
+}

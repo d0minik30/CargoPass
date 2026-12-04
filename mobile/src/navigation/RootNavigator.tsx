@@ -5,6 +5,7 @@
  *
  *         not logged in  ->  auth stack: Login
  *         logged in      ->  tabs: Home (items list -> item detail) | AI | Settings
+ *         driver         ->  stack: MyTrips -> TripDetail
  *
  * Why:  one small file to change when the app's structure changes on theme day.
  */
@@ -20,13 +21,26 @@ import { HomeScreen } from "../screens/HomeScreen";
 import { ItemDetailScreen } from "../screens/ItemDetailScreen";
 import { LoginScreen } from "../screens/LoginScreen";
 import { SettingsScreen } from "../screens/SettingsScreen";
+import { MyTripsScreen } from "../screens/driver/MyTripsScreen";
+import { TripDetailScreen } from "../screens/driver/TripDetailScreen";
 import { useAuth } from "../services/AuthContext";
 import { useTheme } from "../theme/ThemeContext";
-import type { AuthStackParamList, HomeStackParamList, MainTabParamList } from "./types";
+import { fontFamily, fontSize } from "../theme/tokens";
+import type { AuthStackParamList, DriverStackParamList, HomeStackParamList, MainTabParamList } from "./types";
 
 const AuthStack = createNativeStackNavigator<AuthStackParamList>();
 const HomeStack = createNativeStackNavigator<HomeStackParamList>();
 const Tabs = createBottomTabNavigator<MainTabParamList>();
+const DriverStack = createNativeStackNavigator<DriverStackParamList>();
+
+function DriverNavigator() {
+  return (
+    <DriverStack.Navigator screenOptions={{ headerTitleStyle: { fontFamily: fontFamily.condensedBold, fontSize: fontSize.title + 2 } }}>
+      <DriverStack.Screen name="MyTrips" component={MyTripsScreen} options={{ title: "My trips" }} />
+      <DriverStack.Screen name="TripDetail" component={TripDetailScreen} options={{ title: "Trip" }} />
+    </DriverStack.Navigator>
+  );
+}
 
 function HomeNavigator() {
   return (
@@ -93,7 +107,13 @@ export function RootNavigator() {
     <NavigationContainer theme={navigationTheme}>
       {/* `key` rebuilds navigation when the user changes, so no screen of
           the previous user stays in memory after logout. */}
-      {state.status === "signedIn" ? <MainTabs key={state.user.id} /> : <AuthNavigator />}
+      {state.status !== "signedIn" ? (
+        <AuthNavigator />
+      ) : state.user.role === "driver" ? (
+        <DriverNavigator key={state.user.id} />
+      ) : (
+        <MainTabs key={state.user.id} />
+      )}
     </NavigationContainer>
   );
 }

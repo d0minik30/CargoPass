@@ -1,0 +1,180 @@
+/**
+ * screens/driver/TripDetailScreen.tsx
+ *
+ * What: one trip in one of its states:
+ *         waiting    "Waiting for the office" until ANAF issues the UIT
+ *         declared   the yellow UIT block: code, QR, countdown, DELIVERED
+ *         expired    the UIT ran out: call the office
+ *         delivered  "Delivered, waiting for the office"
+ *         closed     "Trip closed by the office"
+ * Why:  the driver shows the UIT at a roadside check; one task per screen.
+ */
+import { Ionicons } from "@expo/vector-icons";
+import { useFocusEffect } from "@react-navigation/native";
+import React, { useCallback, useState } from "react";
+import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import QRCode from "react-native-qrcode-svg";
+import { AppButton } from "../../components/AppButton";
+import { Banner, ErrorView, LoadingView } from "../../components/StateViews";
+import { StatusBadge } from "../../components/StatusBadge";
+import { UitCountdown } from "../../components/UitCountdown";
+import type { TripDetailProps } from "../../navigation/types";
+import { errorMessage } from "../../services/apiClient";
+import { listMyTrips, markDelivered } from "../../services/driver";
+import { useTheme } from "../../theme/ThemeContext";
+import { fontFamily, fontSize, iconSize, lineHeight, qrColors, radius, spacing } from "../../theme/tokens";
+import type { DriverTrip } from "../../types";
+import { DRIVER_MAX_WIDTH } from "./MyTripsScreen";
+import { tripState } from "./tripState";
+
+const QR_SIZE = 200;
+/** "8K3MXT6W2Q9D4F12" -> "8K3M XT6W 2Q9D 4F12": easier to read out to a police officer. */
+const groupUit = (uit: string): string => uit.replace(/(.{4})(?=.)/g, "$1 ");
+
+export function TripDetailScreen({ route, navigation }: TripDetailProps) {
+  const { tripId } = route.params;
+  const { colors } = useTheme();
+  const [trip, setTrip] = useState<DriverTrip | null | undefined>(undefined); // undefined = loading, null = not found
+  const [error, setError] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  // shortcut: no GET /driver/shipments/:id in the contract, so the list is filtered; fine for a driver's few trips.
+  const load = useCallback(async () => {
+    try {
+      setTrip((await listMyTrips()).find((t) => t.id === tripId) ?? null);
+      setError(null);
+    } catch (caught) {
+      setError(errorMessage(caught));
+    }
+  }, [tripId]);
+
+  useFocusEffect(
+    useCallback(() => {
+      void load();
+    }, [load]),
+  );
+
+  const refresh = async (): Promise<void> => {
+    setRefreshing(true);
+    await load();
+    setRefreshing(false);
+  };
+
+  const deliver = async (): Promise<void> => {
+    setSaving(true);
+    try {
+      await markDelivered(tripId);
+      setConfirming(false);
+      await load();
+    } catch (caught) {
+      setError(errorMessage(caught));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (trip === undefined) return error ? <ErrorView message={error} onRetry={() => void load()} /> : <LoadingView label="Loading the trip..." />;
+  if (trip === null) return <ErrorView message="This trip is no longer assigned to you." onRetry={() => navigation.goBack()} />;
+
+  const state = tripState(trip);
+
+  return (
+    <ScrollView
+      style={{ backgroundColor: colors.background }}
+      contentContainerStyle={styles.page}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} tintColor={colors.primary} />}
+    >
+      <View style={styles.head}>
+        <StatusBadge status={state} />
+        <Text accessibilityRole="header" style={[styles.route, { color: colors.text }]}>
+          {trip.routeFrom} → {trip.routeTo}
+        </Text>
+        <Text style={[styles.client, { color: colors.textMuted }]}>{trip.clientName}</Text>
+        <Text style={[styles.plate, { color: colors.text, borderColor: colors.text }]} accessibilityLabel={`Truck ${trip.plate}`}>
+          {trip.plate}
+        </Text>
+      </View>
+
+      {error ? <Banner tone="danger" title="Not saved" message={error} /> : null}
+
+      {state === "waiting" ? (
+        <Notice icon="hourglass-outline" title="Waiting for the office" text="The UIT code appears here as soon as ANAF issues it. Pull down to check again." />
+      ) : null}
+
+      {(state === "declared" || state === "expired") && trip.uit && trip.uitStartDate && trip.uitValidityDays ? (
+        <View style={[styles.uitBlock, { backgroundColor: colors.accent }]}>
+          <Text style={[styles.uitLabel, { color: colors.onAccent }]}>UIT code</Text>
+          <Text selectable style={[styles.uitCode, { color: colors.onAccent }]} accessibilityLabel={`UIT ${trip.uit.split("").join(" ")}`}>
+            {groupUit(trip.uit)}
+          </Text>
+          {/* White quiet zone: scanners need contrast around the code, not road-sign yellow. */}
+          <View style={styles.qr} accessibilityRole="image" accessibilityLabel="QR code of the UIT">
+            <QRCode value={trip.uit} size={QR_SIZE} backgroundColor={qrColors.background} color={qrColors.foreground} quietZone={spacing.md} />
+          </View>
+          <UitCountdown startDate={trip.uitStartDate} validityDays={trip.uitValidityDays} />
+        </View>
+      ) : null}
+
+      {state === "expired" ? (
+        <Notice icon="call-outline" title="Call the office" text="This UIT has expired. Do not drive on until the office declares the trip again." tone="danger" />
+      ) : null}
+
+      {state === "declared" && !confirming ? (
+        <AppButton label="Delivered" icon="checkmark-done" onPress={() => setConfirming(true)} style={styles.bigButton} />
+      ) : null}
+
+      {state === "declared" && confirming ? (
+        <View style={[styles.confirm, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          <Text style={[styles.confirmText, { color: colors.text }]}>Goods handed over to {trip.clientName}?</Text>
+          <AppButton label="Yes, delivered" icon="checkmark-done" loading={saving} onPress={() => void deliver()} style={styles.bigButton} />
+          <AppButton label="Cancel" variant="secondary" disabled={saving} onPress={() => setConfirming(false)} />
+        </View>
+      ) : null}
+
+      {state === "delivered" ? (
+        <Notice icon="cube" title="Delivered" text="Waiting for the office to close the trip." tone="success" />
+      ) : null}
+
+      {state === "closed" ? <Notice icon="lock-closed" title="Trip closed by the office" text="Nothing more to do for this trip." /> : null}
+    </ScrollView>
+  );
+}
+
+function Notice({ icon, title, text, tone = "neutral" }: { icon: keyof typeof Ionicons.glyphMap; title: string; text: string; tone?: "neutral" | "success" | "danger" }) {
+  const { colors } = useTheme();
+  const { bg, fg } = {
+    neutral: { bg: colors.surface, fg: colors.text },
+    success: { bg: colors.successSoft, fg: colors.success },
+    danger: { bg: colors.dangerSoft, fg: colors.danger },
+  }[tone];
+  return (
+    <View style={[styles.notice, { backgroundColor: bg, borderColor: colors.border }]} accessibilityRole={tone === "danger" ? "alert" : "text"}>
+      <Ionicons name={icon} size={iconSize.lg} color={fg} />
+      <View style={styles.noticeText}>
+        <Text style={[styles.noticeTitle, { color: fg }]}>{title}</Text>
+        <Text style={[styles.noticeBody, { color: colors.text }]}>{text}</Text>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  page: { padding: spacing.lg, gap: spacing.lg, width: "100%", maxWidth: DRIVER_MAX_WIDTH, alignSelf: "center", flexGrow: 1 },
+  head: { gap: spacing.sm },
+  route: { fontFamily: fontFamily.condensedBold, fontSize: fontSize.heading + 4, lineHeight: lineHeight.heading + 4, textTransform: "uppercase" },
+  client: { fontFamily: fontFamily.medium, fontSize: fontSize.body, lineHeight: lineHeight.body },
+  plate: { alignSelf: "flex-start", fontFamily: fontFamily.condensedBold, fontSize: fontSize.title, letterSpacing: 1.5, borderWidth: 2, borderRadius: 4, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
+  uitBlock: { borderRadius: radius.md, padding: spacing.lg, gap: spacing.md, alignItems: "stretch" },
+  uitLabel: { fontFamily: fontFamily.condensedBold, fontSize: fontSize.body, letterSpacing: 1.2, textTransform: "uppercase" },
+  uitCode: { fontFamily: fontFamily.condensedBold, fontSize: 34, lineHeight: 40, letterSpacing: 2 },
+  qr: { alignSelf: "center", backgroundColor: qrColors.background, borderRadius: radius.sm, overflow: "hidden" },
+  bigButton: { minHeight: 64 },
+  confirm: { borderWidth: 1, borderRadius: radius.md, padding: spacing.lg, gap: spacing.md },
+  confirmText: { fontFamily: fontFamily.semibold, fontSize: fontSize.title, lineHeight: lineHeight.title },
+  notice: { flexDirection: "row", gap: spacing.md, padding: spacing.lg, borderRadius: radius.md, borderWidth: 1, alignItems: "flex-start" },
+  noticeText: { flex: 1, gap: spacing.xs },
+  noticeTitle: { fontFamily: fontFamily.condensedBold, fontSize: fontSize.title, lineHeight: lineHeight.title, textTransform: "uppercase" },
+  noticeBody: { fontFamily: fontFamily.regular, fontSize: fontSize.body, lineHeight: lineHeight.body },
+});

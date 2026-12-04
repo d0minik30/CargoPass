@@ -72,6 +72,9 @@ export const darkPalette: Palette = {
   onAccent: "#0A0A0A",
 };
 
+/** A QR code stays black on white in both themes: scanners need the contrast. */
+export const qrColors = { background: "#FFFFFF", foreground: "#0A0A0A" } as const;
+
 /** Distances between things, in density-independent pixels. */
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
 

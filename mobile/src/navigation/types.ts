@@ -20,6 +20,12 @@ export type HomeStackParamList = {
   ItemDetail: { itemId?: string };
 };
 
+/** Logged in as a driver: no tabs, just the trips. */
+export type DriverStackParamList = {
+  MyTrips: undefined;
+  TripDetail: { tripId: string };
+};
+
 /** The bottom tabs after login. */
 export type MainTabParamList = {
   Home: undefined;
@@ -31,3 +37,5 @@ export type ItemsListProps = NativeStackScreenProps<HomeStackParamList, "ItemsLi
 export type ItemDetailProps = NativeStackScreenProps<HomeStackParamList, "ItemDetail">;
 export type AiPlaygroundProps = BottomTabScreenProps<MainTabParamList, "Ai">;
 export type SettingsProps = BottomTabScreenProps<MainTabParamList, "Settings">;
+export type MyTripsProps = NativeStackScreenProps<DriverStackParamList, "MyTrips">;
+export type TripDetailProps = NativeStackScreenProps<DriverStackParamList, "TripDetail">;

@@ -1,0 +1,122 @@
+/**
+ * screens/driver/MyTripsScreen.tsx
+ *
+ * What: the driver's assigned trips, active first: route, client, plate, status
+ *       and the UIT countdown. Tapping a trip opens it.
+ * Why:  used in a truck cab: big text, one tap per trip, nothing else on screen.
+ */
+import { Ionicons } from "@expo/vector-icons";
+import { useFocusEffect } from "@react-navigation/native";
+import React, { useCallback, useLayoutEffect, useState } from "react";
+import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
+import { AppButton } from "../../components/AppButton";
+import { EmptyView, ErrorView, LoadingView } from "../../components/StateViews";
+import { StatusBadge } from "../../components/StatusBadge";
+import { UitCountdown } from "../../components/UitCountdown";
+import type { MyTripsProps } from "../../navigation/types";
+import { useAuth } from "../../services/AuthContext";
+import { errorMessage } from "../../services/apiClient";
+import { listMyTrips } from "../../services/driver";
+import { useTheme } from "../../theme/ThemeContext";
+import { MIN_TOUCH_SIZE, fontFamily, fontSize, iconSize, lineHeight, pressed as pressedStyle, radius, spacing } from "../../theme/tokens";
+import type { DriverTrip } from "../../types";
+import { TRIP_ORDER, tripState } from "./tripState";
+
+/** Phone width, also inside the narrow pane of the web presentation. */
+export const DRIVER_MAX_WIDTH = 480;
+
+export function MyTripsScreen({ navigation }: MyTripsProps) {
+  const { colors } = useTheme();
+  const { signOut } = useAuth();
+  const [trips, setTrips] = useState<DriverTrip[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+
+  const load = useCallback(async () => {
+    try {
+      const list = await listMyTrips();
+      setTrips(list.sort((a, b) => TRIP_ORDER[tripState(a)] - TRIP_ORDER[tripState(b)]));
+      setError(null);
+    } catch (caught) {
+      setError(errorMessage(caught));
+    }
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      void load();
+    }, [load]),
+  );
+
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      headerRight: () => <AppButton label="Log out" icon="log-out-outline" variant="ghost" onPress={() => void signOut()} />,
+    });
+  }, [navigation, signOut]);
+
+  const refresh = async (): Promise<void> => {
+    setRefreshing(true);
+    await load();
+    setRefreshing(false);
+  };
+
+  if (error && !trips) return <ErrorView message={error} onRetry={() => void load()} />;
+  if (!trips) return <LoadingView label="Loading your trips..." />;
+
+  return (
+    <FlatList
+      style={{ backgroundColor: colors.background }}
+      contentContainerStyle={styles.list}
+      data={trips}
+      keyExtractor={(trip) => trip.id}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} tintColor={colors.primary} />}
+      ListEmptyComponent={<EmptyView icon="car-outline" title="No trips yet" hint="The office assigns trips to you. Pull down to check again." />}
+      renderItem={({ item }) => <TripCard trip={item} onPress={() => navigation.navigate("TripDetail", { tripId: item.id })} />}
+    />
+  );
+}
+
+function TripCard({ trip, onPress }: { trip: DriverTrip; onPress: () => void }) {
+  const { colors } = useTheme();
+  const state = tripState(trip);
+  const done = state === "delivered" || state === "closed";
+
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`Trip ${trip.routeFrom} to ${trip.routeTo}, ${trip.clientName}, truck ${trip.plate}`}
+      accessibilityHint="Opens the trip"
+      style={({ pressed }) => [
+        styles.card,
+        { backgroundColor: colors.surface, borderColor: colors.border, opacity: done ? 0.75 : 1 },
+        pressed && { transform: [{ scale: pressedStyle.scale }] },
+      ]}
+    >
+      <View style={styles.cardTop}>
+        <StatusBadge status={state} />
+        <Text style={[styles.plate, { color: colors.text, borderColor: colors.text }]}>{trip.plate}</Text>
+      </View>
+      <View style={styles.routeRow}>
+        <Text style={[styles.route, { color: colors.text }]} numberOfLines={2}>
+          {trip.routeFrom} → {trip.routeTo}
+        </Text>
+        <Ionicons name="chevron-forward" size={iconSize.md} color={colors.textMuted} />
+      </View>
+      <Text style={[styles.client, { color: colors.textMuted }]}>{trip.clientName}</Text>
+      {state === "declared" && trip.uitStartDate && trip.uitValidityDays ? (
+        <UitCountdown startDate={trip.uitStartDate} validityDays={trip.uitValidityDays} />
+      ) : null}
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  list: { padding: spacing.lg, gap: spacing.md, width: "100%", maxWidth: DRIVER_MAX_WIDTH, alignSelf: "center", flexGrow: 1 },
+  card: { minHeight: MIN_TOUCH_SIZE, borderWidth: 1, borderRadius: radius.md, padding: spacing.lg, gap: spacing.sm },
+  cardTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  plate: { fontFamily: fontFamily.condensedBold, fontSize: fontSize.body, letterSpacing: 1, borderWidth: 1.5, borderRadius: 4, paddingHorizontal: spacing.sm, paddingVertical: 2 },
+  routeRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
+  route: { flex: 1, fontFamily: fontFamily.condensedBold, fontSize: fontSize.heading, lineHeight: lineHeight.heading, textTransform: "uppercase" },
+  client: { fontFamily: fontFamily.medium, fontSize: fontSize.body, lineHeight: lineHeight.body },
+});

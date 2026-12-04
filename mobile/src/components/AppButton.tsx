@@ -8,7 +8,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import React from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, type StyleProp, type ViewStyle } from "react-native";
-import { MIN_TOUCH_SIZE, disabledOpacity, fontSize, fontWeight, iconSize, pressed as pressedStyle, radius, spacing } from "../theme/tokens";
+import { MIN_TOUCH_SIZE, disabledOpacity, fontFamily, fontSize, iconSize, pressed as pressedStyle, radius, spacing } from "../theme/tokens";
 import { useTheme } from "../theme/ThemeContext";
 
 type Variant = "primary" | "secondary" | "danger" | "ghost";
@@ -72,5 +72,5 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: spacing.sm,
   },
-  label: { fontSize: fontSize.body, fontWeight: fontWeight.semibold },
+  label: { fontFamily: fontFamily.condensedBold, fontSize: fontSize.body + 2, letterSpacing: 0.8, textTransform: "uppercase" },
 });
