@@ -19,6 +19,7 @@ import { insertUser } from "../src/db/users.repo";
 import { hashPassword } from "../src/security/passwords";
 import type { AiProvider } from "../src/modules/ai/modelCall";
 import { createMockProvider } from "../src/modules/ai/providers/mock";
+import { createCompanyLookup } from "../src/modules/companies/companyLookup";
 import { createAnafClient } from "../src/modules/anaf/anafClient";
 
 /** The seeded admin and demo user, plus a second normal user created only for tests. */
@@ -38,6 +39,8 @@ export function testEnvVars(overrides: Record<string, string> = {}): Record<stri
     LOGIN_RATE_LIMIT_MAX: "100000",
     // Tests never call a real model.
     AI_PROVIDER: "mock",
+    // ...nor ANAF's company register.
+    COMPANY_LOOKUP: "off",
     ...overrides,
   };
 }
@@ -65,7 +68,7 @@ export interface TestServer {
 export async function createTestServer(options: { env?: Record<string, string>; ai?: AiProvider } = {}): Promise<TestServer> {
   const config = testConfig(options.env);
   const db = openDatabase(":memory:");
-  const ctx: AppContext = { config, db, ai: options.ai ?? createMockProvider(), anaf: createAnafClient(config, db) };
+  const ctx: AppContext = { config, db, ai: options.ai ?? createMockProvider(), anaf: createAnafClient(config, db), companies: createCompanyLookup(config) };
 
   const passwords: Record<string, string> = {};
   for (const user of await seedDemoUsers(db, {}, false)) {

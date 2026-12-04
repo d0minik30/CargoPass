@@ -81,6 +81,8 @@ const envSchema = z
 
     // --- ANAF e-Transport --------------------------------------------------
     ANAF_MODE: z.enum(["simulated", "real"]).default("simulated"),
+    // anaf = check carrier CUIs in ANAF's public company register (internet); off = skip.
+    COMPANY_LOOKUP: z.enum(["anaf", "off"]).default("anaf"),
   })
   // A misconfigured AI provider must stop the server at startup, not on the
   // first request during a demo.
@@ -112,6 +114,8 @@ export interface AppConfig {
   ai: AiConfig;
   /** simulated = local ANAF stand-in (modules/anaf); real needs a qualified certificate (not built). */
   anafMode: "simulated" | "real";
+  /** anaf = live CUI lookup in ANAF's public register; off = no network call. */
+  companyLookup: "anaf" | "off";
 }
 
 export interface AiConfig {
@@ -182,5 +186,6 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): AppConfig {
       refusalFallback: env.AI_REFUSAL_FALLBACK === "true",
     },
     anafMode: env.ANAF_MODE,
+    companyLookup: env.COMPANY_LOOKUP,
   };
 }

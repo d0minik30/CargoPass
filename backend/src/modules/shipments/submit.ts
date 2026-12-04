@@ -15,7 +15,7 @@ import type { AuthUser } from "../../middleware/authGuard";
 import { AppError, notFound } from "../../middleware/errors";
 import type { Stare } from "../anaf/anafClient";
 import { DECLARANT_CUI, buildXml } from "./declaration";
-import { recheck } from "./shipments.checks";
+import { runChecks } from "./runChecks";
 import type { Shipment } from "./shipments.types";
 
 /** UIT validity for operation 10 (intra-EU acquisition), in calendar days. */
@@ -44,7 +44,13 @@ export async function submitShipment(ctx: AppContext, user: AuthUser, id: string
   if (s.status === "submitted" && s.anaf) return waitForAnaf(ctx, user, s, poll);
   if (s.status !== "ready") throw new AppError(409, "WRONG_STATUS", "Approve the shipment first");
 
-  s.checks = recheck(s);
+  // The live CUI lookup may take a moment: check a copy, then claim the row as it is now.
+  const checked = structuredClone(s);
+  await runChecks(ctx, checked);
+  s = load(ctx, id);
+  if (s.status !== "ready") throw new AppError(409, "WRONG_STATUS", "This shipment is already being sent");
+  s.checks = checked.checks;
+  s.declarationNeeded = checked.declarationNeeded;
   if (s.checks.some((c) => c.level === "error")) {
     saveShipment(ctx.db, s);
     throw new AppError(409, "HAS_ERRORS", "Fix the errors before sending");
