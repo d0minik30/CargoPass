@@ -146,6 +146,9 @@ export function romanianDateTime(at: Date): string {
   return at.toLocaleString("sv-SE", { timeZone: "Europe/Bucharest" }).replace(" ", "T");
 }
 
+/** Today's date in Romania ("2026-12-05"): at 00:30 Romanian time UTC still says yesterday. */
+export const romanianDate = (at: Date = new Date()): string => romanianDateTime(at).slice(0, 10);
+
 /** ANAF's `modifVehicul` message: the truck of a declared UIT changed (example: aic_01_modifVehicul_v2.xml). */
 export function buildVehicleChangeXml(uit: string, plate: string, at: Date, note?: string | null): string {
   return [

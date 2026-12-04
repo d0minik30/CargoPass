@@ -17,6 +17,7 @@ import { runTask, type RunnerLog } from "../ai/runner";
 import { listTasks } from "../ai/tasks";
 import type { AnyAiTask } from "../ai/tasks/types";
 import type { ExchangeRates } from "../rates/bnrRates";
+import { romanianDate } from "./declaration";
 import { READ_TASK_ID, applyReadings, demoReading, documentReadingSchema, type ReadDocument } from "./extraction";
 import { runChecks } from "./runChecks";
 import { normaliseNc } from "./shipments.checks";
@@ -47,7 +48,7 @@ export async function extractShipment(
     .filter((p) => p.image !== undefined);
   if (photos.length === 0) throw new AppError(409, "NO_PHOTOS", "Add a photo of the invoice or the CMR first");
 
-  const today = new Date().toISOString().slice(0, 10);
+  const today = romanianDate();
   const docs: ReadDocument[] = [];
   for (const { doc, image } of photos) {
     let reading;

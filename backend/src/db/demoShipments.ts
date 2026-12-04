@@ -10,6 +10,7 @@
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { romanianDate } from "../modules/shipments/declaration";
 import { declarationNeeded } from "../modules/shipments/declarationRule";
 import type { FieldCheck, GoodsLine, Shipment } from "../modules/shipments/shipments.types";
 import type { Db } from "./database";
@@ -23,8 +24,9 @@ const DEMO_PHOTOS = [
   { documentId: "s-demo-cmr", file: "cmr-fliesen-weber.png" },
 ];
 
+/** The Romanian date `daysAgo` days before `now`. */
 const isoDay = (now: Date, daysAgo: number): string => {
-  const d = new Date(now);
+  const d = new Date(`${romanianDate(now)}T00:00:00.000Z`);
   d.setUTCDate(d.getUTCDate() - daysAgo);
   return d.toISOString().slice(0, 10);
 };

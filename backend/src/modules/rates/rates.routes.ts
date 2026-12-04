@@ -10,6 +10,7 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { RouteDeps } from "../../app";
 import { AppError, parseInput } from "../../middleware/errors";
+import { romanianDate } from "../shipments/declaration";
 
 const params = z.object({ currency: z.string().regex(/^[A-Za-z]{3}$/) });
 const query = z.object({ date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "use YYYY-MM-DD").optional() }).strict();
@@ -19,7 +20,7 @@ export function registerRateRoutes(app: FastifyInstance, deps: RouteDeps): void 
   app.get("/exchange-rates/:currency", { preHandler: [requireAuth, requireRole("user", "admin")] }, async (request) => {
     const { currency } = parseInput(params, request.params);
     const { date } = parseInput(query, request.query);
-    const rate = await ctx.rates(currency, date ?? new Date().toISOString().slice(0, 10));
+    const rate = await ctx.rates(currency, date ?? romanianDate());
     if (!rate) throw new AppError(404, "NO_RATE", "No BNR rate for this currency and day (or BNR did not answer)");
     return rate;
   });

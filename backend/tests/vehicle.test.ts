@@ -8,7 +8,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createSimulatedAnafClient } from "../src/modules/anaf/simulatedAnafClient";
 import { validateDeclaration } from "../src/modules/anaf/validator";
-import { buildVehicleChangeXml, romanianDateTime } from "../src/modules/shipments/declaration";
+import { buildVehicleChangeXml, romanianDate, romanianDateTime } from "../src/modules/shipments/declaration";
 import type { Shipment } from "../src/modules/shipments/shipments.types";
 import { USER_A, createTestServer, type Session, type TestServer } from "./helpers";
 
@@ -31,6 +31,9 @@ const call = (method: "GET" | "POST" | "DELETE", url: string, payload?: object) 
 describe("vehicle change XML", () => {
   it("passes ANAF's XSD and business rules, in Romanian time", async () => {
     expect(romanianDateTime(new Date("2026-12-05T12:30:00Z"))).toBe("2026-12-05T14:30:00");
+    // 23:30 UTC on 12-04 is already 12-05 in Romania (the UIT must not start "yesterday").
+    expect(romanianDate(new Date("2026-12-04T23:30:00Z"))).toBe("2026-12-05");
+    expect(romanianDate(new Date("2026-07-04T21:30:00Z"))).toBe("2026-07-05"); // summer time, UTC+3
     const result = await validateDeclaration(buildVehicleChangeXml("6T1Q7E3U0R8T4R32", "CJ99NEW", new Date(), "Breakdown"));
     expect(result.schemaErrors).toEqual([]);
     expect(result.ruleErrors).toEqual([]);

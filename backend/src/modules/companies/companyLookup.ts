@@ -11,6 +11,7 @@
  */
 import { z } from "zod";
 import type { AppConfig } from "../../config/env";
+import { romanianDate } from "../shipments/declaration";
 import { cuiDigits } from "./cui";
 
 export type CompanyLookupResult =
@@ -54,7 +55,7 @@ export function createAnafCompanyLookup(fetchFn: typeof fetch = fetch, now: () =
       const response = await fetchFn(ANAF_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify([{ cui: Number(cui), data: new Date(now()).toISOString().slice(0, 10) }]),
+        body: JSON.stringify([{ cui: Number(cui), data: romanianDate(new Date(now())) }]),
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
       if (!response.ok) return { kind: "unavailable" };
