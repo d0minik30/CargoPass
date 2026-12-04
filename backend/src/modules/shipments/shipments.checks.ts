@@ -15,8 +15,9 @@ const PLATE = /^[0-9A-Z]{2,20}$/;
 const NC_CODE = /^(\d{4}|\d{6}|\d{8})$/;
 
 /** Fields these checks own; their old results are replaced on every run. Others (e.g. the
- *  "goods" CMR weight warning from document reading) are kept. */
-const OWNED_FIELD = /^(partner\.\w+|transport\.\w+|route\.\w+|documents|goods\.\d+\.\w+)$/;
+ *  "goods" CMR weight warning from document reading) are kept. ANAF's refusal
+ *  messages (field "anaf") are cleared too: the next edit or approve starts fresh. */
+const OWNED_FIELD = /^(partner\.\w+|transport\.\w+|route\.\w+|documents|goods\.\d+\.\w+|anaf)$/;
 
 export const normaliseNc = (code: string): string => code.replace(/\s+/g, "");
 

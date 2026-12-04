@@ -36,4 +36,6 @@ export interface Shipment {
   confirmation: "full" | "partial" | "rejected" | null;
   truckChange: { plate: string } | null;
   audit: AuditEntry[];
+  /** Backend extra: the last ANAF upload (the app may ignore it). */
+  anaf?: { index: number; ownerId: string; uit: string | null; state: string } | null;
 }
