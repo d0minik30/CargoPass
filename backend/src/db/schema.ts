@@ -64,4 +64,16 @@ CREATE TABLE IF NOT EXISTS drivers (
 );
 -- The two demo drivers, same ids as the app's mock data.
 INSERT OR IGNORE INTO drivers (id, name) VALUES ('d-1', 'Kovács István'), ('d-2', 'Pop Andrei');
+
+-- One row per import shipment (docs/PROJECT.md §2.5). Status and driver are columns
+-- (filtered on); every other field of the app's Shipment type is the JSON in data.
+CREATE TABLE IF NOT EXISTS shipments (
+  id          TEXT PRIMARY KEY,
+  status      TEXT NOT NULL CHECK (status IN ('draft', 'needs_review', 'ready', 'submitted', 'declared', 'delivered', 'closed')),
+  driver_id   TEXT REFERENCES drivers(id),
+  data        TEXT NOT NULL,
+  created_at  TEXT NOT NULL,
+  updated_at  TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_shipments_driver ON shipments(driver_id);
 `;

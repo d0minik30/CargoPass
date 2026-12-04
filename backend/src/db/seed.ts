@@ -10,6 +10,7 @@
  *
  * Run:  `npm run seed`            create missing users
  *       `npm run seed -- --reset` also give existing demo users new passwords
+ *       `npm run seed -- --reset-shipments` put the demo shipments back (deletes all others)
  */
 import "dotenv/config";
 import { randomBytes, randomUUID } from "node:crypto";
@@ -17,6 +18,7 @@ import { loadConfig } from "../config/env";
 import { PROJECT_NAME } from "../config/project";
 import { MIN_PASSWORD_LENGTH, hashPassword } from "../security/passwords";
 import { openDatabase, type Db } from "./database";
+import { seedDemoShipments } from "./demoShipments";
 import { findUserByEmail, insertUser, updateUserPassword, type Role } from "./users.repo";
 
 interface DemoUser {
@@ -77,6 +79,9 @@ export async function runSeedCli(): Promise<void> {
   const config = loadConfig();
   const db = openDatabase(config.dbPath);
   const results = await seedDemoUsers(db, process.env, process.argv.includes("--reset"));
+  if (process.argv.includes("--reset-shipments")) {
+    console.log(`\nDemo shipments reset: ${seedDemoShipments(db, true)} shipments.`);
+  }
   db.close();
 
   console.log("\nDemo users:");

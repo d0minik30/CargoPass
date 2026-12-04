@@ -1,0 +1,37 @@
+/**
+ * modules/shipments/shipments.types.ts
+ *
+ * What: the Shipment shape the API sends. Mirrors `Shipment` in mobile/src/types.ts;
+ *       change both together.
+ */
+export const SHIPMENT_STATUSES = ["draft", "needs_review", "ready", "submitted", "declared", "delivered", "closed"] as const;
+export type ShipmentStatus = (typeof SHIPMENT_STATUSES)[number];
+
+export type CheckLevel = "ok" | "warning" | "error";
+/** `field` is a path such as "transport.plate" or "goods.1.ncCode". */
+export interface FieldCheck { field: string; level: CheckLevel; message: string }
+export interface GoodsLine {
+  description: string; ncCode: string | null; quantity: number | null; unit: string | null;
+  netKg: number | null; grossKg: number | null; valueLei: number | null;
+}
+export const DOCUMENT_KINDS = ["invoice", "cmr", "aviz"] as const;
+export type DocumentKind = (typeof DOCUMENT_KINDS)[number];
+export interface ShipmentDocument { id: string; kind: DocumentKind; uri: string }
+export interface AuditEntry { at: string; who: string; what: string }
+
+export interface Shipment {
+  id: string; status: ShipmentStatus; createdAt: string;
+  operationType: 10;
+  partner: { name: string | null; country: string | null; taxId: string | null };
+  goods: GoodsLine[];
+  transport: { plate: string | null; carrierName: string | null; carrierCountry: string | null; date: string | null };
+  route: { borderCrossing: number | null; endAddress: string };
+  documents: ShipmentDocument[];
+  checks: FieldCheck[];
+  declarationNeeded: { required: boolean; reason: string } | null;
+  driverId: string | null;
+  uit: string | null; uitStartDate: string | null; uitValidityDays: number | null;
+  confirmation: "full" | "partial" | "rejected" | null;
+  truckChange: { plate: string } | null;
+  audit: AuditEntry[];
+}
