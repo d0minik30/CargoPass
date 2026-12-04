@@ -8,7 +8,7 @@
  *       the XML afterwards (GET /shipments/:id/xml) as the final word.
  */
 import { isValidCui } from "../companies/cui";
-import { EU_PARTNER_COUNTRIES, splitAddress, unitCode } from "./declaration";
+import { BORDER_CROSSINGS, EU_PARTNER_COUNTRIES, splitAddress, unitCode } from "./declaration";
 import type { FieldCheck, Shipment } from "./shipments.types";
 
 /** nrVehicul in the ANAF XSD: digits and capitals, no spaces. */
@@ -19,6 +19,31 @@ const NC_CODE = /^(\d{4}|\d{6}|\d{8})$/;
  *  "goods" CMR weight warning from document reading) are kept. ANAF's refusal
  *  messages (field "anaf") are cleared too: the next edit or approve starts fresh. */
 const OWNED_FIELD = /^(partner\.\w+|transport\.\w+|route\.\w+|documents|goods\.\d+\.\w+|anaf)$/;
+
+/** The country across each border crossing (border-crossings.json; 35 = Constanța port). */
+const NEIGHBOUR: Record<number, string> = {
+  ...Object.fromEntries([1, 2, 3, 4, 16, 17, 18, 19, 20, 21, 22, 23, 24, 37, 38].map((c) => [c, "HU"])),
+  ...Object.fromEntries([5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].map((c) => [c, "BG"])),
+  25: "RS", 26: "RS", 27: "RS", 28: "RS", 29: "UA", 36: "UA", 30: "MD", 31: "MD", 32: "MD", 33: "MD", 34: "MD", 35: "port",
+};
+const COUNTRY_NAME: Record<string, string> = { HU: "Hungary", BG: "Bulgaria", RS: "Serbia", UA: "Ukraine", MD: "Moldova" };
+/** EU suppliers whose trucks normally come in from Bulgaria; all others come in from Hungary. */
+const VIA_BULGARIA = new Set(["BG", "EL", "CY"]);
+
+/** Warning when the crossing is not on the side the supplier's truck normally comes from. */
+function borderSideCheck(code: number, partnerCountry: string | null): FieldCheck | null {
+  const neighbour = NEIGHBOUR[code];
+  if (!neighbour || neighbour === "port") return null;
+  const name = BORDER_CROSSINGS[code];
+  const from = partnerCountry && EU_PARTNER_COUNTRIES.has(partnerCountry) ? partnerCountry : null;
+  if (neighbour !== "HU" && neighbour !== "BG") {
+    return { field: "route.borderCrossing", level: "warning", message: `${name} is on the border with ${COUNTRY_NAME[neighbour]}, outside the EU: check the crossing` };
+  }
+  if (!from) return null;
+  const expected = VIA_BULGARIA.has(from) ? "BG" : "HU";
+  if (neighbour === expected) return null;
+  return { field: "route.borderCrossing", level: "warning", message: `${name} is on the border with ${COUNTRY_NAME[neighbour]}: goods from ${from} usually enter from ${COUNTRY_NAME[expected]}` };
+}
 
 export const normaliseNc = (code: string): string => code.replace(/\s+/g, "");
 
@@ -65,6 +90,11 @@ export function fieldChecks(s: Shipment): FieldCheck[] {
 
   // Route: border crossing in, our address out.
   if (s.route.borderCrossing === null) error("route.borderCrossing", "Pick the border crossing");
+  else if (!BORDER_CROSSINGS[s.route.borderCrossing]) error("route.borderCrossing", "Unknown border crossing");
+  else {
+    const side = borderSideCheck(s.route.borderCrossing, s.partner.country);
+    if (side) checks.push(side);
+  }
   const end = splitAddress(s.route.endAddress);
   if (blank(end.street) || blank(end.town)) error("route.endAddress", "Write the delivery address as \"Street, Town\"");
   else if (!end.county) error("route.endAddress", `Town not recognised: ${end.town} (only county seats for now)`);
