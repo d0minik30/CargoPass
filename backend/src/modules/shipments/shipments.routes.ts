@@ -9,7 +9,8 @@ import type { FastifyInstance } from "fastify";
 import type { RouteDeps } from "../../app";
 import { currentUser } from "../../middleware/authGuard";
 import { parseInput } from "../../middleware/errors";
-import { addDocumentSchema, documentParamsSchema, shipmentIdParamSchema, updateShipmentSchema } from "./shipments.schema";
+import { addDocumentSchema, confirmSchema, documentParamsSchema, shipmentIdParamSchema, updateShipmentSchema } from "./shipments.schema";
+import { confirmDelivery } from "./confirm";
 import { submitShipment } from "./submit";
 import { addDocument, approveShipment, getDocumentImage, createShipment, getShipment, getXml, listShipments, updateShipment } from "./shipments.service";
 
@@ -55,6 +56,12 @@ export function registerShipmentRoutes(app: FastifyInstance, deps: RouteDeps): v
   app.post("/shipments/:id/submit", operators, async (request) => {
     const { id } = parseInput(shipmentIdParamSchema, request.params);
     return submitShipment(ctx, currentUser(request), id);
+  });
+
+  app.post("/shipments/:id/confirm", operators, async (request) => {
+    const { id } = parseInput(shipmentIdParamSchema, request.params);
+    const body = parseInput(confirmSchema, request.body);
+    return confirmDelivery(ctx, currentUser(request), id, body);
   });
 
   app.get("/shipments/:id/xml", operators, async (request) => {

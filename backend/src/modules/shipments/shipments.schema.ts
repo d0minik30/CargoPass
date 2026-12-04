@@ -73,6 +73,14 @@ export const addDocumentSchema = z
     message: "send either imageBase64 or uri",
   });
 
+export const confirmSchema = z
+  .object({
+    kind: z.enum(["full", "partial", "rejected"]),
+    /** What was missing or refused; sent to ANAF as `observatii`. */
+    note: text(200).nullable().optional(),
+  })
+  .strict();
+
 export const documentParamsSchema = z.object({
   id: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),
   documentId: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),

@@ -119,3 +119,18 @@ export function buildXml(s: Shipment): string {
     ``,
   ].join("\n");
 }
+
+/** tipConfirmare: 10 confirmed, 20 partly confirmed, 30 rejected (ANAF's listTipConfirmare). */
+export const CONFIRMATION_CODE = { full: "10", partial: "20", rejected: "30" } as const;
+export type ConfirmationKind = keyof typeof CONFIRMATION_CODE;
+
+/** ANAF's `confirmare` message for a declared UIT (example: anaf-reference/examples/aic_01_confirmare_v2.xml). */
+export function buildConfirmationXml(uit: string, kind: ConfirmationKind, note?: string | null): string {
+  return [
+    `<?xml version="1.0" encoding="UTF-8"?>`,
+    `<eTransport xmlns="mfp:anaf:dgti:eTransport:declaratie:v2"${attr("codDeclarant", DECLARANT_CUI)}>`,
+    `  <confirmare${attr("uit", uit)}${attr("tipConfirmare", CONFIRMATION_CODE[kind])}${attr("observatii", note)}/>`,
+    `</eTransport>`,
+    ``,
+  ].join("\n");
+}
