@@ -7,7 +7,7 @@
  *       while typing and handed back on blur, so the screen saves once per edit, not per keystroke.
  */
 import { Ionicons } from "@expo/vector-icons";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "../theme/ThemeContext";
 import { MIN_TOUCH_SIZE, fontFamily, fontSize, iconSize, lineHeight, radius, spacing } from "../theme/tokens";
@@ -43,7 +43,7 @@ interface FieldRowProps {
   roLabel?: string;
   value: string;
   check?: FieldCheck;
-  /** Called with the typed text on blur (only when it changed), or with the picked option's value. Leave out for read-only. */
+  /** Called with the typed text on blur (only when it differs from what was last sent), or with the picked option's value. Leave out for read-only. */
   onChange?: (v: string) => void;
   hint?: string;
   /** Shows a pick list instead of a text input. */
@@ -53,8 +53,18 @@ interface FieldRowProps {
 export function FieldRow({ label, roLabel, value, check, onChange, hint, options }: FieldRowProps) {
   const { colors } = useTheme();
   const [draft, setDraft] = useState(value);
+  // Last text handed back: typing the old value again after a refused save still sends it.
+  const sent = useRef(value);
   // The server's value wins after a save; a failed save leaves `value` as it was, so the typed text stays.
-  useEffect(() => setDraft(value), [value]);
+  useEffect(() => {
+    setDraft(value);
+    sent.current = value;
+  }, [value]);
+  const commit = () => {
+    if (draft === sent.current) return;
+    sent.current = draft;
+    onChange?.(draft);
+  };
 
   const fullLabel = roLabel ? `${label} · ${roLabel}` : label;
   const tint = check?.level === "error" ? colors.danger : check?.level === "warning" ? colors.warning : undefined;
@@ -86,7 +96,7 @@ export function FieldRow({ label, roLabel, value, check, onChange, hint, options
           </View>
         </View>
       ) : onChange ? (
-        <AppTextField label={fullLabel} value={draft} onChangeText={setDraft} onBlur={() => draft !== value && onChange(draft)} style={tint ? { borderColor: tint } : undefined} />
+        <AppTextField label={fullLabel} value={draft} onChangeText={setDraft} onBlur={commit} style={tint ? { borderColor: tint } : undefined} />
       ) : (
         <View style={styles.gapXs}>
           {labelText}

@@ -32,7 +32,7 @@ export function DocumentViewer({ documents }: { documents: ShipmentDocument[] })
   // The photos need the login header, so each is fetched once and shown as a data URL.
   useEffect(() => {
     for (const { uri } of newest) {
-      if (requested.current.has(uri)) continue;
+      if (!uri || requested.current.has(uri)) continue;
       requested.current.add(uri);
       fetchDocumentImage(uri)
         .then((url) => setImages((all) => ({ ...all, [uri]: url })))
@@ -71,7 +71,12 @@ export function DocumentViewer({ documents }: { documents: ShipmentDocument[] })
         <AppButton label={zoomed ? "Fit page" : "Zoom in"} icon={zoomed ? "contract-outline" : "expand-outline"} variant="ghost" disabled={!image || image === "error"} onPress={() => setZoomed((z) => !z)} />
       </View>
       <View style={[styles.frame, { borderColor: colors.border, backgroundColor: colors.background }]} onLayout={(e) => setFrameWidth(e.nativeEvent.layout.width)}>
-        {image === undefined ? (
+        {!active.uri ? (
+          <View style={styles.center}>
+            <Ionicons name="document-outline" size={iconSize.lg} color={colors.textMuted} />
+            <Text style={[styles.text, { color: colors.textMuted }]}>No photo stored for this document.</Text>
+          </View>
+        ) : image === undefined ? (
           <View style={styles.center} accessibilityRole="progressbar" accessibilityLabel="Loading the document">
             <ActivityIndicator color={colors.primary} />
           </View>

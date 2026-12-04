@@ -23,32 +23,21 @@ export const GOODS_FIELDS: { key: keyof GoodsLine; label: string; ro: string; nu
   { key: "valueLei", label: "Value excl. VAT, lei", ro: "Valoare fără TVA", numeric: true },
 ];
 
-// shortcut: "1,5" is read as 1.5 and anything that is not a number is saved as empty; the field's check then says what is wrong.
-const toNumber = (v: string): number | null => {
-  const n = Number(v.trim().replace(",", "."));
-  return v.trim() === "" || !Number.isFinite(n) ? null : n;
-};
-
 interface GoodsLineCardProps {
   line: GoodsLine;
   index: number;
   checks: FieldCheck[];
-  /** The whole line with one field changed. */
-  onChange: (line: GoodsLine) => void;
+  /** The typed text of one field; the screen parses numbers and saves. */
+  onChange: (key: keyof GoodsLine, text: string) => void;
 }
 
 export function GoodsLineCard({ line, index, checks, onChange }: GoodsLineCardProps) {
-  const commit = (key: keyof GoodsLine, numeric: boolean | undefined) => (v: string) => {
-    const value = numeric ? toNumber(v) : key === "description" ? v : v.trim() === "" ? null : v;
-    onChange({ ...line, [key]: value });
-  };
-
   return (
     <Card title={`Goods line ${index + 1}`}>
       <View style={styles.grid}>
-        {GOODS_FIELDS.map(({ key, label, ro, numeric, hint }) => (
+        {GOODS_FIELDS.map(({ key, label, ro, hint }) => (
           <View key={key} style={key === "description" ? styles.full : styles.cell}>
-            <FieldRow label={label} roLabel={ro} hint={hint} value={line[key] === null ? "" : String(line[key])} check={checkFor(checks, `goods.${index}.${key}`)} onChange={commit(key, numeric)} />
+            <FieldRow label={label} roLabel={ro} hint={hint} value={line[key] === null ? "" : String(line[key])} check={checkFor(checks, `goods.${index}.${key}`)} onChange={(text) => onChange(key, text)} />
           </View>
         ))}
       </View>

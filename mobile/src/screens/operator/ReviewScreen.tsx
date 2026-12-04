@@ -22,10 +22,11 @@ import { errorMessage } from "../../services/apiClient";
 import { approveShipment, getShipment, listDrivers, updateShipment } from "../../services/shipments";
 import { useTheme } from "../../theme/ThemeContext";
 import { fontFamily, fontSize, lineHeight, spacing } from "../../theme/tokens";
-import type { Driver, Shipment } from "../../types";
+import { parseNumber } from "../../operator/parseNumber";
+import type { Driver, FieldCheck, GoodsLine, Shipment } from "../../types";
 
 type Props = NativeStackScreenProps<OperatorStackParamList, "Review">;
-type Patch = Parameters<typeof updateShipment>[1];
+type Build = (s: Shipment) => Parameters<typeof updateShipment>[1];
 
 const WIDE = 1024;
 
@@ -72,8 +73,9 @@ export function ReviewScreen({ navigation, route }: Props) {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [drivers, setDrivers] = useState<Driver[]>([]);
   const [driversError, setDriversError] = useState<string | null>(null);
-  const [saveState, setSaveState] = useState<"saving" | "saved" | null>(null);
-  const [saveError, setSaveError] = useState<string | null>(null);
+  const [saveState, setSaveState] = useState<"saving" | "done" | null>(null);
+  /** Field id → why its change is not saved (refused by the server, or not a number). */
+  const [unsaved, setUnsaved] = useState<Record<string, string>>({});
   const [approving, setApproving] = useState(false);
   const [approveError, setApproveError] = useState<string | null>(null);
   // Saves run one after another, each built from the newest shipment, so two quick edits to the
@@ -81,6 +83,8 @@ export function ReviewScreen({ navigation, route }: Props) {
   const latest = useRef<Shipment | null>(null);
   const queue = useRef<Promise<void>>(Promise.resolve());
   const pending = useRef(0);
+  // Same keys as `unsaved`, read by approve() (state in its closure would be stale); null = nothing to retry.
+  const failures = useRef(new Map<string, Build | null>());
 
   const apply = (s: Shipment) => {
     latest.current = s;
@@ -101,28 +105,47 @@ export function ReviewScreen({ navigation, route }: Props) {
     listDrivers().then(setDrivers).catch((caught) => setDriversError(errorMessage(caught)));
   }, [load]);
 
-  const save = (build: (s: Shipment) => Patch) => {
+  const fail = (field: string, message: string, build: Build | null) => {
+    failures.current.set(field, build);
+    setUnsaved((all) => ({ ...all, [field]: message }));
+  };
+  const clear = (field: string) => {
+    failures.current.delete(field);
+    setUnsaved(({ [field]: _done, ...rest }) => rest);
+  };
+
+  /** Queues the change of one field (`field` = its check id); a refused change stays marked on that field. */
+  const save = (field: string, build: Build) => {
     pending.current += 1;
     setSaveState("saving");
-    setSaveError(null);
     queue.current = queue.current.then(async () => {
-      let failed = false;
       try {
         apply(await updateShipment(shipmentId, build(latest.current!)));
+        clear(field);
       } catch (caught) {
-        failed = true;
-        setSaveError(errorMessage(caught));
+        fail(field, `Not saved: ${errorMessage(caught)}`, build);
       } finally {
         pending.current -= 1;
-        if (pending.current === 0) setSaveState(failed ? null : "saved");
+        if (pending.current === 0) setSaveState("done");
       }
     });
   };
+  const retryAll = () => failures.current.forEach((build, field) => build && save(field, build));
 
   const setPartner = (key: keyof Shipment["partner"], upper = false) => (v: string) =>
-    save((s) => ({ partner: { ...s.partner, [key]: orNull(upper ? v.toUpperCase() : v) } }));
+    save(`partner.${key}`, (s) => ({ partner: { ...s.partner, [key]: orNull(upper ? v.toUpperCase() : v) } }));
   const setTransport = (key: keyof Shipment["transport"], upper = false) => (v: string) =>
-    save((s) => ({ transport: { ...s.transport, [key]: orNull(upper ? v.toUpperCase() : v) } }));
+    save(`transport.${key}`, (s) => ({ transport: { ...s.transport, [key]: orNull(upper ? v.toUpperCase() : v) } }));
+  const setGoods = (index: number) => (key: keyof GoodsLine, text: string) => {
+    const field = `goods.${index}.${key}`;
+    let value: string | number | null = key === "description" ? text : orNull(text);
+    if (GOODS_FIELDS.find((f) => f.key === key)?.numeric) {
+      const n = parseNumber(text);
+      if (n === undefined) return fail(field, "Write the number without thousands separators, for example 1240.5", null);
+      value = n;
+    }
+    save(field, (s) => ({ goods: s.goods.map((g, i) => (i === index ? { ...g, [key]: value } : g)) }));
+  };
 
   const approve = async () => {
     if (approving) return;
@@ -130,6 +153,10 @@ export function ReviewScreen({ navigation, route }: Props) {
     setApproveError(null);
     try {
       await queue.current; // edits still saving land first
+      if (failures.current.size) {
+        setApproveError("A change is not saved, so the declaration would use the old value. Fix the marked field first.");
+        return;
+      }
       await approveShipment(shipmentId);
       navigation.navigate("Declaration", { shipmentId });
     } catch (caught) {
@@ -144,8 +171,11 @@ export function ReviewScreen({ navigation, route }: Props) {
   if (!shipment) return <LoadingView label="Loading shipment..." />;
 
   const { checks, transport, route: way } = shipment;
+  // Unsaved changes show on their field like an error check, ahead of the server's checks.
+  const shown: FieldCheck[] = [...Object.entries(unsaved).map(([field, message]) => ({ field, level: "error" as const, message })), ...checks];
+  const unsavedCount = Object.keys(unsaved).length;
   const row = (field: string, value: string, onChange?: (v: string) => void, hint?: string) => (
-    <FieldRow label={FIELDS[field][0]} roLabel={FIELDS[field][1]} value={value} check={checkFor(checks, field)} onChange={onChange} hint={hint} />
+    <FieldRow label={FIELDS[field][0]} roLabel={FIELDS[field][1]} value={value} check={checkFor(shown, field)} onChange={onChange} hint={hint} />
   );
 
   const anaf = checks.filter((c) => c.field === "anaf");
@@ -154,6 +184,7 @@ export function ReviewScreen({ navigation, route }: Props) {
   const errors = attention.filter((c) => c.level === "error").length;
   const blockedBy =
     shipment.status !== "needs_review" ? `Only a shipment waiting for review can be approved. This one is: ${shipment.status.replace("_", " ")}.`
+    : unsavedCount ? `${plural(unsavedCount, "change")} not saved. Fix the field marked "Not saved" or try saving again.`
     : errors ? `Fix ${plural(errors, "error")} first.`
     : !transport.plate?.trim() ? "Add the truck plate first."
     : !shipment.driverId ? "Pick a driver first."
@@ -180,9 +211,10 @@ export function ReviewScreen({ navigation, route }: Props) {
             </Card>
           ) : null}
           {loadError ? <Banner tone="warning" title="Could not refresh" message={loadError} /> : null}
-          {saveError ? <Banner tone="danger" title="Could not save the change" message={saveError} /> : null}
-          {saveState ? (
-            <Text style={[styles.status, { color: colors.textMuted }]} accessibilityLiveRegion="polite">{saveState === "saving" ? "Saving…" : "All changes saved"}</Text>
+          {saveState || unsavedCount ? (
+            <Text style={[styles.status, { color: unsavedCount && saveState !== "saving" ? colors.danger : colors.textMuted }]} accessibilityLiveRegion="polite">
+              {saveState === "saving" ? "Saving…" : unsavedCount ? `${plural(unsavedCount, "change")} not saved, marked below` : "All changes saved"}
+            </Text>
           ) : null}
 
           <Card title="Operation · Tip operațiune">
@@ -196,11 +228,10 @@ export function ReviewScreen({ navigation, route }: Props) {
           </Card>
 
           {shipment.goods.map((line, index) => (
-            <GoodsLineCard key={index} line={line} index={index} checks={checks}
-              onChange={(next) => save((s) => ({ goods: s.goods.map((g, i) => (i === index ? next : g)) }))} />
+            <GoodsLineCard key={index} line={line} index={index} checks={shown} onChange={setGoods(index)} />
           ))}
           <AppButton label="Add goods line" icon="add" variant="secondary" style={styles.alignStart}
-            onPress={() => save((s) => ({ goods: [...s.goods, { description: "", ncCode: null, quantity: null, unit: null, netKg: null, grossKg: null, valueLei: null }] }))} />
+            onPress={() => save("goods.add", (s) => ({ goods: [...s.goods, { description: "", ncCode: null, quantity: null, unit: null, netKg: null, grossKg: null, valueLei: null }] }))} />
 
           <Card title="Transport · Transport">
             {row("transport.plate", transport.plate ?? "", setTransport("plate"), "Capitals and digits, no spaces")}
@@ -208,15 +239,15 @@ export function ReviewScreen({ navigation, route }: Props) {
             {row("transport.carrierCountry", transport.carrierCountry ?? "", setTransport("carrierCountry", true), "2-letter code, for example RO")}
             {row("transport.carrierCode", transport.carrierCode ?? "", setTransport("carrierCode"), "Needed when the carrier is Romanian")}
             {row("transport.date", transport.date ?? "", setTransport("date"), "YYYY-MM-DD")}
-            <FieldRow label="Driver" roLabel="Șofer" value={shipment.driverId ?? ""} options={drivers.map((d) => ({ value: d.id, label: d.name }))}
-              onChange={(id) => save(() => ({ driverId: id }))} hint={drivers.length ? undefined : driversError ? `Could not load the drivers: ${driversError}` : "Loading drivers…"} />
+            <FieldRow label="Driver" roLabel="Șofer" value={shipment.driverId ?? ""} check={checkFor(shown, "driverId")} options={drivers.map((d) => ({ value: d.id, label: d.name }))}
+              onChange={(id) => save("driverId", () => ({ driverId: id }))} hint={drivers.length ? undefined : driversError ? `Could not load the drivers: ${driversError}` : "Loading drivers…"} />
           </Card>
 
           <Card title="Route · Traseu">
             <FieldRow label={FIELDS["route.borderCrossing"][0]} roLabel={FIELDS["route.borderCrossing"][1]} value={way.borderCrossing === null ? "" : String(way.borderCrossing)}
-              check={checkFor(checks, "route.borderCrossing")} options={crossings.map(([n, name]) => ({ value: String(n), label: `${n} · ${name}` }))}
-              onChange={(v) => save((s) => ({ route: { ...s.route, borderCrossing: Number(v) } }))} />
-            {row("route.endAddress", way.endAddress, (v) => save((s) => ({ route: { ...s.route, endAddress: v } })), "Street, Town, for example Str. Fabricii 12, Cluj-Napoca. Only county seats are recognised for now.")}
+              check={checkFor(shown, "route.borderCrossing")} options={crossings.map(([n, name]) => ({ value: String(n), label: `${n} · ${name}` }))}
+              onChange={(v) => save("route.borderCrossing", (s) => ({ route: { ...s.route, borderCrossing: Number(v) } }))} />
+            {row("route.endAddress", way.endAddress, (v) => save("route.endAddress", (s) => ({ route: { ...s.route, endAddress: v } })), "Street, Town, for example Str. Fabricii 12, Cluj-Napoca. Only county seats are recognised for now.")}
           </Card>
 
           <Card title="Documents · Documente">
@@ -230,7 +261,8 @@ export function ReviewScreen({ navigation, route }: Props) {
           </Card>
 
           {approveError ? <Banner tone="danger" title="Could not approve" message={approveError} /> : null}
-          {blockedBy ? <Text style={[styles.status, { color: colors.textMuted }]}>{blockedBy}</Text> : null}
+          {blockedBy ? <Text style={[styles.status, { color: unsavedCount ? colors.danger : colors.textMuted }]}>{blockedBy}</Text> : null}
+          {[...failures.current.values()].some(Boolean) ? <AppButton label="Try saving again" icon="refresh" variant="secondary" onPress={retryAll} style={styles.alignStart} /> : null}
           <AppButton label="Approve declaration" icon="checkmark-done" loading={approving} disabled={!!blockedBy} onPress={() => void approve()} style={styles.alignStart} />
         </View>
         {wide ? null : viewer}
