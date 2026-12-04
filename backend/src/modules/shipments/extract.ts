@@ -15,6 +15,7 @@ import { AppError, notFound } from "../../middleware/errors";
 import { runTask, type RunnerLog } from "../ai/runner";
 import { listTasks } from "../ai/tasks";
 import type { AnyAiTask } from "../ai/tasks/types";
+import { declarationNeeded } from "./declarationRule";
 import { READ_TASK_ID, applyReadings, demoReading, documentReadingSchema, type ReadDocument } from "./extraction";
 import { normaliseNc, recheck } from "./shipments.checks";
 import type { Shipment } from "./shipments.types";
@@ -66,6 +67,7 @@ export async function extractShipment(
   for (const g of s.goods) if (g.ncCode) g.ncCode = normaliseNc(g.ncCode);
   // The reading's own warnings replace the ones from an earlier reading.
   s.checks = [...warnings, ...recheck({ ...s, checks: s.checks.filter((c) => c.field !== "goods") })];
+  s.declarationNeeded = declarationNeeded(s);
   s.status = "needs_review";
   s.audit.push({
     at: new Date().toISOString(),

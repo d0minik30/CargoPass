@@ -10,6 +10,7 @@
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { declarationNeeded } from "../modules/shipments/declarationRule";
 import type { FieldCheck, GoodsLine, Shipment } from "../modules/shipments/shipments.types";
 import type { Db } from "./database";
 import { insertDocumentImage } from "./documentImages.repo";
@@ -46,7 +47,7 @@ export function demoShipments(now: Date = new Date()): Shipment[] {
     transport: { plate, carrierName: "Transcarpat SRL", carrierCountry: "RO", carrierCode: "90000669", date: day(days) },
     route: { borderCrossing: 1, endAddress: end },
     documents: [{ id: `${id}-inv`, kind: "invoice", uri: "" }, { id: `${id}-cmr`, kind: "cmr", uri: "" }],
-    checks: [], declarationNeeded: { required: true, reason: `${goods.reduce((s, g) => s + (g.grossKg ?? 0), 0)} kg > 500 kg · intra-EU acquisition · 15-day UIT` },
+    checks: [], declarationNeeded: null, // computed for all at the end
     driverId: null, uit: null, uitStartDate: null, uitValidityDays: null,
     confirmation: null, truckChange: null, audit: [{ at: at(days), who: "Reader", what: "Fields read from the documents" }],
   });
@@ -64,17 +65,15 @@ export function demoShipments(now: Date = new Date()): Shipment[] {
       { field: "goods.1.ncCode", level: "error", message: "NC code is missing" },
       { field: "goods", level: "warning", message: "Gross weight 1240 kg differs from CMR 1180 kg" },
     ],
-    declarationNeeded: { required: true, reason: "1,240 kg > 500 kg · intra-EU acquisition · 15-day UIT" },
   };
 
   const notNeeded: Shipment = {
     ...base("s-not-needed", "closed", "Kovács Építő Kft.", "HU", "HU12345678", "Str. Garii 3, Oradea", "BH07XYZ",
       [line("Cement sealant, 20 kg", "32141010", 420, 6200, 430)], 6),
     checks: okChecks(), driverId: "d-2",
-    declarationNeeded: { required: false, reason: "420 kg, 6,200 lei: below both thresholds" },
   };
 
-  return [
+  const all = [
     demo,
     clean("s-clean-1", "Dachstein Bau GmbH", "AT", "ATU54218307", "Str. Industriilor 8, Arad", "AR21MKT", [line("Roof tiles, concrete", "68101100", 1800, 21400)], "d-1"),
     clean("s-clean-2", "Mátra Fa Kft.", "HU", "HU23871945", "Str. Pădurii 5, Satu Mare", "SM05TRK", [line("Pine timber boards", "44071200", 2400, 17900)], "d-2"),
@@ -84,6 +83,7 @@ export function demoShipments(now: Date = new Date()): Shipment[] {
     declared("s-road-2", "Kraus Elektro GmbH", "DE", "DE402716395", "Bd. Eroilor 7, Cluj-Napoca", "CJ12ABC", [line("Electrical cable drums", "85444290", 1100, 24600)], 1, "d-1", "4P7RCN1V8H2L5E"),
     notNeeded,
   ];
+  return all.map((s) => ({ ...s, declarationNeeded: declarationNeeded(s) }));
 }
 
 /** Inserts the demo shipments when there are none (or always, with `reset`). */

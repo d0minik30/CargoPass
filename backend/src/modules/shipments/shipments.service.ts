@@ -16,6 +16,7 @@ import { AppError, notFound } from "../../middleware/errors";
 import { toModelImage } from "../ai/image";
 import { validateDeclaration } from "../anaf/validator";
 import { buildXml } from "./declaration";
+import { declarationNeeded } from "./declarationRule";
 import { fieldChecks, normaliseNc, recheck } from "./shipments.checks";
 import type { AddDocumentInput, UpdateShipmentInput } from "./shipments.schema";
 import type { Shipment, ShipmentStatus } from "./shipments.types";
@@ -76,6 +77,7 @@ export function updateShipment(ctx: AppContext, user: AuthUser, id: string, patc
     if (paper.transport && paper.transport.carrierCode === undefined) s.transport.carrierCode = carrierCode;
     for (const g of s.goods) if (g.ncCode) g.ncCode = normaliseNc(g.ncCode);
     s.checks = recheck(s);
+    s.declarationNeeded = declarationNeeded(s);
     // Fields written on a draft (by hand or from document reading) → review.
     // An approved shipment that changed must be reviewed again.
     if (s.status === "draft" || s.status === "ready") s.status = "needs_review";
@@ -117,6 +119,7 @@ export function approveShipment(ctx: AppContext, user: AuthUser, id: string): Sh
   mustBeIn(s, ["needs_review"], "Approve only a shipment in review");
   // Re-check on the server: stored checks may predate a rule.
   s.checks = recheck(s);
+  s.declarationNeeded = declarationNeeded(s);
   if (s.checks.some((c) => c.level === "error")) {
     saveShipment(ctx.db, s);
     throw new AppError(409, "HAS_ERRORS", "Fix the errors before approving");
