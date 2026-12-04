@@ -1,0 +1,9 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    // app.config.ts imports src/config/project.ts WITH its extension, so
+    // Node can load it when Expo reads the config. Safe: nothing is emitted.
+    "allowImportingTsExtensions": true
+  }
+}

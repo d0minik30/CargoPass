@@ -1,0 +1,20 @@
+node_modules/
+.env
+*.db
+*.db-journal
+dist/
+.expo/
+android/
+ios/
+*.log
+*.db-wal
+*.db-shm
+backend/data/
+.env.*
+!.env.example
+
+# Model files and fine-tuning data (large; never commit)
+finetune/data/
+*.gguf
+*.safetensors
+__pycache__/

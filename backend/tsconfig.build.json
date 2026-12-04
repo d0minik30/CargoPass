@@ -1,0 +1,11 @@
+{
+  // Build config: compiles only src/ into dist/ for production (used by `npm run build` and Docker).
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "rootDir": "src",
+    "outDir": "dist",
+    "sourceMap": true
+  },
+  "include": ["src"]
+}

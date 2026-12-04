@@ -1,0 +1,44 @@
+/**
+ * db/schema.ts
+ *
+ * What: the SQL that creates every table (run at each start; it only creates
+ *       what is missing).
+ * Why:  one readable place that shows exactly what is stored.
+ *
+ * `items` is the generic example entity of this template. On theme day it
+ * gets renamed to the real domain entity, and the fields that matter most
+ * move out of the `data` JSON into real columns.
+ */
+export const SCHEMA_SQL = `
+CREATE TABLE IF NOT EXISTS users (
+  id            TEXT PRIMARY KEY,
+  email         TEXT NOT NULL UNIQUE,
+  password_hash TEXT NOT NULL,                       -- argon2id hash, never the password
+  role          TEXT NOT NULL CHECK (role IN ('user', 'admin')),
+  created_at    TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS refresh_tokens (
+  id          TEXT PRIMARY KEY,
+  user_id     TEXT NOT NULL REFERENCES users(id),
+  token_hash  TEXT NOT NULL,                         -- SHA-256 of the secret, never the token
+  family_id   TEXT NOT NULL,                         -- all tokens from one login share a family
+  expires_at  TEXT NOT NULL,
+  revoked     INTEGER NOT NULL DEFAULT 0 CHECK (revoked IN (0, 1)),
+  created_at  TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_refresh_tokens_family ON refresh_tokens(family_id);
+
+CREATE TABLE IF NOT EXISTS items (
+  id                TEXT PRIMARY KEY,
+  owner_id          TEXT NOT NULL REFERENCES users(id),
+  title             TEXT NOT NULL,
+  status            TEXT NOT NULL DEFAULT 'open',
+  data              TEXT NOT NULL DEFAULT '{}',      -- JSON object for theme-specific fields
+  client_request_id TEXT,                            -- lets the phone retry safely (no duplicates)
+  created_at        TEXT NOT NULL,
+  updated_at        TEXT NOT NULL,
+  UNIQUE (owner_id, client_request_id)
+);
+CREATE INDEX IF NOT EXISTS idx_items_owner ON items(owner_id);
+`;

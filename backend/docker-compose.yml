@@ -1,0 +1,39 @@
+# Runs the API in Docker.
+#
+#   docker compose up -d --build                      start (rebuilds the image)
+#   docker compose run --rm api node dist/db/seed.js  create the demo users
+#   docker compose logs -f api                        watch the logs
+#   docker compose down                               stop (the database volume is kept)
+#
+# Secrets are read from backend/.env (never committed). In production put a
+# TLS reverse proxy (Caddy, nginx) in front: the app itself speaks plain HTTP.
+
+services:
+  api:
+    build: .
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: "3000"
+      # Inside the container the database always lives on the volume.
+      DB_PATH: /data/hackapp.db
+    ports:
+      - "3000:3000"
+    volumes:
+      # Named volume: the database survives container restarts and rebuilds.
+      - hackapp-data:/data
+    # Availability: come back automatically after a crash or a reboot.
+    restart: unless-stopped
+    # Defence in depth: the container cannot write outside /data and /tmp,
+    # has no Linux capabilities and cannot gain new privileges.
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  hackapp-data:
