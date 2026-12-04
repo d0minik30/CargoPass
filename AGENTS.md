@@ -13,19 +13,19 @@ e-Transport schema, rules and examples are in `docs/etransport/anaf-reference/`.
 
 ## Git workflow
 
-- **One branch per person.** Never commit directly to `main`.
-  Name it `<your-name>/<topic>`, e.g. `dominik/receipt-scan`. Cut it from the latest `main`.
-- **Sync often** (at least every hour, and before starting anything new):
+- **Everyone works on `main`.** No feature branches. Commit locally, push to `main` often.
+- **Before every push** (pull first, then check, then push):
   ```bash
-  git fetch origin
-  git merge origin/main
+  git pull --rebase origin main
+  # run the checks below; push only if they all pass
+  git push origin main
   ```
-  Fix conflicts on your branch, never on `main`.
-- **Push your branch regularly** (`git push -u origin <branch>`) so others can see your work.
-- **Merging into `main`:** only when your branch builds and passes the checks below.
-  Merge `origin/main` into your branch first, re-run the checks, then merge into `main` and push.
-- **Never** force-push `main`, rewrite history on someone else's branch, or commit to another
-  person's branch unless they ask.
+  If the rebase conflicts, fix it locally (`git rebase --continue`) and re-run the checks.
+  Never push a `main` that does not build: everyone pulls it.
+- **Push small and often** (every 30-60 minutes). Small pushes rarely conflict.
+- **Stay in your area** (e.g. one person on `backend/src/modules/agent`, one on mobile screens,
+  one on docs). Ask the team before editing a shared file (list below).
+- **Never** force-push `main` or rewrite pushed history.
 - **Commits are authored by the human teammate**, under their own git name and email.
   Do not add AI co-author trailers. Small commits, imperative messages ("Add receipt scan task").
 - Never commit secrets: `.env` files, keys, passwords, model files (`*.gguf`, `*.safetensors`).
@@ -41,7 +41,7 @@ These are touched by everyone. Keep edits small and say in the commit message wh
 
 No broad renames or reformatting of files you are not working on.
 
-## Checks before merging into main
+## Checks before every push to main
 
 ```bash
 cd backend && npm run typecheck && npm test
