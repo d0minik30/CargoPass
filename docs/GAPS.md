@@ -82,6 +82,7 @@ From his handover (12-04):
 ## Dávid (operator web)
 
 From the `// shortcut:` comments in `mobile/src` (12-05):
+- [ ] missing · TRUCK card opens ShipmentDetail, which has no Approve / Refuse vehicle change yet (backend has `POST /shipments/:id/vehicle`, `DELETE /shipments/:id/truck-change`) (Dávid, 12-05)
 - [x] missing · Declaration, ShipmentDetail (`6cb9497`), presentation page (`5d1f395`)
 - [x] missing · end-to-end check on `/presentation.html`: passes, run by Aron 12-05 01:40 (`PROGRESS.md`, Aron)
 - [ ] shortcut · a closed shipment still shows its UIT countdown on ShipmentDetail · `ShipmentDetailScreen.tsx` (Aron, 12-05)

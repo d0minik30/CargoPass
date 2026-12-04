@@ -20,7 +20,7 @@ Report template (keep it short):
 | Dominik (captain) | Backend: shipments, declaration, driver routes | All MUST + SHOULD backend done; next: live test of ANAF lookup + BNR, help with the demo |
 | Roby | AI: Qwen extraction (`backend/src/modules/ai`) | Setting up local model |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator done; open items listed below |
-| Dávid | Operator web app (Expo web) | Demo runs end to end with the driver app; next: driver-papers brainstorm |
+| Dávid | Operator web app (Expo web) | Demo runs end to end; backend checks verified on Review; next: truck change (operator side) |
 | Aron | Driver Android app | Full demo loop checked on presentation.html; next: `usePoll`, CMR upload (waits on Dominik's route) |
 
 ---
@@ -209,6 +209,18 @@ _No report yet._
 - **Blocked by:** nothing.
 
 ## Dávid: operator web app
+
+### 2026-12-05 05:20 · Backend checks verified on Review
+- **Done:** read `docs/BACKEND.md` and checked Review against it, live on the local backend. The
+  live ANAF company lookup works: a real CUI with another name shows the warning "ANAF has this
+  CUI as …" in "Needs your attention" and at the Carrier CUI field (the demo carrier's test CUI
+  90000669 is skipped by design). Calafat for a German supplier shows the border-crossing warning
+  at the field; the "declaration needed" reason from the backend shows at the top.
+- **Changed:** nothing in the code; a new gap in my section (TRUCK card has no approve/refuse).
+- **Others must do:** nothing.
+- **Next:** operator side of the truck change (`POST /shipments/:id/vehicle`, `DELETE
+  /shipments/:id/truck-change`), then the brainstorm on Aron's driver-papers idea.
+- **Blocked by:** nothing.
 
 ### 2026-12-05 04:50 · Side-by-side demo run with the driver app
 - **Done:** the full demo works live on `/presentation.html` against the backend: driver picks
