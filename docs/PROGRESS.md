@@ -17,7 +17,7 @@ Report template (keep it short):
 
 | Who | Area | Current phase |
 |---|---|---|
-| Dominik (captain) | Backend: shipments, declaration, driver routes | Photo upload done; next: extract (mock AI until Roby's task), confirm |
+| Dominik (captain) | Backend: shipments, declaration, driver routes | Confirm + demo photos done; next: extract |
 | Roby | AI: Qwen extraction (`backend/src/modules/ai`) | Setting up local model |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator done; open items listed below |
 | Dávid | Operator web app (Expo web) | Full operator path on the backend; next: presentation page |
@@ -26,6 +26,16 @@ Report template (keep it short):
 ---
 
 ## Dominik: backend
+
+### 2026-12-05 02:10 · Demo photos + delivery confirmation
+- **Done:** s-demo's invoice and CMR photos are seeded (Review shows them).
+  `POST /shipments/:id/confirm` `{ kind: full|partial|rejected, note? }` sends ANAF's
+  `confirmare` for the UIT (passes ANAF's XSD + rules) and closes the shipment.
+- **Changed:** `modules/shipments/confirm.ts`, `buildConfirmationXml` in `declaration.ts`,
+  `waitForVerdict` shared in `submit.ts`, `db/demoShipments.ts`.
+- **Others must do:** see `HANDOFFS.md` (Dávid: reset demo data, use `/confirm`).
+- **Next:** `POST /shipments/:id/extract` (demo values until Roby's task).
+- **Blocked by:** nothing.
 
 ### 2026-12-05 01:20 · Unblock new shipments for Dávid
 - **Done:** a PATCH that writes fields on a `draft` moves it to `needs_review` (assigning only a

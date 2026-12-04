@@ -265,7 +265,7 @@ As built (details and status codes: `backend/README.md`). ✓ = on main.
 ✓ GET    /drivers/:driverId/trips       driver: own trips with UIT, no prices / supplier
 ✓ POST   /drivers/:driverId/trips/:tripId/delivered   driver marks delivered
   POST   /shipments/:id/vehicle         (SHOULD) vehicle change
-  POST   /shipments/:id/confirm         (SHOULD) full / partial / rejected
+✓ POST   /shipments/:id/confirm         (SHOULD) full / partial / rejected → ANAF confirmare → closed
 ```
 
 ### 2.7 Frontend (decided in Dávid's design brainstorm, 2026-12-05)

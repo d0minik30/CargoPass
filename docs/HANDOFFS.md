@@ -10,10 +10,9 @@ Rules (`AGENTS.md` → "Handoffs"):
 
 ## For Dominik (backend)
 
-- [ ] Seed the demo shipment's photos (`mobile/assets/demo/*-fliesen-weber.png`) so Review shows
-      them; seeded documents have `uri: ""` today (from Dávid, 12-05)
+- [x] Seed the demo shipment's photos: `28bfa6d` (from Dávid, 12-05)
 - [ ] `POST /shipments/:id/extract` (mock values until Roby's task lands) (from Dávid, 12-05)
-- [ ] `POST /shipments/:id/confirm` full / partial / rejected → closed (from Dávid, 12-05)
+- [x] `POST /shipments/:id/confirm` full / partial / rejected → closed: `d9bdba2` (from Dávid, 12-05)
 - [x] Review CORS change in `backend/src/app.ts`: correct, origins stay restricted (from Dávid, 12-05)
 - [x] A draft moves to review when its fields are written: `82ad525` (from Dávid, 12-05)
 
@@ -31,6 +30,9 @@ Rules (`AGENTS.md` → "Handoffs"):
 
 - [x] Run `npm run seed -- --reset-shipments` once in `backend` to get the fixed s-demo weights
       (from Dominik, 12-05)
+- [ ] Run `npm run seed -- --reset-shipments` once more to get the s-demo photos (from Dominik, 12-05)
+- [ ] `confirmDelivery` can use `POST /shipments/:id/confirm` `{ kind, note? }` (note = what was
+      missing/refused, max 200 chars, goes to ANAF); it returns the closed `Shipment` (from Dominik, 12-05)
 
 ## For Aron (driver Android)
 
