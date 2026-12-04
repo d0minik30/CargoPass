@@ -1,0 +1,458 @@
+# PROJECT: e-Transport Copilot (working name)
+
+> **For every agent (Claude, Codex) and teammate: read this first.** It is the single source
+> of truth for WHAT we are building and WHY. AGENTS.md has the HOW (git, checks, conventions).
+> The team chose this idea on 2026-12-04. Section 1 is the end product we pitch; section 2 is
+> the slice of it we build at PoliHack. Anything not in section 2 is out of scope for code.
+> Facts marked _(secondary)_ come from press or vendor pages, not from ANAF texts.
+
+PoliHack v20, AppDev, theme "Zero-Friction Living - Smart Tools for Everyday Problems".
+Theme angle: **zero friction for small business owners**, whose everyday life includes a
+government portal, a deadline and a fine.
+
+---
+
+## 1. The end product (what we pitch)
+
+### One line
+
+**Photograph the shipment papers; a local AI reads them, plain code checks them against
+ANAF's rules, and the e-Transport declaration is filed and watched until it is closed,
+without the company's data leaving its own machine.**
+
+### Who it is for
+
+| Customer | Their job today | What they get |
+|---|---|---|
+| **Romanian SMEs that buy goods from other EU countries or import** (primary) | An office clerk or the accountant retypes a foreign supplier's invoice and CMR into ANAF's SPV portal, against a 3-day window | One photo or forwarded email per shipment; only doubtful fields to check |
+| **Accounting firms** (cabinete de contabilitate) | Declare for many clients, chase missing documents | A batch queue across clients |
+| **Freight forwarders** (case de expediții) | Declare on behalf of clients by mandate (împuternicit), dozens a day | Batch review, vehicle changes, driver hand-off |
+
+Not the target: sellers who issue their invoices in SmartBill/Oblio/Saga. Those tools already
+generate the seller's declaration from the invoice they issued. We cover **the buyer's side**,
+where the data arrives on someone else's paper.
+
+### What the end product does (six pillars)
+
+1. **Capture**: phone camera (driver or warehouse), PDF upload, forwarded supplier email.
+2. **Understand**: a small multilingual vision-language model, running locally and
+   fine-tuned on transport documents (CMR, invoices, delivery notes in RO/DE/IT/HU/PL...),
+   turns them into one structured shipment.
+3. **Validate**: deterministic code, not AI:
+   - is a declaration needed at all (2.5 t vehicle; > 500 kg **or** > 10,000 lei),
+   - ANAF's official XSD + Schematron business rules,
+   - CUI check digit + live ANAF company lookup,
+   - high-risk NC code list (OPANAF 802/2022),
+   - plate format, gross ≥ net weight, sums.
+   Doubtful or failing fields go to a human review queue.
+4. **Declare**: files the declaration through ANAF's e-Transport API with the company's
+   certificate and stores the UIT. Batch filing for accountants and forwarders.
+5. **Track**: UIT validity countdown (5 or 15 days), vehicle/plate change before
+   departure, delivery confirmation, quantity corrections until the 25th of next month,
+   re-declaring when a trip overruns.
+6. **Integrate and prove**: export the shipment to the accounting software (Saga XML
+   import, SmartBill/Oblio APIs); an audit log of what the AI read, who changed what and
+   who approved, ready for an ANAF inspection.
+
+Runs **on-premise** (an office PC or small box) because shipment papers carry prices,
+suppliers and customers. A bigger cloud model can be an opt-in fallback for hard documents.
+
+### Business model (proposal, not validated)
+
+Monthly subscription per company by declaration volume, with a free tier for very small
+importers; a per-client price for accounting firms and forwarders. Competitors' anchors:
+SmartBill e-Transport add-on from ~€2/month (seller side only), Procesio free up to 30 UIT/month
+(Excel input). We have **no** willingness-to-pay data yet; say so if asked.
+
+### Roadmap (pitch slide)
+
+| Phase | What |
+|---|---|
+| **PoliHack (now)** | Photo → checked declaration → valid XML → UIT tracking, one company (section 2) |
+| Next | Direct ANAF API filing, email-inbox capture, fine-tuned model, Saga/SmartBill export |
+| Then | Multi-client mode for accountants and forwarders, on-phone model for drivers |
+| Later | Other countries' adapters (Hungary EKÁER, Poland SENT) and EU **eFTI** platform (authorities must accept electronic freight data from **9 July 2027**) |
+
+### The pitch story (3 minutes)
+
+1. **Pain** (30 s): Ana, a clerk at a Cluj building-materials importer, gets a German invoice
+   and a CMR photo. She has a 3-day window to retype it into SPV. Fines are 20,000-100,000 lei
+   per mistake, with confiscation of up to 100% of the goods' value on repeat offences;
+   26.2M lei of e-Transport fines in 2025 and Q1 2026 is running ~50% faster _(secondary, ANAF data)_.
+2. **Gap** (20 s): SmartBill, Oblio and Saga declare what you **sell**. Nobody reads what you
+   **buy**: foreign paper that arrives before anything is in the ERP.
+3. **Live demo** (90 s): section 2.3.
+4. **Why us** (20 s): local AI (Romania has the EU's lowest AI adoption, 5.2%, and only ~25% of
+   firms pay for cloud); the model only reads, code decides; ANAF's own rules built in.
+5. **Vision** (20 s): roadmap above; Europe moves to digital freight data by 2027.
+
+Judge one-liners:
+- *ChatGPT reads the waybill. We check it, declare it and watch the expiry, without the data leaving the machine.*
+- *SmartBill declares what you sell. We declare what you buy, from the German invoice and the CMR, before it reaches your accounting software.*
+
+---
+
+## 2. What we build at PoliHack (the demo slice)
+
+### 2.1 Scope
+
+**MUST (one complete live path, ~24 h):**
+1. Login + company profile (name, CUI). Login exists in the template.
+2. Capture 1-2 photos per shipment, tagged CMR / Factură / Aviz.
+3. One AI extraction task (`backend/src/modules/ai/tasks/`) → shipment JSON; fields left
+   empty when unsure.
+4. "Is a declaration needed?" rule with the reason shown.
+5. Validators: CUI check digit, live ANAF lookup, plate format, gross ≥ net, sums,
+   operation-type rules (partner country, border-crossing side), required fields.
+6. Review screen: photo + fields green/amber/red, inline edit; Approve disabled while errors exist.
+7. e-Transport XML v2 generation, validated against ANAF's XSD (and Schematron if time) in
+   `docs/etransport/anaf-reference/`.
+8. Shipment list by status, UIT entry (pasted after uploading the XML in SPV, format +
+   check digit verified) and validity countdown.
+9. Audit log (AI output, edits, approval).
+
+**SHOULD (only when MUST is stable):** expiry warning notification; share UIT with the driver
+(Android share sheet, plain text); highlight on the photo where a field came from; Claude
+fallback when the small model is unsure; vehicle change; delivery confirmation; a German or
+Hungarian document in the demo; measured results on our test set.
+
+**WON'T (pitch slide at most):** real ANAF submission (needs a qualified certificate; even the
+test API needs one), GPS tracking (the carrier's separate duty), routing/TMS, invoicing,
+e-Factura, customs procedures for non-EU borders, other countries, multi-client accounts,
+on-phone model, fine-tuning unless test accuracy is poor.
+
+### 2.1b Build decisions (Dávid's calls while writing this; change them here if wrong)
+
+1. **Operation type: MUST supports only intra-EU acquisition (AIC, code 10)** end to end.
+   The type is fixed to 10 in the MUST slice; other types (TTN 30, IMP 40...) are a pitch
+   slide. The rule/XML code keeps the type as a field so more can be added later.
+2. **Fields that are not on the paper** come from the **company profile** or are picked on Review:
+   - profile defaults: declarant CUI, our delivery address (county code, town, street) = route end,
+     default purpose code 101 (Comercializare);
+   - border crossing (PTF 1-38) = route start for AIC, picked from a list on Review (default: the
+     most likely crossing for the loading country, e.g. DE/HU → 1 Petea or 38 Borș 2);
+   - transport date = CMR date, editable; vehicle ≥ 2.5 t assumed yes (a CMR truck), toggle on Review;
+   - unit of measure: the model returns the text unit, code maps it (kg → KGM, pcs/buc → H87,
+     m² → MTK, unknown → asks on Review).
+3. **Currency:** the XML needs lei excl. VAT. The backend converts with the **BNR rate of the
+   invoice date** (public BNR XML feed, no company data sent) and shows the rate on Review;
+   the user can override it. Offline: the rate is a required manual field.
+4. **Extraction is one AI call per document** (the template runner takes one image per call),
+   merged in code. Cross-document checks (CMR vs invoice weight, plate, date) are code, and a
+   mismatch is a warning.
+5. **Field colours come from code, not from model confidence.** Red = validator error or a
+   required field empty. Amber = validator warning or cross-document mismatch. Green = passes.
+   "Unsure" = the model left the field empty. The Claude fallback (SHOULD) triggers on required
+   fields still empty or failing after the small model.
+6. **Slow model / no internet:** `POST /shipments/:id/extract` stays synchronous with the
+   template's 120 s AI timeout and a clear loading state. The ANAF company lookup and BNR rate
+   degrade to a warning when offline, never a crash.
+7. **Demo data:** we make our own German invoice + CMR with the planted flaws (plate with spaces,
+   NC code missing on line 2, weight mismatch), plus real redacted documents for the test set.
+   A seed script creates one already-declared shipment dated 4 days ago for the countdown part.
+
+### 2.2 Architecture (fits the template)
+
+```
+Android app (Expo)  ──HTTP──▶  backend (Fastify + SQLite)  ──▶  local VLM (LM Studio)
+ screens call                   shipments module: rules,            reads documents only
+ services/shipments.ts          validators, XML, audit             (OpenAI-compatible API)
+ and runAi()                    ai task: shipment-extract
+                                ANAF company lookup (public, no key)
+```
+
+- **The model reads; code decides.** The model's only job is documents → JSON. Every rule,
+  check and the XML are deterministic code with tests.
+- **Validation lives on the server only**; the app displays results.
+- **Model choice:** the template's LFM does **not** list Romanian. Test in hour one, on
+  Romanian + German documents: Qwen3-VL-2B (Qwen3 covers 119 languages; Romanian named only in
+  secondary sources), LFM-VL, and RoQwen3-VL-2B (OpenLLM-Ro). Swapping is an `.env` change.
+  LM Studio warns structured output is unreliable below 7B: keep the template's parser + retry.
+
+### 2.3 Demo script (live)
+
+1. New shipment → photograph a German supplier invoice and a CMR.
+2. "Read documents" → Review: summary says *UIT required: 1,240 kg > 500 kg, intra-EU
+   acquisition, 15-day UIT*; 2 errors caught (plate with spaces, missing NC code on line 2),
+   1 warning (CMR and invoice weights differ).
+3. Fix both, keep the warning → Approve.
+4. XML: *valid against ANAF schema v2*. Explain: in production we file it directly.
+5. Paste a UIT → countdown *11 days left*; show the audit log.
+6. Close with the roadmap. Keep a recorded backup video.
+
+### 2.4 Success criteria (measure, never invent)
+
+- On ~20 test documents (real redacted + generated): share of shipments that reach a valid XML,
+  per-field accuracy, share needing no human edit, and time vs manual typing. Show only measured numbers.
+- `npm run ai:smoke` valid-output rate near 100% for the extraction task.
+
+### 2.5 Data model (shipment ↔ ANAF XML v2)
+
+| App field | XML (namespace `mfp:anaf:dgti:eTransport:declaratie:v2`) |
+|---|---|
+| Declarant CUI (company profile) | `eTransport/@codDeclarant` |
+| Operation type | `notificare/@codTipOperatiune` (10 AIC, 12 LHI, 14 SCI, 20 LIC, 22 LHE, 24 SCE, 30 TTN, 40 IMP, 50 EXP, 60 DIN, 70 DIE) |
+| Goods lines | `bunuriTransportate` (1..n): `codScopOperatiune`, `codTarifar` (NC, 4/6/8 digits), `denumireMarfa`, `cantitate`, `codUnitateMasura` (UN/ECE, e.g. KGM), `greutateNeta`, `greutateBruta`, `valoareLeiFaraTva` |
+| Partner | `partenerComercial`: `codTara` (ISO-2, Greece = EL), `cod`, `denumire` |
+| Transport | `dateTransport`: `nrVehicul` (`[0-9A-Z]{2,20}`), `nrRemorca1/2`, `codTaraOrgTransport`, `codOrgTransport`, `denumireOrgTransport`, `dataTransport` |
+| Route start / end | `locStartTraseuRutier` / `locFinalTraseuRutier`: exactly one of `@codPtf` (border crossing 1-38), `@codBirouVamal`, or `locatie` (`codJudet`, `denumireLocalitate`, `denumireStrada`, ...) |
+| Documents | `documenteTransport` (1..n): `tipDocument` (10 CMR, 20 Factură, 30 Aviz, 9999 other + `observatii`), `numarDocument`, `dataDocument` |
+| Later messages | `confirmare` (`tipConfirmare` 10/20/30), `modifVehicul`, `stergere`, `corectie` |
+
+Allowed `codScopOperatiune`: op 10 → 101, 201, 301, 401, 501, 601, 703, 801, 802, 901, 1001,
+1101, 9901; op 20 → 101, 301, 703, 801, 802, 9901; op 30 → 101, 704, 705, 9901; others → 9999.
+Schematron essentials: partner in the EU for 10/12/14/20/22/24/60/70, RO for 30, non-EU for
+40/50; customs office required for 40/50; NC, net weight and value required except ops 60/70;
+gross ≥ net. Full rules: `docs/etransport/anaf-reference/`.
+
+**UIT format:** 16 characters `[0-9ACDEFHJKLMNPQRTUVWXY]{14}[0-9]{2}`; the last two digits are
+the last two digits of the sum of the ASCII codes of the first 14 characters.
+
+Shipment status: `draft → needs_review → ready → declared → closed`; `expired` is derived from
+the UIT start date + validity, never stored.
+
+### 2.6 Backend contract (agree before coding)
+
+```
+GET    /shipments                     list
+POST   /shipments                     create draft
+POST   /shipments/:id/documents       upload one photo + type
+POST   /shipments/:id/extract         AI + all checks → fields + checks
+PATCH  /shipments/:id                 edit fields → re-run checks
+POST   /shipments/:id/approve         only if no errors
+GET    /shipments/:id/xml             XML + schema validation result
+POST   /shipments/:id/uit             save UIT (format + check digit)
+POST   /shipments/:id/vehicle         (SHOULD) vehicle change
+POST   /shipments/:id/confirm         (SHOULD) full / partial / rejected
+GET    /shipments/:id/audit           audit log
+```
+
+### 2.7 Mobile app tree
+
+```
+Tabs: Shipments (stack) | Settings (→ AI Playground as debug)
+Shipments stack: ShipmentsList → Capture → Review ★ → ShipmentDetail → Declaration (+ VehicleChange, SHOULD)
+
+mobile/src/
+  navigation/types.ts, RootNavigator.tsx      EDIT (shared)
+  screens/shipments/ShipmentsListScreen.tsx   replaces HomeScreen
+  screens/shipments/CaptureScreen.tsx
+  screens/shipments/ReviewScreen.tsx          the hero screen
+  screens/shipments/ShipmentDetailScreen.tsx  UIT, countdown, actions, audit log
+  screens/shipments/DeclarationScreen.tsx     XML preview + validation
+  components/ StatusBadge, UitCountdown, FieldRow, GoodsLineCard, CheckSummary, DocumentViewer
+  services/shipments.ts                       replaces items.ts
+  types.ts, theme/tokens.ts, config/project.ts  EDIT (shared)
+  delete: HomeScreen, ItemDetailScreen, services/items.ts
+```
+
+Review screen: summary card (UIT required + reason, error/warning counts) → "Needs your
+attention" first → collapsible groups (Operation, Partner, Goods, Transport, Route, Documents).
+Labels show English + the Romanian SPV term. Detail screen: UIT + countdown (amber at 2 days,
+red at 1), Share UIT, Change vehicle, Confirm delivery, timeline, audit log. Colours only from
+tokens; status always icon + word; tap targets ≥ 44 px.
+
+### 2.8 Team split (proposal)
+
+| Who | What |
+|---|---|
+| Dávid | Mobile screens (list, capture, review, detail) |
+| 1 | Backend: shipments module, rules, validators, XML, audit |
+| 1 | AI: extraction task, model test and choice, evaluation |
+| 1 | Data: test documents, NC high-risk list, ANAF reference, sample shipments |
+| 1 | Pitch, demo script, testing, backup video |
+
+---
+
+## 3. The problem (research)
+
+- Romania has the **lowest enterprise AI adoption in the EU: 5.2%** (EU 20%, Eurostat 2025);
+  ~25% of firms pay for cloud vs ~53% in the EU.
+- New ANAF systems (e-Factura, SAF-T, RO e-TVA, e-Transport) turn paper into retyping work.
+- Road freight: ~48,000 firms, 19,000 with a single truck _(secondary, UNTRR)_.
+- e-Transport sanctions _(secondary, ANAF data via press)_:
+
+  | Period | Sanctions | Fines | Confiscations |
+  |---|---|---|---|
+  | 2024 | 1,607 | 24.9M lei | > 180M lei |
+  | 2025 | 1,266 | 26.2M lei | 2.8M lei |
+  | Q1 2026 | 484 | ~10M lei | 0.9M lei |
+
+  ~80% of the fines' value: undeclared transports and expired UITs. Average ~20,000 lei per sanction.
+- **Honest framing:** detected sanctions are a tiny share of millions of declarations a year
+  (ANAF's monthly UIT counts conflict, so no exact rate). The pain is **every declaration is
+  manual work, and one slip costs at least 20,000 lei**; carriers report 15-60 min lost per
+  rejected or late UIT _(secondary, UNTRR)_. Never claim "companies constantly make mistakes".
+- Accountants report not being able to finalise a UIT because the foreign supplier's documents
+  are missing _(secondary, infotva/portalcontabilitate)_.
+
+---
+
+## 4. RO e-Transport essentials (checked against ANAF texts)
+
+**What:** ANAF's system tracking road transport of goods to fight VAT fraud. Each declared
+shipment gets a **UIT** code; the truck may only move with it.
+
+**History:** OUG 41/2022 (domestic high-risk goods from 1 Jul 2022, fines from 2023) →
+OUG 115/2023 (all international transport from 15 Dec 2023, fines from 1 Jul 2024) →
+OUG 129/2024 (graduated confiscation, corrections after expiry, sanctions register) →
+OUG 29/2025 (GPS fines suspended to 31 Dec 2025; they apply from 2026 _(secondary)_). No 2026 act found.
+
+**Scope:**
+- All international road transport, all goods (AIC, LIC, import, export, lohn, call-off stock, warehousing).
+- Domestic: only high-fiscal-risk goods by NC code (OPANAF 802/2022: vegetables 0701-0714,
+  fruit 0801-0814, drinks 2201-2208, salt/stone 2505, 2517, clothing 6101-6117, 6201-6212,
+  6214-6217, footwear 6401-6405, rebar 7213, 7214). Any such item puts the whole load in scope.
+- **Threshold (OPANAF 1337/2024 art. 1(4)):** vehicle of at least 2.5 t, carrying a consignment
+  **over 500 kg gross OR over 10,000 lei** (excl. VAT).
+- Excluded: postal parcels, excise goods under EMCS, military/diplomatic. No general courier exemption.
+
+**Who declares:** the owner of the goods, not the carrier. Intra-EU acquisition → Romanian
+buyer; intra-EU delivery → Romanian seller; import → consignee on the import customs
+declaration; export → consignor on the export declaration; domestic high-risk → Romanian
+seller. A mandated representative (forwarder, accountant) may declare via SPV. The carrier
+gets the UIT, transmits GPS for the whole route, and the driver shows the UIT on request.
+
+**Timing:** declare at most 3 calendar days before the declared start, at the latest at
+departure or at the border. **UIT valid 5 calendar days; 15 for intra-EU acquisitions and some
+storage/call-off operations**, from the declared start date. Before departure anything can
+change; after departure only vehicle/plate. Goods, quantity and value corrections until the 25th
+of the following month (carriers say the app does not support this yet _(secondary)_). After
+delivery: confirmed / partially confirmed / rejected; no answer = confirmed. Trip overruns
+validity → reject and declare again.
+
+**Sanctions:** legal entities 20,000-100,000 lei per offence (not declaring, expired UIT, wrong
+quantity, missed vehicle update, late declaration). Confiscation of the undeclared goods' value
+within 12 months of the first fine: 2nd offence 15%, 3rd 50%, 4th+ 100%. Drivers 5,000-10,000 lei.
+
+---
+
+## 5. Technical reference
+
+- Official files in the repo: `docs/etransport/anaf-reference/` (XSD v2 of 2023-01-26,
+  Schematron v2.0.2 of 2024-08-12, 7 official v2 examples). All examples pass the XSD with 0 errors.
+- **Offline validation works** with the XSD (any XML library) and the Schematron (XSLT-based).
+  There is no public sandbox: ANAF's `/test/` API also needs a certificate-backed OAuth token.
+- API (production product only): `https://api.anaf.ro/{test|prod}/ETRANSPORT/ws/v1/`
+  `upload/ETRANSP/{cif}/2` (XML ≤ 5 MB) → `index_incarcare` + UIT; `stareMesaj/{id}` (ok / nok /
+  in prelucrare); `lista/{days}/{cif}`. OAuth2 via `logincert.anaf.ro` with a qualified certificate.
+- ANAF company lookup (public, no key): `POST https://webservicesp.anaf.ro/api/PlatitorTvaRest/v9/tva`
+  _(limits ~100 CUIs/request, ~1 request/s, secondary)_.
+- CUI check digit: weights 753217532 on the digits before the last; (sum × 10 mod 11) mod 10 =
+  last digit; strip a leading "RO" _(from open-source validators, not an ANAF spec)_.
+
+---
+
+## 6. Market and competitors
+
+| Who | What they do | What they don't |
+|---|---|---|
+| SmartBill (~165k customers, Visma), Oblio (free), Saga, WinMentor, FGO | Generate the declaration from a document already in the software (mostly sales), or a typed form | Read paper or foreign documents |
+| Deloitte D.Tax, PwC | Platforms for importers with alerts | Big-firm tools; data still typed in |
+| Procesio eTransport HUB | Free up to 30 UIT/month | Needs Excel input |
+| GPS providers (TrackGPS, Wialon, Frotcom) | Send GPS for existing UITs | Don't create declarations |
+| Couriers (DPD, FedEx, Essers) | Push declaration and plate updates onto the customer | n/a |
+| Klippa | CMR OCR | No RO e-Transport |
+
+**No product found that uses OCR/AI to create e-Transport declarations.**
+Unserved segment: **intra-EU acquisitions and imports**, where data arrives on a foreign invoice
+and CMR before anything is in the ERP. Threat: SmartBill already reads receipts and could add
+this; our defence is multilingual transport-document reading, lifecycle tracking, and working
+next to any ERP. Position as a complement, not a replacement.
+
+**Why not just ChatGPT/Claude:** it is confidently wrong and validates nothing; it doesn't
+produce or file ANAF's XML; it doesn't remember shipments or watch expiries; shipment papers
+hold trade secrets; pasting documents one by one doesn't scale; no audit trail; costs per use.
+Big models read better, so they are our opt-in fallback, not our product.
+
+**Beyond Romania:** Hungary's EKÁER (since 2015, the model for RO e-Transport, now mainly
+risky goods, fines up to 40% of the goods' value), Poland's SENT (sensitive goods + GPS), EU
+eFTI from 9 July 2027, e-CMR spreading (Serbia, North Macedonia, Montenegro, Albania joined in
+2026 _(secondary)_). The core (documents → shipment → checks → review) is the same everywhere;
+only the national output adapter changes.
+
+---
+
+## 7. Open questions
+
+1. **What machine runs the model at the demo (GPU? RAM?), and does the venue have internet?**
+   Decides whether a 2B vision model answers in seconds or minutes, whether a ≥ 7B model is
+   possible, and how much the offline fallbacks in 2.1b matter.
+1. Which model reads Romanian and German shipment papers well enough? (hour-one test)
+2. Product name.
+3. Do we have real (redacted) CMRs and foreign invoices for testing? Who collects them?
+4. PoliHack judging rubric (ask the organisers).
+5. Anyone on the team or a mentor with an SPV account and certificate, for one real upload?
+
+---
+
+## 8. Glossary (EN / RO)
+
+| English | Romanian |
+|---|---|
+| invoice | factură |
+| delivery note | aviz de însoțire a mărfii |
+| consignment note | CMR / scrisoare de trăsură |
+| receipt | bon fiscal / chitanță |
+| tax office / taxpayer portal | ANAF / SPV (Spațiul Privat Virtual) |
+| tax ID | CUI / CIF |
+| VAT, excl. VAT | TVA, fără TVA |
+| declaration | notificare / declarație |
+| validity, expired | valabilitate, expirat |
+| correction, deletion | corecție, ștergere |
+| confirmation (full / partial / rejected) | confirmare (confirmat / confirmat parțial / infirmat) |
+| vehicle change | modificare vehicul |
+| intra-EU acquisition / delivery | achiziție / livrare intracomunitară (AIC / LIC) |
+| domestic transport | transport național (TTN) |
+| high-fiscal-risk goods | bunuri cu risc fiscal ridicat |
+| NC / tariff code | cod tarifar (cod NC) |
+| gross / net weight | greutate brută / netă |
+| unit of measure | unitate de măsură |
+| plate number, trailer | număr de înmatriculare, remorcă |
+| border crossing point | punct de trecere a frontierei (PTF) |
+| customs office | birou vamal |
+| sender / consignee | expeditor / destinatar (**expeditor = sender, not forwarder**) |
+| buyer, supplier | beneficiar / cumpărător, furnizor |
+| carrier | transportator / operator de transport |
+| freight forwarder | casă de expediții |
+| accounting firm | cabinet de contabilitate |
+| mandated representative | împuternicit |
+| qualified digital certificate | certificat digital calificat |
+| fine, confiscation | amendă, confiscare |
+
+---
+
+## 9. Sources
+
+- ANAF e-Transport guide 2025: https://static.anaf.ro/static/10/Anaf/AsistentaContribuabili_r/Ghid_RO_e_Transport_2025.pdf
+- OPANAF 1337/2024 (procedure): https://static.anaf.ro/static/10/Anaf/legislatie/OPANAF_1337_2024.pdf
+- OPANAF 802/2022 (high-risk goods): https://static.anaf.ro/static/10/Anaf/legislatie/OPANAF_802_2022.pdf
+- ANAF Cluj note on OUG 129/2024: https://static.anaf.ro/static/3/Cluj/20241206123416_cj_e-transport_06dec2024.pdf
+- XSD v2: https://mfinante.gov.ro/static/10/eTransport/schema_ETR_v2_20230126.xsd
+- ANAF e-Transport endpoints: https://static.anaf.ro/static/10/Anaf/Informatii_R/Servicii_web/url_eTransport.html
+- ANAF OAuth: https://static.anaf.ro/static/10/Anaf/Informatii_R/Servicii_web/servicii_oauth.html
+- ANAF web services (company lookup): https://static.anaf.ro/static/10/Anaf/Informatii_R/Servicii_web/servicii_sincron.html
+- anafpy e-Transport API notes: https://anafpy.readthedocs.io/en/latest/anaf-reference/etransport/api/
+- Fines 2025: https://startupcafe.ro/e-transport-2026-antifrauda-anaf-a-dat-amenzi-de-aproape-2-milioane-eur-in-doar-trei-luni-principalele-abateri-101094
+- Fines Q1 2026: https://blog.neofisc.ro/amenzile-ro-e-transport-au-ajuns-la-aproape-10-milioane-lei-in-primul-trimestru-din-2026/
+- UNTRR complaints 2026: https://startupcafe.ro/ro-e-transport-2026-transportatorii-se-plang-de-blocaje-in-aplicatie-si-cer-suspendarea-amenzilor-apel-catre-ministerul-finantelor-103813
+- Intra-EU acquisitions without documents: https://infotva.manager.ro/articole/infotva/e-transport-si-achizitiile-intracomunitare-cum-sa-asiguri-conformitate-fiscala-in-lipsa-documentelor-24243.html
+- Eurostat AI use 2025: https://ec.europa.eu/eurostat/web/products-eurostat-news/w/ddn-20251211-2
+- Cloud adoption: https://www.brusselstimes.com/1951347/eu-cloud-computing-use-surges-adoption-triples-in-a-decade
+- UNTRR haulier numbers: https://www.zf.ro/anuar-logistica-transporturi-2026/interviu-radu-dinescu-secretar-general-untrr-ponderea-costului-cu-23171620
+- SmartBill e-Transport: https://www.smartbill.ro/e-transport
+- Oblio e-Transport: https://www.oblio.eu/integrari/e-transport
+- Saga e-Transport: https://manual.sagasoft.ro/sagac/topic-81-e-transport.html
+- Saga XML import: https://manual.sagasoft.ro/sagac/topic-76-import-date.html
+- Deloitte D.Tax: https://www.deloitte.com/ro/en/services/tax/services/e-transport.html
+- Procesio eTransport HUB: https://www.revistabiz.ro/procesio-lanseaza-etransport-hub-self-service-gratuit-pentru-imm-uri/
+- DPD on e-Transport: https://dpd.com/ro/en/e-transport-pentru-afacerea-ta-tot-ce-trebuie-sa-stii-si-cum-te-putem-ajuta-2
+- Klippa CMR OCR: https://klippa.com/en/ocr/logistics-documents/cmr-waybills
+- EKÁER vs RO e-Transport: https://www.europeanpapers.eu/e-journal/national-esystems-combating-vat-evasion-intra-eu-trade-hungary-eaker-romania-ro-etransport
+- eFTI regulation: https://transport.ec.europa.eu/transport-themes/logistics-and-multimodal-transport/efti-regulation_en
+- e-CMR 2026: https://trans.info/en/ecmr-in-2026-434860
+- Qwen3: https://qwenlm.github.io/blog/qwen3/
+- LFM2.5 languages: https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct
+- OpenLLM-Ro: https://huggingface.co/OpenLLM-Ro
+- LM Studio structured output: https://lmstudio.ai/docs/app/api/structured-output
+- Review-queue practice: https://www.llamaindex.ai/blog/ocr-document-processing-review-queues
