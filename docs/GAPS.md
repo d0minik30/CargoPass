@@ -19,10 +19,20 @@ delete ticked lines after a day.
       wait); a value not in lei stays empty with a warning · `extract.ts`, `extraction.ts` (Dominik, 12-05)
 - [x] missing · `POST /shipments/:id/confirm` full / partial / rejected → `closed` (SHOULD): `e43157a`
 - [ ] missing · `POST /shipments/:id/vehicle` truck change (SHOULD) (Dominik, 12-05)
-- [ ] missing · "Is a declaration needed?" rule (MUST 4: 500 kg / 10,000 lei / high-risk NC):
-      `declarationNeeded` is only set in the seed, never computed (Dominik, 12-05)
-- [ ] missing · validators from MUST 5: CUI check digit (ANAF's Schematron checks the format),
-      live ANAF company lookup, sums, border-crossing side vs partner country (Dominik, 12-05)
+- [x] missing · "Is a declaration needed?" rule: `49bd1fb`
+- [x] missing · validators: CUI check digit, live ANAF lookup, sums, border side: `0cf4985`, `a610d61`, `8f9e22d`, `51be410`
+- [ ] shortcut · ANAF register answer shape taken from ANAF's docs, never called live (ANAF is
+      blocked from the dev container); anything unexpected → warning · `modules/companies/companyLookup.ts` (Dominik, 12-05)
+- [ ] shortcut · ANAF's test CUIs (90000669, 90000650) are not looked up: the demo carrier uses one
+      · `modules/shipments/runChecks.ts` (Dominik, 12-05)
+- [ ] shortcut · the live lookup awaits between load and save of an edit: a second edit in that
+      moment is overwritten (cached a day, so only the first lookup waits) · `shipments.service.ts` (Dominik, 12-05)
+- [ ] shortcut · vehicle assumed ≥ 2.5 t; high-risk goods only named (they matter for domestic
+      transport, not built) · `modules/shipments/declarationRule.ts` (Dominik, 12-05)
+- [ ] shortcut · border side by supplier country only (BG/EL/CY via Bulgaria, others via Hungary),
+      a warning not an error · `shipments.checks.ts` (Dominik, 12-05)
+- [ ] shortcut · sums checked for gross weight only (lines vs the document's total); no value total
+      is read · `extraction.ts` (Dominik, 12-05)
 - [ ] missing · BNR exchange rate: `valueLei` is taken as already in lei; invoices in EUR need the
       BNR rate of the invoice date (Dominik, 12-05)
 - [x] missing · demo photos of s-demo not seeded: `2fcc2b0`

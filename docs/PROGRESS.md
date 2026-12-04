@@ -17,7 +17,7 @@ Report template (keep it short):
 
 | Who | Area | Current phase |
 |---|---|---|
-| Dominik (captain) | Backend: shipments, declaration, driver routes | Extract done (demo values); next: declaration-needed rule |
+| Dominik (captain) | Backend: shipments, declaration, driver routes | All MUST backend done; next: BNR rate, truck change (SHOULD) |
 | Roby | AI: Qwen extraction (`backend/src/modules/ai`) | Setting up local model |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator done; open items listed below |
 | Dávid | Operator web app (Expo web) | Presentation page done; next: /extract + /confirm, final review |
@@ -28,6 +28,18 @@ Report template (keep it short):
 ## Dominik: backend
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
+
+### 2026-12-05 04:00 · "Declaration needed?" + validators (all MUST backend done)
+- **Done:** `declarationNeeded` is computed on every edit / read / approve: over 500 kg or over
+  10,000 lei, with the reason, high-risk goods named. New checks: carrier CUI check digit, live
+  ANAF register lookup of the carrier (unknown/inactive = error, ANAF silent = warning), border
+  crossing vs supplier country, document lines vs its total weight.
+- **Changed:** new `runChecks.ts`, `declarationRule.ts`, `modules/companies/`; `AppContext` has
+  `companies`; env `COMPANY_LOOKUP=anaf|off` (default anaf). The XML sends the carrier CUI as digits only.
+- **Others must do:** nothing required. Dávid: `declarationNeeded.reason` now comes from the
+  backend; new warnings may show on `route.borderCrossing` and `transport.carrierCode`.
+- **Next:** BNR exchange rate, `POST /shipments/:id/vehicle`.
+- **Blocked by:** nothing. Try the live lookup once on a laptop with internet.
 
 ### 2026-12-05 03:00 · Document reading (`/extract`)
 - **Done:** `POST /shipments/:id/extract` reads every stored photo, merges invoice + CMR (invoice:

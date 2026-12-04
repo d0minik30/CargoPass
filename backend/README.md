@@ -78,7 +78,7 @@ call service), `*.service.ts` (the rules), `*.schema.ts` (zod input shapes).
 | `PATCH /shipments/:id` | operator, admin | replace `partner`, `goods`, `transport`, `route` (until sent to ANAF; re-runs field checks; `ready` → `needs_review`) and/or `driverId` (until delivered) |
 | `POST /shipments/:id/documents` | operator, admin | `{ kind: invoice\|cmr\|aviz, imageBase64 }` (a real JPEG/PNG/WebP/GIF, up to `AI_MAX_BODY_BYTES`) or `{ kind, uri }`; optional `number`, `date` (draft, needs_review) |
 | `GET /shipments/:id/documents/:documentId/image` | operator, admin | the stored photo (the document's `uri`) |
-| `POST /shipments/:id/approve` | operator, admin | re-runs the checks; `needs_review` → `ready`; 409 if a check is an error |
+| `POST /shipments/:id/approve` | operator, admin | re-runs the checks (incl. the live ANAF lookup); `needs_review` → `ready`; 409 if a check is an error |
 | `POST /shipments/:id/submit` | operator, admin | `ready` → ANAF (simulator) → `declared` with `uit`, `uitStartDate` (= transport date), `uitValidityDays` 15; refused → `needs_review` with ANAF's messages as `anaf` checks; 502 if ANAF is down. Waits up to 15 s; still busy → stays `submitted`, call again to re-check |
 | `POST /shipments/:id/confirm` | operator, admin | `{ kind: full\|partial\|rejected, note? }`: sends ANAF's `confirmare` for the UIT; `delivered` → `closed` with `confirmation`; 409 if not delivered or ANAF refuses, 502 if ANAF is down |
 | `POST /shipments/:id/extract` | operator, admin | reads every stored photo (AI task `shipment-extract`; demo Fliesen Weber values while it is not registered), merges invoice + CMR into the fields, runs the checks; `draft`/`needs_review` → `needs_review`; 409 `NO_PHOTOS` / wrong status, 502 bad AI output, AI rate limit per user |
@@ -96,6 +96,12 @@ Useful codes: `VALIDATION_ERROR`, `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`,
 `UNKNOWN_TASK`, `UNSUPPORTED_IMAGE`, `AI_OUTPUT_INVALID`, `AI_UNAVAILABLE`,
 `AI_TIMEOUT`, `AI_BUSY`, `AI_REFUSED`.
 
+Every edit, document reading, approve and submit re-runs all checks (`modules/shipments/runChecks.ts`)
+and sets `declarationNeeded`: `{ required, reason }` (over 500 kg or over 10,000 lei), or `null`
+while weights/values are missing. A Romanian carrier's CUI is checked live in ANAF's public
+register (`COMPANY_LOOKUP=anaf`, the default; `off` skips it). ANAF not answering gives a
+warning, never an error.
+
 ## Tests
 
 | File | Proves |
@@ -107,6 +113,9 @@ Useful codes: `VALIDATION_ERROR`, `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`,
 | `drivers.test.ts` | driver list, own trips only, no prices/supplier, Delivered once and only on a declared trip |
 | `confirm.test.ts` | confirmation XML passes ANAF's rules, delivered → closed, wrong status, ANAF down |
 | `extraction.test.ts`, `extract.test.ts` | reading contract, invoice + CMR merge and warnings; extract fills a draft, needs a photo, uses the AI task when registered, refuses bad output |
+| `declarationRule.test.ts` | 500 kg / 10,000 lei thresholds with the reason, unknown goods → no answer, high-risk goods named, recomputed on edit |
+| `cui.test.ts`, `companyLookup.test.ts` | CUI check digit; ANAF register answer → found / inactive / not found, ANAF down → warning, cache, unknown CUI blocks approval |
+| `borderSide.test.ts` | border crossing vs supplier country, non-EU border, port, unknown code |
 | `submit.test.ts` | UIT from the simulator, ANAF refusal → review, busy ANAF, ANAF down, double click uploads once |
 | `declaration.test.ts` | XML passes ANAF's XSD + Schematron (demo documents, clean seeds), field errors, approve re-check, unit/county lookups |
 | `shipments.test.ts` | demo data, list/read/create/edit/approve, field checks, status rules, no client-set status |
