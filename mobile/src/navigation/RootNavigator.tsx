@@ -4,7 +4,7 @@
  * What: decides which screens exist:
  *
  *         not logged in  ->  auth stack: Login
- *         logged in      ->  tabs: Home (items list -> item detail) | AI | Settings
+ *         logged in      ->  tabs: Shipments (inbox -> capture, review, declaration, detail) | Settings (-> AI Playground)
  *         driver         ->  stack: MyTrips -> TripDetail
  *
  * Why:  one small file to change when the app's structure changes on theme day.
@@ -17,19 +17,23 @@ import React, { useMemo } from "react";
 import { LoadingView } from "../components/StateViews";
 import { PROJECT } from "../config/project";
 import { AiPlaygroundScreen } from "../screens/AiPlaygroundScreen";
-import { HomeScreen } from "../screens/HomeScreen";
-import { ItemDetailScreen } from "../screens/ItemDetailScreen";
 import { LoginScreen } from "../screens/LoginScreen";
 import { SettingsScreen } from "../screens/SettingsScreen";
+import { CaptureScreen } from "../screens/operator/CaptureScreen";
+import { DeclarationScreen } from "../screens/operator/DeclarationScreen";
+import { InboxScreen } from "../screens/operator/InboxScreen";
+import { ReviewScreen } from "../screens/operator/ReviewScreen";
+import { ShipmentDetailScreen } from "../screens/operator/ShipmentDetailScreen";
 import { MyTripsScreen } from "../screens/driver/MyTripsScreen";
 import { TripDetailScreen } from "../screens/driver/TripDetailScreen";
 import { useAuth } from "../services/AuthContext";
 import { useTheme } from "../theme/ThemeContext";
 import { fontFamily, fontSize } from "../theme/tokens";
-import type { AuthStackParamList, DriverStackParamList, HomeStackParamList, MainTabParamList } from "./types";
+import type { AuthStackParamList, DriverStackParamList, MainTabParamList, OperatorStackParamList, SettingsStackParamList } from "./types";
 
 const AuthStack = createNativeStackNavigator<AuthStackParamList>();
-const HomeStack = createNativeStackNavigator<HomeStackParamList>();
+const OperatorStack = createNativeStackNavigator<OperatorStackParamList>();
+const SettingsStack = createNativeStackNavigator<SettingsStackParamList>();
 const Tabs = createBottomTabNavigator<MainTabParamList>();
 const DriverStack = createNativeStackNavigator<DriverStackParamList>();
 
@@ -42,18 +46,29 @@ function DriverNavigator() {
   );
 }
 
-function HomeNavigator() {
+function OperatorNavigator() {
   return (
-    <HomeStack.Navigator>
-      <HomeStack.Screen name="ItemsList" component={HomeScreen} options={{ title: PROJECT.displayName }} />
-      <HomeStack.Screen name="ItemDetail" component={ItemDetailScreen} />
-    </HomeStack.Navigator>
+    <OperatorStack.Navigator screenOptions={{ headerTitleStyle: { fontFamily: fontFamily.condensedBold, fontSize: fontSize.title + 2 } }}>
+      <OperatorStack.Screen name="Inbox" component={InboxScreen} options={{ title: "Inbox" }} />
+      <OperatorStack.Screen name="Capture" component={CaptureScreen} options={{ title: "Capture documents" }} />
+      <OperatorStack.Screen name="Review" component={ReviewScreen} options={{ title: "Review" }} />
+      <OperatorStack.Screen name="Declaration" component={DeclarationScreen} options={{ title: "Declaration" }} />
+      <OperatorStack.Screen name="ShipmentDetail" component={ShipmentDetailScreen} options={{ title: "Shipment" }} />
+    </OperatorStack.Navigator>
+  );
+}
+
+function SettingsNavigator() {
+  return (
+    <SettingsStack.Navigator>
+      <SettingsStack.Screen name="SettingsHome" component={SettingsScreen} options={{ title: "Settings" }} />
+      <SettingsStack.Screen name="AiPlayground" component={AiPlaygroundScreen} options={{ title: "AI Playground" }} />
+    </SettingsStack.Navigator>
   );
 }
 
 const TAB_ICONS: Record<keyof MainTabParamList, keyof typeof Ionicons.glyphMap> = {
-  Home: "home-outline",
-  Ai: "sparkles-outline",
+  Shipments: "file-tray-full-outline",
   Settings: "settings-outline",
 };
 
@@ -61,13 +76,12 @@ function MainTabs() {
   return (
     <Tabs.Navigator
       screenOptions={({ route }) => ({
+        headerShown: false, // each tab is a stack with its own header
         tabBarIcon: ({ color, size }) => <Ionicons name={TAB_ICONS[route.name]} size={size} color={color} />,
       })}
     >
-      {/* The Home stack has its own header. */}
-      <Tabs.Screen name="Home" component={HomeNavigator} options={{ headerShown: false }} />
-      <Tabs.Screen name="Ai" component={AiPlaygroundScreen} options={{ title: "AI" }} />
-      <Tabs.Screen name="Settings" component={SettingsScreen} />
+      <Tabs.Screen name="Shipments" component={OperatorNavigator} />
+      <Tabs.Screen name="Settings" component={SettingsNavigator} />
     </Tabs.Navigator>
   );
 }

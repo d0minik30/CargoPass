@@ -14,7 +14,8 @@ CREATE TABLE IF NOT EXISTS users (
   id            TEXT PRIMARY KEY,
   email         TEXT NOT NULL UNIQUE,
   password_hash TEXT NOT NULL,                       -- argon2id hash, never the password
-  role          TEXT NOT NULL CHECK (role IN ('user', 'admin')),
+  role          TEXT NOT NULL CHECK (role IN ('user', 'admin', 'driver')),
+  name          TEXT,                                -- display name, shown for drivers
   created_at    TEXT NOT NULL
 );
 

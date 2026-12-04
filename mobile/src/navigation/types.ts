@@ -5,7 +5,6 @@
  * Why:  TypeScript then checks every `navigation.navigate(...)` call, so a
  *       misspelt screen name or a missing id is a compile error.
  */
-import type { BottomTabScreenProps } from "@react-navigation/bottom-tabs";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 
 /** Shown while nobody is logged in. */
@@ -13,11 +12,19 @@ export type AuthStackParamList = {
   Login: undefined;
 };
 
-/** Screens inside the "Home" tab. */
-export type HomeStackParamList = {
-  ItemsList: undefined;
-  /** Without `itemId` the screen creates a new item. */
-  ItemDetail: { itemId?: string };
+/** Screens inside the "Shipments" tab. */
+export type OperatorStackParamList = {
+  Inbox: undefined;
+  Capture: { shipmentId: string };
+  Review: { shipmentId: string };
+  Declaration: { shipmentId: string };
+  ShipmentDetail: { shipmentId: string };
+};
+
+/** Screens inside the "Settings" tab. */
+export type SettingsStackParamList = {
+  SettingsHome: undefined;
+  AiPlayground: undefined;
 };
 
 /** Logged in as a driver: no tabs, just the trips. */
@@ -28,14 +35,10 @@ export type DriverStackParamList = {
 
 /** The bottom tabs after login. */
 export type MainTabParamList = {
-  Home: undefined;
-  Ai: undefined;
+  Shipments: undefined;
   Settings: undefined;
 };
 
-export type ItemsListProps = NativeStackScreenProps<HomeStackParamList, "ItemsList">;
-export type ItemDetailProps = NativeStackScreenProps<HomeStackParamList, "ItemDetail">;
-export type AiPlaygroundProps = BottomTabScreenProps<MainTabParamList, "Ai">;
-export type SettingsProps = BottomTabScreenProps<MainTabParamList, "Settings">;
+export type SettingsProps = NativeStackScreenProps<SettingsStackParamList, "SettingsHome">;
 export type MyTripsProps = NativeStackScreenProps<DriverStackParamList, "MyTrips">;
 export type TripDetailProps = NativeStackScreenProps<DriverStackParamList, "TripDetail">;

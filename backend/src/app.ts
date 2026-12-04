@@ -19,6 +19,7 @@ import { registerAgentRoutes } from "./modules/agent/agent.routes";
 import { registerAiRoutes } from "./modules/ai/ai.routes";
 import { registerAnafRoutes } from "./modules/anaf/anaf.routes";
 import { registerAuthRoutes } from "./modules/auth/auth.routes";
+import { registerDriverRoutes } from "./modules/drivers/drivers.routes";
 import { registerItemRoutes } from "./modules/items/items.routes";
 
 /** What every route file receives. */
@@ -84,6 +85,7 @@ export async function buildApp(ctx: AppContext): Promise<FastifyInstance> {
 
   registerAuthRoutes(app, deps);
   registerItemRoutes(app, deps);
+  registerDriverRoutes(app, deps);
   registerAiRoutes(app, deps);
   registerAgentRoutes(app, deps);
   registerAnafRoutes(app, deps);

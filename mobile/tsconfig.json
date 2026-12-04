@@ -4,6 +4,8 @@
     "strict": true,
     // app.config.ts imports src/config/project.ts WITH its extension, so
     // Node can load it when Expo reads the config. Safe: nothing is emitted.
-    "allowImportingTsExtensions": true
+    "allowImportingTsExtensions": true,
+    // node:test in *.test.ts (@types/node is already installed transitively)
+    "types": ["node"]
   }
 }

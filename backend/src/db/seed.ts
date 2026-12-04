@@ -1,7 +1,7 @@
 /**
  * db/seed.ts
  *
- * What: creates the two demo accounts: one admin and one normal user.
+ * What: creates the demo accounts: one admin, one operator ("user") and two drivers.
  * Why:  a demo must work right after setup. Passwords come from the
  *       environment (SEED_ADMIN_PASSWORD, SEED_USER_PASSWORD) or are
  *       randomly generated and printed ONCE to the terminal. They are never
@@ -22,6 +22,8 @@ import { findUserByEmail, insertUser, updateUserPassword, type Role } from "./us
 interface DemoUser {
   email: string;
   role: Role;
+  /** Display name (drivers). */
+  name?: string;
   /** Name of the env variable that may hold this user's password. */
   passwordEnv: string;
 }
@@ -29,6 +31,8 @@ interface DemoUser {
 export const DEMO_USERS: DemoUser[] = [
   { email: `admin@${PROJECT_NAME}.test`, role: "admin", passwordEnv: "SEED_ADMIN_PASSWORD" },
   { email: `user@${PROJECT_NAME}.test`, role: "user", passwordEnv: "SEED_USER_PASSWORD" },
+  { email: `driver1@${PROJECT_NAME}.test`, role: "driver", name: "Kovács István", passwordEnv: "SEED_DRIVER_PASSWORD" },
+  { email: `driver2@${PROJECT_NAME}.test`, role: "driver", name: "Pop Andrei", passwordEnv: "SEED_DRIVER_PASSWORD" },
 ];
 
 export interface SeedResult {
@@ -60,7 +64,14 @@ export async function seedDemoUsers(db: Db, env: NodeJS.ProcessEnv, reset: boole
     if (existing) {
       updateUserPassword(db, existing.id, passwordHash);
     } else {
-      insertUser(db, { id: randomUUID(), email: demo.email, passwordHash, role: demo.role, createdAt: new Date().toISOString() });
+      insertUser(db, {
+        id: randomUUID(),
+        email: demo.email,
+        passwordHash,
+        role: demo.role,
+        name: demo.name ?? null,
+        createdAt: new Date().toISOString(),
+      });
     }
     results.push({
       email: demo.email,
@@ -86,7 +97,7 @@ export async function runSeedCli(): Promise<void> {
       : result.outcome === "already exists (unchanged)"
         ? ""
         : "password: (taken from your .env)";
-    console.log(`  ${result.role.padEnd(6)} ${result.email.padEnd(24)} ${result.outcome}  ${password}`);
+    console.log(`  ${result.role.padEnd(6)} ${result.email.padEnd(26)} ${result.outcome}  ${password}`);
   }
   if (results.some((result) => result.generatedPassword)) {
     console.log("\nGenerated passwords are shown only this once. Store them in a password manager.");
