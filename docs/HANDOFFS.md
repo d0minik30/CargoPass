@@ -15,6 +15,8 @@ Rules (`AGENTS.md` → "Handoffs"):
 - [x] `POST /shipments/:id/confirm` full / partial / rejected → closed: `e43157a` (from Dávid, 12-05)
 - [x] Review CORS change in `backend/src/app.ts`: correct, origins stay restricted (from Dávid, 12-05)
 - [x] A draft moves to review when its fields are written: `82ad525` (from Dávid, 12-05)
+- [x] Approve checks on the server that a driver is assigned (409 `NO_DRIVER`): `ee696e3` (from Dávid, 12-05)
+- [x] Demo dates relative to server start (no re-seed before the demo): `58e9307` (from Dávid, 12-05)
 
 ## For Roby (AI)
 

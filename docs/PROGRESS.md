@@ -29,6 +29,16 @@ Report template (keep it short):
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 
+### 2026-12-05 05:00 · Dávid's two asks
+- **Done:** approve refuses a shipment without a driver (409 `NO_DRIVER`, after the error
+  check). Demo shipments' dates move to today on every server start, so a demo the day after
+  seeding still shows "15 days left" / "1 day left"; no re-seed needed.
+- **Changed:** `approveShipment`, `db/demoShipments.ts` (`refreshDemoDates`), `db/database.ts`,
+  `shipments.repo.ts` (`saveShipmentDates`).
+- **Others must do:** nothing. Dávid: the app can show the `NO_DRIVER` message as is.
+- **Next:** BNR exchange rate, `POST /shipments/:id/vehicle` (SHOULD).
+- **Blocked by:** nothing.
+
 ### 2026-12-05 04:00 · "Declaration needed?" + validators (all MUST backend done)
 - **Done:** `declarationNeeded` is computed on every edit / read / approve: over 500 kg or over
   10,000 lei, with the reason, high-risk goods named. New checks: carrier CUI check digit, live

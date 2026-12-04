@@ -17,13 +17,12 @@ Route details and status codes: `backend/README.md`. Shortcuts and gaps: `docs/G
  Fix fields by hand ─────────▶ PATCH /shipments/:id            → checks run again (incl. live
                                                                  ANAF lookup of the carrier CUI,
                                                                  "declaration needed?")
- Approve ────────────────────▶ POST /shipments/:id/approve     → ready (only if no errors)
+ Pick driver ────────────────▶ PATCH /shipments/:id {driverId}
+ Approve ────────────────────▶ POST /shipments/:id/approve     → ready (no errors, driver assigned)
  (optional) see the XML ─────▶ GET  /shipments/:id/xml         → XML + ANAF XSD/rules result
  Send to ANAF ───────────────▶ POST /shipments/:id/submit      → submitted ──upload XML──▶ simulator
                                                                  waits for the verdict ◀── UIT
                                                                → declared (UIT, 15 days)
- Pick driver ────────────────▶ PATCH /shipments/:id {driverId}
-
  driver (Android, Aron)
  ──────────────────────
  Pick own name ──────────────▶ GET  /drivers
@@ -57,7 +56,7 @@ Every change adds an audit line (who, when, what) to the shipment.
 | ANAF simulator | `modules/anaf/` (Krisztian) | validates with ANAF's real XSD + Schematron, gives UITs |
 | AI tasks | `modules/ai/tasks/` (Roby) | the model call; `shipment-extract` plugs into `/extract` |
 | Database | `db/schema.ts`, `db/*.repo.ts` | SQLite: users, drivers, shipments (JSON), document_images, anaf_uploads |
-| Demo data | `db/demoShipments.ts` | 8 shipments incl. `s-demo` with planted mistakes + photos |
+| Demo data | `db/demoShipments.ts` | 8 shipments incl. `s-demo` with planted mistakes + photos; on every start their dates move to today |
 
 ## 2b. What we check, and against what (for the pitch)
 
@@ -154,6 +153,8 @@ intra-EU purchases need. Switching to real ANAF = a qualified certificate + OAut
 - [x] "Is a declaration needed?" rule (500 kg / 10,000 lei, high-risk goods named): `4c2a6bd`
 - [x] Validators: CUI check digit `8dd678e`, live ANAF company lookup `f6b0622`, border crossing
       vs supplier country `ccd89f2`, lines vs document total `6afb6a8`
+- [x] Approve needs a driver (409 `NO_DRIVER`): `ee696e3`
+- [x] Demo dates follow the server start (countdowns read the same on demo day): `58e9307`
 - [x] Team tracking files (PROGRESS, HANDOFFS, GAPS): `7ce77f9`, `a11fb76`, `d66cf64`
 
 ## 4. Left
