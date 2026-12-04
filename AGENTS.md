@@ -7,6 +7,11 @@ Project context: PoliHack v.20, AppDev, theme "Zero-Friction Living". Read
 `README.md`, then `docs/ARCHITECTURE.md` and `docs/THEME-DAY.md` before changing
 structure.
 
+**What we are building: read `docs/PROJECT.md` first.** It defines the product
+(e-Transport Copilot), the hackathon scope (MUST / SHOULD / WON'T), the backend contract,
+the mobile screens and the research. Build only what its section 2 lists. Official ANAF
+e-Transport schema, rules and examples are in `docs/etransport/anaf-reference/`.
+
 ## Git workflow
 
 - **One branch per person.** Never commit directly to `main`.
