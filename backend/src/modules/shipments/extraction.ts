@@ -1,0 +1,167 @@
+/**
+ * modules/shipments/extraction.ts
+ *
+ * What: the contract between document reading (Roby's AI task) and the shipment, and the code
+ *       that merges the readings of an invoice and a CMR into the shipment's fields.
+ *         AI task "shipment-extract": input { kind: "invoice" | "cmr" | "aviz", imageBase64 }
+ *                                     output DocumentReading (below; every field null when unsure)
+ * Why:  the model only reads; this file decides which document wins for which field and adds
+ *       the CMR-vs-invoice weight warning. Plain code, so it is tested without a model.
+ */
+import { z } from "zod";
+import type { DocumentKind, FieldCheck, GoodsLine, Shipment } from "./shipments.types";
+
+/** The id Roby's task registers in backend/src/modules/ai/tasks/index.ts. */
+export const READ_TASK_ID = "shipment-extract";
+
+const str = z.string().max(300).nullable();
+const num = z.number().finite().nonnegative().nullable();
+
+/** What the model returns for ONE document photo. Missing on the paper or unsure → null. */
+export const documentReadingSchema = z
+  .object({
+    supplier: z.object({ name: str, country: z.string().max(2).nullable(), taxId: str }).strict(),
+    goods: z
+      .array(
+        z
+          .object({
+            description: str,
+            ncCode: str,
+            quantity: num,
+            unit: str,
+            netKg: num,
+            grossKg: num,
+            /** Line value excl. VAT, in `currency`. */
+            value: num,
+            currency: z.string().max(3).nullable(),
+          })
+          .strict(),
+      )
+      .max(50),
+    transport: z
+      .object({ plate: str, carrierName: str, carrierCountry: z.string().max(2).nullable(), carrierCode: str, date: str })
+      .strict(),
+    /** Place of delivery as written (CMR box 3), e.g. "Str. Fabricii 12, Cluj-Napoca". */
+    deliveryAddress: str,
+    /** The document's own number and date (YYYY-MM-DD). */
+    document: z.object({ number: str, date: str }).strict(),
+    /** Total gross weight written on the document, kg. */
+    totalGrossKg: num,
+  })
+  .strict();
+export type DocumentReading = z.infer<typeof documentReadingSchema>;
+
+export interface ReadDocument {
+  documentId: string;
+  kind: DocumentKind;
+  reading: DocumentReading;
+}
+
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const isoOrNull = (date: string | null): string | null => (date && ISO_DATE.test(date) ? date : null);
+const upper = (code: string | null): string | null => (code ? code.trim().toUpperCase() : null);
+
+/** Lei values only: a value in another currency stays empty (BNR conversion is not built yet). */
+function toGoodsLine(g: DocumentReading["goods"][number]): GoodsLine {
+  const inLei = g.currency === null || ["RON", "LEI"].includes(g.currency.toUpperCase());
+  return {
+    description: g.description ?? "",
+    ncCode: g.ncCode ? g.ncCode.replace(/\s+/g, "") : null,
+    quantity: g.quantity,
+    unit: g.unit,
+    netKg: g.netKg,
+    grossKg: g.grossKg,
+    valueLei: inLei ? g.value : null,
+  };
+}
+
+/**
+ * Writes the readings into the shipment. The invoice wins for supplier and goods; the CMR wins
+ * for transport and delivery address; whatever one leaves empty, the other may fill. Returns the
+ * extra checks (warnings) the readings raise; the field checks run afterwards as for any edit.
+ */
+export function applyReadings(s: Shipment, docs: ReadDocument[]): FieldCheck[] {
+  const invoice = docs.filter((d) => d.kind === "invoice").map((d) => d.reading);
+  const cmr = docs.filter((d) => d.kind !== "invoice").map((d) => d.reading);
+  const first = <T>(pick: (r: DocumentReading) => T | null, ...groups: DocumentReading[][]): T | null => {
+    for (const r of groups.flat()) {
+      const value = pick(r);
+      if (value !== null && value !== "") return value;
+    }
+    return null;
+  };
+
+  // A field nobody read keeps what is stored (e.g. typed by the operator).
+  s.partner = {
+    name: first((r) => r.supplier.name, invoice, cmr) ?? s.partner.name,
+    country: upper(first((r) => r.supplier.country, invoice, cmr)) ?? s.partner.country,
+    taxId: first((r) => r.supplier.taxId, invoice, cmr) ?? s.partner.taxId,
+  };
+  const goodsSource = [...invoice, ...cmr].find((r) => r.goods.length > 0);
+  if (goodsSource) s.goods = goodsSource.goods.map(toGoodsLine);
+  s.transport = {
+    plate: first((r) => r.transport.plate, cmr, invoice) ?? s.transport.plate,
+    carrierName: first((r) => r.transport.carrierName, cmr, invoice) ?? s.transport.carrierName,
+    carrierCountry: upper(first((r) => r.transport.carrierCountry, cmr, invoice)) ?? s.transport.carrierCountry,
+    carrierCode: first((r) => r.transport.carrierCode, cmr, invoice) ?? s.transport.carrierCode ?? null,
+    date: isoOrNull(first((r) => r.transport.date, cmr, invoice)) ?? s.transport.date,
+  };
+  const address = first((r) => r.deliveryAddress, cmr, invoice);
+  if (address) s.route = { ...s.route, endAddress: address };
+  for (const d of docs) {
+    const doc = s.documents.find((x) => x.id === d.documentId);
+    if (doc) {
+      doc.number = d.reading.document.number;
+      doc.date = isoOrNull(d.reading.document.date);
+    }
+  }
+
+  const warnings: FieldCheck[] = [];
+  if (s.goods.some((g, i) => g.valueLei === null && goodsSource?.goods[i]?.value !== null)) {
+    warnings.push({ field: "goods", level: "warning", message: "Some values are not in lei: enter the lei value (BNR rate)" });
+  }
+  const invoiceGross = first((r) => r.totalGrossKg, invoice);
+  const cmrGross = first((r) => r.totalGrossKg, cmr);
+  if (invoiceGross !== null && cmrGross !== null && Math.abs(invoiceGross - cmrGross) > Math.max(1, cmrGross * 0.01)) {
+    warnings.push({ field: "goods", level: "warning", message: `Gross weight ${invoiceGross} kg differs from CMR ${cmrGross} kg` });
+  }
+  return warnings;
+}
+
+/**
+ * What the demo invoice and CMR say (mobile/assets/demo/*-fliesen-weber.png, the same values as
+ * the app's mockSeed s-demo). Used while no AI task "shipment-extract" is registered.
+ */
+export function demoReading(kind: DocumentKind, today: string): DocumentReading {
+  const empty: DocumentReading = {
+    supplier: { name: null, country: null, taxId: null },
+    goods: [],
+    transport: { plate: null, carrierName: null, carrierCountry: null, carrierCode: null, date: null },
+    deliveryAddress: null,
+    document: { number: null, date: null },
+    totalGrossKg: null,
+  };
+  if (kind === "invoice") {
+    return {
+      ...empty,
+      supplier: { name: "Fliesen Weber GmbH", country: "DE", taxId: "DE287451903" },
+      goods: [
+        { description: "Ceramic floor tiles 60x60", ncCode: "69072100", quantity: 720, unit: "KGM", netKg: 720, grossKg: 740, value: 9800, currency: "RON" },
+        // Planted problem: no NC code on the invoice line.
+        { description: "Tile adhesive, 25 kg bags", ncCode: null, quantity: 480, unit: "KGM", netKg: 480, grossKg: 500, value: 3100, currency: "RON" },
+      ],
+      document: { number: "RE-2026-04817", date: today },
+      totalGrossKg: 1240,
+    };
+  }
+  return {
+    ...empty,
+    supplier: { name: "Fliesen Weber GmbH", country: "DE", taxId: null },
+    // Planted problem: the plate as written on the CMR, with spaces.
+    transport: { plate: "HU ABC 123", carrierName: "Transcarpat SRL", carrierCountry: "RO", carrierCode: "90000669", date: today },
+    deliveryAddress: "Str. Fabricii 12, Cluj-Napoca",
+    document: { number: "0047731", date: today },
+    // Planted problem: the CMR weighs less than the invoice.
+    totalGrossKg: 1180,
+  };
+}
