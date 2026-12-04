@@ -66,11 +66,13 @@ From the `// shortcut:` comments in `mobile/src` (12-05):
 - [ ] missing · end-to-end check on `/presentation.html` (driver pane switches to the UIT, Delivered → confirm): waits on Aron's driver picker and `driver.ts` on the real routes (Dávid, 12-05)
 - [ ] shortcut · `presentation.html` copies the look C hex values from `tokens.ts` and uses system fonts · `mobile/public/presentation.html` (Dávid, 12-05)
 - [ ] shortcut · Declaration XML uses the platform monospace font (no mono token) · `DeclarationScreen.tsx` (Dávid, 12-05)
-- [ ] shortcut · extract and confirm faked in `services/shipments.ts` until the backend routes exist
+- [x] shortcut · extract and confirm faked in `services/shipments.ts` (`c669263`)
 - [ ] shortcut · no token refresh on 401 (the 3 s list poll keeps it fresh) · `services/shipments.ts`
 - [ ] shortcut · web tokens in sessionStorage, not encrypted · `services/tokenStorage.ts`
 - [ ] shortcut · border crossing picker does not list all 38 · `ReviewScreen.tsx`
 - [ ] shortcut · no delivery company field; Inbox shows the town · `InboxScreen.tsx`
+- [ ] missing · "Use demo document" fails on web (react-native-web has no `Image.resolveAssetSource`); fix in progress · `CaptureScreen.tsx` (Dávid, 12-05)
+- [ ] missing · demo invoice PNG still shows line 2 net 520 kg (data is 480) · `mobile/assets/demo/` (Dávid, 12-05)
 
 ## Aron (driver Android)
 

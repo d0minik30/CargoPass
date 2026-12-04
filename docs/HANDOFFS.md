@@ -36,11 +36,11 @@ Rules (`AGENTS.md` → "Handoffs"):
 
 - [x] Run `npm run seed -- --reset-shipments` once in `backend` to get the fixed s-demo weights
       (from Dominik, 12-05)
-- [ ] Run `npm run seed -- --reset-shipments` once more to get the s-demo photos (from Dominik, 12-05)
-- [ ] `readDocuments` in `services/shipments.ts` can use `POST /shipments/:id/extract` (no body; needs a stored photo): it
-      returns the filled `Shipment` in `needs_review` (from Dominik, 12-05)
-- [ ] `confirmDelivery` can use `POST /shipments/:id/confirm` `{ kind, note? }` (note = what was
-      missing/refused, max 200 chars, goes to ANAF); it returns the closed `Shipment` (from Dominik, 12-05)
+- [x] Run `npm run seed -- --reset-shipments` once more to get the s-demo photos (from Dominik, 12-05)
+- [x] `readDocuments` in `services/shipments.ts` can use `POST /shipments/:id/extract` (no body; needs a stored photo): it
+      returns the filled `Shipment` in `needs_review` (from Dominik, 12-05) `c669263`
+- [x] `confirmDelivery` can use `POST /shipments/:id/confirm` `{ kind, note? }` (note = what was
+      missing/refused, max 200 chars, goes to ANAF); it returns the closed `Shipment` (from Dominik, 12-05) `c669263`
 
 ## For Aron (driver Android)
 
