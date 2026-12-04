@@ -74,18 +74,18 @@ From his handover (12-04):
 ## Dávid (operator web)
 
 From the `// shortcut:` comments in `mobile/src` (12-05):
-- [x] missing · Declaration, ShipmentDetail (`81a63f3`), presentation page (`5d1f395`)
+- [x] missing · Declaration, ShipmentDetail (`6cb9497`), presentation page (`5d1f395`)
 - [x] missing · end-to-end check on `/presentation.html`: passes, run by Aron 12-05 01:40 (`PROGRESS.md`, Aron)
 - [ ] shortcut · a closed shipment still shows its UIT countdown on ShipmentDetail · `ShipmentDetailScreen.tsx` (Aron, 12-05)
 - [ ] shortcut · `presentation.html` copies the look C hex values from `tokens.ts` and uses system fonts · `mobile/public/presentation.html` (Dávid, 12-05)
 - [ ] shortcut · Declaration XML uses the platform monospace font (no mono token) · `DeclarationScreen.tsx` (Dávid, 12-05)
 - [x] shortcut · extract and confirm faked in `services/shipments.ts` (`c669263`)
-- [ ] shortcut · no token refresh on 401 (the 3 s list poll keeps it fresh) · `services/shipments.ts`
+- [x] shortcut · no token refresh on 401: image fetches now refresh and retry once (`71e272a`)
 - [ ] shortcut · web tokens in sessionStorage, not encrypted · `services/tokenStorage.ts`
 - [ ] shortcut · border crossing picker does not list all 38 · `ReviewScreen.tsx`
 - [ ] shortcut · no delivery company field; Inbox shows the town · `InboxScreen.tsx`
-- [x] missing · "Use demo document" fails on web · `CaptureScreen.tsx` (`be8fd88`)
-- [x] missing · demo invoice PNG still showed line 2 net 520 kg · `mobile/assets/demo/` (`be8fd88`)
+- [x] missing · "Use demo document" fails on web · `CaptureScreen.tsx` (`0e4dad0`)
+- [x] missing · demo invoice PNG still showed line 2 net 520 kg · `mobile/assets/demo/` (`0e4dad0`)
 - [ ] shortcut · Approve all sends the card's `ready` ids without re-checking plate + driver on the fresh list (3 s window); server approve checks the driver (`ce95f7f`); a submit check asked of Dominik closes the rest · `InboxScreen.tsx` (Dávid, 12-05)
 - [ ] later · a shipment left in `draft` (capture abandoned) is not shown in the Inbox (Dávid, 12-05)
 - [ ] shortcut · `services/useMockSync.ts` is an alias of `usePoll` for the driver screens; delete it once they import `usePoll` (Dávid, 12-05)

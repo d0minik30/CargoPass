@@ -20,7 +20,7 @@ Report template (keep it short):
 | Dominik (captain) | Backend: shipments, declaration, driver routes | All MUST backend done; next: BNR rate, truck change (SHOULD) |
 | Roby | AI: Qwen extraction (`backend/src/modules/ai`) | Setting up local model |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator done; open items listed below |
-| Dávid | Operator web app (Expo web) | Operator app done and reviewed; next: side-by-side demo with Aron |
+| Dávid | Operator web app (Expo web) | Demo runs end to end with the driver app; next: driver-papers brainstorm |
 | Aron | Driver Android app | Full demo loop checked on presentation.html; next: `usePoll`, CMR upload (waits on Dominik's route) |
 
 ---
@@ -195,6 +195,20 @@ _No report yet._
 - **Blocked by:** nothing.
 
 ## Dávid: operator web app
+
+### 2026-12-05 04:50 · Side-by-side demo run with the driver app
+- **Done:** the full demo works live on `/presentation.html` against the backend: driver picks
+  Kovács István → operator fixes the demo shipment on Review (plate, NC code, driver) → Approve →
+  Declaration (valid against the ANAF schema) → Send to ANAF → UIT + QR on the driver's phone
+  within seconds → driver taps Delivered → DELIVERED card in the Inbox → Confirm → closed on both
+  sides. Review shows the backend's checks next to their fields (incl. the new border-crossing and
+  carrier CUI ones) and its "declaration needed" reason at the top; approve errors such as
+  NO_DRIVER show their message.
+- **Changed:** `mobile/src/services/useMockSync.ts` is back as a small alias of `usePoll`, so the
+  driver screens build; fixed two commit hashes in `GAPS.md` that changed in a rebase.
+- **Others must do:** Aron: switch the driver screens to `usePoll` (see `HANDOFFS.md`).
+- **Next:** brainstorm Aron's "driver sends the papers" idea for the operator side.
+- **Blocked by:** nothing.
 
 ### 2026-12-05 04:30 · Real reading and confirm, final review fixes
 - **Done:** the app uses the backend's `/extract` (Read documents) and `/confirm` (full / partial /
