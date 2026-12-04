@@ -6,10 +6,21 @@
  * Why:  the operator and driver apps show real backend data right after setup.
  *       Inserted once, when the shipments table is empty;
  *       `npm run seed -- --reset-shipments` puts them back.
+ *       s-demo also gets the photos of its invoice and CMR (the app's demo images).
  */
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import type { FieldCheck, GoodsLine, Shipment } from "../modules/shipments/shipments.types";
 import type { Db } from "./database";
+import { insertDocumentImage } from "./documentImages.repo";
 import { countShipments, deleteAllShipments, insertShipment } from "./shipments.repo";
+
+/** The app's demo documents (Fliesen Weber invoice + CMR), from src/db or dist/db alike. */
+const DEMO_PHOTO_DIR = join(__dirname, "..", "..", "..", "mobile", "assets", "demo");
+const DEMO_PHOTOS = [
+  { documentId: "s-demo-inv", file: "invoice-fliesen-weber.png" },
+  { documentId: "s-demo-cmr", file: "cmr-fliesen-weber.png" },
+];
 
 const isoDay = (now: Date, daysAgo: number): string => {
   const d = new Date(now);
@@ -79,9 +90,24 @@ export function demoShipments(now: Date = new Date()): Shipment[] {
 export function seedDemoShipments(db: Db, reset = false): number {
   if (!reset && countShipments(db) > 0) return 0;
   const shipments = demoShipments();
+  const photos = DEMO_PHOTOS.map((p) => ({ ...p, data: readDemoPhoto(p.file) })).filter((p) => p.data !== null);
+  const demo = shipments.find((s) => s.id === "s-demo")!;
+  for (const doc of demo.documents) {
+    if (photos.some((p) => p.documentId === doc.id)) doc.uri = `/shipments/s-demo/documents/${doc.id}/image`;
+  }
   db.transaction(() => {
-    if (reset) deleteAllShipments(db);
+    if (reset) deleteAllShipments(db); // photos go with them (ON DELETE CASCADE)
     for (const s of shipments) insertShipment(db, s);
+    for (const p of photos) insertDocumentImage(db, p.documentId, "s-demo", { mediaType: "image/png", data: p.data! });
   })();
   return shipments.length;
+}
+
+/** null when the app folder is not next to the backend (e.g. a backend-only deploy): no photo then. */
+function readDemoPhoto(file: string): Buffer | null {
+  try {
+    return readFileSync(join(DEMO_PHOTO_DIR, file));
+  } catch {
+    return null;
+  }
 }

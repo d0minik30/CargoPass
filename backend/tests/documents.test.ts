@@ -42,6 +42,16 @@ describe("document photos", () => {
     expect((await server.app.inject({ method: "GET", url: `/shipments/s-clean-1/documents/${doc.id}/image`, headers: operator.auth })).statusCode).toBe(404);
   });
 
+  it("the seeded demo shipment has its invoice and CMR photos", async () => {
+    const s = (await server.app.inject({ method: "GET", url: "/shipments/s-demo", headers: operator.auth })).json<Shipment>();
+    for (const doc of s.documents.slice(0, 2)) {
+      expect(doc.uri).toBe(`/shipments/s-demo/documents/${doc.id}/image`);
+      const image = await server.app.inject({ method: "GET", url: doc.uri, headers: operator.auth });
+      expect(image.statusCode).toBe(200);
+      expect(image.headers["content-type"]).toBe("image/png");
+    }
+  });
+
   it("refuses a file that is not an image, and stores nothing", async () => {
     const before = (await server.app.inject({ method: "GET", url: "/shipments/s-demo", headers: operator.auth })).json<Shipment>();
     const response = await upload("s-demo", { kind: "cmr", imageBase64: Buffer.from("%PDF-1.7 not an image at all").toString("base64") });
