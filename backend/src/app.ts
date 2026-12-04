@@ -15,6 +15,7 @@ import { createAuthGuard } from "./middleware/authGuard";
 import { registerErrorHandler } from "./middleware/errorHandler";
 import { AppError } from "./middleware/errors";
 import { createRoleGuard, type RoleGuardFactory } from "./middleware/roleGuard";
+import { registerAgentRoutes } from "./modules/agent/agent.routes";
 import { registerAiRoutes } from "./modules/ai/ai.routes";
 import { registerAuthRoutes } from "./modules/auth/auth.routes";
 import { registerItemRoutes } from "./modules/items/items.routes";
@@ -83,6 +84,7 @@ export async function buildApp(ctx: AppContext): Promise<FastifyInstance> {
   registerAuthRoutes(app, deps);
   registerItemRoutes(app, deps);
   registerAiRoutes(app, deps);
+  registerAgentRoutes(app, deps);
 
   return app;
 }
