@@ -20,7 +20,7 @@ Report template (keep it short):
 | Dominik (captain) | Backend: shipments, declaration, driver routes | Photo upload done; next: extract (mock AI until Roby's task), confirm |
 | Roby | AI: Qwen extraction (`backend/src/modules/ai`) | Setting up local model |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator done; open items listed below |
-| Dávid | Operator web app (Expo web) | On the backend routes; next: Review |
+| Dávid | Operator web app (Expo web) | Review on the backend; next: Declaration, detail |
 | Aron | Driver Android app | Driver screens on main, on mock data |
 
 ---
@@ -151,6 +151,22 @@ _No report yet._
 - **Blocked by:** nothing.
 
 ## Dávid: operator web app
+
+### 2026-12-05 01:40 · Review screen (+ one backend line)
+- **Done:** Review works against the backend: document viewer (invoice / CMR, photos via
+  `fetchDocumentImage`), check summary, "Needs your attention", groups with English + RO labels,
+  plate, Carrier CUI, driver picker, border crossing, "Street, Town" hint, ANAF errors at the top.
+  Saves on leaving a field; a refused save blocks Approve. Number fields refuse thousands
+  separators ("1,240", "1.240") instead of guessing.
+- **Changed:** `backend/src/app.ts`: CORS now also allows PATCH and DELETE (the plugin default
+  was GET, HEAD, POST, so every browser PATCH failed); test in `tests/hardening.test.ts`. New
+  `mobile/src/components/{FieldRow,GoodsLineCard,CheckSummary,DocumentViewer}.tsx`,
+  `mobile/src/operator/parseNumber.ts`.
+- **Others must do:** Dominik: please look over the CORS line (your file, one change). Dominik:
+  seed the demo shipment's invoice and CMR photos (`mobile/assets/demo/*-fliesen-weber.png`) so
+  Review shows them; today the seeded documents have `uri: ""`.
+- **Next:** Declaration and shipment detail, then the presentation page.
+- **Blocked by:** nothing for the seeded demo path.
 
 ### 2026-12-05 01:10 · Operator app on the backend routes
 - **Done:** `services/shipments.ts` calls the real routes (list, get, create, PATCH, documents
