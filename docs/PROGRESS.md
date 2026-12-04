@@ -21,7 +21,7 @@ Report template (keep it short):
 | Roby | AI: Qwen extraction (`backend/src/modules/ai`) | Setting up local model |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator done; open items listed below |
 | Dávid | Operator web app (Expo web) | Operator app done and reviewed; next: side-by-side demo with Aron |
-| Aron | Driver Android app | Driver side ready for the demo; CMR upload asked of Dominik; next: joint demo run with Dávid |
+| Aron | Driver Android app | Full demo loop checked on presentation.html; next: `usePoll`, CMR upload (waits on Dominik's route) |
 
 ---
 
@@ -283,6 +283,22 @@ _No report yet._
 - **Blocked by:** nothing.
 
 ## Aron: driver Android app
+
+### 2026-12-05 01:40 · Full demo run on /presentation.html: passes
+- **Done:** ran the whole loop on `presentation.html` (local backend, mock AI, simulated ANAF), driver
+  Kovács István. Inbox *Approve all* (3 clean) → declared at the simulated ANAF → both trips appeared
+  on the phone within the 3 s refresh → same UIT on both sides (`W9CLV8PT96H0K653`, check digits
+  correct) with QR and countdown → driver DELIVERED (asks "Goods handed over?") → office saw
+  DELIVERED by itself → Confirm full delivery → phone shows "Trip closed by the office". Run alone,
+  without Dávid at the keyboard.
+- **Found:** a new UIT shows **14 days left, not 15**, before 02:00 local: the server dates "today"
+  in UTC (`toISOString` in `db/demoShipments.ts`), so after midnight in Romania the start date is
+  yesterday. Daytime demo unaffected. The operator login still says "HackApp / Hackathon template".
+  A closed shipment still shows its countdown on the operator detail. All three are in `GAPS.md`.
+- **Changed:** docs only.
+- **Others must do:** Dominik: look at the UTC date (`GAPS.md`). Dávid: nothing for the demo.
+- **Next:** driver screens on `usePoll` (Dávid's ask), then the CMR upload screen once the route lands.
+- **Blocked by:** nothing.
 
 ### 2026-12-05 01:33 · Asked Dominik for the driver photo upload route
 - **Done:** wrote the route the driver CMR / papers upload needs (`HANDOFFS.md`, For Dominik).

@@ -25,6 +25,8 @@ Rules (`AGENTS.md` → "Handoffs"):
       Answers the updated `DriverTrip`. The photo lands in the shipment's `documents` (the
       operator sees it on Review / ShipmentDetail) with an audit line "Driver <name>". Optional:
       `documentCount` on `DriverTrip` so the phone can show "2 photos sent".
+- [ ] Date "today" in Romanian time, not UTC (`db/demoShipments.ts`): before 02:00 a new UIT shows
+      14 days left instead of 15 (see `GAPS.md`) (from Aron, 12-05)
 - [ ] `submitShipment`: also refuse a shipment with no `driverId` (approve checks it since `ce95f7f`, but a `ready` shipment can still lose its driver before Send) (from Dávid, 12-05)
 
 ## For Roby (AI)

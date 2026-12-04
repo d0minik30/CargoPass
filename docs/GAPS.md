@@ -53,6 +53,8 @@ delete ticked lines after a day.
 - [ ] shortcut · `submit` waits up to 15 s on one request; if ANAF is still busy the app must call
       submit again · `modules/shipments/submit.ts` (Dominik, 12-05)
 - [ ] later · real ANAF API (qualified certificate + OAuth); `ANAF_MODE=real` throws today (Dominik, 12-05)
+- [ ] shortcut · "today" is the UTC date (`toISOString().slice(0, 10)` in `db/demoShipments.ts`): between
+      00:00 and 02:00 Romanian time a new UIT starts yesterday and shows 14 days left, not 15 (Aron, 12-05)
 
 ## Roby (AI)
 
@@ -73,7 +75,8 @@ From his handover (12-04):
 
 From the `// shortcut:` comments in `mobile/src` (12-05):
 - [x] missing · Declaration, ShipmentDetail (`81a63f3`), presentation page (`5d1f395`)
-- [ ] missing · end-to-end check on `/presentation.html` (driver pane switches to the UIT, Delivered → confirm): waits on Aron's driver picker and `driver.ts` on the real routes (Dávid, 12-05)
+- [x] missing · end-to-end check on `/presentation.html`: passes, run by Aron 12-05 01:40 (`PROGRESS.md`, Aron)
+- [ ] shortcut · a closed shipment still shows its UIT countdown on ShipmentDetail · `ShipmentDetailScreen.tsx` (Aron, 12-05)
 - [ ] shortcut · `presentation.html` copies the look C hex values from `tokens.ts` and uses system fonts · `mobile/public/presentation.html` (Dávid, 12-05)
 - [ ] shortcut · Declaration XML uses the platform monospace font (no mono token) · `DeclarationScreen.tsx` (Dávid, 12-05)
 - [x] shortcut · extract and confirm faked in `services/shipments.ts` (`c669263`)
@@ -98,6 +101,7 @@ From the `// shortcut:` comments in `mobile/src` (12-05):
 
 ## Nobody yet
 
+- [ ] missing · app name and tagline: the login still says "HackApp / Hackathon template" (shared `mobile/src/config/project.ts`, PROJECT.md open question 2) (Aron, 12-05)
 - [ ] missing · test documents: real (anonymised) foreign invoices and CMRs (`docs/etransport/README.md`)
 - [ ] missing · correct CN code for the demo's cement grout line (38245090 is a guess)
 - [ ] missing · interview a forwarder: time per declaration, pain, willingness to pay
