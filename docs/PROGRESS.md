@@ -17,7 +17,7 @@ Report template (keep it short):
 
 | Who | Area | Current phase |
 |---|---|---|
-| Dominik (captain) | Backend: shipments, declaration, driver routes | Step 1 done (drivers); next step 2 (shipment routes) |
+| Dominik (captain) | Backend: shipments, declaration, driver routes | Step 2 done (shipment routes); next step 3 (checks + XML) |
 | Roby | AI: Qwen extraction (`backend/src/modules/ai`) | Setting up local model |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator done; open items listed below |
 | Dávid | Operator web app (Expo web) | Operator stack on main, on mock data |
@@ -26,6 +26,23 @@ Report template (keep it short):
 ---
 
 ## Dominik: backend
+
+### 2026-12-04 21:25 · Step 2: shipment routes
+- **Done:** shipments live in the backend. On start it holds the same 8 demo shipments as the
+  app's `mockSeed.ts`. Routes (operator login): `GET /shipments`, `POST /shipments`,
+  `GET /shipments/:id`, `PATCH /shipments/:id`, `POST /shipments/:id/documents`,
+  `POST /shipments/:id/approve`. Answers are the plain `Shipment` / `Shipment[]` of
+  `mobile/src/types.ts`. Edits re-run the plate / NC / weight checks; approve needs no errors;
+  edits are blocked once sent to ANAF; every change adds an audit line with the operator's email.
+- **Changed:** new `shipments` table (shared `schema.ts`), `db/shipments.repo.ts`,
+  `db/demoShipments.ts`, `modules/shipments/`. `npm run seed -- --reset-shipments` puts the demo back.
+- **Others must do:** Dávid: set `USE_MOCK=false` in `services/shipments.ts`; `getShipment` can
+  call `GET /shipments/:id`. Seed bug to fix in `mockSeed.ts` (backend copied it unchanged):
+  s-demo line 2 has net 520 kg > gross 500 kg, so after an edit it shows "Gross weight is below
+  net weight".
+- **Next:** step 3, declaration checks + `GET /shipments/:id/xml`.
+- **Blocked by:** nothing. Still mock in the app: `/extract` (step 5), `/xml` (step 3),
+  `/submit` (step 4), `/confirm` and driver routes (step 6).
 
 ### 2026-12-04 21:10 · Step 1b: drivers without login
 - **Done:** drivers have no login. `GET /drivers` is public and returns `[{ id, name }]`
