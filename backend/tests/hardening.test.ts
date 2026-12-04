@@ -93,6 +93,17 @@ describe("HTTP hardening", () => {
     expect(response.headers["access-control-allow-origin"]).toBeUndefined();
   });
 
+  it("lets an allowed browser origin send PATCH (the web app edits shipments)", async () => {
+    const web = await createTestServer({ env: { CORS_ORIGINS: "http://localhost:8081" } });
+    const response = await web.app.inject({
+      method: "OPTIONS",
+      url: "/shipments/s-demo",
+      headers: { origin: "http://localhost:8081", "access-control-request-method": "PATCH" },
+    });
+    await web.close();
+    expect(response.headers["access-control-allow-methods"]).toContain("PATCH");
+  });
+
   it("rejects bodies larger than the limit", async () => {
     const session = await server.login(USER_A);
     const response = await server.app.inject({

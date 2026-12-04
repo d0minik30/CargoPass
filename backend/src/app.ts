@@ -49,7 +49,11 @@ export async function buildApp(ctx: AppContext): Promise<FastifyInstance> {
   // CORS: browsers may call the API only from origins listed in CORS_ORIGINS.
   // The default is an empty list = no browser origin allowed. The mobile app
   // is not a browser and is not affected by CORS.
-  await app.register(cors, { origin: config.corsOrigins.length > 0 ? config.corsOrigins : false });
+  // methods: the plugin's default is GET,HEAD,POST; the web app also edits with PATCH.
+  await app.register(cors, {
+    origin: config.corsOrigins.length > 0 ? config.corsOrigins : false,
+    methods: ["GET", "HEAD", "POST", "PATCH", "DELETE"],
+  });
 
   // Rate limit per IP address for every route (login gets a stricter one).
   await app.register(rateLimit, {
