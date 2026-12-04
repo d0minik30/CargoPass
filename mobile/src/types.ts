@@ -83,7 +83,7 @@ export interface GoodsLine {
   netKg: number | null; grossKg: number | null; valueLei: number | null;
 }
 export type DocumentKind = "invoice" | "cmr" | "aviz";
-export interface ShipmentDocument { id: string; kind: DocumentKind; uri: string }
+export interface ShipmentDocument { id: string; kind: DocumentKind; uri: string; number?: string | null; date?: string | null }
 export interface AuditEntry { at: string; who: string; what: string }
 export interface Driver { id: string; name: string }
 export interface Shipment {
@@ -91,7 +91,7 @@ export interface Shipment {
   operationType: 10;
   partner: { name: string | null; country: string | null; taxId: string | null };
   goods: GoodsLine[];
-  transport: { plate: string | null; carrierName: string | null; carrierCountry: string | null; date: string | null };
+  transport: { plate: string | null; carrierName: string | null; carrierCountry: string | null; carrierCode?: string | null; date: string | null };
   route: { borderCrossing: number | null; endAddress: string };
   documents: ShipmentDocument[];
   checks: FieldCheck[];

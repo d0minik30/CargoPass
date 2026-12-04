@@ -16,7 +16,7 @@ import { Banner, LoadingView } from "../../components/StateViews";
 import type { OperatorStackParamList } from "../../navigation/types";
 import { errorMessage } from "../../services/apiClient";
 import { pickImageBase64 } from "../../services/imagePicker";
-import { addDocument, getShipment, readDocuments } from "../../services/shipments";
+import { addDocument, fetchDocumentImage, getShipment, readDocuments, urlToDataUrl } from "../../services/shipments";
 import { useTheme } from "../../theme/ThemeContext";
 import { fontFamily, fontSize, iconSize, lineHeight, radius, spacing } from "../../theme/tokens";
 import type { Shipment } from "../../types";
@@ -41,22 +41,31 @@ export function CaptureScreen({ navigation, route }: Props) {
   const [reading, setReading] = useState(false);
   const [addError, setAddError] = useState<string | null>(null);
   const [readError, setReadError] = useState<string | null>(null);
+  const [thumbs, setThumbs] = useState<Record<string, string>>({});
 
   useEffect(() => {
     getShipment(shipmentId).then(setShipment).catch((caught) => setAddError(errorMessage(caught)));
   }, [shipmentId]);
 
+  // Stored photos need the login header, so they are fetched once and shown as data URLs.
+  useEffect(() => {
+    for (const { uri } of shipment?.documents ?? []) {
+      if (!uri || thumbs[uri]) continue;
+      fetchDocumentImage(uri).then((url) => setThumbs((t) => ({ ...t, [uri]: url }))).catch(() => undefined); // no preview: the slot still says "Added"
+    }
+  }, [shipment, thumbs]);
+
   // shortcut: adding to a filled slot appends another document; the slot shows the newest one.
   const uriOf = (kind: Kind) => shipment?.documents.filter((d) => d.kind === kind).pop()?.uri;
   const hasDocument = (shipment?.documents.length ?? 0) > 0;
 
-  const add = async (kind: Kind, getUri: () => Promise<string | null>) => {
+  const add = async (kind: Kind, getImage: () => Promise<string | null>) => {
     if (busyKind) return;
     setBusyKind(kind);
     setAddError(null);
     try {
-      const uri = await getUri();
-      if (uri) setShipment(await addDocument(shipmentId, kind, uri));
+      const image = await getImage();
+      if (image) setShipment(await addDocument(shipmentId, kind, image));
     } catch (caught) {
       setAddError(errorMessage(caught));
     } finally {
@@ -64,8 +73,8 @@ export function CaptureScreen({ navigation, route }: Props) {
     }
   };
 
-  const pick = () => async () => (await pickImageBase64())?.uri ?? null;
-  const demo = (asset: number) => async () => Image.resolveAssetSource(asset)!.uri;
+  const pick = () => async () => (await pickImageBase64())?.base64 ?? null;
+  const demo = (asset: number) => async () => urlToDataUrl(Image.resolveAssetSource(asset)!.uri);
 
   const read = async () => {
     if (reading) return;
@@ -92,7 +101,7 @@ export function CaptureScreen({ navigation, route }: Props) {
             <Card key={kind}>
               <View style={styles.slot}>
                 <View style={[styles.thumb, { backgroundColor: colors.primarySoft, borderColor: colors.border }]}>
-                  {uri ? <Image source={{ uri }} style={styles.image} resizeMode="cover" accessibilityLabel={`${label} added`} /> : <Ionicons name="document-outline" size={iconSize.lg} color={colors.textMuted} />}
+                  {uri && thumbs[uri] ? <Image source={{ uri: thumbs[uri] }} style={styles.image} resizeMode="cover" accessibilityLabel={`${label} added`} /> : <Ionicons name="document-outline" size={iconSize.lg} color={colors.textMuted} />}
                 </View>
                 <View style={styles.slotMain}>
                   <Text style={[styles.label, { color: colors.text }]}>{label}</Text>
