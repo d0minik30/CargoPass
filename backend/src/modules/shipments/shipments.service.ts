@@ -124,6 +124,8 @@ export async function approveShipment(ctx: AppContext, user: AuthUser, id: strin
     saveShipment(ctx.db, s);
     throw new AppError(409, "HAS_ERRORS", "Fix the errors before approving");
   }
+  // The UIT goes to the driver's app: no driver, nobody to give it to.
+  if (!s.driverId) throw new AppError(409, "NO_DRIVER", "Assign a driver before approving");
   s.status = "ready";
   return save(ctx, user, s, "Approved");
 }

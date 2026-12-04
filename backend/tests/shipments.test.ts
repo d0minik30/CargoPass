@@ -69,6 +69,9 @@ describe("shipments", () => {
     expect(s.checks.some((c) => c.level === "error")).toBe(false);
     expect(s.checks).toContainEqual(expect.objectContaining({ field: "goods", level: "warning" }));
 
+    // No driver yet: the UIT would have nobody to go to.
+    expect((await call("POST", "/shipments/s-demo/approve")).json()).toMatchObject({ error: { code: "NO_DRIVER" } });
+    await call("PATCH", "/shipments/s-demo", { driverId: "d-1" });
     const approved = await call("POST", "/shipments/s-demo/approve");
     expect(approved.json<ShipmentJson>().status).toBe("ready");
 

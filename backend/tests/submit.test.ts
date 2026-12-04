@@ -104,7 +104,7 @@ describe("POST /shipments/:id/submit", () => {
     server.ctx.anaf = { ...real, upload: (...args) => (uploads++, real.upload(...args)) };
     const demo = (await call("GET", "/shipments/s-demo")).json<Shipment>();
     const goods = demo.goods.map((g, i) => (i === 1 ? { ...g, ncCode: "38245090", grossKg: 540 } : g));
-    await call("PATCH", "/shipments/s-demo", { transport: { ...demo.transport, plate: "HUABC123" }, goods });
+    await call("PATCH", "/shipments/s-demo", { transport: { ...demo.transport, plate: "HUABC123" }, goods, driverId: "d-1" });
     await approve("s-demo");
 
     const [a, b] = await Promise.all([call("POST", "/shipments/s-demo/submit"), call("POST", "/shipments/s-demo/submit")]);
