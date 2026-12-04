@@ -20,7 +20,7 @@ Report template (keep it short):
 | Dominik (captain) | Backend: shipments, declaration, driver routes | Photo upload done; next: extract (mock AI until Roby's task), confirm |
 | Roby | AI: Qwen extraction (`backend/src/modules/ai`) | Setting up local model |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator done; open items listed below |
-| Dávid | Operator web app (Expo web) | Inbox + Capture on main (mock store); next: backend routes, Review |
+| Dávid | Operator web app (Expo web) | On the backend routes; next: Review |
 | Aron | Driver Android app | Driver screens on main, on mock data |
 
 ---
@@ -141,6 +141,20 @@ _No report yet._
 - **Blocked by:** nothing.
 
 ## Dávid: operator web app
+
+### 2026-12-05 01:10 · Operator app on the backend routes
+- **Done:** `services/shipments.ts` calls the real routes (list, get, create, PATCH, documents
+  with `imageBase64`, approve, xml, submit, `GET /drivers`). Still mocked in the app:
+  `/extract` (1.5 s, then PATCH with the demo values) and `/confirm`. Photos load through
+  `fetchDocumentImage(uri)` with the auth header. Settings shows the backend reset command.
+- **Changed:** `mobile/src/types.ts` (optional `transport.carrierCode`, `documents[].number` /
+  `.date`). `mockSeed.ts` s-demo line 2 is now **net 480 kg, gross 500 kg, value 3100**
+  (invoice gross total still 1240, CMR 1180 warning unchanged).
+- **Others must do:** Dominik: copy the line-2 numbers into the backend seed. Dominik: a new
+  shipment stays `draft` after its fields are written (PATCH never moves it), so approve returns
+  409; please add `/extract` or let PATCH move `draft` → `needs_review`.
+- **Next:** Review screen (Carrier CUI, ANAF errors at the top), Declaration, detail, presentation.
+- **Blocked by:** Dominik (draft → needs_review) for new shipments; the seeded ones work.
 
 ### 2026-12-05 00:40 · Operator web app: inbox and capture (plan tasks 1-7)
 - **Done:** the operator app runs on the web (`npm run web`). Login → Inbox (NEEDS YOU / RUNNING,
