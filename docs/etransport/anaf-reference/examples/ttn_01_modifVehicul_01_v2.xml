@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<eTransport xmlns="mfp:anaf:dgti:eTransport:declaratie:v2"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="mfp:anaf:dgti:eTransport:declaratie:v2 file:/D:/formInteractive/_inLucru/_proiecte/eTransport/final/schema_ETR_v2_20221215.xsd"
+  codDeclarant="90000669" refDeclarant="MODVH-001-TTN-01">
+  <modifVehicul uit="4L5Y2W6Q0C8K4A05" dataModificare='2023-01-07T21:30:00' nrVehicul="BV01ZZZ" nrRemorca1="BV01RRR" observatii="HUB BRASOV"/>
+</eTransport>
