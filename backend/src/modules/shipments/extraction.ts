@@ -61,7 +61,7 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const isoOrNull = (date: string | null): string | null => (date && ISO_DATE.test(date) ? date : null);
 const upper = (code: string | null): string | null => (code ? code.trim().toUpperCase() : null);
 
-/** Lei values only: a value in another currency stays empty (BNR conversion is not built yet). */
+/** Lei values only: a value still in another currency (no BNR rate, see extract.ts) stays empty. */
 function toGoodsLine(g: DocumentReading["goods"][number]): GoodsLine {
   const inLei = g.currency === null || ["RON", "LEI"].includes(g.currency.toUpperCase());
   return {

@@ -4,6 +4,7 @@
  * What: POST /shipments/:id/extract. Reads every stored document photo of a draft (or a shipment
  *       in review), merges the readings into the fields and runs the checks.
  *         draft | needs_review ──extract──▶ needs_review (fields filled, errors/warnings set)
+ *       Values in EUR, HUF... are converted to lei at BNR's rate of the document's date.
  * Why:  the reading is the AI task "shipment-extract" (Roby). Until it is registered, the demo
  *       readings of the Fliesen Weber invoice + CMR are used, so the app's flow works end to end.
  */
@@ -15,10 +16,11 @@ import { AppError, notFound } from "../../middleware/errors";
 import { runTask, type RunnerLog } from "../ai/runner";
 import { listTasks } from "../ai/tasks";
 import type { AnyAiTask } from "../ai/tasks/types";
+import type { ExchangeRates } from "../rates/bnrRates";
 import { READ_TASK_ID, applyReadings, demoReading, documentReadingSchema, type ReadDocument } from "./extraction";
 import { runChecks } from "./runChecks";
 import { normaliseNc } from "./shipments.checks";
-import type { Shipment } from "./shipments.types";
+import type { FieldCheck, Shipment } from "./shipments.types";
 
 const READABLE = ["draft", "needs_review"];
 
@@ -61,9 +63,11 @@ export async function extractShipment(
     docs.push({ documentId: doc.id, kind: doc.kind, reading });
   }
 
+  const converted = await convertToLei(ctx.rates, docs, today);
+
   // The model can take seconds: work on the shipment as it is now, not as it was before.
   const s = load(ctx, id);
-  const warnings = applyReadings(s, docs);
+  const warnings = [...converted, ...applyReadings(s, docs)];
   for (const g of s.goods) if (g.ncCode) g.ncCode = normaliseNc(g.ncCode);
   // The reading's own warnings replace the ones from an earlier reading.
   s.checks = s.checks.filter((c) => c.field !== "goods");
@@ -76,4 +80,32 @@ export async function extractShipment(
   });
   saveShipment(ctx.db, s);
   return s;
+}
+
+const IN_LEI = ["RON", "LEI"];
+
+/**
+ * Values in another currency → lei at BNR's rate of the document's date (or the latest earlier
+ * day), in place. Returns one note per currency and day. Without a rate the value stays as
+ * read, and applyReadings leaves it empty with a warning.
+ */
+async function convertToLei(rates: ExchangeRates, docs: ReadDocument[], today: string): Promise<FieldCheck[]> {
+  const notes = new Map<string, FieldCheck>();
+  for (const { reading } of docs) {
+    // shortcut: the invoice date's rate; the VAT rules may ask for another day's rate in some cases.
+    const day = reading.document.date && /^\d{4}-\d{2}-\d{2}$/.test(reading.document.date) ? reading.document.date : today;
+    for (const g of reading.goods) {
+      if (g.value === null || g.currency === null || IN_LEI.includes(g.currency.toUpperCase())) continue;
+      const bnr = await rates(g.currency, day);
+      if (!bnr) continue;
+      g.value = Math.round(g.value * bnr.rate * 100) / 100;
+      g.currency = "RON";
+      notes.set(`${bnr.currency} ${bnr.date}`, {
+        field: "goods",
+        level: "ok",
+        message: `Values in ${bnr.currency} converted to lei at the BNR rate of ${bnr.date}: ${bnr.rate}`,
+      });
+    }
+  }
+  return [...notes.values()];
 }

@@ -83,6 +83,8 @@ const envSchema = z
     ANAF_MODE: z.enum(["simulated", "real"]).default("simulated"),
     // anaf = check carrier CUIs in ANAF's public company register (internet); off = skip.
     COMPANY_LOOKUP: z.enum(["anaf", "off"]).default("anaf"),
+    // bnr = convert invoice values to lei at BNR's reference rate (internet); off = enter lei by hand.
+    EXCHANGE_RATES: z.enum(["bnr", "off"]).default("bnr"),
   })
   // A misconfigured AI provider must stop the server at startup, not on the
   // first request during a demo.
@@ -116,6 +118,8 @@ export interface AppConfig {
   anafMode: "simulated" | "real";
   /** anaf = live CUI lookup in ANAF's public register; off = no network call. */
   companyLookup: "anaf" | "off";
+  /** bnr = BNR reference rates for values not in lei; off = no network call. */
+  exchangeRates: "bnr" | "off";
 }
 
 export interface AiConfig {
@@ -187,5 +191,6 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): AppConfig {
     },
     anafMode: env.ANAF_MODE,
     companyLookup: env.COMPANY_LOOKUP,
+    exchangeRates: env.EXCHANGE_RATES,
   };
 }
