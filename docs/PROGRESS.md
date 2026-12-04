@@ -17,7 +17,7 @@ Report template (keep it short):
 
 | Who | Area | Current phase |
 |---|---|---|
-| Dominik (captain) | Backend: shipments, declaration, driver routes | Step 2 done (shipment routes); next step 3 (checks + XML) |
+| Dominik (captain) | Backend: shipments, declaration, driver routes | Step 3 done (checks + XML); next step 4 (send to ANAF simulator) |
 | Roby | AI: Qwen extraction (`backend/src/modules/ai`) | Setting up local model |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator done; open items listed below |
 | Dávid | Operator web app (Expo web) | Operator stack on main, on mock data |
@@ -26,6 +26,24 @@ Report template (keep it short):
 ---
 
 ## Dominik: backend
+
+### 2026-12-04 21:40 · Step 3: declaration checks + XML
+- **Done:** `GET /shipments/:id/xml` → `{ xml, valid, errors }`. The XML is ANAF e-Transport v2,
+  op 10, and is checked by Krisztian's validator (ANAF's XSD + Schematron). Clean demo shipments
+  and the demo documents' declaration pass. Field checks now cover every required field
+  (supplier, EU country, goods, unit, weights, value, plate, carrier, date, border crossing,
+  delivery town, documents), in English, per field; approve re-runs them on the server.
+  Template `items` and `agent` modules removed (and the app's unused `services/agent.ts`).
+- **Changed:** `modules/shipments/declaration.ts` (XML, unit codes, county of county seats,
+  EU list, declarant CUI 90000650 = ANAF's test CUI). Backend extras on `Shipment` (the app can
+  ignore them): `transport.carrierCode` (carrier CUI, ANAF rule BR-043 needs it for a Romanian
+  carrier; kept when a PATCH leaves it out) and `documents[].number` / `.date` (optional on
+  `POST /documents`). `items` table dropped (shared `schema.ts`).
+- **Others must do:** Dávid: `getXml` can use the real route; Review needs a "Carrier CUI"
+  field (`transport.carrierCode`, error check on that field) and the delivery address as
+  "Street, Town" (only county seats are recognised for now).
+- **Next:** step 4, `POST /shipments/:id/submit` → ANAF simulator → UIT.
+- **Blocked by:** nothing.
 
 ### 2026-12-04 21:25 · Step 2: shipment routes
 - **Done:** shipments live in the backend. On start it holds the same 8 demo shipments as the
