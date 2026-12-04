@@ -10,7 +10,7 @@ import { getStoredUser } from "./tokenStorage";
 import { mockStore } from "./mockStore";
 import { mockUit, seedData } from "./mockSeed";
 import { isClean } from "../operator/inbox";
-import { applyLocalChecks, normaliseNc } from "./shipmentsCore";
+import { applyLocalChecks, mustBeIn, normaliseNc } from "./shipmentsCore";
 
 // shortcut: the backend routes are not ready; delete USE_MOCK and every mock branch when they land.
 const USE_MOCK = true;
@@ -96,6 +96,7 @@ export async function readDocuments(id: string, opts: { failOnce?: boolean } = {
   }
   const demo = seedData().shipments.find((x) => x.id === "s-demo")!;
   return mutate(id, "Fields read from the documents", (s) => {
+    mustBeIn(s, ["draft", "needs_review"], "Read the documents of a draft or a shipment in review");
     Object.assign(s, { partner: demo.partner, goods: demo.goods, transport: demo.transport, route: demo.route, checks: demo.checks, declarationNeeded: demo.declarationNeeded });
     s.status = "needs_review";
   });
@@ -119,6 +120,7 @@ export async function listDrivers(): Promise<Driver[]> {
 }
 
 function approve(s: Shipment): void {
+  mustBeIn(s, ["needs_review"], "Approve only a shipment in review");
   if (s.checks.some((c) => c.level === "error")) throw new Error("Fix the errors before approving");
   s.status = "ready";
 }
@@ -163,7 +165,11 @@ export async function getXml(id: string): Promise<{ xml: string; valid: boolean;
 
 export async function submitShipment(id: string): Promise<Shipment> {
   if (!USE_MOCK) return apiRequest<Shipment>("POST", path(id, "/submit"));
-  await mutate(id, "Sent to ANAF", (s) => void (s.status = "submitted"));
+  await mutate(id, "Sent to ANAF", (s) => {
+    mustBeIn(s, ["ready"], "Approve the shipment first");
+    if (s.checks.some((c) => c.level === "error")) throw new Error("Fix the errors before sending");
+    s.status = "submitted";
+  });
   await wait(1000);
   const body14 = Array.from({ length: 14 }, () => "0123456789ABCDEFGHJKLMNPQRSTUVWXYZ"[Math.floor(Math.random() * 34)]).join("");
   return mutate(id, "UIT issued", (s) => {
@@ -177,6 +183,7 @@ export async function submitShipment(id: string): Promise<Shipment> {
 export async function confirmDelivery(id: string, kind: "full" | "partial" | "rejected"): Promise<Shipment> {
   if (!USE_MOCK) return apiRequest<Shipment>("POST", path(id, "/confirm"), { body: { kind } });
   return mutate(id, `Delivery confirmed (${kind})`, (s) => {
+    mustBeIn(s, ["delivered"], "Confirm only a delivered shipment");
     s.confirmation = kind;
     s.status = "closed";
   });

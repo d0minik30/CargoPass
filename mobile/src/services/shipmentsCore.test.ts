@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { applyLocalChecks, toDriverTrip } from "./shipmentsCore.ts";
+import { applyLocalChecks, mustBeIn, toDriverTrip } from "./shipmentsCore.ts";
 import { seedData } from "./mockSeed.ts";
 import { isClean } from "../operator/inbox.ts";
 
@@ -50,4 +50,12 @@ test("every clean seed shipment passes the local checks", () => {
   const clean = seedData().shipments.filter(isClean);
   assert.ok(clean.length > 0);
   for (const s of clean) assert.equal(applyLocalChecks(s).some((c) => c.level === "error"), false, s.id);
+});
+
+test("mustBeIn allows listed statuses and throws its message otherwise", () => {
+  const s = base();
+  s.status = "ready";
+  assert.doesNotThrow(() => mustBeIn(s, ["ready"], "x"));
+  s.status = "declared";
+  assert.throws(() => mustBeIn(s, ["ready"], "Approve the shipment first"), /Approve the shipment first/);
 });

@@ -49,3 +49,8 @@ export function toDriverTrip(s: Shipment): DriverTrip {
     uitValidityDays: s.uitValidityDays,
   };
 }
+
+/** Throws `message` unless the shipment is in one of the allowed statuses. */
+export function mustBeIn(s: Shipment, allowed: Shipment["status"][], message: string): void {
+  if (!allowed.includes(s.status)) throw new Error(message);
+}
