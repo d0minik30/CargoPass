@@ -16,8 +16,9 @@ export interface GoodsLine {
 }
 export const DOCUMENT_KINDS = ["invoice", "cmr", "aviz"] as const;
 export type DocumentKind = (typeof DOCUMENT_KINDS)[number];
-/** `number` and `date` are backend extras (the app may ignore them); without a date the XML uses the transport date. */
-export interface ShipmentDocument { id: string; kind: DocumentKind; uri: string; number?: string | null; date?: string | null }
+/** `number`, `date` and `byDriver` (photographed on the road by the driver) are backend extras (the app may
+ *  ignore them); without a date the XML uses the transport date. */
+export interface ShipmentDocument { id: string; kind: DocumentKind; uri: string; number?: string | null; date?: string | null; byDriver?: boolean }
 export interface AuditEntry { at: string; who: string; what: string }
 
 export interface Shipment {

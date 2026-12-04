@@ -101,7 +101,8 @@ export function buildXml(s: Shipment): string {
       `${num("cantitate", g.quantity)}${attr("codUnitateMasura", unitCode(g.unit) ?? g.unit)}${num("greutateNeta", g.netKg)}` +
       `${num("greutateBruta", g.grossKg)}${num("valoareLeiFaraTva", g.valueLei)}/>`,
   );
-  const documents = s.documents.map(
+  // Photos the driver sends from the road are evidence for the office, not declared documents.
+  const documents = s.documents.filter((d) => !d.byDriver).map(
     (d) =>
       `    <documenteTransport${attr("tipDocument", DOCUMENT_TYPE[d.kind])}${attr("numarDocument", d.number)}` +
       `${attr("dataDocument", d.date ?? s.transport.date)}/>`,
