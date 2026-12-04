@@ -43,6 +43,8 @@ export async function submitShipment(ctx: AppContext, user: AuthUser, id: string
   let s = load(ctx, id);
   if (s.status === "submitted" && s.anaf) return waitForAnaf(ctx, user, s, poll);
   if (s.status !== "ready") throw new AppError(409, "WRONG_STATUS", "Approve the shipment first");
+  // Approve checks it too, but the driver can be removed again while the shipment is ready.
+  if (!s.driverId) throw new AppError(409, "NO_DRIVER", "Assign a driver before sending");
 
   // The live CUI lookup may take a moment: check a copy, then claim the row as it is now.
   const checked = structuredClone(s);

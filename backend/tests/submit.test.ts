@@ -10,6 +10,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { AnafClient } from "../src/modules/anaf/anafClient";
 import { createSimulatedAnafClient } from "../src/modules/anaf/simulatedAnafClient";
 import { isValidUit } from "../src/modules/anaf/uit";
+import { demoShipments } from "../src/db/demoShipments";
+import { insertShipment } from "../src/db/shipments.repo";
 import type { Shipment } from "../src/modules/shipments/shipments.types";
 import { submitShipment } from "../src/modules/shipments/submit";
 import { USER_A, createTestServer, type Session, type TestServer } from "./helpers";
@@ -96,6 +98,15 @@ describe("POST /shipments/:id/submit", () => {
     expect(response.json().error.message).not.toContain("ECONNREFUSED");
     expect((await call("GET", `/shipments/${created.id}`)).json<Shipment>().status).toBe("ready");
     server.ctx.anaf = real;
+  });
+
+  it("a ready shipment whose driver was removed is not sent", async () => {
+    insertShipment(server.ctx.db, { ...demoShipments().find((s) => s.id === "s-clean-1")!, id: "s-no-driver" });
+    await approve("s-no-driver");
+    await call("PATCH", "/shipments/s-no-driver", { driverId: null });
+    const response = await call("POST", "/shipments/s-no-driver/submit");
+    expect(response.json()).toMatchObject({ error: { code: "NO_DRIVER" } });
+    expect((await call("GET", "/shipments/s-no-driver")).json<Shipment>().status).toBe("ready");
   });
 
   it("a double click uploads only once", async () => {
