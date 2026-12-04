@@ -74,19 +74,26 @@ export async function submitShipment(ctx: AppContext, user: AuthUser, id: string
   return waitForAnaf(ctx, user, s, poll);
 }
 
-async function waitForAnaf(ctx: AppContext, user: AuthUser, s: Shipment, poll: PollOptions): Promise<Shipment> {
-  const anaf = s.anaf!;
+/** Asks ANAF for the upload's status until it is decided or `maxWaitMs` has passed. */
+export async function waitForVerdict(
+  ctx: AppContext,
+  index: number,
+  ownerId: string,
+  poll: PollOptions = DEFAULT_POLL,
+): Promise<{ stare: Stare; errors: string[] }> {
   const deadline = Date.now() + poll.maxWaitMs;
-  let stare: Stare = "in prelucrare";
-  let errors: string[] = [];
   for (;;) {
-    const status = await ctx.anaf.status(anaf.index, anaf.ownerId);
+    const status = await ctx.anaf.status(index, ownerId);
     if (!status) throw new AppError(502, "ANAF_UNKNOWN_UPLOAD", "ANAF does not know this upload.");
-    stare = status.stare;
-    errors = (status.errors ?? []).map((e) => e.errorMessage);
-    if (stare !== "in prelucrare" || Date.now() + poll.intervalMs > deadline) break;
+    const errors = (status.errors ?? []).map((e) => e.errorMessage);
+    if (status.stare !== "in prelucrare" || Date.now() + poll.intervalMs > deadline) return { stare: status.stare, errors };
     await sleep(poll.intervalMs);
   }
+}
+
+async function waitForAnaf(ctx: AppContext, user: AuthUser, s: Shipment, poll: PollOptions): Promise<Shipment> {
+  const anaf = s.anaf!;
+  const { stare, errors } = await waitForVerdict(ctx, anaf.index, anaf.ownerId, poll);
 
   // Another request may have finished it while we waited: start from the stored row.
   const fresh = load(ctx, s.id);
