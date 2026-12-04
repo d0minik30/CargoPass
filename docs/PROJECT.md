@@ -16,21 +16,45 @@ government portal, a deadline and a fine.
 
 ### One line
 
-**Photograph the shipment papers; a local AI reads them, plain code checks them against
-ANAF's rules, and the e-Transport declaration is filed and watched until it is closed,
-without the company's data leaving its own machine.**
+**The invoice arrives; a local AI turns it into ANAF's e-Transport XML, plain code checks it,
+the app sends it to ANAF, and the UIT code lands on the driver's phone. No retyping in SPV
+or SmartBill, and the company's data never leaves its own machine.**
+
+### The flow, A to Z
+
+```
+ Supplier invoice + CMR      Office operator (app)                ANAF e-Transport        Driver (app)
+ (photo / PDF, any language)
+        │  1. capture   ──▶  2. AI reads → shipment fields
+        │                    3. code checks (XSD, Schematron, CUI,
+        │                       thresholds) → operator fixes red fields
+        │                    4. approve → e-Transport XML v2
+        │                    5. send ──────────────────────────▶  UIT issued
+        │                    6. UIT saved, 5/15-day countdown ◀──      │
+        │                    7. assign truck + driver ─────────────────────────────────▶  UIT + QR + countdown,
+        │                                                                                  "delivered" tap
+        └──────────────────  8. vehicle change / delivery confirmation / close
+```
+
+Today steps 2-7 are a clerk retyping a foreign invoice into SPV or SmartBill's e-Transport
+form, then sending the UIT to the driver on WhatsApp. **We replace that whole step.**
 
 ### Who it is for
 
 | Customer | Their job today | What they get |
 |---|---|---|
-| **Romanian SMEs that buy goods from other EU countries or import** (primary) | An office clerk or the accountant retypes a foreign supplier's invoice and CMR into ANAF's SPV portal, against a 3-day window | One photo or forwarded email per shipment; only doubtful fields to check |
-| **Accounting firms** (cabinete de contabilitate) | Declare for many clients, chase missing documents | A batch queue across clients |
-| **Freight forwarders** (case de expediții) | Declare on behalf of clients by mandate (împuternicit), dozens a day | Batch review, vehicle changes, driver hand-off |
+| **Transport and forwarding companies** (case de expediții, primary) | Receive the client's invoice, retype it into SPV or SmartBill on the client's behalf (mandate / împuternicit), then WhatsApp the UIT to the driver; dozens a day | Invoice in, UIT on the driver's phone; only doubtful fields to check |
+| **Romanian SMEs that buy goods from other EU countries** | An office clerk or the accountant retypes a foreign supplier's invoice and CMR into SPV, against a 3-day window | One photo or forwarded email per shipment |
+| **Accounting firms** (cabinete de contabilitate) | Declare for many clients, chase missing documents | A queue across clients |
 
-Not the target: sellers who issue their invoices in SmartBill/Oblio/Saga. Those tools already
-generate the seller's declaration from the invoice they issued. We cover **the buyer's side**,
-where the data arrives on someone else's paper.
+Legally the **owner of the goods** declares (for an intra-EU purchase: the Romanian buyer);
+a transport or forwarding company does it **by mandate**. The carrier's own duties are carrying
+the UIT and sending GPS.
+
+Not the target: sellers who issue their invoices in SmartBill/Oblio/Saga; those tools already
+generate the seller's declaration from their own invoice. We cover **the inbound side**, where
+the data arrives on someone else's paper, and we **replace** the manual SPV / SmartBill
+e-Transport form for it.
 
 ### What the end product does (six pillars)
 
@@ -45,11 +69,12 @@ where the data arrives on someone else's paper.
    - high-risk NC code list (OPANAF 802/2022),
    - plate format, gross ≥ net weight, sums.
    Doubtful or failing fields go to a human review queue.
-4. **Declare**: files the declaration through ANAF's e-Transport API with the company's
-   certificate and stores the UIT. Batch filing for accountants and forwarders.
-5. **Track**: UIT validity countdown (5 or 15 days), vehicle/plate change before
-   departure, delivery confirmation, quantity corrections until the 25th of next month,
-   re-declaring when a trip overruns.
+4. **Declare**: sends the XML to ANAF's e-Transport API with the company's certificate,
+   polls the status and stores the UIT. Batch filing for forwarders and accountants.
+5. **Hand off and track**: the UIT goes straight to the assigned driver's app (code, QR,
+   countdown). Validity countdown (5 or 15 days), vehicle/plate change before departure,
+   delivery confirmation, quantity corrections until the 25th of next month, re-declaring
+   when a trip overruns.
 6. **Integrate and prove**: export the shipment to the accounting software (Saga XML
    import, SmartBill/Oblio APIs); an audit log of what the AI read, who changed what and
    who approved, ready for an ANAF inspection.
@@ -68,20 +93,20 @@ SmartBill e-Transport add-on from ~€2/month (seller side only), Procesio free 
 
 | Phase | What |
 |---|---|
-| **PoliHack (now)** | Photo → checked declaration → valid XML → UIT tracking, one company (section 2) |
-| Next | Direct ANAF API filing, email-inbox capture, fine-tuned model, Saga/SmartBill export |
-| Then | Multi-client mode for accountants and forwarders, on-phone model for drivers |
+| **PoliHack (now)** | Invoice photo → checked XML → send (ANAF simulator) → UIT → driver's phone (section 2) |
+| Next | Real ANAF API filing with the company certificate, email-inbox capture, fine-tuned model, Saga export |
+| Then | Multi-client mode for forwarders and accountants, GPS hand-off, on-phone model for drivers |
 | Later | Other countries' adapters (Hungary EKÁER, Poland SENT) and EU **eFTI** platform (authorities must accept electronic freight data from **9 July 2027**) |
 
 ### The pitch story (3 minutes)
 
-1. **Pain** (30 s): Ana, a clerk at a Cluj building-materials importer, gets a German invoice
-   and a CMR photo. She has a 3-day window to retype it into SPV. Fines are 20,000-100,000 lei
+1. **Pain** (30 s): Ana, an operator at a Cluj forwarding company, gets a client's German invoice
+   and a CMR photo. She has a 3-day window to retype it into SPV, then WhatsApp the UIT to the driver. Fines are 20,000-100,000 lei
    per mistake, with confiscation of up to 100% of the goods' value on repeat offences;
    26.2M lei of e-Transport fines in 2025 and Q1 2026 is running ~50% faster _(secondary, ANAF data)_.
 2. **Gap** (20 s): SmartBill, Oblio and Saga declare what you **sell**. Nobody reads what you
    **buy**: foreign paper that arrives before anything is in the ERP.
-3. **Live demo** (90 s): section 2.3.
+3. **Live demo** (90 s): section 2.3, invoice to driver's phone.
 4. **Why us** (20 s): local AI (Romania has the EU's lowest AI adoption, 5.2%, and only ~25% of
    firms pay for cloud); the model only reads, code decides; ANAF's own rules built in.
 5. **Vision** (20 s): roadmap above; Europe moves to digital freight data by 2027.
@@ -97,7 +122,8 @@ Judge one-liners:
 ### 2.1 Scope
 
 **MUST (one complete live path, ~24 h):**
-1. Login + company profile (name, CUI). Login exists in the template.
+1. Login with two roles: **operator** (office) and **driver**; company profile (name, CUI).
+   Login and roles exist in the template.
 2. Capture 1-2 photos per shipment, tagged CMR / Factură / Aviz.
 3. One AI extraction task (`backend/src/modules/ai/tasks/`) → shipment JSON; fields left
    empty when unsure.
@@ -107,17 +133,22 @@ Judge one-liners:
 6. Review screen: photo + fields green/amber/red, inline edit; Approve disabled while errors exist.
 7. e-Transport XML v2 generation, validated against ANAF's XSD (and Schematron if time) in
    `docs/etransport/anaf-reference/`.
-8. Shipment list by status, UIT entry (pasted after uploading the XML in SPV, format +
-   check digit verified) and validity countdown.
-9. Audit log (AI output, edits, approval).
+8. **Send to ANAF**: a built-in **ANAF simulator** with the real API's shape (upload XML →
+   `index_incarcare` → `stareMesaj` → UIT in the official format with a valid check digit; a
+   schema error comes back as `nok`). One adapter interface, so the real API plugs in later.
+   Labelled "simulated ANAF" on screen.
+9. **UIT to the driver**: assign truck plate + driver; the driver's app shows their shipments
+   with UIT, QR code and countdown, and a "Delivered" button.
+10. Shipment list by status with the validity countdown.
+11. Audit log (AI output, edits, approval, submission, driver hand-off).
 
-**SHOULD (only when MUST is stable):** expiry warning notification; share UIT with the driver
-(Android share sheet, plain text); highlight on the photo where a field came from; Claude
+**SHOULD (only when MUST is stable):** expiry warning notification; share UIT by Android
+share sheet (for drivers without the app); highlight on the photo where a field came from; Claude
 fallback when the small model is unsure; vehicle change; delivery confirmation; a German or
 Hungarian document in the demo; measured results on our test set.
 
 **WON'T (pitch slide at most):** real ANAF submission (needs a qualified certificate; even the
-test API needs one), GPS tracking (the carrier's separate duty), routing/TMS, invoicing,
+test API needs one; the adapter is ready, the demo uses the simulator), GPS tracking (the carrier's separate duty), routing/TMS, invoicing,
 e-Factura, customs procedures for non-EU borders, other countries, multi-client accounts,
 on-phone model, fine-tuning unless test accuracy is poor.
 
@@ -176,9 +207,11 @@ Android app (Expo)  ──HTTP──▶  backend (Fastify + SQLite)  ──▶  
    acquisition, 15-day UIT*; 2 errors caught (plate with spaces, missing NC code on line 2),
    1 warning (CMR and invoice weights differ).
 3. Fix both, keep the warning → Approve.
-4. XML: *valid against ANAF schema v2*. Explain: in production we file it directly.
-5. Paste a UIT → countdown *11 days left*; show the audit log.
-6. Close with the roadmap. Keep a recorded backup video.
+4. XML: *valid against ANAF schema v2* → **Send to ANAF** → status *in processing → ok* →
+   UIT issued, countdown *15 days left*.
+5. Assign truck + driver → on the second phone (driver login) the shipment appears with the
+   UIT and QR code. Driver taps *Delivered*; the office sees it closed. Show the audit log.
+6. Close with the roadmap (real ANAF filing with the certificate). Keep a recorded backup video.
 
 ### 2.4 Success criteria (measure, never invent)
 
@@ -208,7 +241,8 @@ gross ≥ net. Full rules: `docs/etransport/anaf-reference/`.
 **UIT format:** 16 characters `[0-9ACDEFHJKLMNPQRTUVWXY]{14}[0-9]{2}`; the last two digits are
 the last two digits of the sum of the ASCII codes of the first 14 characters.
 
-Shipment status: `draft → needs_review → ready → declared → closed`; `expired` is derived from
+Shipment status: `draft → needs_review → ready → submitted → declared → delivered → closed`
+(`submitted` = waiting for ANAF; a `nok` answer returns it to `needs_review`); `expired` is derived from
 the UIT start date + validity, never stored.
 
 ### 2.6 Backend contract (agree before coding)
@@ -221,7 +255,10 @@ POST   /shipments/:id/extract         AI + all checks → fields + checks
 PATCH  /shipments/:id                 edit fields → re-run checks
 POST   /shipments/:id/approve         only if no errors
 GET    /shipments/:id/xml             XML + schema validation result
-POST   /shipments/:id/uit             save UIT (format + check digit)
+POST   /shipments/:id/submit          send XML to ANAF (simulator) → poll status → UIT
+POST   /shipments/:id/assign          truck plate + driver user id
+GET    /driver/shipments              driver: own assigned shipments with UIT
+POST   /driver/shipments/:id/delivered  driver marks delivered
 POST   /shipments/:id/vehicle         (SHOULD) vehicle change
 POST   /shipments/:id/confirm         (SHOULD) full / partial / rejected
 GET    /shipments/:id/audit           audit log
@@ -230,8 +267,9 @@ GET    /shipments/:id/audit           audit log
 ### 2.7 Mobile app tree
 
 ```
-Tabs: Shipments (stack) | Settings (→ AI Playground as debug)
-Shipments stack: ShipmentsList → Capture → Review ★ → ShipmentDetail → Declaration (+ VehicleChange, SHOULD)
+Operator tabs: Shipments (stack) | Settings (→ AI Playground as debug)
+Shipments stack: ShipmentsList → Capture → Review ★ → Declaration (XML + Send) → ShipmentDetail (+ VehicleChange, SHOULD)
+Driver (role "driver"): MyTrips → TripDetail (UIT, QR, countdown, Delivered)
 
 mobile/src/
   navigation/types.ts, RootNavigator.tsx      EDIT (shared)
@@ -239,7 +277,8 @@ mobile/src/
   screens/shipments/CaptureScreen.tsx
   screens/shipments/ReviewScreen.tsx          the hero screen
   screens/shipments/ShipmentDetailScreen.tsx  UIT, countdown, actions, audit log
-  screens/shipments/DeclarationScreen.tsx     XML preview + validation
+  screens/shipments/DeclarationScreen.tsx     XML preview + validation + Send to ANAF
+  screens/driver/MyTripsScreen.tsx, TripDetailScreen.tsx
   components/ StatusBadge, UitCountdown, FieldRow, GoodsLineCard, CheckSummary, DocumentViewer
   services/shipments.ts                       replaces items.ts
   types.ts, theme/tokens.ts, config/project.ts  EDIT (shared)
@@ -257,7 +296,7 @@ tokens; status always icon + word; tap targets ≥ 44 px.
 | Who | What |
 |---|---|
 | Dávid | Mobile screens (list, capture, review, detail) |
-| 1 | Backend: shipments module, rules, validators, XML, audit |
+| 1 | Backend: shipments module, rules, validators, XML, ANAF simulator, driver routes, audit |
 | 1 | AI: extraction task, model test and choice, evaluation |
 | 1 | Data: test documents, NC high-risk list, ANAF reference, sample shipments |
 | 1 | Pitch, demo script, testing, backup video |
@@ -358,7 +397,8 @@ within 12 months of the first fine: 2nd offence 15%, 3rd 50%, 4th+ 100%. Drivers
 Unserved segment: **intra-EU acquisitions and imports**, where data arrives on a foreign invoice
 and CMR before anything is in the ERP. Threat: SmartBill already reads receipts and could add
 this; our defence is multilingual transport-document reading, lifecycle tracking, and working
-next to any ERP. Position as a complement, not a replacement.
+next to any ERP. We replace the **e-Transport step** (SPV form or SmartBill module) for inbound
+goods and keep working next to whatever accounting software the client uses.
 
 **Why not just ChatGPT/Claude:** it is confidently wrong and validates nothing; it doesn't
 produce or file ANAF's XML; it doesn't remember shipments or watch expiries; shipment papers
@@ -383,6 +423,7 @@ only the national output adapter changes.
 3. Do we have real (redacted) CMRs and foreign invoices for testing? Who collects them?
 4. PoliHack judging rubric (ask the organisers).
 5. Anyone on the team or a mentor with an SPV account and certificate, for one real upload?
+6. Roles: the template has `user` / `admin`; add `driver` (operator = `user`)?
 
 ---
 

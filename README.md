@@ -1,24 +1,36 @@
 # HouseOfHalTech
 
-PoliHack v.20, AppDev category. Theme: **Zero-Friction Living - Smart Tools
-for Everyday Problems**.
+**e-Transport Copilot** (working name). PoliHack v.20, AppDev category. Theme: **Zero-Friction
+Living - Smart Tools for Everyday Problems**.
 
-> **Starting point:** this repository begins from a generic template
-> (login, API client, backend structure and an AI provider switch) that the
-> team prepared before the event, with the jury's permission. Everything
-> after the first commit was built during PoliHack v.20.
+**The problem.** Every truck bringing goods into Romania needs an RO e-Transport declaration and
+its UIT code before it moves. Today an operator at the transport or forwarding company retypes the
+foreign supplier's invoice and CMR into ANAF's SPV portal (or SmartBill's e-Transport form), then
+sends the UIT to the driver on WhatsApp. One slip costs 20,000-100,000 lei.
 
-What the template provides:
+**What our app does, from invoice to driver:**
 
-- **Mobile** (`mobile/`): Expo Android app with login/sign-up, a list +
-  detail screen for a generic `items` entity, and an AI playground.
-- **Backend** (`backend/`): Fastify + SQLite. Secure auth, generic `items`
-  CRUD with owner checks, and an AI module with a task registry.
-- **AI**: a **local LFM3 model** on our own laptop (LM Studio) by default;
-  Claude and an offline mock are one setting away.
-- **Fine-tuning** tools live in the separate [FineTuner](https://github.com/d0minik30/FineTuner) repository.
+1. **Capture**: photograph the invoice and CMR (any language).
+2. **Read**: a local AI model turns them into the declaration's fields.
+3. **Check**: plain code applies ANAF's official schema and rules; the operator fixes only the red fields.
+4. **Declare**: one tap builds the e-Transport XML and sends it to ANAF (a built-in ANAF simulator in
+   the demo, same API shape as the real one).
+5. **Hand off**: the UIT appears on the driver's phone with a QR code and a validity countdown; the
+   driver taps *Delivered*.
 
-First hour on the theme: follow [docs/THEME-DAY.md](docs/THEME-DAY.md).
+The company's documents never leave its own machine. Full product spec, scope and research:
+**[docs/PROJECT.md](docs/PROJECT.md)**.
+
+> **Starting point:** this repository begins from a generic template (login, API client, backend
+> structure and an AI provider switch) that the team prepared before the event, with the jury's
+> permission. Everything after the first commit was built during PoliHack v.20.
+
+Built on the template:
+
+- **Mobile** (`mobile/`): Expo Android app (operator and driver screens).
+- **Backend** (`backend/`): Fastify + SQLite, secure auth, an AI module with a task registry.
+- **AI**: a **local vision model** in LM Studio by default; Claude and an offline mock are one
+  setting away. Fine-tuning tools: [FineTuner](https://github.com/d0minik30/FineTuner).
 
 ## Stack
 
@@ -111,7 +123,9 @@ npm run typecheck
 
 | File | What it is for |
 |---|---|
-| [docs/THEME-DAY.md](docs/THEME-DAY.md) | Checklist for the first hour after the theme is revealed |
+| [docs/PROJECT.md](docs/PROJECT.md) | **Start here:** the product, demo scope, backend contract, screens, research |
+| [docs/etransport/anaf-reference/](docs/etransport/anaf-reference/) | ANAF's official e-Transport XSD, Schematron rules and example XMLs |
+| [docs/research/past-winners.md](docs/research/past-winners.md) | Past PoliHack AppDev winners and what to take from them |
 | [docs/LOCAL-AI.md](docs/LOCAL-AI.md) | Set up LFM3 on Windows (LM Studio, Ollama, llama.cpp), safety, troubleshooting |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How the parts fit together, data model, how `runAi` works |
 | [backend/README.md](backend/README.md) | Backend commands, folder map, API, tests |

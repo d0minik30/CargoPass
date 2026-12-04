@@ -1,5 +1,8 @@
 # Architecture
 
+How the template's parts fit together. The product built on it (shipments, ANAF XML,
+simulator, driver view) is specified in [PROJECT.md](PROJECT.md) section 2.
+
 A small, generic hackathon template: an Expo Android app, a Node backend,
 and an AI model that runs **locally** on the developer's PC by default.
 
@@ -49,7 +52,7 @@ answers with details only in the server log.
 | `items` | id, owner_id, title, status (default `open`), data (JSON text), client_request_id (unique per owner), created_at, updated_at |
 
 `items.data` holds theme-specific fields until they deserve real columns
-(see [THEME-DAY.md](THEME-DAY.md)).
+(the product replaces `items` with `shipments`, see [PROJECT.md](PROJECT.md)).
 
 ## How an AI call works
 
