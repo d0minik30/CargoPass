@@ -85,6 +85,7 @@ From the `// shortcut:` comments in `mobile/src` (12-05):
 - [x] missing · demo invoice PNG still showed line 2 net 520 kg · `mobile/assets/demo/` (`be8fd88`)
 - [ ] shortcut · Approve all sends the card's `ready` ids without re-checking plate + driver on the fresh list (3 s window); server approve checks the driver (`ce95f7f`); a submit check asked of Dominik closes the rest · `InboxScreen.tsx` (Dávid, 12-05)
 - [ ] later · a shipment left in `draft` (capture abandoned) is not shown in the Inbox (Dávid, 12-05)
+- [ ] shortcut · `services/useMockSync.ts` is an alias of `usePoll` for the driver screens; delete it once they import `usePoll` (Dávid, 12-05)
 
 ## Aron (driver Android)
 

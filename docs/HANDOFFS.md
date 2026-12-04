@@ -48,6 +48,8 @@ Rules (`AGENTS.md` → "Handoffs"):
 
 ## For Aron (driver Android)
 
+- [ ] Driver screens: import `usePoll` from `services/usePoll` instead of `useMockSync` (renamed; `useMockSync.ts` is now a small alias so the build stays green). Pass `load` itself (it returns a promise) so a slow reload is never stacked (from Dávid, 12-05)
+
 - [x] Drop the driver login: the driver picks their name from `GET /drivers` (`[{ id, name }]`,
       no login) and the app keeps the id; replace the `role === "driver"` check in
       `RootNavigator` (from Dominik, 12-04): `63fdbe9`
