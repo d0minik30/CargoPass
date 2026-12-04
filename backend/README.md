@@ -81,6 +81,7 @@ call service), `*.service.ts` (the rules), `*.schema.ts` (zod input shapes).
 | `POST /shipments/:id/approve` | operator, admin | re-runs the checks; `needs_review` → `ready`; 409 if a check is an error |
 | `POST /shipments/:id/submit` | operator, admin | `ready` → ANAF (simulator) → `declared` with `uit`, `uitStartDate` (= transport date), `uitValidityDays` 15; refused → `needs_review` with ANAF's messages as `anaf` checks; 502 if ANAF is down. Waits up to 15 s; still busy → stays `submitted`, call again to re-check |
 | `POST /shipments/:id/confirm` | operator, admin | `{ kind: full\|partial\|rejected, note? }`: sends ANAF's `confirmare` for the UIT; `delivered` → `closed` with `confirmation`; 409 if not delivered or ANAF refuses, 502 if ANAF is down |
+| `POST /shipments/:id/extract` | operator, admin | reads every stored photo (AI task `shipment-extract`; demo Fliesen Weber values while it is not registered), merges invoice + CMR into the fields, runs the checks; `draft`/`needs_review` → `needs_review`; 409 `NO_PHOTOS` / wrong status, 502 bad AI output, AI rate limit per user |
 | `GET /shipments/:id/xml` | operator, admin | `{ xml, valid, errors }`: ANAF v2 XML (op 10); errors = our field checks + ANAF's XSD + ANAF's business rules |
 | `GET /ai/tasks` | logged in | `[{id, description, acceptsImage}]` |
 | `POST /ai/run` | logged in (20/min per user, 6 MB body) | `{task, input}` → `{task, output, provider, model, durationMs}` |
@@ -105,6 +106,7 @@ Useful codes: `VALIDATION_ERROR`, `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`,
 | `documents.test.ts` | photo stored and served unchanged, operators only, non-images refused, big photos accepted |
 | `drivers.test.ts` | driver list, own trips only, no prices/supplier, Delivered once and only on a declared trip |
 | `confirm.test.ts` | confirmation XML passes ANAF's rules, delivered → closed, wrong status, ANAF down |
+| `extraction.test.ts`, `extract.test.ts` | reading contract, invoice + CMR merge and warnings; extract fills a draft, needs a photo, uses the AI task when registered, refuses bad output |
 | `submit.test.ts` | UIT from the simulator, ANAF refusal → review, busy ANAF, ANAF down, double click uploads once |
 | `declaration.test.ts` | XML passes ANAF's XSD + Schematron (demo documents, clean seeds), field errors, approve re-check, unit/county lookups |
 | `shipments.test.ts` | demo data, list/read/create/edit/approve, field checks, status rules, no client-set status |

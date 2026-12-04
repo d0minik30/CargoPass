@@ -17,7 +17,7 @@ Report template (keep it short):
 
 | Who | Area | Current phase |
 |---|---|---|
-| Dominik (captain) | Backend: shipments, declaration, driver routes | Confirm + demo photos done; next: extract |
+| Dominik (captain) | Backend: shipments, declaration, driver routes | Extract done (demo values); next: declaration-needed rule |
 | Roby | AI: Qwen extraction (`backend/src/modules/ai`) | Setting up local model |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator done; open items listed below |
 | Dávid | Operator web app (Expo web) | Full operator path on the backend; next: presentation page |
@@ -26,6 +26,16 @@ Report template (keep it short):
 ---
 
 ## Dominik: backend
+
+### 2026-12-05 03:00 · Document reading (`/extract`)
+- **Done:** `POST /shipments/:id/extract` reads every stored photo, merges invoice + CMR (invoice:
+  supplier, goods; CMR: transport, address), runs all checks → `needs_review`. Warns on CMR vs
+  invoice gross weight and on values not in lei. Until Roby's task exists it returns the demo values.
+- **Changed:** `modules/shipments/extraction.ts` (the reading contract), `extract.ts`, new route.
+- **Others must do:** Roby: register task `shipment-extract` (contract in `HANDOFFS.md`).
+  Dávid: `readDocuments` can call the route.
+- **Next:** "Is a declaration needed?" rule, then validators.
+- **Blocked by:** nothing (real reading waits on Roby).
 
 ### 2026-12-05 02:10 · Demo photos + delivery confirmation
 - **Done:** s-demo's invoice and CMR photos are seeded (Review shows them).

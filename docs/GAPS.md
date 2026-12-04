@@ -12,7 +12,11 @@ delete ticked lines after a day.
 
 ## Dominik (backend)
 
-- [ ] missing · `POST /shipments/:id/extract`: needs Roby's task; until then the app fakes it (Dominik, 12-05)
+- [x] missing · `POST /shipments/:id/extract`: `b38ec25`
+- [ ] shortcut · `/extract` returns the demo Fliesen Weber values for any photo until the task
+      `shipment-extract` is registered · `modules/shipments/extract.ts` (Dominik, 12-05)
+- [ ] shortcut · `/extract` reads the photos one after another in one request (slow model = long
+      wait); a value not in lei stays empty with a warning · `extract.ts`, `extraction.ts` (Dominik, 12-05)
 - [x] missing · `POST /shipments/:id/confirm` full / partial / rejected → `closed` (SHOULD): `e43157a`
 - [ ] missing · `POST /shipments/:id/vehicle` truck change (SHOULD) (Dominik, 12-05)
 - [ ] missing · "Is a declaration needed?" rule (MUST 4: 500 kg / 10,000 lei / high-risk NC):
@@ -44,7 +48,7 @@ delete ticked lines after a day.
 - [ ] missing · extraction task (invoice/CMR photo → shipment fields) in `backend/src/modules/ai/tasks/` (Dominik, 12-05)
 - [ ] missing · model test on Romanian + German documents, measured accuracy (MUST: "measure, never invent") (Dominik, 12-05)
 - [ ] missing · Claude fallback when the small model leaves required fields empty (SHOULD) (Dominik, 12-05)
-- [ ] missing · CMR vs invoice cross-check (weight, plate, date) as warnings: the "goods" warning is seed-only (Dominik, 12-05)
+- [ ] missing · CMR vs invoice cross-check: gross weight done in `extraction.ts`; plate and date not yet (Dominik, 12-05)
 
 ## Krisztian (ANAF simulator)
 

@@ -11,7 +11,7 @@ Rules (`AGENTS.md` → "Handoffs"):
 ## For Dominik (backend)
 
 - [x] Seed the demo shipment's photos: `2fcc2b0` (from Dávid, 12-05)
-- [ ] `POST /shipments/:id/extract` (mock values until Roby's task lands) (from Dávid, 12-05)
+- [x] `POST /shipments/:id/extract` (mock values until Roby's task lands): `b38ec25` (from Dávid, 12-05)
 - [x] `POST /shipments/:id/confirm` full / partial / rejected → closed: `e43157a` (from Dávid, 12-05)
 - [x] Review CORS change in `backend/src/app.ts`: correct, origins stay restricted (from Dávid, 12-05)
 - [x] A draft moves to review when its fields are written: `82ad525` (from Dávid, 12-05)
@@ -20,6 +20,12 @@ Rules (`AGENTS.md` → "Handoffs"):
 
 - [ ] Push the extraction task to `backend/src/modules/ai/tasks/` and write its name and output
       fields here; the backend connects it to `POST /shipments/:id/extract` (from Dominik, 12-04)
+
+- [ ] Register your extraction task with id **`shipment-extract`** in `ai/tasks/index.ts`:
+      input `{ kind: "invoice"|"cmr"|"aviz", imageBase64 }`, output **one document's reading** =
+      `documentReadingSchema` in `backend/src/modules/shipments/extraction.ts` (null when unsure).
+      The backend merges invoice + CMR and does all checks; once registered, `/extract` uses it
+      instead of the demo values. Its `mock` can return `demoReading(kind, today)` (from Dominik, 12-05)
 
 ## For Krisztian (ANAF simulator)
 
@@ -31,6 +37,8 @@ Rules (`AGENTS.md` → "Handoffs"):
 - [x] Run `npm run seed -- --reset-shipments` once in `backend` to get the fixed s-demo weights
       (from Dominik, 12-05)
 - [ ] Run `npm run seed -- --reset-shipments` once more to get the s-demo photos (from Dominik, 12-05)
+- [ ] `readDocuments` in `services/shipments.ts` can use `POST /shipments/:id/extract` (no body; needs a stored photo): it
+      returns the filled `Shipment` in `needs_review` (from Dominik, 12-05)
 - [ ] `confirmDelivery` can use `POST /shipments/:id/confirm` `{ kind, note? }` (note = what was
       missing/refused, max 200 chars, goes to ANAF); it returns the closed `Shipment` (from Dominik, 12-05)
 
