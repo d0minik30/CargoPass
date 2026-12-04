@@ -10,7 +10,9 @@ import type { RouteDeps } from "../../app";
 import { currentUser } from "../../middleware/authGuard";
 import { parseInput } from "../../middleware/errors";
 import { addDocumentSchema, confirmSchema, documentParamsSchema, shipmentIdParamSchema, updateShipmentSchema } from "./shipments.schema";
+import { perUserAiLimit } from "../ai/ai.routes";
 import { confirmDelivery } from "./confirm";
+import { extractShipment } from "./extract";
 import { submitShipment } from "./submit";
 import { addDocument, approveShipment, getDocumentImage, createShipment, getShipment, getXml, listShipments, updateShipment } from "./shipments.service";
 
@@ -46,6 +48,12 @@ export function registerShipmentRoutes(app: FastifyInstance, deps: RouteDeps): v
     const { id, documentId } = parseInput(documentParamsSchema, request.params);
     const image = getDocumentImage(ctx, id, documentId);
     return reply.type(image.mediaType).send(image.data);
+  });
+
+  // Reading photos calls the model: same per-user rate limit as POST /ai/run.
+  app.post("/shipments/:id/extract", { ...operators, config: perUserAiLimit(ctx) }, async (request) => {
+    const { id } = parseInput(shipmentIdParamSchema, request.params);
+    return extractShipment(ctx, currentUser(request), id, request.log);
   });
 
   app.post("/shipments/:id/approve", operators, async (request) => {
