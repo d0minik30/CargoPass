@@ -18,7 +18,7 @@ delete ticked lines after a day.
 - [ ] shortcut · `/extract` reads the photos one after another in one request (slow model = long
       wait); a value not in lei stays empty with a warning · `extract.ts`, `extraction.ts` (Dominik, 12-05)
 - [x] missing · `POST /shipments/:id/confirm` full / partial / rejected → `closed` (SHOULD): `e43157a`
-- [x] missing · `POST /shipments/:id/vehicle` truck change (SHOULD): `4d5c34e`
+- [x] missing · `POST /shipments/:id/vehicle` truck change (SHOULD): `0a539fd`
 - [x] missing · "Is a declaration needed?" rule: `4c2a6bd`
 - [x] missing · validators: CUI check digit, live ANAF lookup, sums, border side: `8dd678e`, `f6b0622`, `ccd89f2`, `6afb6a8`
 - [ ] shortcut · ANAF register answer shape taken from ANAF's docs, never called live (ANAF is
@@ -31,11 +31,11 @@ delete ticked lines after a day.
       transport, not built) · `modules/shipments/declarationRule.ts` (Dominik, 12-05)
 - [ ] shortcut · border side by supplier country only (BG/EL/CY via Bulgaria, others via Hungary),
       a warning not an error · `shipments.checks.ts` (Dominik, 12-05)
-- [x] missing · CMR vs invoice cross-check: weight and plate (`19bb79d`); dates are not compared on purpose
+- [x] missing · CMR vs invoice cross-check: weight and plate (`0380725`); dates are not compared on purpose
       (an invoice is often dated before or after the transport)
 - [ ] shortcut · sums checked for gross weight only (lines vs the document's total); no value total
       is read · `extraction.ts` (Dominik, 12-05)
-- [x] missing · BNR exchange rate: `92e67f6`
+- [x] missing · BNR exchange rate: `0f84694`
 - [ ] shortcut · BNR's XML format taken from BNR's published files, never fetched live (blocked from
       the dev container); no rate → the value stays empty with a warning · `modules/rates/bnrRates.ts` (Dominik, 12-05)
 - [ ] shortcut · the rate of the invoice date (weekend → the day before); VAT rules can ask for
@@ -61,7 +61,7 @@ delete ticked lines after a day.
 - [ ] shortcut · `submit` waits up to 15 s on one request; if ANAF is still busy the app must call
       submit again · `modules/shipments/submit.ts` (Dominik, 12-05)
 - [ ] later · real ANAF API (qualified certificate + OAuth); `ANAF_MODE=real` throws today (Dominik, 12-05)
-- [ ] shortcut · "today" is the UTC date (`toISOString().slice(0, 10)` in `db/demoShipments.ts`): between
+- [x] shortcut · "today" is the UTC date: fixed `bfd3bda` (Romanian date everywhere). Was: (`toISOString().slice(0, 10)` in `db/demoShipments.ts`): between
       00:00 and 02:00 Romanian time a new UIT starts yesterday and shows 14 days left, not 15 (Aron, 12-05)
 
 ## Roby (AI)

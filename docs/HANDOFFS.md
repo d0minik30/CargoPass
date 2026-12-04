@@ -18,16 +18,16 @@ Rules (`AGENTS.md` → "Handoffs"):
 - [x] Approve checks on the server that a driver is assigned (409 `NO_DRIVER`): `ee696e3` (from Dávid, 12-05)
 - [x] Demo dates relative to server start (no re-seed before the demo): `58e9307` (from Dávid, 12-05)
 
-- [x] Driver photo upload, for the CMR / papers the driver photographs on the road (from Aron, 12-05): `e2cbb89`
+- [x] Driver photo upload, for the CMR / papers the driver photographs on the road (from Aron, 12-05): `644e89e`
       `POST /drivers/:driverId/trips/:tripId/documents` `{ kind: "cmr" | "aviz", imageBase64 }`,
       no login like the other driver routes; the trip must be that driver's (else 404) and not
       `closed` (else 409); same image checks and body limit as `POST /shipments/:id/documents`.
       Answers the updated `DriverTrip`. The photo lands in the shipment's `documents` (the
       operator sees it on Review / ShipmentDetail) with an audit line "Driver <name>". Optional:
       `documentCount` on `DriverTrip` so the phone can show "2 photos sent".
-- [ ] Date "today" in Romanian time, not UTC (`db/demoShipments.ts`): before 02:00 a new UIT shows
+- [x] Date "today" in Romanian time, not UTC: `bfd3bda` (`db/demoShipments.ts`): before 02:00 a new UIT shows
       14 days left instead of 15 (see `GAPS.md`) (from Aron, 12-05)
-- [x] `submitShipment`: also refuse a shipment with no `driverId` (`c5185ca`) (approve checks it since `ce95f7f`, but a `ready` shipment can still lose its driver before Send) (from Dávid, 12-05)
+- [x] `submitShipment`: also refuse a shipment with no `driverId` (`7eb136c`) (approve checks it since `ce95f7f`, but a `ready` shipment can still lose its driver before Send) (from Dávid, 12-05)
 
 ## For Roby (AI)
 

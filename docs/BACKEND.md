@@ -166,11 +166,12 @@ intra-EU purchases need. Switching to real ANAF = a qualified certificate + OAut
       vs supplier country `ccd89f2`, lines vs document total `6afb6a8`
 - [x] Approve needs a driver (409 `NO_DRIVER`): `ee696e3`
 - [x] Demo dates follow the server start (countdowns read the same on demo day): `58e9307`
-- [x] Submit refuses a shipment whose driver was removed: `c5185ca`
-- [x] Driver photos from the road (CMR / aviz) on the shipment, not in the XML: `e2cbb89`
-- [x] Truck change: driver reports, operator sends `modifVehicul` or refuses: `4d5c34e`
-- [x] BNR exchange rate: EUR/HUF... → lei at the document date's rate; `GET /exchange-rates`: `92e67f6`
-- [x] Invoice vs CMR truck plate warning: `19bb79d`
+- [x] Submit refuses a shipment whose driver was removed: `7eb136c`
+- [x] Driver photos from the road (CMR / aviz) on the shipment, not in the XML: `644e89e`
+- [x] Truck change: driver reports, operator sends `modifVehicul` or refuses: `0a539fd`
+- [x] BNR exchange rate: EUR/HUF... → lei at the document date's rate; `GET /exchange-rates`: `0f84694`
+- [x] Invoice vs CMR truck plate warning: `0380725`
+- [x] "Today" is Romania's date, not UTC (UIT start after midnight): `bfd3bda`
 - [x] Team tracking files (PROGRESS, HANDOFFS, GAPS): `7ce77f9`, `a11fb76`, `d66cf64`
 
 ## 4. Left

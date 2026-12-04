@@ -34,7 +34,8 @@ Pipeline, built and left as a checklist: `docs/BACKEND.md`.
   sends ANAF's `modifVehicul`, passes ANAF's rules; or `DELETE .../truck-change` refuses). Driver
   photos from the road (Aron's spec). BNR rates: EUR/HUF values become lei at the document date's
   rate on `/extract`, `GET /exchange-rates/:currency` for typed values. Submit refuses a shipment
-  without a driver. Invoice vs CMR plate warning. 193 tests.
+  without a driver. Invoice vs CMR plate warning. "Today" is Romania's date everywhere
+  (Aron's ask: a UIT made after midnight no longer starts "yesterday"). 193 tests.
 - **Changed:** new `modules/shipments/vehicle.ts`, `modules/rates/`, driver routes; `DriverTrip`
   + `documentCount`, `truckChange`; documents + `byDriver`; `AppContext` + `rates`; env
   `EXCHANGE_RATES=bnr|off`; `app.ts` registers the rate route.
