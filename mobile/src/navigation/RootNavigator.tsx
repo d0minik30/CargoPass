@@ -61,7 +61,7 @@ function DriverSide() {
   if (driver === null) {
     return (
       <DriverPickerStack.Navigator screenOptions={{ headerShown: false }}>
-        <DriverPickerStack.Screen name="DriverPicker" component={DriverPickerScreen} />
+        <DriverPickerStack.Screen name="DriverPicker" component={DriverPickerScreen} options={{ title: "Who's driving?" }} />
       </DriverPickerStack.Navigator>
     );
   }
