@@ -17,7 +17,7 @@ Report template (keep it short):
 
 | Who | Area | Current phase |
 |---|---|---|
-| Dominik (captain) | Backend: shipments, declaration, driver routes | Step 6 done (driver routes); next: photo upload, extract (mock), confirm |
+| Dominik (captain) | Backend: shipments, declaration, driver routes | Photo upload done; next: extract (mock AI until Roby's task), confirm |
 | Roby | AI: Qwen extraction (`backend/src/modules/ai`) | Setting up local model |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator done; open items listed below |
 | Dávid | Operator web app (Expo web) | Operator stack on main, on mock data |
@@ -26,6 +26,18 @@ Report template (keep it short):
 ---
 
 ## Dominik: backend
+
+### 2026-12-04 22:10 · Document photo upload
+- **Done:** `POST /shipments/:id/documents` takes the photo: `{ kind, imageBase64 }` (base64 or
+  a data: URL; must really be JPEG/PNG/WebP/GIF; up to `AI_MAX_BODY_BYTES`, 6 MB by default).
+  The document's `uri` becomes `/shipments/:id/documents/:documentId/image`, which serves the
+  photo to logged-in operators. `{ kind, uri }` without a photo still works.
+- **Changed:** new table `document_images` (shared `schema.ts`), `db/documentImages.repo.ts`.
+  Body-limit tests now use `PATCH /shipments/:id` (incl. one line in Krisztian's `anaf.test.ts`).
+- **Others must do:** Dávid: send the photo as `imageBase64` (e.g. `expo-image-picker` with
+  `base64: true`). To show it, fetch the `uri` with the auth header (a plain `<Image>` sends none).
+- **Next:** `POST /shipments/:id/extract` on the mock AI.
+- **Blocked by:** nothing.
 
 ### 2026-12-04 22:00 · Step 6: driver routes
 - **Done:** the driver app's routes, no login: `GET /drivers/:driverId/trips` → `DriverTrip[]`
