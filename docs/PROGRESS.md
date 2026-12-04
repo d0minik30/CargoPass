@@ -19,7 +19,7 @@ Report template (keep it short):
 |---|---|---|
 | Dominik (captain) | Backend: shipments, declaration, driver routes | Step 1 done (drivers); next step 2 (shipment routes) |
 | Roby | AI: Qwen extraction (`backend/src/modules/ai`) | Setting up local model |
-| Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator on main |
+| Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator done; open items listed below |
 | Dávid | Operator web app (Expo web) | Operator stack on main, on mock data |
 | Aron | Driver Android app | Driver screens on main, on mock data |
 
@@ -46,9 +46,22 @@ _No report yet._
 
 ## Krisztian: ANAF simulator
 
-_No report yet. From git log (22:50–23:09): ANAF validator (XSD + compiled Schematron), UIT
-generator, simulator client and routes, `anaf_uploads` table, "Simulated ANAF" label on the
-driver's UIT, hardening after review._
+### 2026-12-04 23:09 · ANAF simulator on main (from Krisztian's handover)
+- **Done:** local stand-in for ANAF e-Transport. Checks the XML against ANAF's official XSD and
+  Schematron, answers in ANAF's JSON shapes, returns a UIT when valid.
+- **Changed:** `backend/src/modules/anaf/` (validator, uit, simulatedAnafClient, anafClient,
+  repo, schema, routes, compiled `rules/`); new table `anaf_uploads`; `env.ts` (`ANAF_MODE`,
+  default `simulated`), `context.ts` (`ctx.anaf`), `app.ts`, `server.ts`, `tests/helpers.ts`,
+  `.env.example`; driver's TripDetail label "UIT code · Simulated ANAF".
+  Routes (login needed): `POST /anaf-sim/upload/ETRANSP/:cif/2`, `GET /anaf-sim/stareMesaj/:index`,
+  `GET /anaf-sim/lista/:days/:cif`.
+- **Others must do:** Dominik: from shipments, check CIF `^\d{2,10}$`, call
+  `ctx.anaf.upload(xml, cif, ownerId)`, poll `ctx.anaf.status(index, ownerId)` until not
+  `in prelucrare` (~2 s): `ok`, `nok` ([BR-xxx] errors) or `XML cu erori nepreluat de sistem`.
+- **Next / open:** BR-216 and BR-217 have no id in `business-rules.json`; CIF in URL not
+  matched against `codDeclarant`; Schematron crash gives 500; `confirmare`, `modifVehicul`,
+  `stergere` do not look up the referenced UIT. Mobile typecheck: run by Dominik, passes.
+- **Blocked by:** nothing.
 
 ## Dávid: operator web app
 
