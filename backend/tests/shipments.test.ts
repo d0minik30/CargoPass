@@ -77,6 +77,13 @@ describe("shipments", () => {
     expect(edited.json<ShipmentJson>().status).toBe("needs_review");
   });
 
+  it("writing fields on a draft moves it to review; assigning a driver alone does not", async () => {
+    const draft = (await call("POST", "/shipments")).json<ShipmentJson>();
+    expect((await call("PATCH", `/shipments/${draft.id}`, { driverId: "d-1" })).json<ShipmentJson>().status).toBe("draft");
+    const edited = await call("PATCH", `/shipments/${draft.id}`, { route: { borderCrossing: 1, endAddress: "Str. Fabricii 12, Cluj-Napoca" } });
+    expect(edited.json<ShipmentJson>().status).toBe("needs_review");
+  });
+
   it("assigns a known driver only", async () => {
     expect((await call("PATCH", "/shipments/s-clean-1", { driverId: "d-2" })).json<ShipmentJson>().driverId).toBe("d-2");
     expect((await call("PATCH", "/shipments/s-clean-1", { driverId: "d-9" })).statusCode).toBe(400);

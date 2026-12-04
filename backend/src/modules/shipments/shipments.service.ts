@@ -76,8 +76,9 @@ export function updateShipment(ctx: AppContext, user: AuthUser, id: string, patc
     if (paper.transport && paper.transport.carrierCode === undefined) s.transport.carrierCode = carrierCode;
     for (const g of s.goods) if (g.ncCode) g.ncCode = normaliseNc(g.ncCode);
     s.checks = recheck(s);
+    // Fields written on a draft (by hand or from document reading) → review.
     // An approved shipment that changed must be reviewed again.
-    if (s.status === "ready") s.status = "needs_review";
+    if (s.status === "draft" || s.status === "ready") s.status = "needs_review";
   }
   if (driverId !== undefined) {
     mustBeIn(s, ASSIGNABLE, "The driver cannot change after delivery");

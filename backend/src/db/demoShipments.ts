@@ -47,7 +47,7 @@ export function demoShipments(now: Date = new Date()): Shipment[] {
 
   const demo: Shipment = {
     ...base("s-demo", "needs_review", "Fliesen Weber GmbH", "DE", "DE287451903", "Str. Fabricii 12, Cluj-Napoca",
-      "HU ABC 123", [line("Ceramic floor tiles 60x60", "69072100", 720, 9800, 740), line("Tile adhesive, 25 kg bags", null, 520, 3100, 500)], 0),
+      "HU ABC 123", [line("Ceramic floor tiles 60x60", "69072100", 720, 9800, 740), line("Tile adhesive, 25 kg bags", null, 480, 3100, 500)], 0),
     checks: [
       { field: "transport.plate", level: "error", message: "No spaces allowed" },
       { field: "goods.1.ncCode", level: "error", message: "NC code is missing" },

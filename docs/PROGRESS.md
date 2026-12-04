@@ -27,6 +27,16 @@ Report template (keep it short):
 
 ## Dominik: backend
 
+### 2026-12-05 01:20 · Unblock new shipments for Dávid
+- **Done:** a PATCH that writes fields on a `draft` moves it to `needs_review` (assigning only a
+  driver does not), so a new shipment can be approved. Demo seed s-demo line 2 is now net 480,
+  gross 500, value 3100 (same as `mockSeed.ts`).
+- **Changed:** `shipments.service.ts`, `demoShipments.ts`. Existing databases keep the old
+  numbers until `npm run seed -- --reset-shipments`.
+- **Others must do:** Dávid: nothing; reset the demo data once.
+- **Next:** `POST /shipments/:id/extract` (mock values until Roby's task), `/confirm`.
+- **Blocked by:** nothing.
+
 ### 2026-12-04 22:10 · Document photo upload
 - **Done:** `POST /shipments/:id/documents` takes the photo: `{ kind, imageBase64 }` (base64 or
   a data: URL; must really be JPEG/PNG/WebP/GIF; up to `AI_MAX_BODY_BYTES`, 6 MB by default).
