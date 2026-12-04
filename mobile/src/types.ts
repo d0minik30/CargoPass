@@ -94,3 +94,33 @@ export interface DriverTrip {
   /** 5 or 15 calendar days. */
   uitValidityDays: number | null;
 }
+
+// --- Operator web: shipment as the operator sees it (docs/superpowers/specs/2026-12-05-frontend-design.md) ---
+
+export type CheckLevel = "ok" | "warning" | "error";
+/** `field` is a path such as "transport.plate" or "goods.1.ncCode". */
+export interface FieldCheck { field: string; level: CheckLevel; message: string }
+export interface GoodsLine {
+  description: string; ncCode: string | null; quantity: number | null; unit: string | null;
+  netKg: number | null; grossKg: number | null; valueLei: number | null;
+}
+export type DocumentKind = "invoice" | "cmr" | "aviz";
+export interface ShipmentDocument { id: string; kind: DocumentKind; uri: string }
+export interface AuditEntry { at: string; who: string; what: string }
+export interface Driver { id: string; name: string }
+export interface Shipment {
+  id: string; status: ShipmentStatus; createdAt: string;
+  operationType: 10;
+  partner: { name: string | null; country: string | null; taxId: string | null };
+  goods: GoodsLine[];
+  transport: { plate: string | null; carrierName: string | null; carrierCountry: string | null; date: string | null };
+  route: { borderCrossing: number | null; endAddress: string };
+  documents: ShipmentDocument[];
+  checks: FieldCheck[];
+  declarationNeeded: { required: boolean; reason: string } | null;
+  driverId: string | null;
+  uit: string | null; uitStartDate: string | null; uitValidityDays: number | null;
+  confirmation: "full" | "partial" | "rejected" | null;
+  truckChange: { plate: string } | null;
+  audit: AuditEntry[];
+}
