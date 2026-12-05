@@ -549,6 +549,16 @@ _No report yet._
 
 ## Aron: driver Android app
 
+### 2026-12-05 15:05 · Driver screens clear Android's button bar
+- **Done:** on a real phone (Samsung, 3-button navigation) the last item of a driver screen sat
+  under the back / home / recents bar, e.g. "Add CMR / aviz photo" on Trip could not be tapped.
+  Trip, My trips, Send papers and "Who's driving?" now add the bar's height (safe-area inset) to
+  their bottom padding (`f9bb8ed`). Checked on the phone over USB (`adb reverse`).
+- **Changed:** the four driver screens only.
+- **Others must do:** nothing (operator screens use `Screen`, which already does this).
+- **Next:** ask Robi which day a UIT expires.
+- **Blocked by:** nothing.
+
 ### 2026-12-05 14:43 · "No UIT needed" loads on the driver app
 - **Done:** FRONTEND-CHANGES §1. A `ready` trip with `declarationNeeded.required === false` is
   the new state `noUit`: badge "No UIT needed", the reason on the My trips card ("420 kg, 6,200
