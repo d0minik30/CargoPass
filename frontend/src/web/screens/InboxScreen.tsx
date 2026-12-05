@@ -52,6 +52,10 @@ const toneColours = (c: Palette, tone: "danger" | "sign" | "success") =>
     success: { bg: c.successSoft, fg: c.success },
   })[tone];
 
+// Each column button wears the colour of its cards' tag (On the road takes the brand blue).
+const columnColours = (c: Palette, id: ColumnId) =>
+  id === "papers" ? toneColours(c, "sign") : id === "fix" ? toneColours(c, "danger") : id === "ready" ? toneColours(c, "success") : { bg: c.primary, fg: c.onPrimary };
+
 // shortcut: there is no delivery company field yet; "whom" is the town of the end address (real seed data).
 const town = (s: Shipment) => s.route.endAddress.split(",").pop()!.trim();
 const whoToWhom = (s: Shipment, newShipment: string) => {
@@ -184,19 +188,22 @@ export function InboxScreen({ navigation }: Props) {
               <EmptyView icon="checkmark-done-outline" title={t.inbox.nothingTitle} hint={t.inbox.nothingHint} />
             ) : (
               <View style={[styles.row, wide && styles.rowWide]}>
-                {COLUMNS.map(({ id }) => (
+                {COLUMNS.map(({ id }) => {
+                  const { bg, fg } = columnColours(colors, id);
+                  return (
                   <View key={id} style={[styles.column, wide && styles.cell]}>
                     <Pressable onPress={() => toggleColumn(id)} accessibilityRole="button" accessibilityState={{ expanded: openColumns.includes(id) }} accessibilityLabel={`${t.inbox.column[id]} ${columns[id].length}`}
-                      style={(state) => [styles.columnButton, openColumns.includes(id) ? { backgroundColor: colors.accent, borderColor: colors.accent } : { backgroundColor: colors.surface, borderColor: colors.border }, focusRing(state, colors.text)]}>
-                      <Text style={[styles.tabLabel, { color: openColumns.includes(id) ? colors.onAccent : colors.text }]}>{t.inbox.column[id]} {columns[id].length}</Text>
-                      <Ionicons name={openColumns.includes(id) ? "chevron-up" : "chevron-down"} size={iconSize.sm} color={openColumns.includes(id) ? colors.onAccent : colors.text} />
+                      style={(state) => [styles.columnButton, { backgroundColor: bg, borderColor: bg }, focusRing(state, colors.text)]}>
+                      <Text style={[styles.tabLabel, { color: fg }]}>{t.inbox.column[id]} {columns[id].length}</Text>
+                      <Ionicons name={openColumns.includes(id) ? "chevron-up" : "chevron-down"} size={iconSize.sm} color={fg} />
                     </Pressable>
                     {openColumns.includes(id) && columns[id].length === 0 ? <Text style={[styles.reason, { color: colors.textMuted }]}>{t.inbox.nothingHere}</Text> : null}
                     {(openColumns.includes(id) ? columns[id] : []).map((card) => (
                       <InboxCardView key={card.kind + card.shipmentIds.join()} card={card} shipments={card.shipmentIds.map((sid) => byId.get(sid)).filter((s): s is Shipment => !!s)} busy={card.kind === "clean" && sending} onPress={() => open(card)} />
                     ))}
                   </View>
-                ))}
+                  );
+                })}
               </View>
             )}
           </>
