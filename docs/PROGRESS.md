@@ -21,7 +21,7 @@ Report template (keep it short):
 | Roby | AI: Qwen extraction (`backend/src/modules/ai`) | Setting up local model |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator done; open items listed below |
 | Dávid | Operator web app (Expo web) | Driver papers + truck change done; open items in GAPS |
-| Aron | Driver Android app | Papers, photos from the road and TRUCK CHANGED on the phone; next: expiry notification |
+| Aron | Driver Android app | All driver MUST + SHOULD built (papers, road photos, TRUCK CHANGED, expiry reminders) |
 
 ---
 
@@ -410,6 +410,20 @@ _No report yet._
 - **Blocked by:** nothing.
 
 ## Aron: driver Android app
+
+### 2026-12-05 12:55 · UIT expiry reminders
+- **Done:** the phone schedules local notifications for every declared trip: 08:00 with 2 days
+  left ("UIT expires in 2 days") and 08:00 on the last valid day ("expires tonight"), matching the
+  countdown's amber and red. Rescheduled only when the trips' UITs change (not every 3 s); a
+  delivered or closed trip loses its reminders; "Not you?" cancels them. Works offline and with
+  the app closed; no backend. Android asks for permission once. Checked on the emulator: prompt,
+  reminders at 08:00 on 17 and 18 Dec for the 15-day UIT, none left after "Not you?". Web pane: nothing scheduled.
+- **Changed:** new package `expo-notifications` (`mobile/package.json`, lockfile). New
+  `services/expiryReminders.ts` (plan, 3 tests) and `services/expiryNotifications.ts`.
+- **Others must do:** everyone on mobile: `npm install` in `mobile` (line for Dávid in HANDOFFS).
+  In Expo Go the reminders use the default channel (Expo Go refuses our own; a real build gets it).
+- **Next:** nothing open from PROJECT.md §2 for the driver app.
+- **Blocked by:** nothing.
 
 ### 2026-12-05 11:32 · Photos from the road and TRUCK CHANGED
 - **Done:** every open trip has **Add CMR / aviz photo** (papers still with the office: also the

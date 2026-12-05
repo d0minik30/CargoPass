@@ -109,7 +109,8 @@ From the `// shortcut:` comments in `mobile/src` (12-05):
 From the `// shortcut:` comments in `mobile/src` (12-05):
 - [x] missing · driver picks their name (no login) and the app uses the backend routes; still mock · `services/driver.ts` (`9d4ee89`, `63fdbe9`)
 - [x] missing · TRUCK CHANGED button (SHOULD) (`e58fedf`)
-- [ ] missing · expiry push notification (SHOULD)
+- [x] missing · expiry push notification (SHOULD) (`6e78b19`)
+- [ ] later · tapping an expiry reminder opens the app, not that trip (Aron, 12-05)
 - [ ] shortcut · trip detail filters the list (no single-trip route) · `TripDetailScreen.tsx`
 - [x] missing · CMR / papers photo upload from the driver app (decided 12-05; route asked of Dominik in `HANDOFFS.md`) (Aron, 12-05) (`9b2a608`)
 - [x] missing · CMR / aviz photo from the road on an existing trip (route is live, no button on Trip yet) (Aron, 12-05) (`e58fedf`)
