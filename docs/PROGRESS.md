@@ -21,7 +21,7 @@ Report template (keep it short):
 | Roby | AI: Qwen extraction (`backend/src/modules/ai`) | Setting up local model |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator done; open items listed below |
 | Dávid | Operator web app (Expo web) | No-UIT loads done; next: paper/field sources, goods notes |
-| Aron | Driver Android app | All driver MUST + SHOULD built (papers, road photos, TRUCK CHANGED, expiry reminders) |
+| Aron | Driver Android app | No-UIT loads on the phone (FRONTEND-CHANGES §1 done); next: ask Robi about the UIT expiry day |
 
 ---
 
@@ -476,6 +476,21 @@ _No report yet._
 - **Blocked by:** nothing.
 
 ## Aron: driver Android app
+
+### 2026-12-05 14:43 · "No UIT needed" loads on the driver app
+- **Done:** FRONTEND-CHANGES §1. A `ready` trip with `declarationNeeded.required === false` is
+  the new state `noUit`: badge "No UIT needed", the reason on the My trips card ("420 kg, 6,200
+  lei: below both thresholds"), on Trip a notice + **Delivered**; no UIT block, QR, countdown,
+  TRUCK CHANGED or expiry reminder. `null` (not worked out) stays "Waiting for the office".
+  Sorted with the declared trips. Checked on the Android emulator: office approved a 420 kg /
+  6,200 lei load (no send) → phone "No UIT needed" → Delivered → office confirm → closed, nothing
+  to ANAF.
+- **Changed:** shared `types.ts` (`DriverTrip.declarationNeeded`); `tripState.ts` (+ tests),
+  `StatusBadge`, MyTrips, TripDetail. `mobile/package.json`: the `test` glob is quoted, so
+  `npm test` now also runs tests in nested folders (it ran 29 of 34 before) (199067a).
+- **Others must do:** nothing. Dávid: `npm test` now runs more files; all pass.
+- **Next:** ask Robi which day a UIT expires (real case 25.11 → 10.12; our countdown ends 9.12).
+- **Blocked by:** nothing.
 
 ### 2026-12-05 13:23 · UIT shown with dashes
 - **Done:** the Trip screen shows the UIT as ANAF does, `4P7R-CN1V-8H2L-5E25` (was spaces); the

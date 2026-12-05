@@ -91,15 +91,15 @@ is **not** "no UIT".
 | `POST /shipments/:id/confirm` | on a `delivered` shipment without a UIT that needs none: closes at once, no ANAF message (audit line says so) |
 
 ### Aron (driver app)
-- [ ] `mobile/src/types.ts` (shared): add `declarationNeeded: { required: boolean; reason: string } | null`
-      to `DriverTrip` (the `Shipment` type already has it).
-- [ ] `tripState.ts`: a new state, e.g. `"noUit"`, for `status === "ready" && declarationNeeded?.required === false`
-      (before the `"waiting"` fallback). Put it first in `TRIP_ORDER` with `declared`, since it is drivable.
-- [ ] TripDetail for `noUit`: a calm notice "No UIT needed for this load" with the reason, and the
+- [x] `mobile/src/types.ts` (shared): add `declarationNeeded: { required: boolean; reason: string } | null`
+      to `DriverTrip` (the `Shipment` type already has it). (43b9c2d)
+- [x] `tripState.ts`: a new state, e.g. `"noUit"`, for `status === "ready" && declarationNeeded?.required === false`
+      (before the `"waiting"` fallback). Put it first in `TRIP_ORDER` with `declared`, since it is drivable. (43b9c2d)
+- [x] TripDetail for `noUit`: a calm notice "No UIT needed for this load" with the reason, and the
       **Delivered** button (same call as today). No UIT block, QR, countdown, TRUCK CHANGED or
-      expiry reminder.
-- [ ] MyTrips card: the badge / line "No UIT needed" instead of a countdown.
-- [ ] Offline copy (`services/savedTrips.ts`) needs nothing: it saves whatever the trips route returns.
+      expiry reminder. (3642933)
+- [x] MyTrips card: the badge / line "No UIT needed" instead of a countdown. (3642933)
+- [x] Offline copy (`services/savedTrips.ts`) needs nothing: it saves whatever the trips route returns. (nothing to change; checked)
 
 ### Dávid (operator web)
 - [x] (04b72b4, f44c9f3, 871d9f3) Review / ShipmentDetail when `declarationNeeded?.required === false`:
