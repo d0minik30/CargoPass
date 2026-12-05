@@ -35,6 +35,7 @@ export function DeclarationScreen({ navigation, route }: Props) {
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<{ message: string; anafDown: boolean } | null>(null);
   const [refused, setRefused] = useState(false);
+  const [notNeeded, setNotNeeded] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -58,6 +59,10 @@ export function DeclarationScreen({ navigation, route }: Props) {
       if (s.status === "needs_review") setRefused(true);
       else navigation.replace("ShipmentDetail", { shipmentId });
     } catch (caught) {
+      if (caught instanceof ApiError && caught.code === "NOT_NEEDED") {
+        setNotNeeded(caught.message);
+        return;
+      }
       setSendError({ message: errorMessage(caught), anafDown: caught instanceof ApiError && caught.status === 502 });
     } finally {
       setSending(false);
@@ -71,7 +76,14 @@ export function DeclarationScreen({ navigation, route }: Props) {
 
   // Anything but "ready" has no Send button: say what the next step is.
   let next: React.ReactNode = null;
-  if (refused || shipment.status === "needs_review" || shipment.status === "draft") {
+  if (notNeeded) {
+    next = (
+      <>
+        <Banner tone="danger" title="No UIT needed" message={notNeeded} />
+        <AppButton label="Open shipment" icon="open-outline" onPress={open("ShipmentDetail")} style={styles.alignStart} />
+      </>
+    );
+  } else if (refused || shipment.status === "needs_review" || shipment.status === "draft") {
     next = (
       <>
         {refused ? <Banner tone="danger" title="ANAF refused the declaration" message="Its reasons are listed at the top of the review. Fix them, then approve again." /> : null}
@@ -84,7 +96,7 @@ export function DeclarationScreen({ navigation, route }: Props) {
   } else if (shipment.status !== "ready") {
     next = <Text style={[styles.body, { color: colors.textMuted }]}>This declaration is already with ANAF.</Text>;
   }
-  const showXml = xml && !refused;
+  const showXml = xml && !refused && !notNeeded;
 
   return (
     <Screen scroll>
@@ -114,7 +126,7 @@ export function DeclarationScreen({ navigation, route }: Props) {
         ) : (
           next
         )}
-        {shipment.status !== "ready" && shipment.status !== "needs_review" && shipment.status !== "draft" ? (
+        {!notNeeded && shipment.status !== "ready" && shipment.status !== "needs_review" && shipment.status !== "draft" ? (
           <AppButton label="Open shipment" icon="open-outline" variant="secondary" onPress={open("ShipmentDetail")} style={styles.alignStart} />
         ) : null}
       </View>

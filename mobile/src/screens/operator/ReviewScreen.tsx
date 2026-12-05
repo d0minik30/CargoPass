@@ -22,6 +22,7 @@ import { errorMessage } from "../../services/apiClient";
 import { approveShipment, getShipment, listDrivers, updateShipment } from "../../services/shipments";
 import { useTheme } from "../../theme/ThemeContext";
 import { fontFamily, fontSize, lineHeight, spacing } from "../../theme/tokens";
+import { needsUit } from "../../operator/inbox";
 import { parseNumber } from "../../operator/parseNumber";
 import type { Driver, FieldCheck, GoodsLine, Shipment } from "../../types";
 
@@ -157,8 +158,8 @@ export function ReviewScreen({ navigation, route }: Props) {
         setApproveError("A change is not saved, so the declaration would use the old value. Fix the marked field first.");
         return;
       }
-      await approveShipment(shipmentId);
-      navigation.navigate("Declaration", { shipmentId });
+      const approved = await approveShipment(shipmentId);
+      navigation.navigate(needsUit(approved) ? "Declaration" : "ShipmentDetail", { shipmentId });
     } catch (caught) {
       setApproveError(errorMessage(caught));
       await load(); // the server re-checked: show its new checks

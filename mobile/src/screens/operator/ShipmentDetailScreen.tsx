@@ -19,6 +19,8 @@ import { Banner, ErrorView, LoadingView } from "../../components/StateViews";
 import { StatusBadge } from "../../components/StatusBadge";
 import { UitCountdown } from "../../components/UitCountdown";
 import type { OperatorStackParamList } from "../../navigation/types";
+import { needsUit } from "../../operator/inbox";
+import { formatUit } from "../../operator/sources";
 import { errorMessage } from "../../services/apiClient";
 import { approveVehicleChange, confirmDelivery, getShipment, listDrivers, refuseVehicleChange } from "../../services/shipments";
 import { usePoll } from "../../services/usePoll";
@@ -98,6 +100,7 @@ export function ShipmentDetailScreen({ route }: Props) {
   const driver = drivers.find((d) => d.id === shipment.driverId);
   const reached = TIMELINE.findIndex(([s]) => s === shipment.status);
   const canConfirm = shipment.status === "delivered";
+  const noUit = !needsUit(shipment);
   const audit = [...shipment.audit].sort((a, b) => b.at.localeCompare(a.at));
   const buttons: [string, "full" | "partial" | "rejected", "primary" | "secondary" | "danger"][] = [
     ["Confirm full delivery", "full", "primary"], ["Confirm partial delivery", "partial", "secondary"], ["Reject delivery", "rejected", "danger"],
@@ -114,11 +117,17 @@ export function ShipmentDetailScreen({ route }: Props) {
 
         {shipment.uit ? (
           <Card title="UIT">
-            <Text selectable style={[styles.uit, { color: colors.text }]}>{shipment.uit}</Text>
+            <Text selectable style={[styles.uit, { color: colors.text }]}>{formatUit(shipment.uit)}</Text>
             {validity && shipment.uitStartDate && shipment.uitValidityDays ? <UitCountdown startDate={shipment.uitStartDate} validityDays={shipment.uitValidityDays} /> : null}
           </Card>
         ) : null}
-        {expired ? <Banner tone="danger" title="The UIT expired" message="The goods were never confirmed as delivered. Start a new shipment to declare it again." /> : null}
+        {expired ? <Banner tone="danger" title="The UIT expired" message="The goods were never confirmed as delivered. Reject it and declare it again." /> : null}
+        {noUit ? (
+          <>
+            <Banner tone="info" title="No UIT needed" message={shipment.declarationNeeded?.reason ?? "This load is below the ANAF thresholds."} />
+            {shipment.status === "ready" ? <Text style={[styles.body, { color: colors.textMuted }]}>On the driver's phone, no UIT needed</Text> : null}
+          </>
+        ) : null}
         {endsSoon ? <Banner tone="warning" message="The UIT ends tomorrow. Ask the driver to report the delivery." /> : null}
 
         {shipment.truckChange ? (
@@ -148,6 +157,7 @@ export function ShipmentDetailScreen({ route }: Props) {
           ) : (
             <Text style={[styles.body, { color: colors.textMuted }]}>{canConfirm ? "The driver reported the delivery. Confirm what arrived." : "Available once the driver reports the delivery."}</Text>
           )}
+          {noUit && canConfirm ? <Text style={[styles.body, { color: colors.textMuted }]}>No ANAF confirmation needed</Text> : null}
           {confirmError ? <Banner tone="danger" title="Could not confirm" message={confirmError} /> : null}
           <View style={styles.buttons}>
             {buttons.map(([label, kind, variant]) => (

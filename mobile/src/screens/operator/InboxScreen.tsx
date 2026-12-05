@@ -17,7 +17,7 @@ import { Banner, EmptyView, ErrorView, LoadingView } from "../../components/Stat
 import { StatusBadge } from "../../components/StatusBadge";
 import { UitCountdown } from "../../components/UitCountdown";
 import type { OperatorStackParamList } from "../../navigation/types";
-import { deriveInbox, type InboxCard, type InboxKind } from "../../operator/inbox";
+import { deriveInbox, needsUit, type InboxCard, type InboxKind } from "../../operator/inbox";
 import { errorMessage } from "../../services/apiClient";
 import { approveAll, createShipment, listDrivers, listShipments, submitShipment } from "../../services/shipments";
 import { usePoll } from "../../services/usePoll";
@@ -109,7 +109,7 @@ export function InboxScreen({ navigation }: Props) {
     setSendError(null);
     try {
       await approveAll(ids);
-      const ready = (await listShipments()).filter((s) => ids.includes(s.id) && s.status === "ready");
+      const ready = (await listShipments()).filter((s) => ids.includes(s.id) && s.status === "ready" && needsUit(s)); // no-UIT loads stay ready for the driver
       await Promise.all(ready.map((s) => submitShipment(s.id)));
     } catch (caught) {
       setSendError({ ids, message: errorMessage(caught) });
@@ -192,7 +192,14 @@ export function InboxScreen({ navigation }: Props) {
             <Section title={`On the road ${running.onTheRoad.length}`} items={running.onTheRoad} wide={wide} onOpen={(id) => navigation.navigate("ShipmentDetail", { shipmentId: id })}
               extra={(s) => (s.uitStartDate && s.uitValidityDays ? <UitCountdown startDate={s.uitStartDate} validityDays={s.uitValidityDays} /> : null)} />
             <Section title={`No UIT needed ${running.notNeeded.length}`} items={running.notNeeded} wide={wide} onOpen={(id) => navigation.navigate("ShipmentDetail", { shipmentId: id })}
-              extra={(s) => <Text style={[styles.reason, { color: colors.textMuted }]}>{s.declarationNeeded?.reason}</Text>} />
+              extra={(s) => (
+                <View>
+                  <Text style={[styles.reason, { color: colors.textMuted }]}>{s.declarationNeeded?.reason}</Text>
+                  {s.status === "ready" || s.status === "delivered" ? (
+                    <Text style={[styles.reason, { color: colors.text }]}>{s.status === "ready" ? "With the driver" : "Delivered, confirm it"}</Text>
+                  ) : null}
+                </View>
+              )} />
             <Section title={`Closed ${running.closed.length}`} items={running.closed} wide={wide} onOpen={(id) => navigation.navigate("ShipmentDetail", { shipmentId: id })} />
           </>
         )}
@@ -232,7 +239,7 @@ function InboxCardView({ card, shipments, busy, onPress }: { card: InboxCard; sh
       <Text style={[styles.heading, { color: colors.text }]}>{heading}</Text>
       {card.kind === "clean" ? <Text style={[styles.reason, { color: colors.textMuted }]}>{shipments.map(whoToWhom).join(" · ")}</Text> : null}
       <Text style={[styles.reason, { color: colors.textMuted }]}>{card.reason}</Text>
-      <AppButton label={action} variant={card.kind === "clean" ? "primary" : "secondary"} loading={busy} onPress={onPress} style={styles.alignStart} accessibilityHint={card.kind === "clean" ? "Approves and sends these shipments to ANAF" : undefined} />
+      <AppButton label={action} variant={card.kind === "clean" ? "primary" : "secondary"} loading={busy} onPress={onPress} style={styles.alignStart} accessibilityHint={card.kind === "clean" ? "Approves these shipments; ones that need a UIT are sent to ANAF" : undefined} />
     </Card>
   );
 }
