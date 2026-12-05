@@ -118,7 +118,10 @@
         "document.number": "M26-301",
         "document.date": "2026-12-02",
         "goods.length": 1,
-        "goods.0.ncCode": "A",
+        "goods.0.ncCode": [
+          "A",
+          "9405423990"
+        ],
         "goods.0.quantity": 3,
         "goods.0.unitPrice": 481.25,
         "goods.0.value": 1443.75,
@@ -148,49 +151,70 @@
         "document.number": "M26-302",
         "document.date": "2026-12-02",
         "goods.length": 7,
-        "goods.0.ncCode": "A",
+        "goods.0.ncCode": [
+          "A",
+          "9405423990"
+        ],
         "goods.0.quantity": 7,
         "goods.0.unitPrice": 111.75,
         "goods.0.value": 782.25,
         "goods.0.currency": "EUR",
         "goods.0.netKg": null,
         "goods.0.grossKg": null,
-        "goods.1.ncCode": "A",
+        "goods.1.ncCode": [
+          "A",
+          "9405423990"
+        ],
         "goods.1.quantity": 4,
         "goods.1.unitPrice": 52.15,
         "goods.1.value": 208.6,
         "goods.1.currency": "EUR",
         "goods.1.netKg": null,
         "goods.1.grossKg": null,
-        "goods.2.ncCode": "A",
+        "goods.2.ncCode": [
+          "A",
+          "9405423990"
+        ],
         "goods.2.quantity": 6,
         "goods.2.unitPrice": 64.7,
         "goods.2.value": 388.2,
         "goods.2.currency": "EUR",
         "goods.2.netKg": null,
         "goods.2.grossKg": null,
-        "goods.3.ncCode": "A",
+        "goods.3.ncCode": [
+          "A",
+          "9405423990"
+        ],
         "goods.3.quantity": 5,
         "goods.3.unitPrice": 151.8,
         "goods.3.value": 759,
         "goods.3.currency": "EUR",
         "goods.3.netKg": null,
         "goods.3.grossKg": null,
-        "goods.4.ncCode": "A",
+        "goods.4.ncCode": [
+          "A",
+          "9405423990"
+        ],
         "goods.4.quantity": 3,
         "goods.4.unitPrice": 222.4,
         "goods.4.value": 667.2,
         "goods.4.currency": "EUR",
         "goods.4.netKg": null,
         "goods.4.grossKg": null,
-        "goods.5.ncCode": "A",
+        "goods.5.ncCode": [
+          "A",
+          "9405423990"
+        ],
         "goods.5.quantity": 8,
         "goods.5.unitPrice": 334.65,
         "goods.5.value": 2677.2,
         "goods.5.currency": "EUR",
         "goods.5.netKg": null,
         "goods.5.grossKg": null,
-        "goods.6.ncCode": "A",
+        "goods.6.ncCode": [
+          "A",
+          "9405423990"
+        ],
         "goods.6.quantity": 2,
         "goods.6.unitPrice": 145.35,
         "goods.6.value": 290.7,
@@ -220,21 +244,30 @@
         "document.number": "M26-303",
         "document.date": "2026-12-02",
         "goods.length": 3,
-        "goods.0.ncCode": "A",
+        "goods.0.ncCode": [
+          "A",
+          "9405423990"
+        ],
         "goods.0.quantity": 2,
         "goods.0.unitPrice": 422.35,
         "goods.0.value": 844.7,
         "goods.0.currency": "EUR",
         "goods.0.netKg": null,
         "goods.0.grossKg": null,
-        "goods.1.ncCode": "A",
+        "goods.1.ncCode": [
+          "A",
+          "9405423990"
+        ],
         "goods.1.quantity": 3,
         "goods.1.unitPrice": 516.45,
         "goods.1.value": 1549.35,
         "goods.1.currency": "EUR",
         "goods.1.netKg": null,
         "goods.1.grossKg": null,
-        "goods.2.ncCode": "A",
+        "goods.2.ncCode": [
+          "A",
+          "9405423990"
+        ],
         "goods.2.quantity": 1,
         "goods.2.unitPrice": 2967.8,
         "goods.2.value": 2967.8,
@@ -264,7 +297,10 @@
         "document.number": "M26-304",
         "document.date": "2026-12-02",
         "goods.length": 1,
-        "goods.0.ncCode": "A",
+        "goods.0.ncCode": [
+          "A",
+          "9405423990"
+        ],
         "goods.0.quantity": 2,
         "goods.0.unitPrice": 1186.25,
         "goods.0.value": 2372.5,
