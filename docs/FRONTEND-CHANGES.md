@@ -47,7 +47,7 @@ change), the operator can take out a page uploaded by mistake, and the goods not
       `TRUCK_CHANGE_PENDING`, show its message.
 
 ### Dávid (operator web)
-- [ ] "Remove page" on each document (Capture / Review, draft and in review only): confirm first, then
+- [x] (`7a87fca`..`91d425f`) "Remove page" on each document (Capture / Review, draft and in review only): confirm first, then
       `DELETE /shipments/:id/documents/:documentId`; show the 409 message; suggest Read documents again.
 - [ ] Nothing to do for the reworded note unless the app matches its text.
 

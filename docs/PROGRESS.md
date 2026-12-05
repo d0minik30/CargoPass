@@ -20,7 +20,7 @@ Report template (keep it short):
 | Dominik (captain) | Backend: shipments, declaration, driver routes | Extractor fixes from Roby's run (PDF columns, NC recovery, unit price, currency, VAT country); next: help with the demo |
 | Roby | AI extraction (`backend/src/modules/ai`) | Two full Ministral 3B runs logged (59/69 and 60/69). Next up is invoice accuracy. |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator, research numbers and 6 test cases done; next: simulator shortcuts in GAPS |
-| Dávid | Operator web app (Expo web) | Romanian checked on all screens (by Aron); next: Remove page; open: BNR lookup for typed EUR |
+| Dávid | Operator web app (Expo web) | Remove page + Romanian check done (by Aron); next: mono font polish; open: BNR lookup for typed EUR |
 | Aron | Driver Android app | Driver app in Romanian + English (RO / EN switch); next: ask Robi about the UIT expiry day |
 
 ---
@@ -415,6 +415,21 @@ Ran `npm.cmd run ai:accuracy` from `backend/` with LM Studio, provider `openai-c
 - **Blocked by:** nothing.
 
 ## Dávid: operator web app
+
+### 2026-12-05 17:25 · Remove page on Capture and Review (done by Aron, covering until 19:40)
+- **Done:** Review's document viewer has "Remove page" for the page on screen; Capture has "Remove last
+  page" on each paper. Both ask "Remove this page? It cannot be undone." first, only show on drafts and
+  shipments waiting for review, and then say "Page removed. Fields already read from it stay: check
+  them, or read the documents again." A 409 shows the server's message in a red banner. In Review the
+  remove waits behind field saves still being sent. Checked in the browser on a new draft: Cancel,
+  remove on Capture (2 → 1 page, note in the slot), Read documents, remove page 2 of 2 in Review
+  (viewer back on page 1). Design + plan in `docs/superpowers/` (`7a87fca`..`91d425f`).
+- **Changed:** `web/services/shipments.ts` (`removeDocument`), new `web/logic/pages.ts` (+ test),
+  new `web/components/RemovePageButton.tsx`, `DocumentViewer` (`onRemove` prop), `ReviewScreen`,
+  `CaptureScreen`, `web/i18n/strings.ts` (`pages` group, EN + RO).
+- **Others must do:** nothing. Dominik's route was enough.
+- **Next:** Overpass Mono for the Declaration XML, Overpass in `presentation.html`.
+- **Blocked by:** nothing.
 
 ### 2026-12-05 17:10 · Romanian checked on the remaining screens (done by Aron, covering until 19:40)
 - **Done:** read the shipment screen, Declaration, document viewer and e-mail box in Romanian and English,
