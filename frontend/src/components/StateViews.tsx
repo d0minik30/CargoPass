@@ -12,7 +12,7 @@ import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import { fontSize, fontWeight, iconSize, lineHeight, radius, spacing } from "../theme/tokens";
 import { useTheme } from "../theme/ThemeContext";
 import { AppButton } from "./AppButton";
-import { useStrings } from "../app/i18n/LanguageContext";
+import { useStrings } from "../i18n/LanguageContext";
 
 export function LoadingView({ label = "Loading..." }: { label?: string }) {
   const { colors } = useTheme();

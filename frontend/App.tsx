@@ -6,6 +6,7 @@
  *
  *   SafeAreaProvider      screen insets (notch, gesture bar)
  *   ThemeProvider         light / dark colours + saved preference
+ *   LanguageProvider      Romanian or English (both sides)
  *   AuthProvider          who is logged in
  *   RootNavigator         the screens
  *
@@ -20,6 +21,7 @@ import React from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { RootNavigator } from "./src/navigation/RootNavigator";
 import { AuthProvider } from "./src/services/AuthContext";
+import { LanguageProvider } from "./src/i18n/LanguageContext";
 import { ThemeProvider, useTheme } from "./src/theme/ThemeContext";
 
 /** Status-bar icons must be light on a dark background and the reverse. */
@@ -40,10 +42,12 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <ThemeProvider>
-        <AuthProvider>
-          <RootNavigator />
-          <ThemedStatusBar />
-        </AuthProvider>
+        <LanguageProvider>
+          <AuthProvider>
+            <RootNavigator />
+            <ThemedStatusBar />
+          </AuthProvider>
+        </LanguageProvider>
       </ThemeProvider>
     </SafeAreaProvider>
   );

@@ -24,7 +24,7 @@ import { fontFamily, fontSize, lineHeight, radius, spacing } from "../../theme/t
 import type { DocumentKind } from "../../types";
 import { DRIVER_MAX_WIDTH } from "./MyTripsScreen";
 import { isPlate, normalisePlate } from "./tripState";
-import { useStrings } from "../i18n/LanguageContext";
+import { useStrings } from "../../i18n/LanguageContext";
 
 const SLOTS: { kind: DocumentKind }[] = [{ kind: "cmr" }, { kind: "invoice" }, { kind: "aviz" }];
 

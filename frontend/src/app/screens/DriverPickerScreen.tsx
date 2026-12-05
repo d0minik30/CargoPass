@@ -13,7 +13,7 @@ import { EmptyView, ErrorView, LoadingView } from "../../components/StateViews";
 import { errorMessage } from "../../services/apiClient";
 import { useDriver } from "../services/DriverContext";
 import { listDrivers } from "../services/driver";
-import { useStrings } from "../i18n/LanguageContext";
+import { useStrings } from "../../i18n/LanguageContext";
 import { useTheme } from "../../theme/ThemeContext";
 import { MIN_TOUCH_SIZE, fontFamily, fontSize, iconSize, lineHeight, pressed as pressedStyle, radius, spacing } from "../../theme/tokens";
 import type { Driver } from "../../types";

@@ -32,7 +32,7 @@ import { fontFamily, fontSize, iconSize, lineHeight, qrColors, radius, spacing }
 import type { DriverTrip } from "../../types";
 import { DRIVER_MAX_WIDTH } from "./MyTripsScreen";
 import { canDeliver, isPlate, normalisePlate, tripState, tripTitle } from "./tripState";
-import { useStrings } from "../i18n/LanguageContext";
+import { useStrings } from "../../i18n/LanguageContext";
 
 const QR_SIZE = 200;
 /** "8K3MXT6W2Q9D4F12" -> "8K3M-XT6W-2Q9D-4F12", as ANAF shows it; the QR keeps the plain 16 characters. */

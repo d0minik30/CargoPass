@@ -18,7 +18,7 @@ import { useCurrentDriver, useDriver } from "../services/DriverContext";
 import { errorMessage } from "../../services/apiClient";
 import { loadMyTrips, offlineMessage } from "../services/driver";
 import { syncExpiryReminders } from "../services/expiryNotifications";
-import { LanguageSwitch, useStrings } from "../i18n/LanguageContext";
+import { LanguageSwitch, useStrings } from "../../i18n/LanguageContext";
 import { usePoll } from "../../services/usePoll";
 import { useTheme } from "../../theme/ThemeContext";
 import { MIN_TOUCH_SIZE, fontFamily, fontSize, iconSize, lineHeight, pressed as pressedStyle, radius, spacing } from "../../theme/tokens";

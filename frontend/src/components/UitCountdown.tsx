@@ -11,7 +11,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { useTheme } from "../theme/ThemeContext";
 import { fontFamily, fontSize, iconSize, lineHeight, radius, spacing } from "../theme/tokens";
 import { uitValidity } from "../utils/uitValidity";
-import { useStrings } from "../app/i18n/LanguageContext";
+import { useStrings } from "../i18n/LanguageContext";
 
 
 export function UitCountdown({ startDate, validityDays }: { startDate: string; validityDays: number }) {

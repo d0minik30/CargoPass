@@ -32,7 +32,7 @@ import { SendPapersScreen } from "../app/screens/SendPapersScreen";
 import { TripDetailScreen } from "../app/screens/TripDetailScreen";
 import { useAuth } from "../services/AuthContext";
 import { DriverProvider, useDriver } from "../app/services/DriverContext";
-import { LanguageProvider, LanguageSwitch, useStrings } from "../app/i18n/LanguageContext";
+import { LanguageSwitch, useStrings } from "../i18n/LanguageContext";
 import { isDriverMode } from "../services/pane";
 import { useTheme } from "../theme/ThemeContext";
 import { fontFamily, fontSize } from "../theme/tokens";
@@ -147,9 +147,7 @@ export function RootNavigator() {
     return (
       <NavigationContainer theme={navigationTheme}>
         <DriverProvider>
-          <LanguageProvider>
-            <DriverSide />
-          </LanguageProvider>
+          <DriverSide />
         </DriverProvider>
       </NavigationContainer>
     );

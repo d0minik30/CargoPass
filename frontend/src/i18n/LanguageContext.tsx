@@ -1,20 +1,22 @@
 /**
- * app/i18n/LanguageContext.tsx
+ * i18n/LanguageContext.tsx
  *
- * What: the driver app's language (Romanian or English): starts from the phone's language, a tap on
- *       the RO | EN switch changes it, and the choice is kept on the phone.
- * Why:  drivers are Romanian. Shared parts (badge, countdown, error views) read `useStrings()`, which
- *       is English outside this provider, so the operator web app stays English.
+ * What: the app's language (Romanian or English) for both sides: starts from the phone's / browser's
+ *       language, a tap on the RO | EN switch changes it, and the choice is kept per side (each
+ *       `?pane=` of the presentation page has its own).
+ * Why:  drivers and office staff are Romanian. Word lists: `app/i18n/strings.ts` (driver + shared
+ *       parts, `useStrings()`), `web/i18n/strings.ts` (operator, `useWebStrings()`).
  */
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
-import { storageKey } from "../../services/pane";
-import { useTheme } from "../../theme/ThemeContext";
-import { MIN_TOUCH_SIZE, fontFamily, fontSize, radius, spacing } from "../../theme/tokens";
-import { STRINGS, en, type Lang, type Strings } from "./strings";
+import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { paneFromSearch, storageKey } from "../services/pane";
+import { useTheme } from "../theme/ThemeContext";
+import { MIN_TOUCH_SIZE, fontFamily, fontSize, radius, spacing } from "../theme/tokens";
+import { STRINGS, en, type Lang, type Strings } from "../app/i18n/strings";
 
-const KEY = storageKey("driver", "lang");
+// The phone app is the driver side; on the web each pane (operator / driver) keeps its own choice.
+const KEY = storageKey(Platform.OS === "web" ? paneFromSearch(location.search) : "driver", "lang");
 
 /** Romanian when the phone is set to Romanian, else English. */
 function phoneLang(): Lang {
@@ -53,9 +55,14 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
 }
 
-/** The texts to show: the driver's language inside the driver app, English elsewhere. */
+/** Driver and shared texts in the chosen language (English when no provider, e.g. in tests). */
 export function useStrings(): Strings {
   return useContext(LanguageContext)?.s ?? en;
+}
+
+/** The chosen language, for word lists of their own (the operator app's). */
+export function useLang(): Lang {
+  return useContext(LanguageContext)?.lang ?? "en";
 }
 
 /** "RO | EN" for a header; one tap switches to the other language. */

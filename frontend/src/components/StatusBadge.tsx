@@ -10,7 +10,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { useTheme } from "../theme/ThemeContext";
 import { fontFamily, fontSize, iconSize, radius, spacing, type Palette } from "../theme/tokens";
 import type { ShipmentStatus } from "../types";
-import { useStrings } from "../app/i18n/LanguageContext";
+import { useStrings } from "../i18n/LanguageContext";
 
 type Tone = "neutral" | "info" | "warning" | "success" | "danger";
 
