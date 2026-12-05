@@ -1,7 +1,7 @@
 /**
  * db/demoShipments.ts
  *
- * What: the demo shipments, the same ones as the app's frontend/src/services/mockSeed.ts.
+ * What: the demo shipments, the same ones as the app's frontend/src/web/services/mockSeed.ts.
  *       Dates are relative to `now`, so UIT countdowns stay meaningful.
  * Why:  the operator and driver apps show real backend data right after setup.
  *       Inserted once, when the shipments table is empty;

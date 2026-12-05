@@ -22,7 +22,7 @@ reads both; the operator app cannot give it either.
 
 1. `types.ts` (shared): `transport.trailerPlate?`, `Shipment.transportRequest?`, `"request"` in
    `FieldSource.from`, `"transport.trailerPlate"` in `FieldSourceKey`.
-2. `services/shipments.ts`: `addDocument(id, kind, file, source?)` where `file` is
+2. `web/services/shipments.ts`: `addDocument(id, kind, file, source?)` where `file` is
    `{ imageBase64 }` or `{ pdfBase64 }`; `setTransportRequest(id, text, source?)`;
    `fetchDocument(uri)` returns `{ type: "image", dataUrl }` or `{ type: "pdf", blobUrl }` by the
    response's content-type (replaces `fetchDocumentImage`).

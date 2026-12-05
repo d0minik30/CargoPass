@@ -113,7 +113,7 @@ Each card: tag (icon + word), one line of who → whom, one line of why, one but
   real backend is up.
 
 ### 5.5 Mock data (until the backend lands)
-- `services/shipments.ts` with one `USE_MOCK` flag; same function names as the §2.6 contract.
+- `web/services/shipments.ts` with one `USE_MOCK` flag; same function names as the §2.6 contract.
 - Seed: (1) the demo shipment Fliesen Weber GmbH → BuildCo SRL with the planted flaws (plate
   "HU ABC 123", NC code missing on line 2, CMR/invoice weight differs); (2) three clean
   shipments for *Approve all*; (3) one declared shipment 14 days into a 15-day UIT for the

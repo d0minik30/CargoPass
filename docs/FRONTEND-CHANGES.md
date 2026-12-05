@@ -2,8 +2,8 @@
 
 What changed in the backend and what the apps must do about it. Newest first.
 
-- **Aron:** driver Android app (`frontend/src/screens/driver`, `services/driver.ts`).
-- **Dávid:** operator web (`frontend/src/screens/operator`, `services/shipments.ts`, `operator/inbox.ts`).
+- **Aron:** driver Android app (`frontend/src/app/screens`, `app/services/driver.ts`).
+- **Dávid:** operator web (`frontend/src/web/screens`, `web/services/shipments.ts`, `web/logic/inbox.ts`).
 
 How to use it:
 - Dominik's agent adds a section per backend change, with what changed, the error codes, and a
@@ -146,7 +146,7 @@ is **not** "no UIT".
       **Delivered** button (same call as today). No UIT block, QR, countdown, TRUCK CHANGED or
       expiry reminder. (3642933)
 - [x] MyTrips card: the badge / line "No UIT needed" instead of a countdown. (3642933)
-- [x] Offline copy (`services/savedTrips.ts`) needs nothing: it saves whatever the trips route returns. (nothing to change; checked)
+- [x] Offline copy (`app/services/savedTrips.ts`) needs nothing: it saves whatever the trips route returns. (nothing to change; checked)
 
 ### Dávid (operator web)
 - [x] (04b72b4, f44c9f3, 871d9f3) Review / ShipmentDetail when `declarationNeeded?.required === false`:
@@ -157,7 +157,7 @@ is **not** "no UIT".
       ANAF. A note like "No ANAF confirmation needed" helps.
 - [x] (05b5e89, a6bb987, 04b72b4) Inbox: the "No UIT needed" section filters on `required === false` at any status. Consider
       showing only open ones (not `closed`), or the stage (waiting for driver / delivered).
-- [x] (nothing to change) `services/mockSeed.ts`: the `notNeeded` mock shipment is `closed`; the real backend's
+- [x] (nothing to change) `web/services/mockSeed.ts`: the `notNeeded` mock shipment is `closed`; the real backend's
       `s-not-needed` is too. Nothing to change unless you want a live example (ask Dominik for
       a seeded `ready` one).
 

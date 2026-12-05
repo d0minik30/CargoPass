@@ -100,8 +100,8 @@ Pipeline, built and left as a checklist: `docs/BACKEND.md`.
   is saved after every good load, and with no internet MyTrips / TripDetail show the saved copy
   with a "No internet · saved at 09:42" banner. Checked in the browser (`?pane=driver`) with the
   backend stopped: UIT code, QR and countdown all show. 4 new mobile tests (`2c81e00`).
-- **Changed:** Aron's area (asked by the team): new `frontend/src/services/savedTrips.ts`,
-  `loadMyTrips` in `services/driver.ts`, banner on MyTrips + TripDetail, "Not you?" forgets the copy.
+- **Changed:** Aron's area (asked by the team): new `frontend/src/app/services/savedTrips.ts`,
+  `loadMyTrips` in `app/services/driver.ts`, banner on MyTrips + TripDetail, "Not you?" forgets the copy.
   No backend or shared-file change.
 - **Others must do:** Aron: pull before editing those screens (`HANDOFFS.md`).
 - **Next:** demo support.
@@ -230,7 +230,7 @@ Pipeline, built and left as a checklist: `docs/BACKEND.md`.
   nothing; another driver's trip → 404; no UIT → 409). The operator sees `delivered` and an
   audit line "Driver <name>".
 - **Changed:** `modules/drivers/` (service + routes), `listDriverShipments` in `shipments.repo.ts`.
-- **Others must do:** Aron: in `services/driver.ts` set `USE_MOCK=false` and use
+- **Others must do:** Aron: in `app/services/driver.ts` set `USE_MOCK=false` and use
   `GET /drivers/${driverId}/trips` and `POST /drivers/${driverId}/trips/${tripId}/delivered`
   (the driver id the app picked from `GET /drivers`), instead of `/driver/shipments`.
 - **Next:** photo upload for documents, `POST /shipments/:id/extract` on the mock AI until Roby's
@@ -279,7 +279,7 @@ Pipeline, built and left as a checklist: `docs/BACKEND.md`.
   edits are blocked once sent to ANAF; every change adds an audit line with the operator's email.
 - **Changed:** new `shipments` table (shared `schema.ts`), `db/shipments.repo.ts`,
   `db/demoShipments.ts`, `modules/shipments/`. `npm run seed -- --reset-shipments` puts the demo back.
-- **Others must do:** Dávid: set `USE_MOCK=false` in `services/shipments.ts`; `getShipment` can
+- **Others must do:** Dávid: set `USE_MOCK=false` in `web/services/shipments.ts`; `getShipment` can
   call `GET /shipments/:id`. Seed bug to fix in `mockSeed.ts` (backend copied it unchanged):
   s-demo line 2 has net 520 kg > gross 500 kg, so after an edit it shows "Gross weight is below
   net weight".
@@ -363,9 +363,9 @@ _No report yet._
   gives "upload a photo". Checked live with `invoice-lumiere.pdf` + `email-lumiere.txt`: trailer
   HUXYZ987 and border 38 from the e-mail.
 - **Changed:** `frontend/src/types.ts` (shared: `transport.trailerPlate`, `transportRequest`,
-  `"request"` source, `"transport.trailerPlate"` key), `services/shipments.ts`
+  `"request"` source, `"transport.trailerPlate"` key), `web/services/shipments.ts`
   (`addDocument(…, { imageBase64 } | { pdfBase64 })`, `setTransportRequest`, `fetchDocument`),
-  new `services/pickPdf.ts`, `components/SourcePicker.tsx`, `components/TransportEmailBox.tsx`.
+  new `web/services/pickPdf.ts`, `web/components/SourcePicker.tsx`, `web/components/TransportEmailBox.tsx`.
 - **Others must do:** Dominik: the goods note "…written by the AI…" breaks our no-AI-wording rule;
   please reword it (`HANDOFFS.md`).
 - **Next:** use Aron's `noUit` badge on no-UIT loads.
@@ -381,7 +381,7 @@ _No report yet._
 - **Changed:** `frontend/package.json` test script: the single quotes from `199067a` matched no files
   on Windows, so `npm test` ran **0 tests** there and still passed; now escaped double quotes
   (48 tests run on Windows). `frontend/src/types.ts` (shared: `Shipment.fromDriver?`),
-  `components/Screen.tsx` (optional `scrollRef`), new `operator/borderCrossings.ts`.
+  `components/Screen.tsx` (optional `scrollRef`), new `web/logic/borderCrossings.ts`.
 - **Others must do:** Aron: see `HANDOFFS.md` (test script). Dominik: a route to remove a wrong
   page from a paper (`HANDOFFS.md`).
 - **Next:** open items in my `GAPS.md` section (BNR lookup for a hand-typed EUR value).
@@ -396,9 +396,9 @@ _No report yet._
   that paper. A "Goods notes" card shows every goods note from Read documents, the ok ones included
   (rows grouped, 10 → 8 digits, net = gross, BNR rate), as WORKFLOW §7 asks. No-UIT loads no
   longer claim "Ready to send" anywhere (timeline says "With the driver"). Checked live.
-- **Changed:** `services/shipments.ts` (`addDocument(…, source?)`), `components/DocumentViewer.tsx`
-  (pages, `focusId`), new `components/PaperLabel.tsx` (replaces `FromDriver.tsx`), Capture,
-  Review, ShipmentDetail, Declaration, `operator/inbox.ts`.
+- **Changed:** `web/services/shipments.ts` (`addDocument(…, source?)`), `web/components/DocumentViewer.tsx`
+  (pages, `focusId`), new `web/components/PaperLabel.tsx` (replaces `FromDriver.tsx`), Capture,
+  Review, ShipmentDetail, Declaration, `web/logic/inbox.ts`.
 - **Others must do:** nothing. Aron: thanks for the driver side of no-UIT; the badge ask in
   `HANDOFFS.md` still stands.
 - **Next:** open items in my `GAPS.md` section.
@@ -413,7 +413,7 @@ _No report yet._
   longer claim an ANAF step for them. UIT shown as `XXXX-XXXX-XXXX-XXXX` (WORKFLOW Stage 6).
   Checked live on the local backend, mixed with two loads that need a UIT.
 - **Changed:** `frontend/src/types.ts` (shared: document `source`/`addedBy`/`addedAt`/`fromRoad`,
-  `Shipment.fieldSources`), new `operator/sources.ts` (tested), `operator/inbox.ts` (`needsUit`,
+  `Shipment.fieldSources`), new `web/logic/sources.ts` (tested), `web/logic/inbox.ts` (`needsUit`,
   tested), Review, ShipmentDetail, Declaration, Inbox.
 - **Others must do:** Aron: a "No UIT needed" variant in `StatusBadge` (see `HANDOFFS.md`); until
   then the operator screens hide the "Ready to send" badge on those loads.
@@ -438,7 +438,7 @@ _No report yet._
   "Sending to ANAF…", the plate changes) and **Refuse change** (nothing goes to ANAF). Approve sends
   the plate the operator saw, so a newer report from the driver is never sent unseen. Checked live
   with Kovács on the local backend: double click = one upload; refuse clears the request.
-- **Changed:** `services/shipments.ts` (`approveVehicleChange`, `refuseVehicleChange`),
+- **Changed:** `web/services/shipments.ts` (`approveVehicleChange`, `refuseVehicleChange`),
   `ShipmentDetailScreen.tsx`; design and plan in `docs/superpowers/`.
 - **Others must do:** Dominik: see your `GAPS.md` section (an approval clears a newer driver report).
 - **Next:** nothing planned on the operator side; open items are in my `GAPS.md` section.
@@ -451,7 +451,7 @@ _No report yet._
   driver's photos) → Send as usual. Once read, the papers card gives way to the usual card. Shipment
   detail now lists every document, newest first, with the same mark. Checked live on the local
   backend with Dominik's `POST /drivers/:driverId/shipments` and two photos from Kovács István.
-- **Changed:** `operator/inbox.ts` (new `papers` card, tested), `types.ts` (shared:
+- **Changed:** `web/logic/inbox.ts` (new `papers` card, tested), `types.ts` (shared:
   `ShipmentDocument.byDriver`), new `components/FromDriver.tsx`, Inbox, Capture, DocumentViewer,
   ShipmentDetail.
 - **Others must do:** nothing.
@@ -528,7 +528,7 @@ _No report yet._
   (the backend's XML, "Valid against ANAF schema v2") → Send to ANAF (simulated) → shipment
   detail with UIT, countdown, driver and truck, timeline and audit log. ANAF refusal sends the
   operator back to Review; ANAF down shows "Try again".
-- **Changed:** `frontend/src/screens/operator/{DeclarationScreen,ShipmentDetailScreen}.tsx`.
+- **Changed:** `frontend/src/web/screens/{DeclarationScreen,ShipmentDetailScreen}.tsx`.
 - **Others must do:** Dominik: `POST /shipments/:id/confirm` (full / partial / rejected) when you
   get to it; the app fakes it in memory until then. Note: the UIT countdown starts on the
   transport date, and the seed sets that to the seeding day, so a demo the day after seeding
@@ -545,7 +545,7 @@ _No report yet._
 - **Changed:** `backend/src/app.ts`: CORS now also allows PATCH and DELETE (the plugin default
   was GET, HEAD, POST, so every browser PATCH failed); test in `tests/hardening.test.ts`. New
   `frontend/src/components/{FieldRow,GoodsLineCard,CheckSummary,DocumentViewer}.tsx`,
-  `frontend/src/operator/parseNumber.ts`.
+  `frontend/src/web/logic/parseNumber.ts`.
 - **Others must do:** Dominik: please look over the CORS line (your file, one change). Dominik:
   seed the demo shipment's invoice and CMR photos (`frontend/assets/demo/*-fliesen-weber.png`) so
   Review shows them; today the seeded documents have `uri: ""`.
@@ -553,7 +553,7 @@ _No report yet._
 - **Blocked by:** nothing for the seeded demo path.
 
 ### 2026-12-05 01:10 · Operator app on the backend routes
-- **Done:** `services/shipments.ts` calls the real routes (list, get, create, PATCH, documents
+- **Done:** `web/services/shipments.ts` calls the real routes (list, get, create, PATCH, documents
   with `imageBase64`, approve, xml, submit, `GET /drivers`). Still mocked in the app:
   `/extract` (1.5 s, then PATCH with the demo values) and `/confirm`. Photos load through
   `fetchDocumentImage(uri)` with the auth header. Settings shows the backend reset command.
@@ -573,11 +573,11 @@ _No report yet._
   Settings has *Reset demo data*; AI Playground moved under Settings. Still on the app's mock store.
 - **Changed:** `frontend/src/types.ts` (Shipment types; Item types removed), navigation (operator
   stack: Inbox, Capture, Review, Declaration, ShipmentDetail; tabs Shipments | Settings),
-  `services/shipments.ts`, `mockStore.ts`, `mockSeed.ts`, `operator/inbox.ts`, `tokenStorage.ts`
+  `web/services/shipments.ts`, `mockStore.ts`, `mockSeed.ts`, `web/logic/inbox.ts`, `tokenStorage.ts`
   (web: sessionStorage per `?pane=`), `frontend/tsconfig.json` (`"types": ["node"]` for tests),
   web deps (react-dom, react-native-web, @expo/metro-runtime), `npm test` in mobile.
 - **Others must do:** nothing yet. Dominik: the s-demo line-2 weight fix comes with the next push.
-- **Next:** switch `services/shipments.ts` to the backend routes (extract and confirm stay mock
+- **Next:** switch `web/services/shipments.ts` to the backend routes (extract and confirm stay mock
   until they exist), then Review (with Carrier CUI and ANAF errors), Declaration, detail,
   presentation page.
 - **Blocked by:** nothing.
@@ -590,7 +590,7 @@ _No report yet._
   "Send to the office" above the keyboard, and focuses the box when TRUCK CHANGED opens (`803fbe7`).
   No new package (Android edge-to-edge no longer resizes the screen for the keyboard). Checked on
   the phone.
-- **Changed:** `screens/driver/TripDetailScreen.tsx` only.
+- **Changed:** `app/screens/TripDetailScreen.tsx` only.
 - **Others must do:** nothing. (Operator screens with inputs near the bottom may meet the same on Android.)
 - **Next:** ask Robi which day a UIT expires; trailer plate on the phone is my call.
 - **Blocked by:** nothing.
@@ -624,7 +624,7 @@ _No report yet._
 - **Done:** the Trip screen shows the UIT as ANAF does, `4P7R-CN1V-8H2L-5E25` (was spaces); the
   QR keeps the plain 16 characters. Code text 34 → 30 px so it stays on one line down to 360 dp
   (checked at 360 px). Read `docs/etransport/WORKFLOW.md`.
-- **Changed:** `screens/driver/TripDetailScreen.tsx` only.
+- **Changed:** `app/screens/TripDetailScreen.tsx` only.
 - **Others must do:** Dávid: optional, same format on ShipmentDetail (line in your GAPS section).
 - **Next:** ask Robi which day a UIT expires (real case: 25.11 → 10.12; our countdown ends 9.12).
 - **Blocked by:** nothing.
@@ -637,7 +637,7 @@ _No report yet._
   the app closed; no backend. Android asks for permission once. Checked on the emulator: prompt,
   reminders at 08:00 on 17 and 18 Dec for the 15-day UIT, none left after "Not you?". Web pane: nothing scheduled.
 - **Changed:** new package `expo-notifications` (`frontend/package.json`, lockfile). New
-  `services/expiryReminders.ts` (plan, 3 tests) and `services/expiryNotifications.ts`.
+  `app/services/expiryReminders.ts` (plan, 3 tests) and `app/services/expiryNotifications.ts`.
 - **Others must do:** everyone on mobile: `npm install` in `frontend` (line for Dávid in HANDOFFS).
   In Expo Go the reminders use the default channel (Expo Go refuses our own; a real build gets it).
 - **Next:** nothing open from PROJECT.md §2 for the driver app.
@@ -650,7 +650,7 @@ _No report yet._
   sends it to ANAF, then the trip shows the new plate with the same UIT. `SAME_PLATE` shows as
   "Not saved". Checked on the Android emulator, office side through the API.
 - **Changed:** shared `navigation/types.ts` (`SendPapers` takes an optional `tripId` and
-  `withInvoice`); `services/driver.ts` (`reportTruckChange`). No backend or operator changes.
+  `withInvoice`); `app/services/driver.ts` (`reportTruckChange`). No backend or operator changes.
 - **Others must do:** Dávid: nothing; the truck change reaches your Inbox card as before.
 - **Next:** expiry warning notification (SHOULD, needs a new package; ask first).
 - **Blocked by:** nothing.
@@ -699,7 +699,7 @@ _No report yet._
   `presentation.html` and on the Android emulator: Send to ANAF → UIT on the phone (same code) →
   Delivered → office confirm → phone shows closed. A failed Delivered tap keeps its "Not saved"
   message (the refresh no longer clears it).
-- **Changed:** `screens/driver/MyTripsScreen.tsx`, `TripDetailScreen.tsx` only. `?pane=` handling untouched.
+- **Changed:** `app/screens/MyTripsScreen.tsx`, `TripDetailScreen.tsx` only. `?pane=` handling untouched.
 - **Others must do:** Dávid: nothing; ready for the joint demo run.
 - **Next:** TRUCK CHANGED (SHOULD), driver CMR photo upload.
 - **Blocked by:** nothing.
@@ -714,8 +714,8 @@ _No report yet._
 - **Changed:** shared `navigation/RootNavigator.tsx` + `navigation/types.ts` (driver side no
   longer needs a login; the `role === "driver"` branch is gone). Dávid's `services/pane.ts`
   (`isDriverMode`, with a test) and `services/tokenStorage.ts` (`saveDriver`, `getStoredDriver`,
-  `clearDriver`), additions only. New `services/DriverContext.tsx`,
-  `screens/driver/DriverPickerScreen.tsx`.
+  `clearDriver`), additions only. New `app/services/DriverContext.tsx`,
+  `app/screens/DriverPickerScreen.tsx`.
 - **Others must do:** Dávid: nothing for the operator side; the presentation's driver pane now
   shows the picker first. Android emulator: if the app says "Cannot reach the server", start
   Expo with `EXPO_PUBLIC_API_URL=http://<your Mac's LAN IP>:3000` (`10.0.2.2` hung in Expo Go here).

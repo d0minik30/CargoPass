@@ -88,7 +88,9 @@ All must pass. Add or update tests for new backend behaviour.
   and is parameterised. Every item route checks the owner on the server.
 - New AI features = one file in `backend/src/modules/ai/tasks/` + one line in `tasks/index.ts`.
   Short system prompt, zod output schema, a `mock`.
-- Mobile: colours, spacing and fonts come only from `frontend/src/theme/tokens.ts`.
+- Frontend (`frontend/`, one Expo app): operator web code in `src/web/` (Dávid), driver Android code
+  in `src/app/` (Aron), shared code in the other `src/` folders. Colours, spacing and fonts come only
+  from `frontend/src/theme/tokens.ts`.
   Screens call AI only through `runAi(...)` in `services/ai.ts`. No secrets in the app.
 
 ## Skills every agent uses

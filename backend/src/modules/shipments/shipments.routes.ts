@@ -2,7 +2,7 @@
  * modules/shipments/shipments.routes.ts
  *
  * What: the operator's shipment routes (docs/PROJECT.md §2.6). Answers are the
- *       plain Shipment / Shipment[] the app's services/shipments.ts expects.
+ *       plain Shipment / Shipment[] the app's web/services/shipments.ts expects.
  *       Each route: guard → validate → service.
  */
 import type { FastifyInstance } from "fastify";

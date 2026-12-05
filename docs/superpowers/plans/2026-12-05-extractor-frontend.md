@@ -4,7 +4,7 @@
 
 **Goal:** The operator app uploads PDF invoices, takes the buyer's transport e-mail, shows the trailer plate and the e-mail as a source, and surfaces the extractor's new messages (backend `0cec0b1`).
 
-**Architecture:** Thin service calls over Dominik's routes; one new shared component (`TransportEmailBox`); the pure source wording stays in `operator/sources.ts` (tested). Contract: `docs/FRONTEND-CHANGES.md` §3.
+**Architecture:** Thin service calls over Dominik's routes; one new shared component (`TransportEmailBox`); the pure source wording stays in `web/logic/sources.ts` (tested). Contract: `docs/FRONTEND-CHANGES.md` §3.
 
 **Tech Stack:** Expo SDK 58 (web + Android), React Native, TypeScript strict, `node --test`, tokens from `frontend/src/theme/tokens.ts`.
 
@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Operator app only (`screens/operator`, `services/shipments.ts`, `operator/*`, `components` as needed). `frontend/src/types.ts` is shared: name it in the commit. Never edit backend or Aron's files.
+- Operator app only (`web/screens`, `web/services/shipments.ts`, `operator/*`, `components` as needed). `frontend/src/types.ts` is shared: name it in the commit. Never edit backend or Aron's files.
 - Tokens only; status = icon + word; targets ≥ `MIN_TOUCH_SIZE`; buttons verb + object; no AI wording; design-taste-frontend rules.
 - Every push: pull --rebase; **if `package.json` changed, `npm ci` first (stop the local backend first)**; backend typecheck + test, mobile typecheck + test, each its own exit code; push **only if all four exit 0**. Same push: tick `FRONTEND-CHANGES.md` §3 and the `HANDOFFS.md` §3 line with the commit, `PROGRESS.md` report, `GAPS.md` lines. Commits authored by Dávid, no AI trailer.
 
@@ -28,7 +28,7 @@
 
 ### Task 1: Types and service calls
 
-**Files:** Modify `frontend/src/types.ts` (shared), `frontend/src/services/shipments.ts`, `frontend/src/operator/sources.ts`; Test `frontend/src/operator/sources.test.ts`.
+**Files:** Modify `frontend/src/types.ts` (shared), `frontend/src/web/services/shipments.ts`, `frontend/src/web/logic/sources.ts`; Test `frontend/src/web/logic/sources.test.ts`.
 
 **Interfaces (Produces):**
 - types: `transport.trailerPlate?: string | null`; `Shipment.transportRequest?: { text: string; source: "buyer" | "supplier" | "carrier" | "office"; addedBy: string; addedAt: string } | null`; `FieldSource.from` gains `"request"`; `FieldSourceKey` gains `"transport.trailerPlate"`.
@@ -43,7 +43,7 @@
 
 ### Task 2: PDF on Capture and in the viewer
 
-**Files:** Modify `screens/operator/CaptureScreen.tsx`, `components/DocumentViewer.tsx`; Create `services/pickPdf.ts` (web file chooser).
+**Files:** Modify `web/screens/CaptureScreen.tsx`, `web/components/DocumentViewer.tsx`; Create `web/services/pickPdf.ts` (web file chooser).
 
 - [ ] **Step 1:** `pickPdfBase64(): Promise<string | null>` — on web, a hidden `<input type="file" accept="application/pdf">` read with `FileReader` as a data URL; `null` on cancel; on other platforms `null` with a `shortcut:` comment (Android: photos only).
 - [ ] **Step 2:** Capture: "Add PDF" button per slot (web only), uses that slot's "Who sent it?"; the backend's message shows in the existing error banner (e.g. `UNSUPPORTED_FILE`). Thumbnails: a PDF shows a "PDF" tile (document icon + "PDF").
@@ -53,7 +53,7 @@
 
 ### Task 3: Transport e-mail box
 
-**Files:** Create `components/TransportEmailBox.tsx`; Modify `screens/operator/CaptureScreen.tsx`, `screens/operator/ReviewScreen.tsx`.
+**Files:** Create `web/components/TransportEmailBox.tsx`; Modify `web/screens/CaptureScreen.tsx`, `web/screens/ReviewScreen.tsx`.
 
 **Interfaces:** `TransportEmailBox({ shipment, onSaved: (s: Shipment) => void })`.
 
@@ -65,7 +65,7 @@
 
 ### Task 4: Trailer plate and the e-mail source on Review
 
-**Files:** Modify `screens/operator/ReviewScreen.tsx`.
+**Files:** Modify `web/screens/ReviewScreen.tsx`.
 
 - [ ] **Step 1:** "Trailer plate · Număr remorcă" field after the truck plate, saved in the transport PATCH only when changed (left out otherwise); its check on `transport.trailerPlate` at the field; a source line "Trailer plate from the transport e-mail" via `fieldSources["transport.trailerPlate"]`.
 - [ ] **Step 2:** Source lines whose `from` is `"request"` render as plain text (not a paper link).

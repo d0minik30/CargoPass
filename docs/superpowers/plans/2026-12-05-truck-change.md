@@ -4,7 +4,7 @@
 
 **Goal:** The operator approves (ANAF `modifVehicul`, same UIT) or refuses the driver's reported truck change from ShipmentDetail.
 
-**Architecture:** Two thin service calls in `services/shipments.ts` over Dominik's routes, and one card on ShipmentDetail. No pure logic is added, so there is no new node test; the proof is the type check and a live browser run against the local backend.
+**Architecture:** Two thin service calls in `web/services/shipments.ts` over Dominik's routes, and one card on ShipmentDetail. No pure logic is added, so there is no new node test; the proof is the type check and a live browser run against the local backend.
 
 **Tech Stack:** Expo SDK 58 (web + Android), React Native, TypeScript strict, tokens from `frontend/src/theme/tokens.ts`.
 
@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Operator app only; never edit backend files or Aron's (`screens/driver/*`, `services/driver.ts`, `StatusBadge`, `UitCountdown`, `uitValidity`).
+- Operator app only; never edit backend files or Aron's (`app/screens/*`, `app/services/driver.ts`, `StatusBadge`, `UitCountdown`, `uitValidity`).
 - Tokens only; status = icon + word; targets ≥ `MIN_TOUCH_SIZE`; buttons verb + object; no AI wording.
 - Every push: `git pull --rebase origin main`, backend typecheck + test, mobile typecheck + test, each with its own exit code; same push carries `PROGRESS.md`, `HANDOFFS.md` ticks, `GAPS.md` lines. Commits authored by Dávid, no AI trailer.
 
@@ -29,7 +29,7 @@
 ### Task 1: Approve or refuse the truck change
 
 **Files:**
-- Modify: `frontend/src/services/shipments.ts`, `frontend/src/screens/operator/ShipmentDetailScreen.tsx`
+- Modify: `frontend/src/web/services/shipments.ts`, `frontend/src/web/screens/ShipmentDetailScreen.tsx`
 
 **Interfaces:**
 - Produces: `approveVehicleChange(id: string, note?: string): Promise<Shipment>` (`POST /shipments/:id/vehicle`, body `{ note }` only when a note is given, the same timeout `submitShipment` uses) and `refuseVehicleChange(id: string): Promise<Shipment>` (`DELETE /shipments/:id/truck-change`).

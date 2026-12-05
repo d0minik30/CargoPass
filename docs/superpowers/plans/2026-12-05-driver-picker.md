@@ -32,7 +32,7 @@
 **Files:**
 - Modify: `frontend/src/services/pane.ts`, `frontend/src/services/pane.test.ts`
 - Modify: `frontend/src/services/tokenStorage.ts` (add `saveDriver`, `getStoredDriver`, `clearDriver`; same per-pane keys)
-- Modify: `frontend/src/services/driver.ts` (drop mock)
+- Modify: `frontend/src/app/services/driver.ts` (drop mock)
 
 **Interfaces:**
 - Produces: `isDriverMode(os: string, search: string): boolean`;
@@ -46,8 +46,8 @@
 ### Task 2: DriverContext, picker screen, navigation
 
 **Files:**
-- Create: `frontend/src/services/DriverContext.tsx` (`DriverProvider`, `useDriver(): { driver: Driver | null | undefined; pick(d): Promise<void>; forget(): Promise<void> }`, `undefined` = still loading)
-- Create: `frontend/src/screens/driver/DriverPickerScreen.tsx`
+- Create: `frontend/src/app/services/DriverContext.tsx` (`DriverProvider`, `useDriver(): { driver: Driver | null | undefined; pick(d): Promise<void>; forget(): Promise<void> }`, `undefined` = still loading)
+- Create: `frontend/src/app/screens/DriverPickerScreen.tsx`
 - Modify: `frontend/src/navigation/RootNavigator.tsx`, `frontend/src/navigation/types.ts` (`DriverPickerStackParamList`)
 - Modify: `MyTripsScreen.tsx` ("Not you?" → `forget`; pass `driver.id`), `TripDetailScreen.tsx` (pass `driver.id`)
 

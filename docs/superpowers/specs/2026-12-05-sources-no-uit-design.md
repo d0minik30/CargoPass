@@ -37,7 +37,7 @@ pure modules with node tests, and make the screens thin.
 
 1. **Types** (`frontend/src/types.ts`, shared): `ShipmentDocument.source?`, `addedBy?`, `addedAt?`;
    `Shipment.fieldSources?` as in `FRONTEND-CHANGES.md` §2.
-2. **Pure rules** (`operator/sources.ts`, tested): a paper's source with the fallback rule
+2. **Pure rules** (`web/logic/sources.ts`, tested): a paper's source with the fallback rule
    (`byDriver && fromRoad === false` → driver_loading, `byDriver` → driver_road, else office);
    its label ("From the supplier · ana@… · 14:32", "From the driver at loading · Kovács István ·
    14:32", "From the road · …"); a field group's line ("from the CMR", "from the invoice",

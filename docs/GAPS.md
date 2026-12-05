@@ -103,13 +103,13 @@ From the test cases (12-05):
 ## Dávid (operator web)
 
 From the `// shortcut:` comments in `frontend/src` (12-05):
-- [ ] shortcut · PDF upload and "Open PDF" are web only (the operator app runs in the browser); on Android the office adds photos and sees "Open the PDF in the web app" · `services/pickPdf.ts`, `DocumentViewer.tsx` (Dávid, 12-05)
-- [ ] shortcut · PDF blob URLs are never revoked; each PDF shown stays in memory until the tab closes · `services/shipments.ts` (Dávid, 12-05)
+- [ ] shortcut · PDF upload and "Open PDF" are web only (the operator app runs in the browser); on Android the office adds photos and sees "Open the PDF in the web app" · `web/services/pickPdf.ts`, `DocumentViewer.tsx` (Dávid, 12-05)
+- [ ] shortcut · PDF blob URLs are never revoked; each PDF shown stays in memory until the tab closes · `web/services/shipments.ts` (Dávid, 12-05)
 - [ ] missing · no way to remove a wrong page from a paper ("Add page" only appends; no backend delete route) · `CaptureScreen.tsx` (Dávid, 12-05)
 - [x] (71a63fd) shortcut · on a narrow screen a Review source link switches the viewer but does not scroll to it · `ReviewScreen.tsx` (Dávid, 12-05)
 - [x] (71a63fd) later · a goods warning shows twice on Review ("Needs your attention" and "Goods notes") · `ReviewScreen.tsx` (Dávid, 12-05)
 - [x] (1e0a6d4) later · Truck change box: the icon is not in the warning colour, and an old error or note stays when the driver reports again · `ShipmentDetailScreen.tsx` (Dávid, 12-05)
-- [x] (f843934) later · a driver's papers draft shows in the Inbox only once its first photo arrives (`fromDriver` without photos is not a card) · `operator/inbox.ts` (Dávid, 12-05)
+- [x] (f843934) later · a driver's papers draft shows in the Inbox only once its first photo arrives (`fromDriver` without photos is not a card) · `web/logic/inbox.ts` (Dávid, 12-05)
 - [ ] missing · Review has no BNR rate lookup for a value typed by hand in EUR (`GET /exchange-rates/EUR?date=`) (Dávid, 12-05)
 - [x] (776c18b) later · the "From the driver" mark sits inside the document viewer's tab list; screen readers may read it as part of the tabs · `DocumentViewer.tsx` (Dávid, 12-05)
 - [x] (`2aac23f`) missing · TRUCK card opens ShipmentDetail, which has no Approve / Refuse vehicle change yet (backend has `POST /shipments/:id/vehicle`, `DELETE /shipments/:id/truck-change`) (Dávid, 12-05)
@@ -118,7 +118,7 @@ From the `// shortcut:` comments in `frontend/src` (12-05):
 - [x] (1e0a6d4) shortcut · a closed shipment still shows its UIT countdown on ShipmentDetail · `ShipmentDetailScreen.tsx` (Aron, 12-05)
 - [ ] shortcut · `presentation.html` copies the look C hex values from `tokens.ts` and uses system fonts · `frontend/public/presentation.html` (Dávid, 12-05)
 - [ ] shortcut · Declaration XML uses the platform monospace font (no mono token) · `DeclarationScreen.tsx` (Dávid, 12-05)
-- [x] shortcut · extract and confirm faked in `services/shipments.ts` (`c669263`)
+- [x] shortcut · extract and confirm faked in `web/services/shipments.ts` (`c669263`)
 - [x] shortcut · no token refresh on 401: image fetches now refresh and retry once (`71e272a`)
 - [ ] shortcut · web tokens in sessionStorage, not encrypted · `services/tokenStorage.ts`
 - [x] (71a63fd) shortcut · border crossing picker does not list all 38 · `ReviewScreen.tsx`
@@ -133,7 +133,7 @@ From the `// shortcut:` comments in `frontend/src` (12-05):
 ## Aron (driver Android)
 
 From the `// shortcut:` comments in `frontend/src` (12-05):
-- [x] missing · driver picks their name (no login) and the app uses the backend routes; still mock · `services/driver.ts` (`9d4ee89`, `63fdbe9`)
+- [x] missing · driver picks their name (no login) and the app uses the backend routes; still mock · `app/services/driver.ts` (`9d4ee89`, `63fdbe9`)
 - [x] missing · TRUCK CHANGED button (SHOULD) (`e58fedf`)
 - [x] missing · expiry push notification (SHOULD) (`6e78b19`)
 - [ ] later · tapping an expiry reminder opens the app, not that trip (Aron, 12-05)
@@ -142,7 +142,7 @@ From the `// shortcut:` comments in `frontend/src` (12-05):
 - [x] missing · CMR / aviz photo from the road on an existing trip (route is live, no button on Trip yet) (Aron, 12-05) (`e58fedf`)
 - [x] missing · UIT visible without internet: saved trip list on the phone (Dominik, `2c81e00`)
 - [ ] later · offline taps (Delivered, Truck changed, Send papers) fail with "Not saved"; a queue
-      that sends them when back online would help · `services/driver.ts` (Dominik, 12-05)
+      that sends them when back online would help · `app/services/driver.ts` (Dominik, 12-05)
 - [ ] shortcut · a saved driver the server no longer knows shows "Not found" until the driver taps "Not you?" · `MyTripsScreen.tsx` (Aron, 12-05)
 
 ## Nobody yet

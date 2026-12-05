@@ -4,7 +4,7 @@
 
 **Goal:** The operator app follows backend `b7b954e` (no-UIT loads), `9c381c1` (paper and field sources) and `5d88e80` (goods notes), and handles multi-page papers (WORKFLOW §7 phase 1).
 
-**Architecture:** Rules live in two pure, node-tested modules (`operator/sources.ts`, `operator/inbox.ts`); screens stay thin. The backend contract is `docs/FRONTEND-CHANGES.md` §1-§2.
+**Architecture:** Rules live in two pure, node-tested modules (`web/logic/sources.ts`, `web/logic/inbox.ts`); screens stay thin. The backend contract is `docs/FRONTEND-CHANGES.md` §1-§2.
 
 **Tech Stack:** Expo SDK 58 (web + Android), React Native, TypeScript strict, `node --test`, tokens from `frontend/src/theme/tokens.ts`.
 
@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Operator app only (`screens/operator`, `services/shipments.ts`, `operator/*`, operator components). `frontend/src/types.ts` is shared: name it in the commit. Never edit backend files or Aron's.
+- Operator app only (`web/screens`, `web/services/shipments.ts`, `operator/*`, operator components). `frontend/src/types.ts` is shared: name it in the commit. Never edit backend files or Aron's.
 - Tokens only; status = icon + word; targets ≥ `MIN_TOUCH_SIZE`; buttons verb + object; no AI wording; design-taste-frontend rules for UI.
 - "No UIT needed" means `declarationNeeded?.required === false`; `null` is **not** "no UIT".
 - Tested modules import runtime modules with `.ts`.
@@ -30,7 +30,7 @@
 
 ### Task 1: Source rules and UIT format
 
-**Files:** Modify `frontend/src/types.ts` (shared); Create `frontend/src/operator/sources.ts`; Test `frontend/src/operator/sources.test.ts`.
+**Files:** Modify `frontend/src/types.ts` (shared); Create `frontend/src/web/logic/sources.ts`; Test `frontend/src/web/logic/sources.test.ts`.
 
 **Interfaces (Produces):**
 - types: `DocumentSource = "buyer" | "supplier" | "carrier" | "office" | "driver_loading" | "driver_road"`; `ShipmentDocument` gains `source?: DocumentSource; addedBy?: string; addedAt?: string; fromRoad?: boolean`; `FieldSource = { from: "invoice" | "cmr" | "aviz" | "driver" | "operator"; documentId?: string | null; by?: string | null; at?: string | null }`; `Shipment.fieldSources?: Partial<Record<FieldSourceKey, FieldSource>>` with `FieldSourceKey` = the eight keys of `FRONTEND-CHANGES.md` §2.
@@ -51,7 +51,7 @@
 
 ### Task 2: Inbox rules for no-UIT loads and driver papers
 
-**Files:** Modify `frontend/src/operator/inbox.ts`; Test `frontend/src/operator/inbox.test.ts`.
+**Files:** Modify `frontend/src/web/logic/inbox.ts`; Test `frontend/src/web/logic/inbox.test.ts`.
 
 **Interfaces (Produces):** `needsUit(s: Shipment): boolean` (`declarationNeeded?.required !== false`); `running.notNeeded` = no-UIT shipments that are **not** `closed`; closed no-UIT ones join `running.closed`; the papers card also counts documents with `paperSource(d) === "driver_loading"`.
 
@@ -61,7 +61,7 @@
 
 ### Task 3: No-UIT flow on the screens
 
-**Files:** Modify `screens/operator/ReviewScreen.tsx`, `ShipmentDetailScreen.tsx`, `DeclarationScreen.tsx`, `InboxScreen.tsx`.
+**Files:** Modify `web/screens/ReviewScreen.tsx`, `ShipmentDetailScreen.tsx`, `DeclarationScreen.tsx`, `InboxScreen.tsx`.
 
 **Interfaces (Consumes):** Task 2's `needsUit`; `ApiError.code`.
 
@@ -75,7 +75,7 @@
 
 ### Task 4: Sources and pages on Capture and in the viewer
 
-**Files:** Modify `services/shipments.ts`, `screens/operator/CaptureScreen.tsx`, `components/DocumentViewer.tsx`, `screens/operator/ShipmentDetailScreen.tsx`; remove `components/FromDriver.tsx` once unused.
+**Files:** Modify `web/services/shipments.ts`, `web/screens/CaptureScreen.tsx`, `web/components/DocumentViewer.tsx`, `web/screens/ShipmentDetailScreen.tsx`; remove `components/FromDriver.tsx` once unused.
 
 **Interfaces:** `addDocument(id, kind, image, source?: "buyer" | "supplier" | "carrier" | "office")` sends `source` only when given; `DocumentViewer({ documents, focusId?: string })` shows all photos of the chosen paper type with "Page n of m" and opens `focusId`'s paper and page when given.
 
@@ -89,7 +89,7 @@
 
 ### Task 5: Field sources and goods notes on Review
 
-**Files:** Modify `screens/operator/ReviewScreen.tsx` (and `FieldRow.tsx` only if a small "source line" slot is needed).
+**Files:** Modify `web/screens/ReviewScreen.tsx` (and `FieldRow.tsx` only if a small "source line" slot is needed).
 
 **Interfaces (Consumes):** `fieldSourceLine`, `DocumentViewer`'s `focusId`.
 

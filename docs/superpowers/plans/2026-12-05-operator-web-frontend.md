@@ -4,7 +4,7 @@
 
 **Goal:** The operator side of e-Transport Copilot running as an Expo web app (inbox → capture → review → declaration → detail) on mock data, plus the layout-A presentation page showing operator and driver side by side, live.
 
-**Architecture:** Same Expo codebase as Aron's Android driver app. Pure logic (inbox rules, mock store, pane-scoped token keys) lives in small framework-free `.ts` modules with Node tests; screens are thin React Native views over `services/shipments.ts`, which runs on a shared `mockStore` until the backend routes land. The presentation page is a static web page with two frames (`?pane=operator`, `?pane=driver`).
+**Architecture:** Same Expo codebase as Aron's Android driver app. Pure logic (inbox rules, mock store, pane-scoped token keys) lives in small framework-free `.ts` modules with Node tests; screens are thin React Native views over `web/services/shipments.ts`, which runs on a shared `mockStore` until the backend routes land. The presentation page is a static web page with two frames (`?pane=operator`, `?pane=driver`).
 
 **Tech Stack:** Expo SDK 58, React Native + react-native-web, React Navigation 7, TypeScript (strict), Node 24 built-in test runner (`node --test`, type stripping), existing `apiRequest`, `tokens.ts` (look C), Barlow fonts (already loaded in `App.tsx`).
 
@@ -20,7 +20,7 @@
 - No invented numbers in the UI. Buttons are verb + object.
 - Driver data never includes prices or supplier details.
 - Tested pure modules import other runtime modules **with the `.ts` extension** (`../utils/uitValidity.ts`) so `node --test` can load them; type-only imports stay extensionless. `tsconfig.json` already has `allowImportingTsExtensions`.
-- Don't edit Aron's files (`screens/driver/*`, `services/driver.ts`, `components/StatusBadge.tsx`, `components/UitCountdown.tsx`, `utils/uitValidity.ts`) without his OK; Task 3 says when to ask.
+- Don't edit Aron's files (`app/screens/*`, `app/services/driver.ts`, `components/StatusBadge.tsx`, `components/UitCountdown.tsx`, `utils/uitValidity.ts`) without his OK; Task 3 says when to ask.
 
 ## Review Focus
 
@@ -37,7 +37,7 @@
 **Files:**
 - Modify: `frontend/package.json` (script `"test": "node --test src/**/*.test.ts"`)
 - Modify: `frontend/src/types.ts` (shared: add shipment types below; remove nothing yet)
-- Create: `frontend/src/services/mockStore.ts`, `frontend/src/services/mockSeed.ts`
+- Create: `frontend/src/services/mockStore.ts`, `frontend/src/web/services/mockSeed.ts`
 - Test: `frontend/src/services/mockStore.test.ts`
 
 **Interfaces:**
@@ -75,7 +75,7 @@
   export const mockStore: ReturnType<typeof createStore>; // web: localStorage; Android/tests: in-memory
   export const MOCK_KEY = "etc.mock.v1";
   ```
-- Produces (mockSeed.ts): `export function seedData(now?: Date): MockData` and `export function mockUit(body14: string): string` (14 chars + last two digits of the ASCII sum, as in `services/driver.ts`).
+- Produces (mockSeed.ts): `export function seedData(now?: Date): MockData` and `export function mockUit(body14: string): string` (14 chars + last two digits of the ASCII sum, as in `app/services/driver.ts`).
 
 - [ ] **Step 1: Write the failing tests** in `mockStore.test.ts` using `node:test` + `node:assert/strict` and an in-memory `KeyValue`:
   - `read returns the seed when storage is empty` → `read().shipments.length === seedData().shipments.length`.
@@ -98,8 +98,8 @@
 ### Task 2: Inbox rules
 
 **Files:**
-- Create: `frontend/src/operator/inbox.ts`
-- Test: `frontend/src/operator/inbox.test.ts`
+- Create: `frontend/src/web/logic/inbox.ts`
+- Test: `frontend/src/web/logic/inbox.test.ts`
 
 **Interfaces:**
 - Consumes: `Shipment` (Task 1), `uitValidity` from `../utils/uitValidity.ts`.
@@ -139,9 +139,9 @@
 ### Task 3: Shipments service on the mock store (+ driver hand-off)
 
 **Files:**
-- Create: `frontend/src/services/shipments.ts`
+- Create: `frontend/src/web/services/shipments.ts`
 - Create: `frontend/src/services/useMockSync.ts`
-- Modify (with Aron's OK, or ask Aron to do it): `frontend/src/services/driver.ts` → read/write trips through `mockStore` via `toDriverTrip`.
+- Modify (with Aron's OK, or ask Aron to do it): `frontend/src/app/services/driver.ts` → read/write trips through `mockStore` via `toDriverTrip`.
 
 **Interfaces:**
 - Consumes: `mockStore`, `seedData`, `mockUit` (Task 1), `isClean` (Task 2), `apiRequest`.
@@ -154,7 +154,7 @@
 - [ ] **Step 1: Write the failing test** `frontend/src/services/shipmentsCore.test.ts` for the pure part, extracted to `frontend/src/services/shipmentsCore.ts`: `applyLocalChecks(s: Shipment): FieldCheck[]` (plate with spaces → error "No spaces allowed"; ncCode `"3214 10 10"` normalised to `"32141010"` → ok; gross < net → error) and `toDriverTrip` (result has no key containing "value" or "partner").
 - [ ] **Step 2: Run** `npm test` → FAIL.
 - [ ] **Step 3: Implement** `shipmentsCore.ts`, then `shipments.ts` and `useMockSync.ts` on top.
-- [ ] **Step 4: Ask Aron** to point `services/driver.ts` at `mockStore` (`listMyTrips` = shipments with `driverId` = current driver mapped by `toDriverTrip`; `markDelivered` sets status `delivered`); do it yourself only with his OK. Until then the driver pane shows his old mock.
+- [ ] **Step 4: Ask Aron** to point `app/services/driver.ts` at `mockStore` (`listMyTrips` = shipments with `driverId` = current driver mapped by `toDriverTrip`; `markDelivered` sets status `delivered`); do it yourself only with his OK. Until then the driver pane shows his old mock.
 - [ ] **Step 5: Run** `npm test` and `npm run typecheck` → both exit 0.
 - [ ] **Step 6: Commit** `Add shipments service on the shared mock store`; pull --rebase, checks, push.
 
@@ -179,7 +179,7 @@
 
 **Files:**
 - Modify: `frontend/src/navigation/types.ts`, `frontend/src/navigation/RootNavigator.tsx` (shared)
-- Create: `frontend/src/screens/operator/{InboxScreen,CaptureScreen,ReviewScreen,DeclarationScreen,ShipmentDetailScreen}.tsx` (each a titled placeholder in this task)
+- Create: `frontend/src/web/screens/{InboxScreen,CaptureScreen,ReviewScreen,DeclarationScreen,ShipmentDetailScreen}.tsx` (each a titled placeholder in this task)
 - Modify: `frontend/src/screens/SettingsScreen.tsx` (link to AI Playground, "Reset demo data" button → `resetDemo()`)
 - Delete: `HomeScreen.tsx`, `ItemDetailScreen.tsx`, `services/items.ts` and their types (`Item`, `NewItemInput`, `ItemChanges`) once nothing imports them.
 
@@ -193,7 +193,7 @@
 
 ### Task 6: Inbox screen
 
-**Files:** `frontend/src/screens/operator/InboxScreen.tsx`
+**Files:** `frontend/src/web/screens/InboxScreen.tsx`
 **Consumes:** `listShipments`, `approveAll`, `useMockSync`, `deriveInbox`, `StatusBadge`, `UitCountdown`.
 
 - [ ] **Step 1: Implement:** header with tabs **NEEDS YOU n** / **RUNNING n** (Barlow Condensed, yellow active tab); needs-you cards per spec §5.3 (tag with icon + word in the kind's colour, "who → whom" line, reason line, one button: Review → `Review`, Approve all → `approveAll(ids)`, Decide/Confirm → `ShipmentDetail`); Running lists with `UitCountdown` on on-the-road rows; **New shipment** → `createShipment()` → `Capture`. Content max width 1280; refresh via `useMockSync`.
@@ -203,7 +203,7 @@
 
 ### Task 7: Capture screen
 
-**Files:** `frontend/src/screens/operator/CaptureScreen.tsx`; demo placeholder images `frontend/assets/demo/invoice-fliesen-weber.png`, `cmr-fliesen-weber.png` (rendered placeholders matching the seed; swapped for the team's real ones later).
+**Files:** `frontend/src/web/screens/CaptureScreen.tsx`; demo placeholder images `frontend/assets/demo/invoice-fliesen-weber.png`, `cmr-fliesen-weber.png` (rendered placeholders matching the seed; swapped for the team's real ones later).
 **Consumes:** `pickImageBase64` (existing), `addDocument`, `readDocuments`.
 
 - [ ] **Step 1: Implement:** two slots (Factură, CMR; Aviz optional) each filled from the picker or "Use demo document"; **Read documents** disabled until one document exists; loading state "Reading the documents…"; on error: message + **Try again** (Review Focus 5); success → `Review`.
@@ -215,7 +215,7 @@
 
 **Files:**
 - Create: `frontend/src/components/{FieldRow,GoodsLineCard,CheckSummary,DocumentViewer}.tsx`
-- Modify: `frontend/src/screens/operator/ReviewScreen.tsx`
+- Modify: `frontend/src/web/screens/ReviewScreen.tsx`
 **Consumes:** `getShipment`, `updateShipment`, `listDrivers`, `approveShipment`, `FieldCheck`.
 **Produces:** `FieldRow({ label: string; roLabel?: string; value: string; check?: FieldCheck; onChange?: (v: string) => void })`, `GoodsLineCard({ line: GoodsLine; index: number; checks: FieldCheck[]; onChange })`, `CheckSummary({ shipment: Shipment })`, `DocumentViewer({ documents: ShipmentDocument[] })`.
 
@@ -226,7 +226,7 @@
 
 ### Task 9: Declaration and shipment detail
 
-**Files:** `frontend/src/screens/operator/DeclarationScreen.tsx`, `ShipmentDetailScreen.tsx`
+**Files:** `frontend/src/web/screens/DeclarationScreen.tsx`, `ShipmentDetailScreen.tsx`
 **Consumes:** `getXml`, `submitShipment`, `confirmDelivery`, `useMockSync`, `StatusBadge`, `UitCountdown`.
 
 - [ ] **Step 1: Implement Declaration:** read-only XML (monospace from tokens), "Valid against ANAF schema v2" or the error list, **Send to ANAF** labelled "simulated ANAF", status *in processing → ok*, then → `ShipmentDetail`.

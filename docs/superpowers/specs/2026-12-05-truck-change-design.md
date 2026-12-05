@@ -26,7 +26,7 @@ Approving straight from the Inbox was dropped (one tap sends an ANAF message wit
 
 ## Design
 
-1. `services/shipments.ts`: `approveVehicleChange(id: string, note?: string): Promise<Shipment>`
+1. `web/services/shipments.ts`: `approveVehicleChange(id: string, note?: string): Promise<Shipment>`
    → `POST /shipments/:id/vehicle` (`{ note }` only when given; same long timeout as submit, the
    backend waits ~2 s for ANAF); `refuseVehicleChange(id: string): Promise<Shipment>` →
    `DELETE /shipments/:id/truck-change`.

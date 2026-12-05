@@ -195,7 +195,7 @@ on-phone model, fine-tuning unless test accuracy is poor.
 ```
 Android app (Expo)  ──HTTP──▶  backend (Fastify + SQLite)  ──▶  local VLM (LM Studio)
  screens call                   shipments module: rules,            reads documents only
- services/shipments.ts          validators, XML, audit             (OpenAI-compatible API)
+ web/services/shipments.ts          validators, XML, audit             (OpenAI-compatible API)
  and runAi()                    ai task: shipment-extract
                                 ANAF company lookup (public, no key)
 ```
@@ -331,7 +331,7 @@ states come from seed data.
 frontend/src/
   navigation/types.ts, RootNavigator.tsx      EDIT (shared): role "driver" → driver stack
   screens/shipments/  Inbox, Capture, Review ★, Declaration, ShipmentDetail   (Dávid, web)
-  screens/driver/     MyTripsScreen, TripDetailScreen                          (Aron, Android)
+  app/screens/     MyTripsScreen, TripDetailScreen                          (Aron, Android)
   components/         UitCountdown, StatusBadge, UitQr (Aron); FieldRow, GoodsLineCard,
                       CheckSummary, DocumentViewer (Dávid)
   services/           shipments.ts (Dávid), driver.ts (Aron), web-safe token storage (Dávid)

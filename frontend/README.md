@@ -36,39 +36,33 @@ The phone talks only to the backend; the backend talks to the AI.
 
 ## Folder map
 
-A minimal skeleton, meant to be redesigned on theme day.
+One Expo app with two sides (PROJECT.md §2.7): the **operator web app** (Dávid, runs in the
+browser) and the **driver Android app** (Aron). Which side opens is decided at start: Android or
+`?pane=driver` → driver, else operator (`src/services/pane.ts`). Shared code stays at `src/`.
 
 ```
 frontend/
 ├─ App.tsx                 stacks the providers, shows the navigator
 ├─ app.config.ts           Expo config; name/slug/package from src/config/project.ts
-├─ index.ts                registers App (Expo template file)
+├─ public/presentation.html  demo page: operator (left) + driver phone (right)
 └─ src/
-   ├─ config/
-   │  ├─ project.ts        app name, slug, package id, brand colours (ONE place)
-   │  └─ api.ts            API_BASE_URL, API_USES_HTTPS
-   ├─ types.ts             shapes of the data exchanged with the backend
-   ├─ screens/
-   │  ├─ LoginScreen.tsx         log in or create an account
-   │  ├─ HomeScreen.tsx          items list: loading / empty / error, pull to refresh, New
-   │  ├─ ItemDetailScreen.tsx    create, edit (title, status), delete
-   │  ├─ AiPlaygroundScreen.tsx  pick a task, text + optional photo, run, JSON + duration
-   │  └─ SettingsScreen.tsx      account, API URL, AI provider/model, theme, logout
-   ├─ components/          Screen, AppButton, AppTextField, Card, StateViews (+ Banner)
-   ├─ services/
-   │  ├─ apiClient.ts      fetch wrapper, auto-refresh on 401 (single in-flight)
-   │  ├─ tokenStorage.ts   tokens in expo-secure-store ONLY
-   │  ├─ AuthContext.tsx   who is logged in; signIn / signUp / signOut
-   │  ├─ auth.ts           login, register, logout, /me
-   │  ├─ items.ts          list / create / get / update / delete /items
-   │  ├─ ai.ts             runAi(task, input) via an AiBackend (remote today)
-   │  └─ imagePicker.ts    pick a photo as compressed base64
-   ├─ navigation/
-   │  ├─ RootNavigator.tsx auth stack (Login) or tabs: Home | AI | Settings
-   │  └─ types.ts          typed route names and params
-   └─ theme/
-      ├─ tokens.ts         ALL design tokens: colours, spacing, radius, font sizes
-      └─ ThemeContext.tsx  useTheme(): colours + light/dark/system preference
+   ├─ web/                 OPERATOR web app (Dávid)
+   │  ├─ screens/          Inbox, Capture, Review, Declaration, ShipmentDetail
+   │  ├─ logic/            inbox cards, number parsing, field sources, border crossings (+ tests)
+   │  ├─ components/       CheckSummary, DocumentViewer, FieldRow, GoodsLineCard, PaperLabel,
+   │  │                    SourcePicker, TransportEmailBox
+   │  └─ services/         shipments (API), pickPdf, mockSeed
+   ├─ app/                 DRIVER Android app (Aron)
+   │  ├─ screens/          DriverPicker, MyTrips, TripDetail, SendPapers, tripState (+ test)
+   │  └─ services/         driver (API), DriverContext, savedTrips (offline), expiry reminders (+ tests)
+   ├─ components/          shared: Screen, AppButton, AppTextField, Card, StateViews, StatusBadge, UitCountdown
+   ├─ services/            shared: apiClient, auth, AuthContext, tokenStorage, pane, usePoll, ai, imagePicker
+   ├─ screens/             shared: Login, Settings, AI Playground
+   ├─ navigation/          RootNavigator (picks the side), route types  (shared file)
+   ├─ theme/               tokens.ts: ALL colours, spacing, fonts  (shared file)
+   ├─ config/              project.ts (name, ids), api.ts (backend address)  (shared file)
+   ├─ utils/               uitValidity (countdown, both sides)
+   └─ types.ts             data shapes exchanged with the backend  (shared file)
 ```
 
 ## AI from the app

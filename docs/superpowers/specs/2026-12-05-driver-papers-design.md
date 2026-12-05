@@ -34,7 +34,7 @@ declares → the UIT back to the same phone.**
 
 ## Design (operator web)
 
-1. **Inbox card `papers`** (in `operator/inbox.ts`): a `draft` shipment with a `driverId` and at
+1. **Inbox card `papers`** (in `web/logic/inbox.ts`): a `draft` shipment with a `driverId` and at
    least one document with `byDriver: true` → card "New papers from <driver name> · <plate>",
    reason "<n> photos from the road", button "Open papers" → `Capture`. Ordered first in Needs
    you (a truck may be waiting at loading). Test in `inbox.test.ts`.

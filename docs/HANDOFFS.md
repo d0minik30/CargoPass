@@ -123,7 +123,7 @@ Rules (`AGENTS.md` → "Handoffs"):
 - [x] Run `npm run seed -- --reset-shipments` once in `backend` to get the fixed s-demo weights
       (from Dominik, 12-05)
 - [x] Run `npm run seed -- --reset-shipments` once more to get the s-demo photos (from Dominik, 12-05)
-- [x] `readDocuments` in `services/shipments.ts` can use `POST /shipments/:id/extract` (no body; needs a stored photo): it
+- [x] `readDocuments` in `web/services/shipments.ts` can use `POST /shipments/:id/extract` (no body; needs a stored photo): it
       returns the filled `Shipment` in `needs_review` (from Dominik, 12-05) `c669263`
 - [x] `confirmDelivery` can use `POST /shipments/:id/confirm` `{ kind, note? }` (note = what was
       missing/refused, max 200 chars, goes to ANAF); it returns the closed `Shipment` (from Dominik, 12-05) `c669263`
@@ -148,8 +148,8 @@ Rules (`AGENTS.md` → "Handoffs"):
       submit 409 `NOT_NEEDED`, Delivered / confirm without a UIT. Your checklist is there; tick it in
       that file (from Dominik, 12-05): done, ticked there (`43b9c2d`, `3642933`)
 
-- [x] FYI, Dominik changed your files (`2c81e00`): the driver app works offline. `services/savedTrips.ts`
-      (new, tested) keeps the last trip list per driver; `loadMyTrips()` in `services/driver.ts` returns
+- [x] FYI, Dominik changed your files (`2c81e00`): the driver app works offline. `app/services/savedTrips.ts`
+      (new, tested) keeps the last trip list per driver; `loadMyTrips()` in `app/services/driver.ts` returns
       it with `offlineSince` when the server can't be reached; MyTrips and TripDetail show a "No
       internet" banner and the saved UIT + QR; "Not you?" forgets the saved trips. Checked in the
       browser with the backend stopped. Pull before you edit those screens (from Dominik, 12-05)
@@ -173,7 +173,7 @@ Rules (`AGENTS.md` → "Handoffs"):
 - [x] Drop the driver login: the driver picks their name from `GET /drivers` (`[{ id, name }]`,
       no login) and the app keeps the id; replace the `role === "driver"` check in
       `RootNavigator` (from Dominik, 12-04): `63fdbe9`
-- [x] In `services/driver.ts` set `USE_MOCK=false` and use `GET /drivers/${driverId}/trips` and
+- [x] In `app/services/driver.ts` set `USE_MOCK=false` and use `GET /drivers/${driverId}/trips` and
       `POST /drivers/${driverId}/trips/${tripId}/delivered` (from Dominik, 12-04): `9d4ee89`
 - [x] Replace the "From git log" line in your `PROGRESS.md` section with your own report
       (from Dominik, 12-04)

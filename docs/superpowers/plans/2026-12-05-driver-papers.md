@@ -4,7 +4,7 @@
 
 **Goal:** When a driver's photos start a draft, the operator sees a "New papers" card, opens Capture with the photos in place, reads, reviews and sends; driver photos are labelled "From the driver" everywhere the operator sees documents.
 
-**Architecture:** One pure rule in `operator/inbox.ts` (new card kind `papers`, node-tested), thin screen changes in Inbox, Capture, DocumentViewer and ShipmentDetail. The backend route that creates the draft is Dominik's (`HANDOFFS.md`); until it lands, the rule is proven by tests and the screens by a draft built through the existing routes.
+**Architecture:** One pure rule in `web/logic/inbox.ts` (new card kind `papers`, node-tested), thin screen changes in Inbox, Capture, DocumentViewer and ShipmentDetail. The backend route that creates the draft is Dominik's (`HANDOFFS.md`); until it lands, the rule is proven by tests and the screens by a draft built through the existing routes.
 
 **Tech Stack:** Expo SDK 58 (web + Android), React Native, TypeScript strict, `node --test`, tokens from `frontend/src/theme/tokens.ts`.
 
@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Stay in the operator app; never edit backend files or Aron's (`screens/driver/*`, `services/driver.ts`, `StatusBadge`, `UitCountdown`, `uitValidity`). `frontend/src/types.ts` is shared: one small edit, named in the commit.
+- Stay in the operator app; never edit backend files or Aron's (`app/screens/*`, `app/services/driver.ts`, `StatusBadge`, `UitCountdown`, `uitValidity`). `frontend/src/types.ts` is shared: one small edit, named in the commit.
 - Colours, spacing, fonts only from `tokens.ts`; status = icon + word; targets ≥ `MIN_TOUCH_SIZE`; buttons verb + object; no AI wording; no invented numbers.
 - Tested modules import runtime modules with the `.ts` extension.
 - Every push: `git pull --rebase origin main`, then `cd backend && npm run typecheck && npm test`, `cd frontend && npm run typecheck && npm test`, each with its own exit code; push only if all pass. Same push: `PROGRESS.md` report, `HANDOFFS.md` ticks/asks, `GAPS.md` lines. Commits authored by Dávid, no AI trailer.
@@ -31,8 +31,8 @@
 
 **Files:**
 - Modify: `frontend/src/types.ts` (shared: `ShipmentDocument` gains `byDriver?: boolean`)
-- Modify: `frontend/src/operator/inbox.ts`
-- Test: `frontend/src/operator/inbox.test.ts`
+- Modify: `frontend/src/web/logic/inbox.ts`
+- Test: `frontend/src/web/logic/inbox.test.ts`
 
 **Interfaces:**
 - Produces: `InboxKind` gains `"papers"`; `deriveInbox(shipments, now?, driverName?: (id: string) => string | undefined)`. A papers card: `{ kind: "papers", shipmentIds: [id], title, reason }`. `ORDER` starts with `"papers"`.
@@ -51,7 +51,7 @@
 ### Task 2: Inbox card and Capture
 
 **Files:**
-- Modify: `frontend/src/screens/operator/InboxScreen.tsx`, `frontend/src/screens/operator/CaptureScreen.tsx`, `frontend/src/components/DocumentViewer.tsx`
+- Modify: `frontend/src/web/screens/InboxScreen.tsx`, `frontend/src/web/screens/CaptureScreen.tsx`, `frontend/src/web/components/DocumentViewer.tsx`
 
 **Interfaces:**
 - Consumes: Task 1's `deriveInbox(..., driverName)` and `papers` kind; existing `listDrivers()`.
@@ -66,7 +66,7 @@
 ### Task 3: Driver photos on ShipmentDetail
 
 **Files:**
-- Modify: `frontend/src/screens/operator/ShipmentDetailScreen.tsx`
+- Modify: `frontend/src/web/screens/ShipmentDetailScreen.tsx`
 
 - [ ] **Step 1: Implement** a "Documents" card (before Timeline): one row per document, newest first per kind, label from `DOCUMENT_LABEL` (exported by `DocumentViewer`), plus "From the driver" (icon + word) for `byDriver: true`. No images here; the row names the paper.
 - [ ] **Step 2: Run** `npm run typecheck` → exit 0; web export → exit 0.

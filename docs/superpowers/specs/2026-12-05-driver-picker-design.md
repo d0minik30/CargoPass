@@ -22,7 +22,7 @@ Closes Aron's two HANDOFFS items.
 - The picked `{ id, name }` is saved on the device (secure store on Android, sessionStorage per
   pane on web, same as the tokens). Not a secret; driver mode has no auth.
 - MyTrips: header "Log out" becomes "Not you?" (forgets the driver, back to the picker).
-- `services/driver.ts`: `listDrivers()`, `listMyTrips(driverId)` → `GET /drivers/:id/trips`,
+- `app/services/driver.ts`: `listDrivers()`, `listMyTrips(driverId)` → `GET /drivers/:id/trips`,
   `markDelivered(driverId, tripId)` → `POST /drivers/:id/trips/:tripId/delivered`, all without
   auth. Mock data removed (the backend routes exist).
 
