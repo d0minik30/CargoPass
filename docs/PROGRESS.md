@@ -29,6 +29,15 @@ Report template (keep it short):
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 
+### 2026-12-06 · Home button in the office header
+- **Done:** "Home" text button (house icon, RO "Acasă") top left on every office screen: on the Inbox it brings back
+  "Needs you", elsewhere it goes back to the Inbox (on web it takes the back arrow's place). Checked in the browser
+- **Changed (shared):** `navigation/RootNavigator.tsx` (operator stack `headerLeft`). Dávid's files: new `web/components/HomeButton.tsx`,
+  `InboxScreen.tsx`, `web/i18n/strings.ts` (`common.home`)
+- **Others must do:** Dávid: pull before touching the header or the Inbox
+- **Next:** second full run, then the declaration
+- **Blocked by:** nothing
+
 ### 2026-12-06 · Fuller office Inbox
 - **Done:** Inbox shows five count tiles (Need you, On the road, No UIT needed, Closed, Drafts; a tap switches tab),
   columns start open, a hint line under each column, dashed "Nothing here" boxes in empty columns. RO + EN. Checked in the browser

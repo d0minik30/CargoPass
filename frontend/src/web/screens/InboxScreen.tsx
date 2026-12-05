@@ -26,6 +26,7 @@ import { buttonText, MIN_TOUCH_SIZE, fontFamily, fontSize, iconSize, lineHeight,
 import type { Driver, Shipment } from "../../types";
 import { uitValidity } from "../../utils/uitValidity";
 import { useWebStrings } from "../i18n/useWebStrings";
+import { HomeButton } from "../components/HomeButton";
 import type { WebStrings } from "../i18n/strings";
 import { RemovePageButton } from "../components/RemovePageButton";
 import { LanguageSwitch, useLang } from "../../i18n/LanguageContext";
@@ -89,6 +90,10 @@ export function InboxScreen({ navigation }: Props) {
   const [shipments, setShipments] = useState<Shipment[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("needs");
+  // On the Inbox itself, "Home" brings back the "Needs you" tab.
+  useLayoutEffect(() => {
+    navigation.setOptions({ headerLeft: () => <HomeButton onPress={() => setTab("needs")} /> });
+  }, [navigation]);
   const [openColumns, setOpenColumns] = useState<ColumnId[]>(COLUMNS.map((c) => c.id)); // open by default; each header folds its list
   const toggleColumn = (id: ColumnId) => setOpenColumns((all) => (all.includes(id) ? all.filter((c) => c !== id) : [...all, id]));
   const [sending, setSending] = useState(false);

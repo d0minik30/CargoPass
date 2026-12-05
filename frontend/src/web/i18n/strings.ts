@@ -20,6 +20,7 @@ export const webEn = {
   doc: { invoice: "Invoice · Factură", cmr: "CMR", aviz: "Delivery note · Aviz" } as Record<DocumentKind, string>,
   tabs: { shipments: "Shipments", settings: "Settings" },
   common: {
+    home: "Home",
     couldNotRefresh: "Could not refresh",
     tryAgain: "Try again",
     cancel: "Cancel",
@@ -333,6 +334,7 @@ export const webRo: WebStrings = {
   doc: { invoice: "Factură", cmr: "CMR", aviz: "Aviz de însoțire" },
   tabs: { shipments: "Transporturi", settings: "Setări" },
   common: {
+    home: "Acasă",
     couldNotRefresh: "Nu s-a putut actualiza",
     tryAgain: "Încearcă din nou",
     cancel: "Anulează",

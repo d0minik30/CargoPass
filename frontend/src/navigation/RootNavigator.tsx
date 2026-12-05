@@ -22,6 +22,7 @@ import { SettingsScreen } from "../screens/SettingsScreen";
 import { CaptureScreen } from "../web/screens/CaptureScreen";
 import { DeclarationScreen } from "../web/screens/DeclarationScreen";
 import { InboxScreen } from "../web/screens/InboxScreen";
+import { HomeButton } from "../web/components/HomeButton";
 import { ReviewScreen } from "../web/screens/ReviewScreen";
 import { ShipmentDetailScreen } from "../web/screens/ShipmentDetailScreen";
 import { DriverPickerScreen } from "../app/screens/DriverPickerScreen";
@@ -75,7 +76,13 @@ function DriverSide() {
 function OperatorNavigator() {
   const t = useWebStrings();
   return (
-    <OperatorStack.Navigator screenOptions={{ headerTitleStyle: { fontFamily: fontFamily.condensedBold, fontSize: fontSize.title + 2 } }}>
+    <OperatorStack.Navigator
+      screenOptions={({ navigation }) => ({
+        headerTitleStyle: { fontFamily: fontFamily.condensedBold, fontSize: fontSize.title + 2 },
+        // "Home" on every office screen goes back to the Inbox (on web it takes the back arrow's place).
+        headerLeft: () => <HomeButton onPress={() => navigation.popToTop()} />,
+      })}
+    >
       <OperatorStack.Screen name="Inbox" component={InboxScreen} options={{ title: t.inbox.title }} />
       <OperatorStack.Screen name="Capture" component={CaptureScreen} options={{ title: t.capture.title }} />
       <OperatorStack.Screen name="Review" component={ReviewScreen} options={{ title: t.review.title }} />
