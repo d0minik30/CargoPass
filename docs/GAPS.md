@@ -16,6 +16,9 @@ delete ticked lines after a day.
 - [ ] later · `POST /shipments/:id/vehicle` with an explicit `plate` clears `truckChange` even when the driver reported a newer plate meanwhile; that newer report is lost (the driver must report again) · `modules/shipments/vehicle.ts` (Dávid, 12-05)
 - [ ] shortcut · a terms page is found by its heading and having no amount; a terms page with a
       price example is still sent · `modules/shipments/pdfText.ts` (Dominik, 12-05)
+- [ ] shortcut · code fills empty fields from the text only when said once and plainly (labels in a fixed list of
+      languages; one foreign VAT number; one RO VAT number and one labelled date in the e-mail); a photo has
+      no text, so nothing is filled there · `modules/shipments/textFallbacks.ts` (Dominik, 12-05)
 - [ ] shortcut · VAT numbers are checked by format only (no VIES lookup, no check digit) ·
       `modules/shipments/extraction.ts` (Dominik, 12-05)
 - [ ] later · remove `backend/eval/extract/real/` (Robi's real papers, public repo) before the demo; the

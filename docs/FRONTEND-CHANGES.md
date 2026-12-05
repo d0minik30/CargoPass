@@ -15,6 +15,18 @@ How to use it:
 
 ---
 
+## 7. Code fills empty fields from the text (backend `72910dc`, 2026-12-05)
+
+No route, type or status changes. After Read documents, new ok `checks[]` entries when code filled a
+field the AI left empty (the value is in the field as usual):
+- `goods`: "Total weight (kg) 404 found in the invoice PDF's text: check it" (replaces "Total weight 126 kg found …")
+- `partner.taxId`: "Supplier VAT number PT000000888 found in …'s text: check it"
+- `transport.plate`, `transport.trailerPlate`, `transport.carrierCode`, `transport.carrierName`,
+  `transport.date`: "… found in the transport e-mail's text: check it"
+
+### Dávid (operator web)
+- [ ] Nothing to code if Review shows `checks[]` by field; check that the transport ok notes show next to those fields.
+
 ## 6. More reading checks (backend `e285c17`, 2026-12-05)
 
 No route, type or status changes. New `checks[]` entries after Read documents:

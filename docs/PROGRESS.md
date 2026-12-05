@@ -17,7 +17,7 @@ Report template (keep it short):
 
 | Who | Area | Current phase |
 |---|---|---|
-| Dominik (captain) | Backend: shipments, declaration, driver routes | Real-paper test set; extractor fixes from Roby's and Qwen runs (PDF columns, NC recovery, unit price, currency, VAT country/format, buyer, terms pages, weight); next: re-run with Qwen and help with the demo |
+| Dominik (captain) | Backend: shipments, declaration, driver routes | Code fills empty weight / supplier VAT / e-mail fields from the text (Ministral 97% before it); next: supplier read as the RO buyer, Qwen re-run |
 | Roby | AI extraction (`backend/src/modules/ai`) | Added ten multilingual mock invoices covering 18 quantity-unit codes. |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator, research numbers and 6 test cases done; next: simulator shortcuts in GAPS |
 | Dávid | Operator web app (Expo web) | Remove page + Romanian check done (by Aron); next: mono font polish; open: BNR lookup for typed EUR |
@@ -28,6 +28,24 @@ Report template (keep it short):
 ## Dominik: backend
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
+
+### 2026-12-05 21:00 · Code fills what the model leaves empty
+- **Roby's run, Ministral 3B, before this:** 617/636 (97%) on all 23 samples; the 4 real invoices all
+  right. Left: total weight empty on 7 multilingual invoices, supplier VAT empty (ES, NL, PT), real
+  e-mail carrier / trailer / date empty (4, varies run to run), 3 NC codes empty, 1 HU `netKg`.
+- **Done** (`7dd3961`, `72910dc`, 3 new tests): `shipments/textFallbacks.ts`. After the model, code
+  fills an empty field when the text says it plainly and once (each fill = ok note "… found in … text: check it"):
+  - total weight in 12 languages (`Peso bruto`, `Bruttó tömeg`, `Hrubá hmotnost`…)
+  - supplier VAT + country: the one foreign EU VAT number in the PDF, also in groups (`FR 94 343 829 784`); not an IBAN, not the RO buyer
+  - e-mail: truck + trailer plate (`Auto : CJ 87 PTP / CJ 89 PTP`, `remorcă:`), carrier VAT + name, transport date
+  - code alone, no model, on all 21 text samples: every fill right, none wrong. Expected on Roby's run: ~632/636
+- **Changed:** `extract.ts` uses it (replaces the weight-only fill); new check fields `transport.trailerPlate`,
+  `transport.carrierCode`, `transport.carrierName`. The accuracy test now scores what the app delivers
+  (model + code); older scores are the model alone.
+- **Others must do:** Roby: re-run Ministral and Qwen. Dávid: nothing to code (FRONTEND-CHANGES §7).
+- **Next:** a supplier read as the RO buyer (Qwen, Blachère) is wrong, not empty: code could take the
+  foreign VAT number and its company instead. Not built yet.
+- **Blocked by:** nothing.
 
 ### 2026-12-05 19:45 · Prompt check with Roby's lines
 - **Done:** Roby's prompt (`b1c5ca1`) and the buyer line fit together; four lines generalized so other

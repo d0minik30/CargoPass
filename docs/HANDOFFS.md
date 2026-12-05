@@ -71,6 +71,10 @@ Details: Dávid's and Aron's sections in `PROGRESS.md`.
 
 ## For Roby (AI)
 
+- [ ] Your Ministral run: 617/636 (97%), thanks. Code now fills empty weight (12 languages), supplier VAT
+      and the e-mail's plates / carrier / date from the text (`72910dc`). Please re-run Ministral and Qwen
+      (`npm run ai:accuracy -- --all`); the score is now model + code, as the app delivers it (from Dominik, 12-05)
+
 - [ ] Qwen3.5 9B (thinking off, context 30000) scored 146/163 (90%) on all 9 samples (PROGRESS, Dominik
       19:30). Code fixes landed (`e285c17`): new output field `buyer`, VAT format check, terms pages not sent,
       weight found in the PDF text, test accepts the key or its code. Please re-run Ministral and Qwen
