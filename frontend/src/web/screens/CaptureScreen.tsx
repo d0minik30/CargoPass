@@ -20,7 +20,7 @@ import { Banner, LoadingView } from "../../components/StateViews";
 import type { OperatorStackParamList } from "../../navigation/types";
 import { errorMessage } from "../../services/apiClient";
 import { pickImageBase64 } from "../../services/imagePicker";
-import { addDocument, fetchDocument, getShipment, readDocuments, urlToDataUrl, type LoadedPaper, type PaperFile } from "../services/shipments";
+import { addDocument, fetchDocument, getShipment, readDocuments, releasePapers, urlToDataUrl, type LoadedPaper, type PaperFile } from "../services/shipments";
 import { canPickPdf, pickPdfBase64 } from "../services/pickPdf";
 import { useTheme } from "../../theme/ThemeContext";
 import { MIN_TOUCH_SIZE, fontFamily, fontSize, iconSize, lineHeight, radius, spacing } from "../../theme/tokens";
@@ -44,6 +44,7 @@ export function CaptureScreen({ navigation, route }: Props) {
   const { shipmentId } = route.params;
   const [shipment, setShipment] = useState<Shipment | null>(null);
   const [busyKind, setBusyKind] = useState<Kind | null>(null);
+  const [busyWhat, setBusyWhat] = useState<"photo" | "pdf" | "demo" | null>(null); // which button of the slot spins
   const [reading, setReading] = useState(false);
   // Pasted e-mail text not saved yet: Read documents waits for it, so the text is not lost on the way to Review.
   const [emailDirty, setEmailDirty] = useState(false);
@@ -66,6 +67,11 @@ export function CaptureScreen({ navigation, route }: Props) {
     }
   }, [shipment]);
 
+  // Free the PDF previews' memory when Capture closes.
+  const shownThumbs = useRef(thumbs);
+  shownThumbs.current = thumbs;
+  useEffect(() => () => releasePapers(Object.values(shownThumbs.current)), []);
+
   // Adding to a filled slot appends another page; the slot shows the newest one.
   const pagesOf = (kind: Kind) => shipment?.documents.filter((d) => d.kind === kind) ?? [];
   const newestOf = (kind: Kind) => pagesOf(kind).pop();
@@ -73,9 +79,10 @@ export function CaptureScreen({ navigation, route }: Props) {
   // Read documents works with papers, or with only the transport e-mail.
   const hasDocument = (shipment?.documents.length ?? 0) > 0 || !!shipment?.transportRequest;
 
-  const add = async (kind: Kind, getFile: () => Promise<PaperFile | null>) => {
+  const add = async (kind: Kind, getFile: () => Promise<PaperFile | null>, what: "photo" | "pdf" | "demo") => {
     if (busyKind) return;
     setBusyKind(kind);
+    setBusyWhat(what);
     setAddError(null);
     try {
       const file = await getFile();
@@ -84,6 +91,7 @@ export function CaptureScreen({ navigation, route }: Props) {
       setAddError(errorMessage(caught));
     } finally {
       setBusyKind(null);
+      setBusyWhat(null);
     }
   };
 
@@ -143,9 +151,9 @@ export function CaptureScreen({ navigation, route }: Props) {
                   {newest ? <PaperLabel document={newest} /> : null}
                   <SourcePicker value={source} onChange={(v) => setSources((all) => ({ ...all, [kind]: v }))} about={label} />
                   <View style={styles.actions}>
-                    <AppButton label={uri ? "Add page" : "Add photo or file"} icon="image-outline" variant="secondary" loading={busy} disabled={!!busyKind && !busy} onPress={() => void add(kind, pick())} />
-                    {canPickPdf ? <AppButton label="Add PDF" icon="document-attach-outline" variant="secondary" disabled={!!busyKind} onPress={() => void add(kind, pickPdf())} /> : null}
-                    {asset ? <AppButton label="Use demo document" icon="document-text-outline" variant="ghost" disabled={!!busyKind} onPress={() => void add(kind, demo(asset))} /> : null}
+                    <AppButton label={uri ? "Add page" : "Add photo or file"} icon="image-outline" variant="secondary" loading={busy && busyWhat === "photo"} disabled={!!busyKind && !(busy && busyWhat === "photo")} onPress={() => void add(kind, pick(), "photo")} />
+                    {canPickPdf ? <AppButton label="Add PDF" icon="document-attach-outline" variant="secondary" loading={busy && busyWhat === "pdf"} disabled={!!busyKind && !(busy && busyWhat === "pdf")} onPress={() => void add(kind, pickPdf(), "pdf")} /> : null}
+                    {asset ? <AppButton label="Use demo document" icon="document-text-outline" variant="ghost" loading={busy && busyWhat === "demo"} disabled={!!busyKind && !(busy && busyWhat === "demo")} onPress={() => void add(kind, demo(asset), "demo")} /> : null}
                   </View>
                 </View>
               </View>
@@ -163,8 +171,8 @@ export function CaptureScreen({ navigation, route }: Props) {
           </View>
         ) : null}
 
-        {emailDirty ? <Text style={[styles.hint, { color: colors.textMuted }]}>Save the e-mail first, then read the documents.</Text> : null}
-        <AppButton label="Read documents" icon="scan-outline" disabled={!hasDocument || !!busyKind || emailDirty} onPress={() => void read()} style={styles.alignStart} accessibilityHint={emailDirty ? "Save the e-mail first" : hasDocument ? undefined : "Add at least one document first"} />
+        {emailDirty ? <Text style={[styles.hint, { color: colors.textMuted }]}>Finish the e-mail first (save it, or wait for the save or remove), then read the documents.</Text> : null}
+        <AppButton label="Read documents" icon="scan-outline" disabled={!hasDocument || !!busyKind || emailDirty} onPress={() => void read()} style={styles.alignStart} accessibilityHint={emailDirty ? "Finish the e-mail first" : hasDocument ? undefined : "Add at least one document first"} />
       </View>
     </Screen>
   );

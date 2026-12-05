@@ -22,8 +22,11 @@ import { SourcePicker } from "./SourcePicker";
 import { Banner } from "../../components/StateViews";
 
 const COLLAPSED_LINES = 4;
+/** A short e-mail fits in the collapsed view: no "Show all". */
+const isLong = (text: string) => text.split("\n").length > COLLAPSED_LINES || text.length > 280;
 
-/** `onDirty` tells the screen when pasted text is not saved yet (Capture holds Read documents until it is). */
+/** `onDirty` tells the screen when the e-mail is not settled (pasted text not saved, or a save / remove on its
+ *  way): Capture holds Read documents until it is. */
 export function TransportEmailBox({ shipment, onSaved, onDirty }: { shipment: Shipment; onSaved: (s: Shipment) => void; onDirty?: (dirty: boolean) => void }) {
   const { colors } = useTheme();
   const stored = shipment.transportRequest ?? null;
@@ -32,8 +35,8 @@ export function TransportEmailBox({ shipment, onSaved, onDirty }: { shipment: Sh
   const [editing, setEditing] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [busy, setBusy] = useState<"save" | "remove" | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const dirty = !!text.trim();
+  const [error, setError] = useState<{ title: string; message: string } | null>(null);
+  const dirty = !!text.trim() || busy !== null;
   useEffect(() => onDirty?.(dirty), [dirty, onDirty]);
 
   if (shipment.status !== "draft" && shipment.status !== "needs_review") return null;
@@ -48,7 +51,7 @@ export function TransportEmailBox({ shipment, onSaved, onDirty }: { shipment: Sh
       setEditing(false);
       setExpanded(false);
     } catch (caught) {
-      setError(errorMessage(caught));
+      setError({ title: kind === "save" ? "Could not save the e-mail" : "Could not remove the e-mail", message: errorMessage(caught) });
     } finally {
       setBusy(null);
     }
@@ -67,7 +70,9 @@ export function TransportEmailBox({ shipment, onSaved, onDirty }: { shipment: Sh
           </View>
           <Text selectable style={[styles.body, { color: colors.text }]} numberOfLines={expanded ? undefined : COLLAPSED_LINES}>{stored.text}</Text>
           <View style={styles.actions}>
-            <AppButton label={expanded ? "Show less" : "Show all"} icon={expanded ? "chevron-up" : "chevron-down"} variant="ghost" onPress={() => setExpanded((e) => !e)} />
+            {isLong(stored.text) ? (
+              <AppButton label={expanded ? "Show less" : "Show all"} icon={expanded ? "chevron-up" : "chevron-down"} variant="ghost" onPress={() => setExpanded((e) => !e)} />
+            ) : null}
             <AppButton label="Replace e-mail" icon="create-outline" variant="secondary" disabled={!!busy} onPress={() => { setText(stored.text); setSource(stored.source); setEditing(true); }} />
             <AppButton label="Remove e-mail" icon="trash-outline" variant="secondary" loading={busy === "remove"} disabled={!!busy} onPress={() => void send("", "remove")} />
           </View>
@@ -84,7 +89,7 @@ export function TransportEmailBox({ shipment, onSaved, onDirty }: { shipment: Sh
           </View>
         </View>
       ) : null}
-      {error ? <Banner tone="danger" title="Could not save the e-mail" message={error} /> : null}
+      {error ? <Banner tone="danger" title={error.title} message={error.message} /> : null}
     </Card>
   );
 }

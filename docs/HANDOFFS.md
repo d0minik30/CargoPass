@@ -87,6 +87,8 @@ Rules (`AGENTS.md` → "Handoffs"):
 
 ## For Dávid (operator web)
 
+- [ ] While your Claude was out, Aron did your list with your OK: PDF flow and No UIT badge checked live (nothing broke), polish done (`2b51506`, `dd0e1ea`); see your PROGRESS section. Left for you: the BNR lookup design; `GET /exchange-rates/EUR?date=` already exists (from Aron, 12-05)
+
 - [ ] **`mobile/` is now `frontend/`, split into `src/web/` (operator) and `src/app/` (driver)** (`9d4c9fc`, `c3ab456`, agreed by the team). After pulling: `cd frontend && npm ci`; start Expo from `frontend/`; point your agent's notes and launch configs at the new paths. File map: `frontend/README.md` (from Aron, 12-05)
 
 - [ ] For the demo and joint tests we use **one shared backend** on Dominik's laptop (same Wi-Fi):

@@ -18,9 +18,9 @@ Report template (keep it short):
 | Who | Area | Current phase |
 |---|---|---|
 | Dominik (captain) | Backend: shipments, declaration, driver routes | All MUST + SHOULD backend done; extractor finished (PDF, e-mail, trailer, border, Romanian names, accuracy harness); next: help with the demo |
-| Roby | AI: Qwen extraction (`backend/src/modules/ai`) | Setting up local model |
+| Roby | AI extraction (`backend/src/modules/ai`) | Ministral 3B baseline recorded (59/69). Next up is invoice accuracy. |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator, research numbers and 6 test cases done; next: simulator shortcuts in GAPS |
-| Dávid | Operator web app (Expo web) | FRONTEND-CHANGES §3 done, noUit badge in; waiting for the team |
+| Dávid | Operator web app (Expo web) | PDF flow + noUit badge checked live, polish done (by Aron); open: BNR lookup for typed EUR |
 | Aron | Driver Android app | `frontend/` rename + web/app split done; next: ask Robi about the UIT expiry day |
 
 ---
@@ -302,7 +302,22 @@ Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 
 ## Roby: AI
 
-_No report yet._
+### 2026-12-05 15:37 — Ministral 3B extraction baseline
+
+Ran `npm.cmd run ai:accuracy` from `backend/` with LM Studio, provider `openai-compatible` and model `mistralai/ministral-3-3b`. This was a single run on the four fictitious samples at `003b385`, before prompt tuning. The score includes both extracted fields and checks on the rows the backend builds.
+
+| Sample | Right | Empty | Wrong | Time |
+|---|---:|---:|---:|---:|
+| German invoice photo | 19 | 1 | 2 | 12.3 s |
+| CMR photo | 12 | 0 | 0 | 5.9 s |
+| French PDF invoice | 18 | 3 | 4 | 7.7 s |
+| Romanian transport e-mail | 10 | 0 | 0 | 3.0 s |
+| **Total (69 checks)** | **59 (86%)** | **4** | **6** | |
+
+- **German invoice.** Supplier country was empty. The model read EUR for RON and dropped the leading HU from the truck plate.
+- **French invoice.** The model copied whole legend entries into two line-level NC fields, read 1 for a quantity of 40, and missed the 640 kg total. The backend produced three rows instead of two, with the two expected NC codes missing from the scored rows.
+- **Next.** Test an invoice-only example that separates a printed NC key from its footer mapping. Compare with this baseline and recheck the CMR and e-mail.
+- **Team action.** None for this baseline.
 
 ## Krisztian: ANAF simulator
 
@@ -352,6 +367,25 @@ _No report yet._
 - **Blocked by:** nothing.
 
 ## Dávid: operator web app
+
+### 2026-12-05 15:45 · PDF flow and No UIT badge checked live, polish (done by Aron, Dávid approved)
+- **Done:** Dávid's open list, while his Claude was out. Checked in the browser (local backend, mock AI):
+  Capture "Add PDF" with `invoice-lumiere.pdf` → "PDF" tile "From the office · user@… · 15:41";
+  Review viewer "Open PDF" opens a new tab (`_blank`) with an `application/pdf` blob, 2,748 bytes,
+  `%PDF-1.4` (the in-app browser pane cannot show it, Chrome's viewer can); `scan-blank.pdf` →
+  "The invoice PDF has no text (a scan?): upload a photo of it instead". A load set to 370 kg /
+  5,000 lei, approved with a driver → "No UIT needed" at the top of ShipmentDetail and in Inbox →
+  Running → "No UIT needed". Nothing broke. Polish (`2b51506`, `dd0e1ea`): PDF blob URLs freed when the
+  viewer / Capture closes (checked: the URL fails after leaving Review); "Add PDF" (and the demo
+  button) spin on their own; "Show all" only for e-mails over 4 lines / 280 characters; a failed
+  remove says "Could not remove the e-mail"; Read documents waits while the e-mail saves or is
+  removed, with a hint that fits both.
+- **Changed:** `web/services/shipments.ts` (`releasePapers`), `web/components/DocumentViewer.tsx`,
+  `web/screens/CaptureScreen.tsx`, `web/components/TransportEmailBox.tsx`. Commits by Aron's git name.
+- **Others must do:** Dávid: the BNR lookup is left for you to design; the route exists already
+  (`GET /exchange-rates/EUR?date=YYYY-MM-DD` → `{ rate, date }`), nothing needed from Dominik.
+- **Next:** BNR lookup for a hand-typed EUR value (Dávid).
+- **Blocked by:** nothing.
 
 ### 2026-12-05 21:00 · No UIT needed badge
 - **Done:** a ready load that needs no UIT shows Aron's "No UIT needed" badge in the Inbox (No UIT needed section) and on the shipment, instead of no badge.
