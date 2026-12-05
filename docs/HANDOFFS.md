@@ -43,6 +43,12 @@ Rules (`AGENTS.md` → "Handoffs"):
 
 ## For Roby (AI)
 
+- [ ] Robi's real case is now a test set: `backend/eval/extract/real/` (4 invoices, the e-mail, 156
+      checks; answers checked against the ANAF notifications). Run `npm run ai:accuracy -- --real`
+      with Ministral and compare with Qwen3.5 9B (thinking off). Traps in it: supplier vs the
+      Romanian buyer on top of the page, "A FR" in the NC column, a service line with no price
+      (not goods), "BORS 2" → 38 (from Dominik, 12-05)
+
 - [ ] Your accuracy report's code fixes landed (`ae1c76b`, PROGRESS "Extractor fixes"): PDF text now has
       ` | ` between columns, a copied legend entry is recovered when the legend agrees, new optional
       `goods[].unitPrice` (prompt asks for it; quantity × price is checked), no currency = no lei

@@ -4,8 +4,10 @@
 on the samples here and prints **right / empty / wrong** per field. Options: `-- --case PDF`
 (name contains), `-- --all` (print right fields too), `-- --local` (only your own samples).
 
-The samples in this folder are fictitious and committed. **Real papers go in `local/`**: that folder
-is gitignored (WORKFLOW.md privacy rule), so they stay on your laptop.
+The samples in this folder are fictitious. **`real/`** holds Robi's real case (4 invoices split one
+per file, the request e-mail; answers checked against the two ANAF notifications), committed with
+the team's agreement until the demo: `npm run ai:accuracy -- --real`. Other real papers go in
+`local/`, which is gitignored.
 
 ## Your own samples: `eval/extract/local/`
 

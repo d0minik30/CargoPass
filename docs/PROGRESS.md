@@ -29,6 +29,15 @@ Report template (keep it short):
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 
+### 2026-12-05 18:30 · Real papers as a test set
+- **Done:** Robi's case (4 invoices split one per file, the request e-mail) in
+  `backend/eval/extract/real/` with an answer key of 156 checks, checked against the two ANAF
+  notifications; `npm run ai:accuracy -- --real`. Team decision: committed until the demo.
+- **Changed:** `eval/extract/run.ts`, WORKFLOW.md / .hu.md privacy line (exception).
+- **Others must do:** Roby: run `-- --real` with your model; remove `real/` before the demo (GAPS).
+- **Next:** Qwen3.5 9B results.
+- **Blocked by:** nothing.
+
 ### 2026-12-05 17:50 · Accuracy test on your own papers
 - **Done:** `npm run ai:accuracy` also reads `backend/eval/extract/local/cases.json` (gitignored: real
   papers stay on the laptop); `-- --local` runs only those. Format: `backend/eval/extract/README.md`.

@@ -14,6 +14,10 @@ delete ticked lines after a day.
 
 - [ ] later · a trip delivered before `0fd4c79` with a pending truck change keeps a TRUCK card that cannot be approved (`/vehicle` needs `declared`); we do not send `modifVehicul` after delivery because ANAF accepting it is unknown. Refusing it (`DELETE …/truck-change`) works · `modules/shipments/vehicle.ts` (Dominik, 12-05)
 - [ ] later · `POST /shipments/:id/vehicle` with an explicit `plate` clears `truckChange` even when the driver reported a newer plate meanwhile; that newer report is lost (the driver must report again) · `modules/shipments/vehicle.ts` (Dávid, 12-05)
+- [ ] later · remove `backend/eval/extract/real/` (Robi's real papers, public repo) before the demo; the
+      git history keeps them anyway · WORKFLOW.md §0 (Dominik, 12-05)
+- [ ] missing · a supplier PDF often holds several invoices (the real case: 2 per PDF); one PDF = one
+      reading, so only one invoice number is read: split the PDF or add phase 2 · `extract.ts` (Dominik, 12-05)
 - [ ] shortcut · quantity × unit price check: a discount column is not read, so a discounted line
       is flagged too · `modules/shipments/invoiceGoods.ts` (Dominik, 12-05)
 - [ ] shortcut · PDF columns are found by gap width (1.2 font sizes): a very tight table can lose a

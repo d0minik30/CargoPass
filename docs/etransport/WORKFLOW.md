@@ -9,7 +9,10 @@ Hungarian version for the team: `docs/etransport/WORKFLOW.hu.md`.
 Source: one real case from 25 Nov 2026, collected by our teammate Robi: two supplier invoice
 PDFs, the two resulting ANAF notifications, the request e-mail, a screenshot of the ANAF web
 form, and the accountant's Excel workbook. People and companies are named by **role only**.
-Never put real names, e-mails or bank details from that material into the repo or the demo.
+Never put real names, e-mails or bank details from that material into the docs or the demo.
+**Exception (team decision, 2026-12-05):** the four invoices (split one per file) and the request
+e-mail are in `backend/eval/extract/real/` as accuracy-test samples, until the demo. The repo is
+public: deleting them later does not remove them from the git history.
 Trust label for everything below: **SECONDARY (one real case)** unless marked otherwise.
 
 ---

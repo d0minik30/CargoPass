@@ -6,7 +6,10 @@ szóló angol változat a `docs/etransport/WORKFLOW.md`.
 
 A történet Robi anyagán alapul (2026. november 25-i valós ügy: 2 számla-PDF, 2 ANAF-értesítő,
 egy e-mail, egy képernyőkép az ANAF-űrlapról és egy Excel-sablon). Az embereket és a cégeket
-szerepük szerint nevezem meg; a nevek az eredeti zipben vannak, a repóba nem tesszük be őket.
+szerepük szerint nevezem meg; a nevek az eredeti zipben vannak, a dokumentációba nem tesszük be őket.
+**Kivétel (csapatdöntés, 2026-12-05):** a négy számla (számlánként külön fájlban) és az UIT-kérő
+e-mail a `backend/eval/extract/real/` mappában van pontossági tesztnek, a demóig. A repó nyilvános:
+ha később töröljük, a git-történetben akkor is megmaradnak.
 
 ---
 
