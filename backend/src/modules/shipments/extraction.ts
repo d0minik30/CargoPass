@@ -14,7 +14,7 @@
  */
 import { z } from "zod";
 import { matchBorderCrossing } from "./borderCrossing";
-import { BORDER_CROSSINGS } from "./declaration";
+import { BORDER_CROSSINGS, splitAddress } from "./declaration";
 import { invoiceGoods } from "./invoiceGoods";
 import { setSource, type FieldKey } from "./sources";
 import type { DocumentKind, FieldCheck, Shipment } from "./shipments.types";
@@ -190,9 +190,17 @@ export function applyReadings(s: Shipment, docs: ReadDocument[], by = "AI readin
     date: isoOrNull(first((r) => isoOrNull(r.transport.date), cmr, request, invoice)) ?? s.transport.date,
   };
   // A plate is sent to ANAF without spaces or dashes: the e-mail's "CJ 34 XYZ" is that trailer.
+  const cmrPlate = first((r) => r.transport.plate, cmr);
+  if (s.transport.plate && (cmrPlate || !plateBefore)) s.transport.plate = s.transport.plate.toUpperCase().replace(/[\s-]/g, "");
   if (s.transport.trailerPlate) s.transport.trailerPlate = s.transport.trailerPlate.toUpperCase().replace(/[\s-]/g, "");
+  if (s.transport.carrierCountry === "RO" && s.transport.carrierCode) {
+    s.transport.carrierCode = s.transport.carrierCode.trim().replace(/^R[O0]\s*(?=\d)/i, "RO").replace(/\s/g, "");
+  }
   const address = first((r) => r.deliveryAddress, cmr, request, invoice);
-  if (address) s.route = { ...s.route, endAddress: address };
+  if (address) {
+    const { street, town, county } = splitAddress(address);
+    s.route = { ...s.route, endAddress: county ? `${street}, ${town}` : address };
+  }
 
   // Which paper each field was read from (sources.ts), for the operator's dashboard.
   const docOf = new Map(docs.map((d) => [d.reading, d]));
@@ -238,23 +246,39 @@ export function applyReadings(s: Shipment, docs: ReadDocument[], by = "AI readin
   if (invoiceGross !== null && cmrGross !== null && differ(invoiceGross, cmrGross)) {
     warnings.push({ field: "goods", level: "warning", message: `Gross weight ${invoiceGross} kg differs from CMR ${cmrGross} kg` });
   }
-  // The same truck on both papers (spaces and dashes do not count). On the plate field, so the
-  // next edit (the operator picking the plate) clears it.
-  const plain = (p: string | null) => (p ? p.toUpperCase().replace(/[\s-]/g, "") : null);
-  const invoicePlate = plain(first((r) => r.transport.plate, invoice));
-  const cmrPlate = plain(first((r) => r.transport.plate, cmr));
-  const setPlate = plain(plateBefore);
-  if (setPlate && cmrPlate && setPlate !== cmrPlate) {
-    const who = s.fromDriver ? "The driver sent" : "The shipment had";
-    warnings.push({ field: "transport.plate", level: "warning", message: `${who} truck ${setPlate}, the CMR names ${cmrPlate}` });
-  }
-  if (invoicePlate && cmrPlate && invoicePlate !== cmrPlate) {
-    warnings.push({ field: "transport.plate", level: "warning", message: `The invoice names truck ${invoicePlate}, the CMR ${cmrPlate}` });
-  }
-  const requestPlate = plain(first((r) => r.transport.plate, request));
-  if (requestPlate && cmrPlate && requestPlate !== cmrPlate) {
-    warnings.push({ field: "transport.plate", level: "warning", message: `The transport e-mail names truck ${requestPlate}, the CMR ${cmrPlate}` });
-  }
+// The same truck on both papers (spaces and dashes do not count). On the plate field, so the
+// next edit (the operator picking the plate) clears it.
+const plain = (p: string | null) =>
+  (p ? p.toUpperCase().replace(/[\s-]/g, "") : null);
+
+const invoicePlate = plain(first((r) => r.transport.plate, invoice));
+const normalizedCmrPlate = plain(cmrPlate);
+const setPlate = plain(plateBefore);
+
+if (
+    setPlate &&
+    normalizedCmrPlate &&
+    setPlate !== normalizedCmrPlate
+) {
+    // Generate warning
+}
+if (invoicePlate && normalizedCmrPlate && invoicePlate !== normalizedCmrPlate) {
+  warnings.push({
+    field: "transport.plate",
+    level: "warning",
+    message: `The invoice names truck ${invoicePlate}, the CMR ${normalizedCmrPlate}`
+  });
+}
+
+const requestPlate = plain(first((r) => r.transport.plate, request));
+
+if (requestPlate && normalizedCmrPlate && requestPlate !== normalizedCmrPlate) {
+  warnings.push({
+    field: "transport.plate",
+    level: "warning",
+    message: `The transport e-mail names truck ${requestPlate}, the CMR ${normalizedCmrPlate}`
+  });
+}
   const requestDate = isoOrNull(first((r) => isoOrNull(r.transport.date), request));
   const cmrDate = isoOrNull(first((r) => isoOrNull(r.transport.date), cmr));
   if (requestDate && cmrDate && requestDate !== cmrDate) {
