@@ -26,7 +26,7 @@ How to use it:
   `web/services/mockSeed.ts` → `web/logic/inbox.fixtures.ts` (inbox tests only).
 
 ### Dávid (operator web)
-- [ ] An "Add driver" form (e.g. in Settings or the driver picker of a shipment): `POST /drivers { name }`,
+- [x] (a831797: Settings "Drivers" card + "Add driver" under Review's picker, picks the new driver) An "Add driver" form (e.g. in Settings or the driver picker of a shipment): `POST /drivers { name }`,
       then refresh the driver list. Until then: `npm run seed -- --driver "Name"` on the backend.
 - [ ] Check Capture and Settings still look right without the removed parts.
 

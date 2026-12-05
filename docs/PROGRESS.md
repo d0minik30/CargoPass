@@ -20,7 +20,7 @@ Report template (keep it short):
 | Dominik (captain) | Backend: shipments, declaration, driver routes | No mock data: app starts empty, real model required, `POST /drivers`; next: Roby's LM Studio on the shared backend |
 | Roby | AI extraction (`backend/src/modules/ai`) | Shared backend and LM Studio running on Roby's laptop; ten multilingual mock invoices cover 18 quantity-unit codes. Phone check pending. |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator, research numbers, 6 test cases, pitch text and slides done (99.7% accuracy, empty-app demo); next: backup video, app name |
-| Dávid | Operator web app (Expo web) | Remove page + Romanian check done (by Aron); next: mono font polish; open: BNR lookup for typed EUR |
+| Dávid | Operator web app (Expo web) | Add drivers + Inbox columns done; next: Review notes check, shared-backend run |
 | Aron | Driver Android app | Driver app in Romanian + English (RO / EN switch); next: ask Robi about the UIT expiry day |
 
 ---
@@ -553,6 +553,20 @@ Ran `npm.cmd run ai:accuracy` from `backend/` with LM Studio, provider `openai-c
 - **Blocked by:** nothing.
 
 ## Dávid: operator web app
+
+### 2026-12-05 20:15 · Add drivers; Needs you in four columns
+- **Done:** the office adds drivers: a "Drivers" card in Settings (list + name field) and "Add driver"
+  under Review's driver picker, which also picks the new driver. Empty list says "No drivers yet: add one."
+  Needs you is four columns (Papers | To fix | On the road | Ready to send), newest change on top,
+  each card with a time tag ("18:23" today, "4 dec., 18:23" before); they stack below 1024 px.
+  The papers card reads "Kovács István · CJ55NEW" / "3 photos". Checked live at laptop width and 390 px.
+- **Changed:** `web/logic/inbox.ts` (`InboxCard.at`, `COLUMNS`, `inboxColumns`, `lastChange`, `timeTag`; the
+  old ORDER sort is gone), new `web/components/AddDriverForm.tsx`, `createDriver` in `web/services/shipments.ts`,
+  `screens/SettingsScreen.tsx` (shared), word list (`drivers`, `inbox.column`, `cards.photos`).
+- **Others must do:** Dominik + Roby: 422 `PHOTO_UNREADABLE` on the driver's photo route; Aron: show it on
+  Send papers (both in `HANDOFFS.md`).
+- **Next:** check Review's new "check it" notes per field; end-to-end on the shared backend.
+- **Blocked by:** Dominik's IP for the shared backend.
 
 ### 2026-12-05 18:10 · Review in bands, paper in a side panel (done by Aron, covering until 19:40)
 - **Done:** Review is bands across the page: [summary | needs attention], [operation | partner], goods notes,
