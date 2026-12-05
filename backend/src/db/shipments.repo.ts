@@ -70,6 +70,11 @@ export function saveShipment(db: Db, s: Shipment): void {
   );
 }
 
+/** Deletes a shipment; its stored document files go with it (ON DELETE CASCADE). */
+export function deleteShipment(db: Db, id: string): void {
+  db.prepare(`DELETE FROM shipments WHERE id = ?`).run(id);
+}
+
 export function countShipments(db: Db): number {
   return (db.prepare(`SELECT COUNT(*) AS n FROM shipments`).get() as { n: number }).n;
 }
