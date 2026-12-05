@@ -74,7 +74,7 @@ call service), `*.service.ts` (the rules), `*.schema.ts` (zod input shapes).
 | `GET /drivers` | anyone (drivers have no login) | `[{ id, name }]` |
 | `GET /drivers/:driverId/trips` | anyone | that driver's `DriverTrip[]` (status `ready` and later, plus papers they sent: `draft` / `needs_review`; no prices, no supplier); `declarationNeeded` per trip (`required: false` = no UIT needed) |
 | `POST /drivers/:driverId/shipments` | anyone (AI rate limit) | `{ plate }` "Send papers" at loading: 201 + `DriverTrip` of a new `draft` with that driver and truck (`fromDriver: true`); 404 unknown driver, 409 `TOO_MANY_PAPERS` (5 waiting in the office) |
-| `POST /drivers/:driverId/trips/:tripId/delivered` | anyone | `declared` → `delivered` (or `ready` → `delivered` when no UIT is needed), returns the `DriverTrip`; 404 for another driver's trip, 409 without a UIT when one is needed |
+| `POST /drivers/:driverId/trips/:tripId/delivered` | anyone | `declared` → `delivered` (or `ready` → `delivered` when no UIT is needed), returns the `DriverTrip`; 404 for another driver's trip, 409 without a UIT when one is needed, 409 `TRUCK_CHANGE_PENDING` while the office has not answered a truck change |
 | `POST /drivers/:driverId/trips/:tripId/documents` | anyone (AI rate limit, photo body limit) | `{ kind: invoice\|cmr\|aviz, imageBase64 }`: on the driver's own papers (draft / in review) the photo is a document the office reads and declares (`byDriver: true`); on a trip past review a CMR / aviz from the road (`fromRoad: true`, not in the XML; invoice 400); returns the `DriverTrip` (`documentCount`); 404 another driver's trip or an office draft, 409 closed |
 | `POST /drivers/:driverId/trips/:tripId/truck-change` | anyone | `{ plate }` (spaces/dashes removed, capitals): sets `truckChange` on a `declared` trip for the office; 409 other status or same plate |
 | `GET /shipments` | operator, admin | `Shipment[]` (type in `frontend/src/types.ts`), newest first |
@@ -83,6 +83,7 @@ call service), `*.service.ts` (the rules), `*.schema.ts` (zod input shapes).
 | `PATCH /shipments/:id` | operator, admin | replace `partner`, `goods`, `transport`, `route` (until sent to ANAF; re-runs field checks; `ready` → `needs_review`) and/or `driverId` (until delivered) |
 | `POST /shipments/:id/documents` | operator, admin | `{ kind: invoice\|cmr\|aviz, imageBase64 }` (a real JPEG/PNG/WebP/GIF, up to `AI_MAX_BODY_BYTES`), `{ kind, pdfBase64 }` (a real PDF, else 400 `UNSUPPORTED_FILE`; served back as `application/pdf`) or `{ kind, uri }`; optional `number`, `date` (draft, needs_review); optional `source`: buyer \| supplier \| carrier \| office (who handed it in); each document gets `source`, `addedBy`, `addedAt` |
 | `GET /shipments/:id/documents/:documentId/image` | operator, admin | the stored photo (the document's `uri`) |
+| `DELETE /shipments/:id/documents/:documentId` | operator, admin | removes one document and its stored file (draft / needs_review, else 409 `WRONG_STATUS`; 404 unknown); fields already read are kept; returns the `Shipment` |
 | `POST /shipments/:id/approve` | operator, admin | re-runs the checks (incl. the live ANAF lookup); `needs_review` → `ready`; 409 `HAS_ERRORS` if a check is an error, 409 `NO_DRIVER` if no driver is assigned |
 | `POST /shipments/:id/submit` | operator, admin | `ready` (driver assigned, else 409 `NO_DRIVER`) → ANAF (simulator) → `declared` with `uit`, `uitStartDate` (= transport date), `uitValidityDays` 15; refused → `needs_review` with ANAF's messages as `anaf` checks; 502 if ANAF is down. Waits up to 15 s; still busy → stays `submitted`, call again to re-check; 409 `NOT_NEEDED` below 500 kg and 10,000 lei (no UIT wasted) |
 | `POST /shipments/:id/confirm` | operator, admin | `{ kind: full\|partial\|rejected, note? }`: sends ANAF's `confirmare` for the UIT; `delivered` → `closed` with `confirmation`; 409 if not delivered or ANAF refuses, 502 if ANAF is down | ANAF still busy → 504; calling again only waits for that upload (sent once); no UIT needed: closes at once, nothing sent to ANAF |
@@ -119,7 +120,7 @@ rate of the document's date (`EXCHANGE_RATES=bnr`, the default; `off` leaves the
 | `crypto.test.ts` | round trip, unique IVs, tamper detection, row binding, wrong key |
 | `redaction.test.ts` | every redaction type + adversarial cases (zero-width, full-width, defanged, obfuscated) |
 | `auth.test.ts` | register (user role only), login leaks nothing, strict JWT checks, refresh rotation, **reuse revokes the family**, rate limits |
-| `documents.test.ts` | photo stored and served unchanged, operators only, non-images refused, big photos accepted |
+| `documents.test.ts` | photo stored and served unchanged, operators only, non-images refused, big photos accepted; a page removed with its file, wrong status / unknown id / no login refused |
 | `drivers.test.ts` | driver list, own trips only, no prices/supplier, Delivered once and only on a declared trip |
 | `confirm.test.ts` | confirmation XML passes ANAF's rules, delivered → closed, wrong status, ANAF down |
 | `extraction.test.ts`, `extract.test.ts` | reading contract, invoice + CMR merge and warnings; extract fills a draft, needs a photo, uses the AI task when registered, refuses bad output |
@@ -132,7 +133,7 @@ rate of the document's date (`EXCHANGE_RATES=bnr`, the default; `off` leaves the
 | `invoiceGoods.test.ts` | phase 1 extract: Romanian goods name (capitals, no diacritics) else the line's text, NC legend key → code, 10 → 8 digits, grouping by NC code, total weight on one row, net = gross flagged, lines vs invoice total, pages of one invoice merged, a second invoice not used |
 | `driverPapers.test.ts` | driver starts papers with their truck, sends invoice + CMR, office reads them (CMR plate wins, warning names the driver's), declared in the XML; other driver / office draft 404; cap of 5 open papers |
 | `driverPhotos.test.ts` | driver photo onto the shipment, counted, not in the XML; own open trip only, images only |
-| `vehicle.test.ts` | modifVehicul XML passes ANAF's rules; report → send → new plate, same UIT; refuse; wrong status/plate; ANAF down |
+| `vehicle.test.ts` | modifVehicul XML passes ANAF's rules; report → send → new plate, same UIT; refuse; Delivered waits for the office's answer; wrong status/plate; ANAF down |
 | `bnrRates.test.ts` | BNR XML with multipliers, weekend and early-January fallback, BNR down, one fetch per year, EUR invoice → lei, `/exchange-rates` |
 | `shipmentExtract.test.ts` | AI task: strict output schema, photo + document type sent, fenced answer read, retry then refuse, `/extract` with a real-shaped model |
 | `anafMessage.test.ts` | busy ANAF: confirmation / vehicle change sent once, the retry applies what was sent, a refusal frees a new send |

@@ -10,9 +10,9 @@ Rules (`AGENTS.md` → "Handoffs"):
 
 ## For Dominik (backend)
 
-- [ ] Reject `POST /drivers/:driverId/trips/:tripId/delivered` with 409 (e.g. `TRUCK_CHANGE_PENDING`) while `truckChange` is set: the phone now hides Delivered until the office approves or refuses (`f49d725`), the server should match so the route can't skip it. Also: a trip delivered **before** this fix with a pending change (local demo: Kraus Elektro, CJ10UZP) keeps a TRUCK card that can't be approved (`/vehicle` needs `declared`, 409 `WRONG_STATUS`); refusing it (`DELETE …/truck-change`) still works. Your call whether to allow anything else there; ANAF accepting `modifVehicul` after delivery is unknown, don't guess (from Aron, 12-05)
+- [x] (`0fd4c79`: 409 `TRUCK_CHANGE_PENDING`; after delivery `modifVehicul` stays refused, see GAPS) Reject `POST /drivers/:driverId/trips/:tripId/delivered` with 409 (e.g. `TRUCK_CHANGE_PENDING`) while `truckChange` is set: the phone now hides Delivered until the office approves or refuses (`f49d725`), the server should match so the route can't skip it. Also: a trip delivered **before** this fix with a pending change (local demo: Kraus Elektro, CJ10UZP) keeps a TRUCK card that can't be approved (`/vehicle` needs `declared`, 409 `WRONG_STATUS`); refusing it (`DELETE …/truck-change`) still works. Your call whether to allow anything else there; ANAF accepting `modifVehicul` after delivery is unknown, don't guess (from Aron, 12-05)
 
-- [ ] **`mobile/` is now `frontend/`, split into `src/web/` (operator) and `src/app/` (driver)** (`9d4c9fc`, `c3ab456`, agreed by the team). After pulling: `cd frontend && npm ci`; start Expo from `frontend/`; point your agent's notes and launch configs at the new paths. File map: `frontend/README.md` (from Aron, 12-05)
+- [x] (checked: no `mobile/` paths left in backend/ or Dominik's docs) **`mobile/` is now `frontend/`, split into `src/web/` (operator) and `src/app/` (driver)** (`9d4c9fc`, `c3ab456`, agreed by the team). After pulling: `cd frontend && npm ci`; start Expo from `frontend/`; point your agent's notes and launch configs at the new paths. File map: `frontend/README.md` (from Aron, 12-05)
 
 - [x] Seed the demo shipment's photos: `2fcc2b0` (from Dávid, 12-05)
 - [x] `POST /shipments/:id/extract` (mock values until Roby's task lands): `b38ec25` (from Dávid, 12-05)
@@ -35,9 +35,9 @@ Rules (`AGENTS.md` → "Handoffs"):
 
 - [x] (`cd82ad7`: route + photos on the draft + plate rule; see the For Aron / For Dávid notes) Driver papers (design: `docs/superpowers/specs/2026-12-05-driver-papers-design.md`): `POST /drivers/:driverId/shipments` `{ plate }` creates a `draft` with that driver and plate (no login, like the other driver routes) and returns its `DriverTrip`; `POST /drivers/:driverId/trips/:tripId/documents` accepts that draft and `kind: "invoice"`; `/extract` keeps the driver's plate unless the CMR shows another (then the existing plate warning). Your call on details (from Dávid, 12-05)
 
-- [ ] A route to remove one wrong page (document) from a shipment before it is sent, e.g. `DELETE /shipments/:id/documents/:documentId` (draft / needs_review only); the operator app can then offer "Remove page" (from Dávid, 12-05)
+- [x] (`b35796e`) A route to remove one wrong page (document) from a shipment before it is sent, e.g. `DELETE /shipments/:id/documents/:documentId` (draft / needs_review only); the operator app can then offer "Remove page" (from Dávid, 12-05)
 
-- [ ] Reword the goods ok note "Goods names in Romanian written by the AI from the invoice's text: check them": our UI rule is no AI wording (e.g. "Goods names in Romanian made from the invoice's text: check them") (from Dávid, 12-05)
+- [x] (`6db39cc`) Reword the goods ok note "Goods names in Romanian written by the AI from the invoice's text: check them": our UI rule is no AI wording (e.g. "Goods names in Romanian made from the invoice's text: check them") (from Dávid, 12-05)
 
 ## For Roby (AI)
 

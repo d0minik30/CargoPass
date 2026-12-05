@@ -17,7 +17,7 @@ Report template (keep it short):
 
 | Who | Area | Current phase |
 |---|---|---|
-| Dominik (captain) | Backend: shipments, declaration, driver routes | All MUST + SHOULD backend done; extractor finished (PDF, e-mail, trailer, border, Romanian names, accuracy harness); next: help with the demo |
+| Dominik (captain) | Backend: shipments, declaration, driver routes | Delivered waits for a truck change; remove-page route; goods note reworded; next: help with the demo |
 | Roby | AI extraction (`backend/src/modules/ai`) | Ministral 3B baseline recorded (59/69). Next up is invoice accuracy. |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator, research numbers and 6 test cases done; next: simulator shortcuts in GAPS |
 | Dávid | Operator web app (Expo web) | PDF flow + noUit badge checked live, polish done (by Aron); open: BNR lookup for typed EUR |
@@ -28,6 +28,15 @@ Report template (keep it short):
 ## Dominik: backend
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
+
+### 2026-12-05 16:15 · Open asks from Aron and Dávid
+- **Done:** Delivered answers 409 `TRUCK_CHANGE_PENDING` while a truck change waits (`0fd4c79`); new
+  `DELETE /shipments/:id/documents/:documentId` removes a wrong page and its file, draft / review
+  only (`b35796e`); the goods note has no AI wording (`6db39cc`). No `mobile/` paths left in backend/ docs.
+- **Changed:** new route + new 409 code (`docs/FRONTEND-CHANGES.md` §4); no table or type changes.
+- **Others must do:** Dávid: "Remove page" button; Aron: show the 409 message if it ever arrives.
+- **Next:** help with the demo.
+- **Blocked by:** nothing.
 
 ### 2026-12-05 15:27 · Shared backend for the team
 - **Done:** `docs/SHARED-BACKEND.md`: one backend on Dominik's laptop, same Wi-Fi, so everyone sees

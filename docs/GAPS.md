@@ -12,6 +12,7 @@ delete ticked lines after a day.
 
 ## Dominik (backend)
 
+- [ ] later · a trip delivered before `0fd4c79` with a pending truck change keeps a TRUCK card that cannot be approved (`/vehicle` needs `declared`); we do not send `modifVehicul` after delivery because ANAF accepting it is unknown. Refusing it (`DELETE …/truck-change`) works · `modules/shipments/vehicle.ts` (Dominik, 12-05)
 - [ ] later · `POST /shipments/:id/vehicle` with an explicit `plate` clears `truckChange` even when the driver reported a newer plate meanwhile; that newer report is lost (the driver must report again) · `modules/shipments/vehicle.ts` (Dávid, 12-05)
 - [x] missing · `POST /shipments/:id/extract`: `b38ec25`
 - [x] shortcut · `/extract` returned demo values until the AI task existed: task added `a7a1099`

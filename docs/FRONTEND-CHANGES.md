@@ -15,6 +15,28 @@ How to use it:
 
 ---
 
+## 4. Delivered waits for a truck change; remove a wrong page; goods note reworded (backend `0fd4c79`, `b35796e`, `6db39cc`, 2026-12-05)
+
+**Why:** the server now matches the phone (no Delivered while the office has not answered a truck
+change), the operator can take out a page uploaded by mistake, and the goods note has no AI wording.
+
+| Where | Change |
+|---|---|
+| `POST /drivers/:driverId/trips/:tripId/delivered` | new 409 **`TRUCK_CHANGE_PENDING`** while the trip's `truckChange` is set ("The office has not answered the truck change yet"). Works again once the office sends (`POST /shipments/:id/vehicle`) or refuses (`DELETE /shipments/:id/truck-change`) it |
+| `DELETE /shipments/:id/documents/:documentId` | **new**, operator / admin. Draft / in review only (else 409 `WRONG_STATUS`); unknown shipment or document → 404. Removes the document and its stored file (its `uri` is 404 afterwards), audit "Document removed (<kind>)". Answers the `Shipment`. Fields already read stay as they are, **and so do `fieldSources` that point to the removed document**: tap Read documents again to re-read the rest |
+| `goods` ok note | now "Goods names in Romanian made from the invoice's text: check them" (text only) |
+
+### Aron (driver app)
+- [ ] Delivered is already hidden while `truckChange` is set (`f49d725`); if the phone ever gets 409
+      `TRUCK_CHANGE_PENDING`, show its message.
+
+### Dávid (operator web)
+- [ ] "Remove page" on each document (Capture / Review, draft and in review only): confirm first, then
+      `DELETE /shipments/:id/documents/:documentId`; show the 409 message; suggest Read documents again.
+- [ ] Nothing to do for the reworded note unless the app matches its text.
+
+---
+
 ## 3. Extractor: PDF invoices, the transport e-mail, trailer plate, border from text, Romanian names (backend `0cec0b1`, 2026-12-05)
 
 **Why:** most invoices reach the office as **PDF e-mails**, and the buyer's **transport e-mail** names
