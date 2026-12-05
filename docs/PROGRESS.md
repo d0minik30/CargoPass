@@ -325,7 +325,7 @@ Ran `npm.cmd run ai:accuracy` from `backend/` with LM Studio, provider `openai-c
 - **Done:** slide-by-slide pitch text in `docs/PITCH.md`: the problem (research numbers), then
   the app. BMW research removed from `research-numbers.md` and `PROJECT.md`.
 - **Changed:** docs only.
-- **Others must do:** fill `[app name]` once the team picks one; Roby: confirm `[accuracy]`.
+- **Others must do:** fill `[app name]` once the team picks one. Accuracy filled in: 86%, Roby's Ministral 3B baseline.
 - **Next:** slides from `docs/PITCH.md`.
 - **Blocked by:** nothing.
 
