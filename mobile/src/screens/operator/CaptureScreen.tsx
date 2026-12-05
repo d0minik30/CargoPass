@@ -12,6 +12,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Image, Platform, StyleSheet, Text, View } from "react-native";
 import { AppButton } from "../../components/AppButton";
 import { Card } from "../../components/Card";
+import { FromDriver } from "../../components/FromDriver";
 import { Screen } from "../../components/Screen";
 import { Banner, LoadingView } from "../../components/StateViews";
 import type { OperatorStackParamList } from "../../navigation/types";
@@ -59,7 +60,8 @@ export function CaptureScreen({ navigation, route }: Props) {
   }, [shipment]);
 
   // shortcut: adding to a filled slot appends another document; the slot shows the newest one.
-  const uriOf = (kind: Kind) => shipment?.documents.filter((d) => d.kind === kind).pop()?.uri;
+  const newestOf = (kind: Kind) => shipment?.documents.filter((d) => d.kind === kind).pop();
+  const uriOf = (kind: Kind) => newestOf(kind)?.uri;
   const hasDocument = (shipment?.documents.length ?? 0) > 0;
 
   const add = async (kind: Kind, getImage: () => Promise<string | null>) => {
@@ -113,6 +115,7 @@ export function CaptureScreen({ navigation, route }: Props) {
                 <View style={styles.slotMain}>
                   <Text style={[styles.label, { color: colors.text }]}>{label}</Text>
                   <Text style={[styles.hint, { color: colors.textMuted }]}>{uri ? "Added" : "Not added yet"}</Text>
+                  {newestOf(kind)?.byDriver ? <FromDriver /> : null}
                   <View style={styles.actions}>
                     <AppButton label={uri ? "Replace photo or file" : "Add photo or file"} icon="image-outline" variant="secondary" loading={busy} disabled={!!busyKind && !busy} onPress={() => void add(kind, pick())} />
                     {asset ? <AppButton label="Use demo document" icon="document-text-outline" variant="ghost" disabled={!!busyKind} onPress={() => void add(kind, demo(asset))} /> : null}

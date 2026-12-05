@@ -15,6 +15,7 @@ import type { DocumentKind, ShipmentDocument } from "../types";
 import { AppButton } from "./AppButton";
 import { Card } from "./Card";
 import { focusRing } from "./focusRing";
+import { FromDriver } from "./FromDriver";
 
 export const DOCUMENT_LABEL: Record<DocumentKind, string> = { invoice: "Invoice · Factură", cmr: "CMR", aviz: "Delivery note · Aviz" };
 const KINDS: DocumentKind[] = ["invoice", "cmr", "aviz"];
@@ -68,6 +69,7 @@ export function DocumentViewer({ documents }: { documents: ShipmentDocument[] })
               </Pressable>
             );
           })}
+          {active.byDriver ? <FromDriver /> : null}
         </View>
         <AppButton label={zoomed ? "Fit page" : "Zoom in"} icon={zoomed ? "contract-outline" : "expand-outline"} variant="ghost" disabled={!image || image === "error"} onPress={() => setZoomed((z) => !z)} />
       </View>

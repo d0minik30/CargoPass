@@ -7,7 +7,7 @@
  */
 import { Ionicons } from "@expo/vector-icons";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { AppButton } from "../../components/AppButton";
 import { Card } from "../../components/Card";
@@ -19,11 +19,11 @@ import { UitCountdown } from "../../components/UitCountdown";
 import type { OperatorStackParamList } from "../../navigation/types";
 import { deriveInbox, type InboxCard, type InboxKind } from "../../operator/inbox";
 import { errorMessage } from "../../services/apiClient";
-import { approveAll, createShipment, listShipments, submitShipment } from "../../services/shipments";
+import { approveAll, createShipment, listDrivers, listShipments, submitShipment } from "../../services/shipments";
 import { usePoll } from "../../services/usePoll";
 import { useTheme } from "../../theme/ThemeContext";
 import { MIN_TOUCH_SIZE, fontFamily, fontSize, iconSize, lineHeight, radius, spacing, type Palette } from "../../theme/tokens";
-import type { Shipment } from "../../types";
+import type { Driver, Shipment } from "../../types";
 import { uitValidity } from "../../utils/uitValidity";
 
 type Props = NativeStackScreenProps<OperatorStackParamList, "Inbox">;
@@ -93,7 +93,13 @@ export function InboxScreen({ navigation }: Props) {
 
   usePoll(load);
 
-  const inbox = useMemo(() => (shipments ? deriveInbox(shipments) : null), [shipments]);
+  const [drivers, setDrivers] = useState<Driver[]>([]);
+  useEffect(() => void listDrivers().then(setDrivers).catch(() => {}), []); // names are a nicety: the card still shows the plate
+
+  const inbox = useMemo(
+    () => (shipments ? deriveInbox(shipments, new Date(), (id) => drivers.find((d) => d.id === id)?.name) : null),
+    [shipments, drivers],
+  );
   const byId = useMemo(() => new Map((shipments ?? []).map((s) => [s.id, s])), [shipments]);
 
   /** Approves the clean ones, then sends every approved one. Retrying also sends ones a failed run left approved. */
@@ -130,6 +136,7 @@ export function InboxScreen({ navigation }: Props) {
   const open = (card: InboxCard) => {
     const id = card.shipmentIds[0];
     if (card.kind === "clean") void approveAndSend(card.shipmentIds);
+    else if (card.kind === "papers") navigation.navigate("Capture", { shipmentId: id });
     else if (card.kind === "fix" || card.kind === "check") navigation.navigate("Review", { shipmentId: id });
     else navigation.navigate("ShipmentDetail", { shipmentId: id });
   };
@@ -214,7 +221,8 @@ function InboxCardView({ card, shipments, busy, onPress }: { card: InboxCard; sh
   const { icon, tone, action } = KIND[card.kind];
   const { bg, fg } = toneColours(colors, tone);
   const label = tagLabel(card, shipments[0]);
-  const heading = card.kind === "clean" || !shipments[0] ? card.title : whoToWhom(shipments[0]);
+  // A driver's draft has no supplier yet, so its card names the driver and the plate instead.
+  const heading = card.kind === "clean" || card.kind === "papers" || !shipments[0] ? card.title : whoToWhom(shipments[0]);
   return (
     <Card style={styles.cell}>
       <View style={[styles.tag, { backgroundColor: bg }]} accessibilityRole="text" accessibilityLabel={label}>
