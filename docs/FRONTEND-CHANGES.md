@@ -15,6 +15,17 @@ How to use it:
 
 ---
 
+## 6. More reading checks (backend `e285c17`, 2026-12-05)
+
+No route, type or status changes. New `checks[]` entries after Read documents:
+- `partner.taxId`, warning: '"FR34382978400010" is not a VAT number of that country: enter the supplier's VAT number'
+- `partner.name`, warning: "The supplier read is the invoice's buyer: enter the company that issued the invoice"
+- `goods`, ok: "Total weight 126 kg found in the invoice PDF's text: check it"
+
+### Dávid (operator web)
+- [ ] Nothing to code if Review shows `checks[]` by field; check that `partner.taxId` and `partner.name`
+      warnings show next to those fields.
+
 ## 5. New reading warnings (backend `ae1c76b`, 2026-12-05)
 
 **What changed:** no route, type or status changes. `POST /shipments/:id/extract` gives new entries in

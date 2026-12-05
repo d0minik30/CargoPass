@@ -65,6 +65,13 @@ Details: Dávid's and Aron's sections in `PROGRESS.md`.
 
 ## For Roby (AI)
 
+- [ ] Qwen3.5 9B (thinking off, context 30000) scored 146/163 (90%) on all 9 samples (PROGRESS, Dominik
+      19:30). Code fixes landed (`e285c17`): new output field `buyer`, VAT format check, terms pages not sent,
+      weight found in the PDF text, test accepts the key or its code. Please re-run Ministral and Qwen
+      on the same code and compare. Careful with prompt lines that name this one seller's layout
+      ("Adresse Livraison", "workshop preparation", "Auto:"): they help the 5 real papers but say
+      nothing about other suppliers; keep 2 papers aside to check (from Dominik, 12-05)
+
 - [ ] Robi's real case is now a test set: `backend/eval/extract/real/` (4 invoices, the e-mail, 156
       checks; answers checked against the ANAF notifications). Run `npm run ai:accuracy -- --real`
       with Ministral and compare with Qwen3.5 9B (thinking off). Traps in it: supplier vs the
