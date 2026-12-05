@@ -29,6 +29,14 @@ Report template (keep it short):
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 
+### 2026-12-06 · Fuller office Inbox
+- **Done:** Inbox shows five count tiles (Need you, On the road, No UIT needed, Closed, Drafts; a tap switches tab),
+  columns start open, a hint line under each column, dashed "Nothing here" boxes in empty columns. RO + EN. Checked in the browser
+- **Changed:** Dávid's files: `web/screens/InboxScreen.tsx`, `web/i18n/strings.ts` (`inbox.columnHint`, `inbox.stat`)
+- **Others must do:** Dávid: pull before touching the Inbox
+- **Next:** second full run, then the declaration
+- **Blocked by:** nothing
+
 ### 2026-12-06 00:40 · Fewer false errors after reading (first full run)
 - **Done:** first real run (Lumière PDF + e-mail, Qwen) read everything right but left 7 errors. Now:
   no unit printed + whole-number quantities → H87 (pieces) with a note; only a total weight → split across
