@@ -8,7 +8,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import React, { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { fetchDocument } from "../services/shipments";
+import { fetchDocument, type LoadedPaper } from "../services/shipments";
 import { useTheme } from "../theme/ThemeContext";
 import { MIN_TOUCH_SIZE, fontFamily, fontSize, iconSize, lineHeight, radius, spacing } from "../theme/tokens";
 import type { DocumentKind, ShipmentDocument } from "../types";
@@ -26,7 +26,7 @@ export function DocumentViewer({ documents, focusId, focusNonce }: { documents: 
   const kinds = KINDS.filter((k) => documents.some((d) => d.kind === k));
   const [kind, setKind] = useState<DocumentKind | null>(null);
   const [page, setPage] = useState(0);
-  const [images, setImages] = useState<Record<string, string | "error">>({});
+  const [papers, setPapers] = useState<Record<string, LoadedPaper | "error">>({});
   const [zoomed, setZoomed] = useState(false);
   const [frameWidth, setFrameWidth] = useState(0);
   const requested = useRef(new Set<string>());
@@ -48,19 +48,19 @@ export function DocumentViewer({ documents, focusId, focusNonce }: { documents: 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focusId, focusNonce, found]);
 
-  // The photos need the login header, so the shown page is fetched once and shown as a data URL.
+  // Papers need the login header, so the shown page is fetched once: a photo as a data URL, a PDF as a blob URL.
   useEffect(() => {
     const uri = active?.uri;
     if (!uri || requested.current.has(uri)) return;
     requested.current.add(uri);
     fetchDocument(uri)
-      .then((paper) => setImages((all) => ({ ...all, [uri]: paper.type === "image" ? paper.dataUrl : "error" })))
-      .catch(() => setImages((all) => ({ ...all, [uri]: "error" })));
+      .then((paper) => setPapers((all) => ({ ...all, [uri]: paper })))
+      .catch(() => setPapers((all) => ({ ...all, [uri]: "error" })));
   });
 
   const retry = (uri: string) => {
     requested.current.delete(uri);
-    setImages(({ [uri]: _dropped, ...rest }) => rest);
+    setPapers(({ [uri]: _dropped, ...rest }) => rest);
   };
 
   if (!active) {
@@ -71,7 +71,9 @@ export function DocumentViewer({ documents, focusId, focusNonce }: { documents: 
     );
   }
 
-  const image = images[active.uri];
+  const loaded = papers[active.uri];
+  const image = loaded && loaded !== "error" && loaded.type === "image" ? loaded.dataUrl : undefined;
+  const pdf = loaded && loaded !== "error" && loaded.type === "pdf" ? loaded.blobUrl : undefined;
   return (
     <Card>
       <View style={styles.bar}>
@@ -86,7 +88,7 @@ export function DocumentViewer({ documents, focusId, focusNonce }: { documents: 
             );
           })}
         </View>
-        <AppButton label={zoomed ? "Fit page" : "Zoom in"} icon={zoomed ? "contract-outline" : "expand-outline"} variant="ghost" disabled={!image || image === "error"} onPress={() => setZoomed((z) => !z)} />
+        <AppButton label={zoomed ? "Fit page" : "Zoom in"} icon={zoomed ? "contract-outline" : "expand-outline"} variant="ghost" disabled={!image} onPress={() => setZoomed((z) => !z)} />
       </View>
       <PaperLabel document={active} />
       {pages.length > 1 ? (
@@ -102,15 +104,22 @@ export function DocumentViewer({ documents, focusId, focusNonce }: { documents: 
             <Ionicons name="document-outline" size={iconSize.lg} color={colors.textMuted} />
             <Text style={[styles.text, { color: colors.textMuted }]}>No photo stored for this document.</Text>
           </View>
-        ) : image === undefined ? (
+        ) : loaded === undefined ? (
           <View style={styles.center} accessibilityRole="progressbar" accessibilityLabel="Loading the document">
             <ActivityIndicator color={colors.primary} />
           </View>
-        ) : image === "error" ? (
+        ) : loaded === "error" ? (
           <View style={styles.center}>
             <Ionicons name="image-outline" size={iconSize.lg} color={colors.danger} />
             <Text style={[styles.text, { color: colors.text }]}>Could not load the document.</Text>
             <AppButton label="Load again" icon="refresh" variant="secondary" onPress={() => retry(active.uri)} />
+          </View>
+        ) : pdf ? (
+          <View style={styles.center}>
+            <Ionicons name="document-text" size={iconSize.lg} color={colors.text} />
+            <Text style={[styles.text, { color: colors.text }]}>PDF</Text>
+            {/* shortcut: web only; window.open shows the browser's own PDF viewer. */}
+            <AppButton label="Open PDF" icon="open-outline" variant="secondary" onPress={() => window.open(pdf, "_blank", "noopener")} />
           </View>
         ) : zoomed && frameWidth ? (
           <ScrollView horizontal>

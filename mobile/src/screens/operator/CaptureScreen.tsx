@@ -19,7 +19,8 @@ import { Banner, LoadingView } from "../../components/StateViews";
 import type { OperatorStackParamList } from "../../navigation/types";
 import { errorMessage } from "../../services/apiClient";
 import { pickImageBase64 } from "../../services/imagePicker";
-import { addDocument, fetchDocument, getShipment, readDocuments, urlToDataUrl, type LoadedPaper } from "../../services/shipments";
+import { addDocument, fetchDocument, getShipment, readDocuments, urlToDataUrl, type LoadedPaper, type PaperFile } from "../../services/shipments";
+import { canPickPdf, pickPdfBase64 } from "../../services/pickPdf";
 import { useTheme } from "../../theme/ThemeContext";
 import { MIN_TOUCH_SIZE, fontFamily, fontSize, iconSize, lineHeight, radius, spacing } from "../../theme/tokens";
 import type { Shipment } from "../../types";
@@ -75,13 +76,13 @@ export function CaptureScreen({ navigation, route }: Props) {
   const uriOf = (kind: Kind) => newestOf(kind)?.uri;
   const hasDocument = (shipment?.documents.length ?? 0) > 0;
 
-  const add = async (kind: Kind, getImage: () => Promise<string | null>) => {
+  const add = async (kind: Kind, getFile: () => Promise<PaperFile | null>) => {
     if (busyKind) return;
     setBusyKind(kind);
     setAddError(null);
     try {
-      const image = await getImage();
-      if (image) setShipment(await addDocument(shipmentId, kind, { imageBase64: image }, sources[kind] ?? "office"));
+      const file = await getFile();
+      if (file) setShipment(await addDocument(shipmentId, kind, file, sources[kind] ?? "office"));
     } catch (caught) {
       setAddError(errorMessage(caught));
     } finally {
@@ -89,11 +90,18 @@ export function CaptureScreen({ navigation, route }: Props) {
     }
   };
 
-  const pick = () => async () => (await pickImageBase64())?.base64 ?? null;
-  const demo = (asset: number) => async () => {
+  const pick = () => async (): Promise<PaperFile | null> => {
+    const image = (await pickImageBase64())?.base64;
+    return image ? { imageBase64: image } : null;
+  };
+  const pickPdf = () => async (): Promise<PaperFile | null> => {
+    const pdf = await pickPdfBase64();
+    return pdf ? { pdfBase64: pdf } : null;
+  };
+  const demo = (asset: number) => async (): Promise<PaperFile> => {
     const a = Asset.fromModule(asset);
     await a.downloadAsync();
-    return urlToDataUrl(a.localUri ?? a.uri);
+    return { imageBase64: await urlToDataUrl(a.localUri ?? a.uri) };
   };
 
   const read = async () => {
@@ -124,7 +132,13 @@ export function CaptureScreen({ navigation, route }: Props) {
             <Card key={kind}>
               <View style={styles.slot}>
                 <View style={[styles.thumb, { backgroundColor: colors.primarySoft, borderColor: colors.border }]}>
-                  {uri && thumbs[uri]?.type === "image" ? <Image source={{ uri: thumbs[uri].dataUrl }} style={styles.image} resizeMode="cover" accessibilityLabel={`${label} added`} /> : <Ionicons name="document-outline" size={iconSize.lg} color={colors.textMuted} />}
+                  {uri && thumbs[uri]?.type === "image" ? <Image source={{ uri: thumbs[uri].dataUrl }} style={styles.image} resizeMode="cover" accessibilityLabel={`${label} added`} />
+                    : uri && thumbs[uri]?.type === "pdf" ? (
+                      <View style={styles.pdfTile} accessibilityRole="text" accessibilityLabel={`${label}: PDF`}>
+                        <Ionicons name="document-text" size={iconSize.lg} color={colors.text} />
+                        <Text style={[styles.label, { color: colors.text }]}>PDF</Text>
+                      </View>
+                    ) : <Ionicons name="document-outline" size={iconSize.lg} color={colors.textMuted} />}
                 </View>
                 <View style={styles.slotMain}>
                   <Text style={[styles.label, { color: colors.text }]}>{label}</Text>
@@ -144,6 +158,7 @@ export function CaptureScreen({ navigation, route }: Props) {
                   </View>
                   <View style={styles.actions}>
                     <AppButton label={uri ? "Add page" : "Add photo or file"} icon="image-outline" variant="secondary" loading={busy} disabled={!!busyKind && !busy} onPress={() => void add(kind, pick())} />
+                    {canPickPdf ? <AppButton label="Add PDF" icon="document-attach-outline" variant="secondary" disabled={!!busyKind} onPress={() => void add(kind, pickPdf())} /> : null}
                     {asset ? <AppButton label="Use demo document" icon="document-text-outline" variant="ghost" disabled={!!busyKind} onPress={() => void add(kind, demo(asset))} /> : null}
                   </View>
                 </View>
@@ -171,6 +186,7 @@ const styles = StyleSheet.create({
   slot: { flexDirection: "row", gap: spacing.lg },
   thumb: { width: 96, height: 128, borderRadius: radius.md, borderWidth: 1, overflow: "hidden", alignItems: "center", justifyContent: "center" },
   image: { width: "100%", height: "100%" },
+  pdfTile: { alignItems: "center", gap: spacing.xs },
   slotMain: { flex: 1, gap: spacing.sm },
   label: { fontFamily: fontFamily.semibold, fontSize: fontSize.title, lineHeight: lineHeight.title },
   hint: { fontFamily: fontFamily.regular, fontSize: fontSize.body, lineHeight: lineHeight.body },
