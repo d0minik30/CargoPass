@@ -8,7 +8,7 @@
  */
 import { randomUUID } from "node:crypto";
 import type { AppContext } from "../../context";
-import { findDocumentImage, insertDocumentImage, type DocumentImage } from "../../db/documentImages.repo";
+import { deleteDocumentImage, findDocumentImage, insertDocumentImage, type DocumentImage } from "../../db/documentImages.repo";
 import { driverExists } from "../../db/drivers.repo";
 import { findShipment, insertShipment, listShipments as listRows, saveShipment } from "../../db/shipments.repo";
 import type { AuthUser } from "../../middleware/authGuard";
@@ -121,6 +121,23 @@ export function addDocument(ctx: AppContext, user: AuthUser, id: string, doc: Ad
   ctx.db.transaction(() => {
     if (image) insertDocumentImage(ctx.db, documentId, s.id, image);
     save(ctx, user, s, `Document added (${doc.kind}${photo ? ", photo" : image ? ", PDF" : ""})`);
+  })();
+  return s;
+}
+
+/**
+ * Removes one wrong page before the shipment is sent. Fields already read keep their values
+ * (and their fieldSources): the operator can Read documents again.
+ */
+export function removeDocument(ctx: AppContext, user: AuthUser, id: string, documentId: string): Shipment {
+  const s = load(ctx, id);
+  mustBeIn(s, ["draft", "needs_review"], "Remove documents from a draft or a shipment in review");
+  const doc = s.documents.find((d) => d.id === documentId);
+  if (!doc) throw notFound();
+  s.documents = s.documents.filter((d) => d.id !== documentId);
+  ctx.db.transaction(() => {
+    deleteDocumentImage(ctx.db, s.id, documentId);
+    save(ctx, user, s, `Document removed (${doc.kind})`);
   })();
   return s;
 }

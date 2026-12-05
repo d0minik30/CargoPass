@@ -15,7 +15,7 @@ import { confirmDelivery } from "./confirm";
 import { changeVehicle, refuseTruckChange } from "./vehicle";
 import { extractShipment } from "./extract";
 import { submitShipment } from "./submit";
-import { addDocument, approveShipment, getDocumentImage, createShipment, getShipment, getXml, listShipments, setTransportRequest, updateShipment } from "./shipments.service";
+import { addDocument, approveShipment, removeDocument, getDocumentImage, createShipment, getShipment, getXml, listShipments, setTransportRequest, updateShipment } from "./shipments.service";
 
 export function registerShipmentRoutes(app: FastifyInstance, deps: RouteDeps): void {
   const { ctx, requireAuth, requireRole } = deps;
@@ -55,6 +55,11 @@ export function registerShipmentRoutes(app: FastifyInstance, deps: RouteDeps): v
     const { id, documentId } = parseInput(documentParamsSchema, request.params);
     const image = getDocumentImage(ctx, id, documentId);
     return reply.type(image.mediaType).send(image.data);
+  });
+
+  app.delete("/shipments/:id/documents/:documentId", operators, async (request) => {
+    const { id, documentId } = parseInput(documentParamsSchema, request.params);
+    return removeDocument(ctx, currentUser(request), id, documentId);
   });
 
   // Reading photos calls the model: same per-user rate limit as POST /ai/run.

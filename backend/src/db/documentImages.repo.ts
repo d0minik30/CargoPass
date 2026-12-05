@@ -27,3 +27,8 @@ export function findDocumentImage(db: Db, shipmentId: string, documentId: string
     .prepare(`SELECT media_type AS mediaType, data FROM document_images WHERE shipment_id = ? AND document_id = ?`)
     .get(shipmentId, documentId) as DocumentImage | undefined;
 }
+
+/** Removes the stored file of that document of that shipment (nothing to do when there is none). */
+export function deleteDocumentImage(db: Db, shipmentId: string, documentId: string): void {
+  db.prepare(`DELETE FROM document_images WHERE shipment_id = ? AND document_id = ?`).run(shipmentId, documentId);
+}

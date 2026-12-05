@@ -3,7 +3,8 @@
  *
  * Proves: a document photo is stored and served back unchanged to operators only; a file
  * that is not an image is refused before anything is stored; photos bigger than the
- * global body limit are accepted here (up to AI_MAX_BODY_BYTES).
+ * global body limit are accepted here (up to AI_MAX_BODY_BYTES); a wrong page can be removed,
+ *         with its stored file, before the shipment is sent.
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Shipment } from "../src/modules/shipments/shipments.types";
@@ -69,5 +70,30 @@ describe("document photos", () => {
   it("takes a photo bigger than the global body limit", async () => {
     const big = PNG_BASE64 + "A".repeat(100_000); // ~100 KB: above BODY_LIMIT_BYTES (64 KB)
     expect((await upload("s-demo", { kind: "cmr", imageBase64: big })).statusCode).toBe(200);
+  });
+});
+
+describe("removing a document", () => {
+  const remove = (id: string, documentId: string, auth = operator.auth) =>
+    server.app.inject({ method: "DELETE", url: `/shipments/${id}/documents/${documentId}`, headers: auth });
+
+  it("removes the document and its stored file", async () => {
+    const doc = (await upload("s-demo", { kind: "aviz", imageBase64: PNG_BASE64 })).json<Shipment>().documents.at(-1)!;
+    const response = await remove("s-demo", doc.id);
+    expect(response.statusCode).toBe(200);
+    const s = response.json<Shipment>();
+    expect(s.documents.map((d) => d.id)).not.toContain(doc.id);
+    expect(s.audit.at(-1)?.what).toBe("Document removed (aviz)");
+    expect((await server.app.inject({ method: "GET", url: doc.uri, headers: operator.auth })).statusCode).toBe(404);
+    expect((await remove("s-demo", doc.id)).statusCode).toBe(404); // already gone
+  });
+
+  it("refuses a sent shipment, an unknown id and a caller with no login", async () => {
+    const wrong = await remove("s-expiring", "any-doc");
+    expect(wrong.statusCode).toBe(409);
+    expect(wrong.json().error.code).toBe("WRONG_STATUS");
+    expect((await remove("s-nope", "any-doc")).statusCode).toBe(404);
+    expect((await remove("s-demo", "not-a-document")).statusCode).toBe(404);
+    expect((await server.app.inject({ method: "DELETE", url: "/shipments/s-demo/documents/x" })).statusCode).toBe(401);
   });
 });
