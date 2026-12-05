@@ -382,16 +382,8 @@ frontend/src/
 - **What firms pay:** the software is cheap (SmartBill from €5.84/month + €1.99/month
   e-Transport add-on ≈ €94/year; Oblio's e-Transport is free). The cost is the person who
   retypes every foreign invoice and CMR, which no tool does.
-- **Sponsor (BMW):** there is **no public record of ANAF fining BMW** (ANAF doesn't name fined
-  firms), so never state a BMW loss figure. True and usable: new cars trucked in from Germany
-  or Hungary (Debrecen, the only iX3 plant) are intra-EU acquisitions the Romanian buyer must
-  declare, one UIT does not cover a car carrier whose cars go to different buyers, and BMW
-  passed 5,000 Romanian registrations in 2025. ANAF does watch car imports through
-  e-Transport: it caught a Prahova second-hand dealer (435 EU cars, 8.8M lei VAT loss,
-  1.23M lei fine). Labelled scenario _(our estimate)_: ~600 car-carrier loads a year; a 2nd undeclared
-  load within 12 months also confiscates 15% of ~€480k of cars ≈ €72k on one truck. BMW's only
-  public declaration penalty is US, not ANAF: $23.7M settlement (1 Dec 2026) over X7 roof
-  rails declared to US customs with the wrong origin, no admission of liability.
+- **Car imports are watched:** cars bought in the EU need a UIT per buyer, and ANAF caught a
+  Prahova second-hand dealer through e-Transport (435 EU cars, 8.8M lei VAT loss, 1.23M lei fine).
 - Accountants report not being able to finalise a UIT because the foreign supplier's documents
   are missing _(secondary, infotva/portalcontabilitate)_.
 
@@ -557,9 +549,6 @@ only the national output adapter changes.
 - SmartBill revenue/customers: https://www.forbes.ro/?p=441093
 - UIT volume March 2025: https://www.cabinetexpert.ro/2025-04-09/anaf-monitorizarea-transporturilor-rutiere-de-bunuri-in-luna-martie-2025-un-numar-de-2-821-673-coduri-uit.html
 - Cars from the EU need a UIT per buyer: https://contabilul.manager.ro/a/30268/codul-uit-pentru-autoturisme-cumparate-din-strainatate-cine-declara-transportul-si-cand-nu-mai-este-necesar.html
-- BMW Romania 2025 registrations: https://www.press.bmwgroup.com/romania/article/attachment/T0456220RO/645263
-- BMW US customs settlement: https://saperauto.com/news/industry/bmw-will-pay-23-7-million-to-resolve-customs-allegations-over-x7-roof-rails/
-- BMW Debrecen iX3: https://www.profit.ro/povesti-cu-profit/auto-transporturi/fabrica-bmw-de-langa-romania-nu-face-fata-comenzile-peste-asteptari-pentru-noul-ix3-electric-le-au-depasit-pe-cele-ale-motorului-cu-combustie-22204490
 - Car-import case caught via e-Transport: https://www.digi24.ro/digieconomic/companii/frauda-de-9-milioane-de-lei-in-comertul-cu-masini-second-hand-un-dealer-a-vandut-435-de-autoturisme-fara-plata-corecta-a-tva-103485
 - Average salary (INS, Sept 2026): https://www.profit.ro/taxe-si-consultanta/ce-salarii-au-romanii-castigul-salarial-mediu-brut-a-crescut-la-9-709-lei-domeniile-cu-cele-mai-mari-salarii-22720367
 - Full numbers research: `docs/research-numbers.md`

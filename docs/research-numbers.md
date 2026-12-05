@@ -83,36 +83,15 @@ probably a subset (e.g. transports checked or flagged). Do not use it on a slide
 - **TollRo** (new truck road toll, 1 Oct 2026): UNTRR says +10-25% domestic transport cost;
   another system carriers are fighting with. Context only, not our product.
 
-## 5. BMW (the sponsor)
+## 5. What actually gets fined
 
-**Finding: there is no public record of BMW being fined by ANAF under e-Transport, or
-for faulty e-Transport / e-Factura XML.** Searched in Romanian and English (BMW Group
-Romania, BMW TechWorks, ANAF Antifraud releases). ANAF does not publish fined company
-names, so "BMW lost X lei to ANAF" **cannot be claimed**. Do not put a BMW loss figure on a
-slide; the jury will know it is invented.
-
-What is true and usable:
-- **BMW in Romania:** BMW Group Romania (importer, Bucharest) passed **5,000 BMW
-  registrations in 2025, a first**; BMW TechWorks Romania (Cluj, BMW + NTT DATA IT hub since
-  July 2024, 350+ staff, target 500).
-- **New cars arriving from Germany by truck are intra-EU acquisitions: the Romanian buyer
-  must declare each one in e-Transport**, and one UIT does not automatically cover a whole
-  car-carrier load when cars go to different buyers. A Bucharest company was fined
-  20,000 lei for a car bought in the EU even though a UIT already existed, because it had not
-  filed its own declaration.
-- **Scenario, clearly labelled [estimate]:** ~5,000 cars/year ÷ ~8 per car carrier ≈ **600+
-  truck loads a year** needing UITs, before parts. One undeclared load = 20,000-100,000 lei;
-  a 2nd offence within 12 months also confiscates 15% of the goods: 8 cars × ~€60k = €480k
-  load → **~€72k (~360,000 lei) on a single truck**. Pitch line: *"one wrong field on one car
-  carrier can cost more than a year of the clerk who typed it"*.
-- **Real BMW compliance cost (not ANAF, not XML):** on 1 Dec 2026 three US BMW subsidiaries
-  agreed to pay **$23.7M** to settle US DOJ claims that X7 roof rails made in China were
-  declared to customs as Mexican (2017-2023); no admission of liability. Usable only as
-  "even BMW pays for wrong declarations of origin", never as an ANAF or e-Transport case.
-- **Technical point:** malformed XML is not what gets fined. ANAF rejects invalid XML
+- **Malformed XML is not what gets fined.** ANAF rejects invalid XML
   (`nok`) and gives no UIT; the fine comes when the truck then moves **without a valid UIT**,
   or the UIT expires, or goods/quantity don't match. So the risk chain is
   *bad data → rejected or wrong declaration → no/expired UIT on the road → 20k+ lei*.
+- **Cars bought in the EU need a UIT per buyer.** A Bucharest company was fined 20,000 lei for
+  a car bought in the EU even though a UIT already existed, because it had not filed its own
+  declaration.
 
 ## Sources
 
@@ -129,6 +108,3 @@ What is true and usable:
 - e-Factura 15% fine: https://www.fiscalitatea.ro/sanctiuni-e-factura-in-2025-atentie-la-amenzile-egale-cu-15-din-valoarea-facturii-video-24062
 - Cars from the EU need UIT per buyer: https://contabilul.manager.ro/a/30268/codul-uit-pentru-autoturisme-cumparate-din-strainatate-cine-declara-transportul-si-cand-nu-mai-este-necesar.html
 - 20,000 lei fine, car from EU: https://startupcafe.ro/un-antreprenor-roman-s-a-trezit-cu-amenda-anaf-de-20-000-lei-dupa-ce-a-cumparat-o-masina-din-ue-pe-firma-ajunge-statul-roman-a-transformat-digitalizarea-intr-o-arma-impotriva-contribuabil-98403
-- BMW TechWorks Romania: https://www.press.bmwgroup.com/global/article/detail/T0443580EN/bmw-techworks-romania-bmw-group-and-ntt-data-accelerate-digital-transformation-with-new-it-hub
-- BMW Romania 2025 registrations: https://www.press.bmwgroup.com/romania/article/attachment/T0456220RO/645263
-- BMW $23.7M US customs settlement: https://saperauto.com/news/industry/bmw-will-pay-23-7-million-to-resolve-customs-allegations-over-x7-roof-rails/

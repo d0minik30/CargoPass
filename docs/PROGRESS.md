@@ -306,6 +306,14 @@ _No report yet._
 
 ## Krisztian: ANAF simulator
 
+### 2026-12-05 · Pitch text
+- **Done:** slide-by-slide pitch text in `docs/PITCH.md`: the problem (research numbers), then
+  the app. BMW research removed from `research-numbers.md` and `PROJECT.md`.
+- **Changed:** docs only.
+- **Others must do:** fill `[app name]` once the team picks one; Roby: confirm `[accuracy]`.
+- **Next:** slides from `docs/PITCH.md`.
+- **Blocked by:** nothing.
+
 ### 2026-12-05 13:48 · e-Transport test cases
 - **Done:** 6 test cases in `docs/etransport/test-cases/`: 01 anonymised real case (4 French
   invoices → 2 UITs by delivery address), 02 DE invoice + CMR, 03 PL in PLN, 04 HU,
@@ -322,8 +330,7 @@ _No report yet._
 - **Done:** fines, UIT volume, declaring firms, competitor prices and our price proposal in
   `docs/PROJECT.md` §1 and §3; sources and detail in `docs/research-numbers.md`.
 - **Changed:** docs only.
-- **Others must do:** pitch: use only these numbers; there is no public record of BMW being
-  fined by ANAF, never claim one.
+- **Others must do:** pitch: use only these numbers.
 - **Next:** test cases.
 - **Blocked by:** nothing.
 
