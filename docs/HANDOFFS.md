@@ -163,6 +163,10 @@ Details: Dávid's and Aron's sections in `PROGRESS.md`.
       show "needs CNP". Optional: a "Sign out of all phones" button → `DELETE /drivers/:id/sessions` (204).
       The answer is `{ id, name }` only; never keep the CNP in the app after sending it (from Dominik, 12-06)
 
+- [ ] **New shipment is created at the first save now** (Dominik, 12-06, on top of your `757f4fb`): "New shipment"
+      only opens Capture (`Capture: { shipmentId?, fresh? }`); the draft is created when a paper is chosen or the
+      e-mail is saved (`ensureShipment` in CaptureScreen, `TransportEmailBox` takes `shipment: null` + `ensureShipment`).
+      Your ask-before-discard and Save draft stay; Save draft is off until something is added. Pull before touching Capture (from Dominik, 12-06)
 - [ ] **New office look + simpler Capture** (Dominik, 12-05): white, Inter, small corners; one "Add photo or PDF"
       button, folded "Sent by", delivery note behind a link. Run `npm install` after pulling. See
       `docs/FRONTEND-CHANGES.md` §10 (from Dominik, 12-05)

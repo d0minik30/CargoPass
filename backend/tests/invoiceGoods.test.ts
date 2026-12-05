@@ -3,8 +3,7 @@
  *
  * Proves the phase-1 invoice → ANAF rows rules (docs/etransport/WORKFLOW.md stage 3-4), with the
  * shape of the real case (French lighting invoice, NC key "A" + footer legend, one total weight):
- * legend lookup, 10 → 8 digits, grouping by NC code, the total weight on one row, net = gross
- * flagged, the lines-vs-total check; and in applyReadings: pages of one invoice merge, a second
+ * legend lookup, grouped rows, and review for missing weights, the lines-vs-total check; and in applyReadings: pages of one invoice merge, a second
  * invoice is not used.
  */
 import { describe, expect, it } from "vitest";
@@ -43,28 +42,34 @@ describe("invoice lines → ANAF rows", () => {
   it("looks NC keys up in the legend, cuts to 8 digits, groups, puts the total weight on the one row", () => {
     const r = invoiceGoods([invoice([line("LED star 60 cm", "A", 24, 10000), line("LED garland 10 m", "A", 20, 12000.5), line("LED tree", "A", 4, 6000)], { totalValue: 28000.5 })]);
     expect(r.goods).toEqual([
-      { description: "LED star 60 cm", ncCode: "94054239", quantity: 48, unit: "PCS", netKg: 640, grossKg: 640, valueLei: 28000.5 },
+      { description: "LED star 60 cm", ncCode: "94054239", quantity: 48, unit: "PCS", netKg: null, grossKg: 640, valueLei: 28000.5 },
     ]);
     expect(messages(r)).toEqual([
       "NC codes of 3 lines taken from the invoice's legend",
       "10-digit NC codes cut to 8 digits (ANAF takes 4, 6 or 8)",
       "3 invoice lines grouped into 1 row by NC code",
-      "No net weight on the invoice: net weight set equal to gross (check it)",
     ]);
-    expect(r.warnings.find((w) => w.message.startsWith("No net"))?.level).toBe("warning");
   });
 
-  it("different codes stay separate rows; a total weight over several rows is split by value, with a note", () => {
-    const r = invoiceGoods([invoice([line("LED star", "9405.42.39", 2, 100), line("Transformer", "8504 40 83 90", 1, 50)])]);
-    // 640 kg split 100 : 50, to the gram; net set equal to gross (both flagged for checking).
-    expect(r.goods.map((g) => [g.ncCode, g.grossKg, g.netKg])).toEqual([["94054239", 426.667, 426.667], ["85044083", 213.333, 213.333]]);
-    expect(messages(r)).toContain("The invoice gives only a total weight (640 kg): split across the rows by value: check each row's weight");
+  it("keeps a document total out of multiple goods rows even when their prices are known", () => {
+    const r = invoiceGoods([invoice([
+      line("Bearing", "84821010", 400, 1140),
+      line("Screws M12", "73181595", 120, 768),
+      line("Screws M10", "73181595", 80, 328),
+    ])]);
+    expect(r.goods.map(({ ncCode, quantity, netKg, grossKg }) => [ncCode, quantity, netKg, grossKg])).toEqual([
+      ["84821010", 400, null, null], ["73181595", 200, null, null],
+    ]);
+    expect(messages(r)).toContain("The document gives a gross total (640 kg): verify the missing row weights");
   });
 
-  it("a total weight is asked, not split, when a row has no value", () => {
-    const r = invoiceGoods([invoice([line("LED star", "9405.42.39", 2, 100), line("Transformer", "8504 40 83 90", 1, 0)])]);
-    expect(r.goods.map((g) => g.grossKg)).toEqual([null, null]);
-    expect(messages(r)).toContain("The invoice gives only a total weight (640 kg): enter each row's weight");
+  it("preserves known net weights and partial gross weights without allocating the document total", () => {
+    const r = invoiceGoods([invoice([
+      line("Bearing", "84821010", 400, 1140, { netKg: 52, grossKg: 56 }),
+      line("Screws M12", "73181595", 120, 768, { netKg: 384 }),
+      line("Screws M10", "73181595", 80, 328, { netKg: 160 }),
+    ])]);
+    expect(r.goods.map(({ netKg, grossKg }) => [netKg, grossKg])).toEqual([[52, 56], [544, null]]);
   });
 
   it("no unit printed: whole-number quantities count as pieces (H87), with a note", () => {
@@ -78,6 +83,16 @@ describe("invoice lines → ANAF rows", () => {
     expect(r.goods.map((g) => g.ncCode)).toEqual([null, null]);
     expect(messages(r)).toContain("NC key B is not in the invoice's legend: enter the NC code");
     expect(messages(r)).toContain("Lines add up to 150, the invoice total says 1150: a line may be missing or misread");
+  });
+
+  it("rejects article numbers, placeholder codes and a line weight greater than the gross total", () => {
+    const r = invoiceGoods([invoice([
+      line("Bearing", "1062052RS", 400, 1140, { netKg: 8482.101 }),
+      line("Screws M12", "9999", 120, 768),
+      line("Screws M10", "9999", 80, 328),
+    ])]);
+    expect(r.goods.map(({ ncCode, netKg }) => [ncCode, netKg])).toEqual([[null, null], [null, null], [null, null]]);
+    expect(messages(r)).toContain("A line net weight exceeds the document gross total (640 kg): verify the line weight");
   });
 
   it("per-line weights are kept and summed; a value not in lei stays empty", () => {

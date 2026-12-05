@@ -61,6 +61,7 @@ describe("driver photo validation", () => {
         deliveryAddress: null,
         document: { number: null, date: null },
         totalGrossKg: null,
+        cmrWeight: { grossTotalKg: null, grossRowsKg: [], volumeTotalM3: null },
       };
     });
     let offline = false;

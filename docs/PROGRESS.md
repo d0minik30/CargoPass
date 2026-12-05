@@ -18,7 +18,7 @@ Report template (keep it short):
 | Who | Area | Current phase |
 |---|---|---|
 | Dominik (captain) | Backend: shipments, declaration, driver routes | Driver login (CNP + PIN, locked driver routes); next: second full run, then the declaration |
-| Roby | AI extraction (`backend/src/modules/ai`) | Shared backend and LM Studio running on Roby's laptop; ten multilingual mock invoices cover 18 quantity-unit codes. Phone check pending. |
+| Roby | AI extraction (`backend/src/modules/ai`) | Invoice and CMR weight safeguards verified on case 02 with the local model. |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator, research numbers, 6 test cases, pitch text and slides done (99.7% accuracy, empty-app demo); next: backup video, app name |
 | Dávid | Operator web app (Expo web) | Add drivers + Inbox columns done; next: Review notes check, shared-backend run |
 | Aron | Driver Android app | Driver app in Romanian + English (RO / EN switch); next: ask Robi about the UIT expiry day |
@@ -59,6 +59,15 @@ Pipeline, built and left as a checklist: `docs/BACKEND.md`.
   columns start open, a hint line under each column, dashed "Nothing here" boxes in empty columns. RO + EN. Checked in the browser
 - **Changed:** Dávid's files: `web/screens/InboxScreen.tsx`, `web/i18n/strings.ts` (`inbox.columnHint`, `inbox.stat`)
 - **Others must do:** Dávid: pull before touching the Inbox
+- **Next:** second full run, then the declaration
+- **Blocked by:** nothing
+
+### 2026-12-06 01:00 · No empty drafts
+- **Done:** "New shipment" stores nothing. The draft is created at the first save (a paper chosen, the e-mail
+  saved); opening Capture and leaving, refreshing, or cancelling the file picker leaves no draft. Checked in the
+  browser (0, 0, 0 drafts; 1 after adding an invoice; Save draft keeps it). Builds on Dávid's `757f4fb`
+- **Changed (shared):** `navigation/types.ts` (`Capture.shipmentId` optional). Dávid's `CaptureScreen`, `InboxScreen`, `TransportEmailBox`
+- **Others must do:** Dávid: pull before touching Capture (HANDOFFS)
 - **Next:** second full run, then the declaration
 - **Blocked by:** nothing
 
@@ -496,6 +505,13 @@ Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 - **Done:** driver role, two seeded driver accounts, `GET /drivers` for operators.
 
 ## Roby: AI
+
+### 2026-12-06 00:46 · Verify extracted invoice and CMR weights
+
+- **Done.** Unverified goods weights stay empty for review. The extractor drops the NC placeholder and net weights above the document gross total. CMR photo totals must reconcile with box 11 detail cells.
+- **Changed.** Shipment extraction, goods grouping, and regression tests. No public API shape change.
+- **Others must do.** Verify missing goods weights against the source before declaration.
+- **Next.** Check remaining translation and carrier identifier differences in the case 02 benchmark.
 
 ### 2026-12-05 · Check driver photos at upload
 
