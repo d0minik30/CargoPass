@@ -18,7 +18,7 @@ Report template (keep it short):
 | Who | Area | Current phase |
 |---|---|---|
 | Dominik (captain) | Backend: shipments, declaration, driver routes | All MUST + SHOULD backend done; extractor finished (PDF, e-mail, trailer, border, Romanian names, accuracy harness); next: help with the demo |
-| Roby | AI: Qwen extraction (`backend/src/modules/ai`) | Setting up local model |
+| Roby | AI extraction (`backend/src/modules/ai`) | Ministral 3B baseline recorded (59/69). Next up is invoice accuracy. |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator, research numbers and 6 test cases done; next: simulator shortcuts in GAPS |
 | Dávid | Operator web app (Expo web) | PDF flow + noUit badge checked live, polish done (by Aron); open: BNR lookup for typed EUR |
 | Aron | Driver Android app | `frontend/` rename + web/app split done; next: ask Robi about the UIT expiry day |
@@ -302,7 +302,22 @@ Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 
 ## Roby: AI
 
-_No report yet._
+### 2026-12-05 15:37 — Ministral 3B extraction baseline
+
+Ran `npm.cmd run ai:accuracy` from `backend/` with LM Studio, provider `openai-compatible` and model `mistralai/ministral-3-3b`. This was a single run on the four fictitious samples at `003b385`, before prompt tuning. The score includes both extracted fields and checks on the rows the backend builds.
+
+| Sample | Right | Empty | Wrong | Time |
+|---|---:|---:|---:|---:|
+| German invoice photo | 19 | 1 | 2 | 12.3 s |
+| CMR photo | 12 | 0 | 0 | 5.9 s |
+| French PDF invoice | 18 | 3 | 4 | 7.7 s |
+| Romanian transport e-mail | 10 | 0 | 0 | 3.0 s |
+| **Total (69 checks)** | **59 (86%)** | **4** | **6** | |
+
+- **German invoice.** Supplier country was empty. The model read EUR for RON and dropped the leading HU from the truck plate.
+- **French invoice.** The model copied whole legend entries into two line-level NC fields, read 1 for a quantity of 40, and missed the 640 kg total. The backend produced three rows instead of two, with the two expected NC codes missing from the scored rows.
+- **Next.** Test an invoice-only example that separates a printed NC key from its footer mapping. Compare with this baseline and recheck the CMR and e-mail.
+- **Team action.** None for this baseline.
 
 ## Krisztian: ANAF simulator
 
