@@ -15,7 +15,7 @@ import { runTask } from "./runner";
 import { getTask, listTasks } from "./tasks";
 
 /**
- * Route config for the AI rate limit, counted PER USER (also used by /agent).
+ * Route config for the AI rate limit, counted PER USER.
  * The rate limit runs before the auth guard, so it reads the user id from
  * the (verified) token itself. Without a valid token it falls back to the
  * IP address; the auth guard then rejects the request anyway.

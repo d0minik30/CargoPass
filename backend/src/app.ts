@@ -15,12 +15,12 @@ import { createAuthGuard } from "./middleware/authGuard";
 import { registerErrorHandler } from "./middleware/errorHandler";
 import { AppError } from "./middleware/errors";
 import { createRoleGuard, type RoleGuardFactory } from "./middleware/roleGuard";
-import { registerAgentRoutes } from "./modules/agent/agent.routes";
 import { registerAiRoutes } from "./modules/ai/ai.routes";
 import { registerAnafRoutes } from "./modules/anaf/anaf.routes";
 import { registerAuthRoutes } from "./modules/auth/auth.routes";
 import { registerDriverRoutes } from "./modules/drivers/drivers.routes";
-import { registerItemRoutes } from "./modules/items/items.routes";
+import { registerRateRoutes } from "./modules/rates/rates.routes";
+import { registerShipmentRoutes } from "./modules/shipments/shipments.routes";
 
 /** What every route file receives. */
 export interface RouteDeps {
@@ -50,7 +50,11 @@ export async function buildApp(ctx: AppContext): Promise<FastifyInstance> {
   // CORS: browsers may call the API only from origins listed in CORS_ORIGINS.
   // The default is an empty list = no browser origin allowed. The mobile app
   // is not a browser and is not affected by CORS.
-  await app.register(cors, { origin: config.corsOrigins.length > 0 ? config.corsOrigins : false });
+  // methods: the plugin's default is GET,HEAD,POST; the web app also edits with PATCH.
+  await app.register(cors, {
+    origin: config.corsOrigins.length > 0 ? config.corsOrigins : false,
+    methods: ["GET", "HEAD", "POST", "PATCH", "DELETE"],
+  });
 
   // Rate limit per IP address for every route (login gets a stricter one).
   await app.register(rateLimit, {
@@ -84,10 +88,10 @@ export async function buildApp(ctx: AppContext): Promise<FastifyInstance> {
   });
 
   registerAuthRoutes(app, deps);
-  registerItemRoutes(app, deps);
   registerDriverRoutes(app, deps);
+  registerShipmentRoutes(app, deps);
+  registerRateRoutes(app, deps);
   registerAiRoutes(app, deps);
-  registerAgentRoutes(app, deps);
   registerAnafRoutes(app, deps);
 
   return app;

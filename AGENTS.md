@@ -30,6 +30,33 @@ e-Transport schema, rules and examples are in `docs/etransport/anaf-reference/`.
   Do not add AI co-author trailers. Small commits, imperative messages ("Add receipt scan task").
 - Never commit secrets: `.env` files, keys, passwords, model files (`*.gguf`, `*.safetensors`).
 
+## Progress reports (`docs/PROGRESS.md`)
+
+- Read `docs/PROGRESS.md` before you start: it shows what everyone has done and what they need.
+- **After every phase** (each finished step you push), add a situation report at the **top of
+  your own section**, using the template in that file, **in the same push**.
+- Say what changed for others (routes, tables, types, shared files) and who must do what.
+- Edit only your own section and your row in the summary table.
+
+## Handoffs (`docs/HANDOFFS.md`)
+
+- Read **your** section before you start: it lists what teammates need from you.
+- Need something from someone? Add `- [ ] what (from <you>, <date>)` to **their** section, in your push.
+- When you finish one, tick it (`- [x]`, with the commit) in the same push.
+
+## Gaps (`docs/GAPS.md`)
+
+- Anything you **skip, leave half done, or build the quick way**: add a line to your section of
+  `docs/GAPS.md` in the same push (`missing` / `shortcut` / `later`), and a `// shortcut:`
+  comment at that place in the code for every `shortcut`.
+- Found a gap in someone else's area? Add it to their section.
+- Fixed one? Tick it with the commit, in the same push.
+
+## Every push, in short
+
+Pull → checks → commit your code **plus** the doc updates it causes: your report in
+`PROGRESS.md`, ticks and new asks in `HANDOFFS.md`, new or fixed lines in `GAPS.md` → push.
+
 ## Shared files: change carefully, tell the team
 
 These are touched by everyone. Keep edits small and say in the commit message what changed:

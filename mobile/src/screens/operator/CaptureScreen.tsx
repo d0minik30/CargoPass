@@ -1,23 +1,154 @@
 /**
  * screens/operator/CaptureScreen.tsx
  *
- * What: placeholder, filled in by a later task.
+ * What: the operator adds the invoice (Factură), the CMR and optionally the delivery note (Aviz),
+ *       then reads them. Each slot is filled from the picker or from a bundled demo document.
+ * Why:  the documents are the only input; everything else on the shipment is read from them.
  */
-import React from "react";
-import { StyleSheet, Text } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { Asset } from "expo-asset";
+import React, { useEffect, useRef, useState } from "react";
+import { Image, Platform, StyleSheet, Text, View } from "react-native";
+import { AppButton } from "../../components/AppButton";
+import { Card } from "../../components/Card";
+import { FromDriver } from "../../components/FromDriver";
 import { Screen } from "../../components/Screen";
+import { Banner, LoadingView } from "../../components/StateViews";
+import type { OperatorStackParamList } from "../../navigation/types";
+import { errorMessage } from "../../services/apiClient";
+import { pickImageBase64 } from "../../services/imagePicker";
+import { addDocument, fetchDocumentImage, getShipment, readDocuments, urlToDataUrl } from "../../services/shipments";
 import { useTheme } from "../../theme/ThemeContext";
-import { fontFamily, fontSize, lineHeight, spacing } from "../../theme/tokens";
+import { fontFamily, fontSize, iconSize, lineHeight, radius, spacing } from "../../theme/tokens";
+import type { Shipment } from "../../types";
 
-export function CaptureScreen() {
+type Props = NativeStackScreenProps<OperatorStackParamList, "Capture">;
+type Kind = "invoice" | "cmr" | "aviz";
+
+const SLOTS: { kind: Kind; label: string; demo?: number }[] = [
+  { kind: "invoice", label: "Invoice · Factură", demo: require("../../../assets/demo/invoice-fliesen-weber.png") },
+  { kind: "cmr", label: "CMR", demo: require("../../../assets/demo/cmr-fliesen-weber.png") },
+  { kind: "aviz", label: "Delivery note · Aviz (optional)" },
+];
+
+// shortcut: dev-only way to see the error state on web without a code change: open the app with ?failRead=1.
+const failRead = Platform.OS === "web" && typeof window !== "undefined" && window.location.search.includes("failRead=1");
+
+export function CaptureScreen({ navigation, route }: Props) {
   const { colors } = useTheme();
+  const { shipmentId } = route.params;
+  const [shipment, setShipment] = useState<Shipment | null>(null);
+  const [busyKind, setBusyKind] = useState<Kind | null>(null);
+  const [reading, setReading] = useState(false);
+  const [addError, setAddError] = useState<string | null>(null);
+  const [readError, setReadError] = useState<string | null>(null);
+  const [thumbs, setThumbs] = useState<Record<string, string>>({});
+  const requested = useRef(new Set<string>());
+
+  useEffect(() => {
+    getShipment(shipmentId).then(setShipment).catch((caught) => setAddError(errorMessage(caught)));
+  }, [shipmentId]);
+
+  // Stored photos need the login header, so they are fetched once and shown as data URLs.
+  useEffect(() => {
+    for (const { uri } of shipment?.documents ?? []) {
+      if (!uri || requested.current.has(uri)) continue;
+      requested.current.add(uri);
+      fetchDocumentImage(uri).then((url) => setThumbs((t) => ({ ...t, [uri]: url }))).catch(() => undefined); // no preview: the slot still says "Added"
+    }
+  }, [shipment]);
+
+  // shortcut: adding to a filled slot appends another document; the slot shows the newest one.
+  const newestOf = (kind: Kind) => shipment?.documents.filter((d) => d.kind === kind).pop();
+  const uriOf = (kind: Kind) => newestOf(kind)?.uri;
+  const hasDocument = (shipment?.documents.length ?? 0) > 0;
+
+  const add = async (kind: Kind, getImage: () => Promise<string | null>) => {
+    if (busyKind) return;
+    setBusyKind(kind);
+    setAddError(null);
+    try {
+      const image = await getImage();
+      if (image) setShipment(await addDocument(shipmentId, kind, image));
+    } catch (caught) {
+      setAddError(errorMessage(caught));
+    } finally {
+      setBusyKind(null);
+    }
+  };
+
+  const pick = () => async () => (await pickImageBase64())?.base64 ?? null;
+  const demo = (asset: number) => async () => {
+    const a = Asset.fromModule(asset);
+    await a.downloadAsync();
+    return urlToDataUrl(a.localUri ?? a.uri);
+  };
+
+  const read = async () => {
+    if (reading) return;
+    setReading(true);
+    setReadError(null);
+    try {
+      await readDocuments(shipmentId, { failOnce: failRead });
+      navigation.replace("Review", { shipmentId });
+    } catch (caught) {
+      setReadError(errorMessage(caught));
+      setReading(false);
+    }
+  };
+
+  if (reading) return <LoadingView label="Reading the documents…" />;
+
   return (
-    <Screen>
-      <Text style={[styles.title, { color: colors.text }]}>Capture documents</Text>
+    <Screen scroll>
+      <View style={styles.page}>
+        {SLOTS.map(({ kind, label, demo: asset }) => {
+          const uri = uriOf(kind);
+          const busy = busyKind === kind;
+          return (
+            <Card key={kind}>
+              <View style={styles.slot}>
+                <View style={[styles.thumb, { backgroundColor: colors.primarySoft, borderColor: colors.border }]}>
+                  {uri && thumbs[uri] ? <Image source={{ uri: thumbs[uri] }} style={styles.image} resizeMode="cover" accessibilityLabel={`${label} added`} /> : <Ionicons name="document-outline" size={iconSize.lg} color={colors.textMuted} />}
+                </View>
+                <View style={styles.slotMain}>
+                  <Text style={[styles.label, { color: colors.text }]}>{label}</Text>
+                  <Text style={[styles.hint, { color: colors.textMuted }]}>{uri ? "Added" : "Not added yet"}</Text>
+                  {newestOf(kind)?.byDriver ? <FromDriver /> : null}
+                  <View style={styles.actions}>
+                    <AppButton label={uri ? "Replace photo or file" : "Add photo or file"} icon="image-outline" variant="secondary" loading={busy} disabled={!!busyKind && !busy} onPress={() => void add(kind, pick())} />
+                    {asset ? <AppButton label="Use demo document" icon="document-text-outline" variant="ghost" disabled={!!busyKind} onPress={() => void add(kind, demo(asset))} /> : null}
+                  </View>
+                </View>
+              </View>
+            </Card>
+          );
+        })}
+
+        {addError ? <Banner tone="danger" title="Could not add the document" message={addError} /> : null}
+        {readError ? (
+          <View style={styles.gap}>
+            <Banner tone="danger" title="Could not read the documents" message={readError} />
+            <AppButton label="Try again" icon="refresh" variant="secondary" onPress={() => void read()} style={styles.alignStart} />
+          </View>
+        ) : null}
+
+        <AppButton label="Read documents" icon="scan-outline" disabled={!hasDocument || !!busyKind} onPress={() => void read()} style={styles.alignStart} accessibilityHint={hasDocument ? undefined : "Add at least one document first"} />
+      </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  title: { fontFamily: fontFamily.condensedBold, fontSize: fontSize.heading, lineHeight: lineHeight.heading, padding: spacing.lg },
+  page: { width: "100%", maxWidth: 720, alignSelf: "center", gap: spacing.lg },
+  slot: { flexDirection: "row", gap: spacing.lg },
+  thumb: { width: 96, height: 128, borderRadius: radius.md, borderWidth: 1, overflow: "hidden", alignItems: "center", justifyContent: "center" },
+  image: { width: "100%", height: "100%" },
+  slotMain: { flex: 1, gap: spacing.sm },
+  label: { fontFamily: fontFamily.semibold, fontSize: fontSize.title, lineHeight: lineHeight.title },
+  hint: { fontFamily: fontFamily.regular, fontSize: fontSize.body, lineHeight: lineHeight.body },
+  actions: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
+  gap: { gap: spacing.md },
+  alignStart: { alignSelf: "flex-start" },
 });

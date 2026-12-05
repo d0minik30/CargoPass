@@ -1,16 +1,72 @@
 /**
  * modules/drivers/drivers.routes.ts
  *
- * What: GET /drivers, the driver accounts the operator can assign a shipment to.
- * Why:  the operator's driver picker. Drivers themselves cannot list other drivers.
+ * What: GET /drivers (the driver list) and the driver app's routes:
+ *       GET  /drivers/:driverId/trips                        (approved trips + papers they sent)
+ *       POST /drivers/:driverId/shipments                    { plate } (Send papers: starts a draft)
+ *       POST /drivers/:driverId/trips/:tripId/delivered
+ *       POST /drivers/:driverId/trips/:tripId/documents      (papers: invoice / CMR / aviz; road: CMR / aviz)
+ *       POST /drivers/:driverId/trips/:tripId/truck-change   { plate } (TRUCK CHANGED)
+ * Why:  drivers have no login (demo shortcut): the app picks its driver from GET /drivers
+ *       and sends that id. These routes are public, so they show only the driver's view
+ *       (no prices, no supplier) and can change nothing but declared → delivered, start papers,
+ *       add photos and report a truck change (the office reads, checks and sends to ANAF).
  */
 import type { FastifyInstance } from "fastify";
+import { z } from "zod";
 import type { RouteDeps } from "../../app";
-import { listDrivers } from "../../db/users.repo";
+import { listDrivers } from "../../db/drivers.repo";
+import { parseInput } from "../../middleware/errors";
+import { imageBase64Schema } from "../ai/image";
+import { plateSchema } from "../shipments/shipments.schema";
+import { DOCUMENT_KINDS } from "../shipments/shipments.types";
+import { addTripPhoto, listTrips, markDelivered, reportTruckChange, startPapers } from "./drivers.service";
+
+const id = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/);
+const driverParams = z.object({ driverId: id });
+const tripParams = z.object({ driverId: id, tripId: id });
+const plateBody = z.object({ plate: plateSchema }).strict();
+const tripPhotoSchema = z.object({ kind: z.enum(DOCUMENT_KINDS), imageBase64: imageBase64Schema }).strict();
 
 export function registerDriverRoutes(app: FastifyInstance, deps: RouteDeps): void {
-  const { ctx, requireAuth, requireRole } = deps;
-  const operators = { preHandler: [requireAuth, requireRole("user", "admin")] };
+  const { ctx } = deps;
 
-  app.get("/drivers", operators, async () => ({ drivers: listDrivers(ctx.db) }));
+  app.get("/drivers", async () => listDrivers(ctx.db));
+
+  app.get("/drivers/:driverId/trips", async (request) => {
+    const { driverId } = parseInput(driverParams, request.params);
+    return listTrips(ctx, driverId);
+  });
+
+  app.post("/drivers/:driverId/trips/:tripId/delivered", async (request) => {
+    const { driverId, tripId } = parseInput(tripParams, request.params);
+    return markDelivered(ctx, driverId, tripId);
+  });
+
+  app.post("/drivers/:driverId/trips/:tripId/truck-change", async (request) => {
+    const { driverId, tripId } = parseInput(tripParams, request.params);
+    return reportTruckChange(ctx, driverId, tripId, parseInput(plateBody, request.body).plate);
+  });
+
+  // No login: per caller the same rate as the AI routes, and a cap on open papers per driver.
+  app.post(
+    "/drivers/:driverId/shipments",
+    { config: { rateLimit: { max: ctx.config.ai.rateLimitMax, timeWindow: "1 minute" } } },
+    async (request, reply) => {
+      const { driverId } = parseInput(driverParams, request.params);
+      const trip = startPapers(ctx, driverId, parseInput(plateBody, request.body).plate);
+      return reply.code(201).send(trip);
+    },
+  );
+
+  // Photos are big and these routes have no login: the photo body limit, and per caller the
+  // same rate as the AI routes.
+  app.post(
+    "/drivers/:driverId/trips/:tripId/documents",
+    { bodyLimit: ctx.config.ai.maxBodyBytes, config: { rateLimit: { max: ctx.config.ai.rateLimitMax, timeWindow: "1 minute" } } },
+    async (request) => {
+      const { driverId, tripId } = parseInput(tripParams, request.params);
+      return addTripPhoto(ctx, driverId, tripId, parseInput(tripPhotoSchema, request.body));
+    },
+  );
 }

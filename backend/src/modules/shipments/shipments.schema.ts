@@ -1,0 +1,108 @@
+/**
+ * modules/shipments/shipments.schema.ts
+ *
+ * What: the exact input the shipment routes accept. `.strict()` everywhere, so a
+ *       client cannot set status, checks, UIT or audit through PATCH.
+ */
+import { z } from "zod";
+import { imageBase64Schema } from "../ai/image";
+import { DOCUMENT_KINDS } from "./shipments.types";
+
+const text = (max: number) => z.string().trim().max(max);
+const country = z.string().regex(/^[A-Z]{2}$/, "use a 2-letter country code").nullable();
+const amount = z.number().finite().nonnegative().nullable();
+
+const partnerSchema = z.object({ name: text(200).nullable(), country, taxId: text(30).nullable() }).strict();
+
+const goodsLineSchema = z
+  .object({
+    description: text(300),
+    ncCode: text(20).nullable(),
+    quantity: amount,
+    unit: text(10).nullable(),
+    netKg: amount,
+    grossKg: amount,
+    valueLei: amount,
+  })
+  .strict();
+
+const transportSchema = z
+  .object({
+    // Not trimmed: a plate with spaces must reach the check that flags it.
+    plate: z.string().max(30).nullable(),
+    carrierName: text(200).nullable(),
+    carrierCountry: country,
+    /** Optional; when left out, the stored one is kept (the app does not send it yet). */
+    carrierCode: text(30).nullable().optional(),
+    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "use YYYY-MM-DD").nullable(),
+  })
+  .strict();
+
+const routeSchema = z
+  .object({
+    /** ANAF border crossing code (codPtf), 1-38. */
+    borderCrossing: z.number().int().min(1).max(38).nullable(),
+    endAddress: text(300),
+  })
+  .strict();
+
+/** PATCH replaces whole parts (partner, goods...), never merges inside them. */
+export const updateShipmentSchema = z
+  .object({
+    partner: partnerSchema.optional(),
+    goods: z.array(goodsLineSchema).max(50).optional(),
+    transport: transportSchema.optional(),
+    route: routeSchema.optional(),
+    driverId: z.string().min(1).max(64).nullable().optional(),
+  })
+  .strict()
+  .refine((value) => Object.keys(value).length > 0, { message: "send at least one field to change" });
+
+export const addDocumentSchema = z
+  .object({
+    kind: z.enum(DOCUMENT_KINDS),
+    /** The photo (JPEG, PNG, WebP or GIF), base64 or a data: URL. Size capped by AI_MAX_BODY_BYTES. */
+    imageBase64: imageBase64Schema.optional(),
+    /** Only a reference, no photo (the app's older calls). */
+    uri: z.string().max(2048).optional(),
+    number: text(50).nullable().optional(),
+    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "use YYYY-MM-DD").nullable().optional(),
+  })
+  .strict()
+  .refine((value) => (value.imageBase64 === undefined) !== (value.uri === undefined), {
+    message: "send either imageBase64 or uri",
+  });
+
+/** A plate as typed on the road ("cj 99-new") → ANAF's form ("CJ99NEW": capitals and digits, 2-20). */
+export const plateSchema = z
+  .string()
+  .max(30)
+  .transform((v) => v.toUpperCase().replace(/[\s-]/g, ""))
+  .pipe(z.string().regex(/^[0-9A-Z]{2,20}$/, "use capitals and digits, 2-20 characters"));
+
+export const vehicleChangeSchema = z
+  .object({
+    /** The new plate; left out = the plate the driver reported. */
+    plate: plateSchema.optional(),
+    /** Why, sent to ANAF as `observatii`. */
+    note: text(200).nullable().optional(),
+  })
+  .strict();
+
+export const confirmSchema = z
+  .object({
+    kind: z.enum(["full", "partial", "rejected"]),
+    /** What was missing or refused; sent to ANAF as `observatii`. */
+    note: text(200).nullable().optional(),
+  })
+  .strict();
+
+export const documentParamsSchema = z.object({
+  id: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),
+  documentId: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),
+});
+
+export const shipmentIdParamSchema = z.object({ id: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/) });
+
+export type UpdateShipmentInput = z.infer<typeof updateShipmentSchema>;
+export type AddDocumentInput = z.infer<typeof addDocumentSchema>;

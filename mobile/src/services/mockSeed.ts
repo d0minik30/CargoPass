@@ -1,14 +1,14 @@
 /**
  * services/mockSeed.ts
  *
- * What: the demo shipments and drivers the operator web app starts from.
- * Why:  one seed for the mock store; dates are relative to `now` so UIT countdowns stay meaningful.
+ * What: a fixed set of shipments, one per Inbox case, used by the inbox tests.
+ * Why:  the app reads real shipments from the backend; this is test data only. Dates are relative
+ *       to `now` so UIT countdowns stay meaningful.
  */
 import type { FieldCheck, GoodsLine, Shipment } from "../types";
-import type { MockData } from "./mockStore.ts";
 
 /** A UIT in ANAF's format: 14 characters + the last two digits of their ASCII sum (as services/driver.ts). */
-export function mockUit(body14: string): string {
+function mockUit(body14: string): string {
   const sum = [...body14].reduce((total, ch) => total + ch.charCodeAt(0), 0);
   return body14 + String(sum % 100).padStart(2, "0");
 }
@@ -22,7 +22,7 @@ const isoDay = (now: Date, daysAgo: number): string => {
 const line = (description: string, ncCode: string | null, kg: number, valueLei: number, grossKg = kg + 20): GoodsLine =>
   ({ description, ncCode, quantity: kg, unit: "KGM", netKg: kg, grossKg, valueLei });
 
-export function seedData(now: Date = new Date()): MockData {
+export function seedData(now: Date = new Date()): { shipments: Shipment[] } {
   const day = (n: number) => isoDay(now, n);
   const base = (id: string, status: Shipment["status"], partner: string, country: string, taxId: string, end: string, plate: string | null, goods: GoodsLine[], days: number): Shipment => ({
     id, status, createdAt: day(days), operationType: 10,
@@ -43,7 +43,7 @@ export function seedData(now: Date = new Date()): MockData {
 
   const demo: Shipment = {
     ...base("s-demo", "needs_review", "Fliesen Weber GmbH", "DE", "DE287451903", "Str. Fabricii 12, Cluj-Napoca",
-      "HU ABC 123", [line("Ceramic floor tiles 60x60", "69072100", 720, 9800, 740), line("Tile adhesive, 25 kg bags", null, 520, 3100, 500)], 0),
+      "HU ABC 123", [line("Ceramic floor tiles 60x60", "69072100", 720, 9800, 740), line("Tile adhesive, 25 kg bags", null, 480, 3100, 500)], 0),
     checks: [
       { field: "transport.plate", level: "error", message: "No spaces allowed" },
       { field: "goods.1.ncCode", level: "error", message: "NC code is missing" },
@@ -60,8 +60,6 @@ export function seedData(now: Date = new Date()): MockData {
   notNeeded.declarationNeeded = { required: false, reason: "420 kg, 6,200 lei: below both thresholds" };
 
   return {
-    version: 2,
-    drivers: [{ id: "d-1", name: "Kovács István" }, { id: "d-2", name: "Pop Andrei" }],
     shipments: [
       demo,
       clean("s-clean-1", "Dachstein Bau GmbH", "AT", "ATU54218307", "Str. Industriilor 8, Arad", "AR21MKT", [line("Roof tiles, concrete", "68101100", 1800, 21400)], "d-1"),

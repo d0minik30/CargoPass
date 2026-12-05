@@ -93,13 +93,24 @@ describe("HTTP hardening", () => {
     expect(response.headers["access-control-allow-origin"]).toBeUndefined();
   });
 
+  it("lets an allowed browser origin send PATCH (the web app edits shipments)", async () => {
+    const web = await createTestServer({ env: { CORS_ORIGINS: "http://localhost:8081" } });
+    const response = await web.app.inject({
+      method: "OPTIONS",
+      url: "/shipments/s-demo",
+      headers: { origin: "http://localhost:8081", "access-control-request-method": "PATCH" },
+    });
+    await web.close();
+    expect(response.headers["access-control-allow-methods"]).toContain("PATCH");
+  });
+
   it("rejects bodies larger than the limit", async () => {
     const session = await server.login(USER_A);
     const response = await server.app.inject({
-      method: "POST",
-      url: "/items",
+      method: "PATCH",
+      url: "/shipments/s-demo",
       headers: session.auth,
-      payload: { title: "Too big", data: { text: "x".repeat(200_000) } },
+      payload: { route: { borderCrossing: 1, endAddress: "x".repeat(200_000) } },
     });
     expect(response.statusCode).toBe(413);
     expect(response.json().error.code).toBe("PAYLOAD_TOO_LARGE");
@@ -123,9 +134,9 @@ describe("HTTP hardening", () => {
   it("hides internal error details (no stack trace, no SQL) from the client", async () => {
     const session = await server.login(USER_A);
     // Force an unexpected failure: break the table the next request needs.
-    server.ctx.db.exec("ALTER TABLE items RENAME TO items_broken");
-    const response = await server.app.inject({ method: "GET", url: "/items", headers: session.auth });
-    server.ctx.db.exec("ALTER TABLE items_broken RENAME TO items");
+    server.ctx.db.exec("ALTER TABLE shipments RENAME TO shipments_broken");
+    const response = await server.app.inject({ method: "GET", url: "/shipments", headers: session.auth });
+    server.ctx.db.exec("ALTER TABLE shipments_broken RENAME TO shipments");
 
     expect(response.statusCode).toBe(500);
     expect(response.json()).toEqual({ error: { code: "INTERNAL_ERROR", message: "Something went wrong. Please try again later." } });

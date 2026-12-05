@@ -256,21 +256,28 @@ the UIT start date + validity, never stored.
 
 ### 2.6 Backend contract (agree before coding)
 
+As built (details and status codes: `backend/README.md`). ✓ = on main.
+
 ```
-GET    /shipments                     list
-POST   /shipments                     create draft
-POST   /shipments/:id/documents       upload one photo + type
-POST   /shipments/:id/extract         AI + all checks → fields + checks
-PATCH  /shipments/:id                 edit fields → re-run checks
-POST   /shipments/:id/approve         only if no errors
-GET    /shipments/:id/xml             XML + schema validation result
-POST   /shipments/:id/submit          send XML to ANAF (simulator) → poll status → UIT
-POST   /shipments/:id/assign          truck plate + driver user id
-GET    /driver/shipments              driver: own assigned shipments with UIT
-POST   /driver/shipments/:id/delivered  driver marks delivered
-POST   /shipments/:id/vehicle         (SHOULD) vehicle change
-POST   /shipments/:id/confirm         (SHOULD) full / partial / rejected
-GET    /shipments/:id/audit           audit log
+✓ GET    /shipments                     list (operator login)
+✓ POST   /shipments                     create draft
+✓ GET    /shipments/:id                 one shipment (audit log included)
+✓ POST   /shipments/:id/documents       one photo (imageBase64) + type
+✓ GET    /shipments/:id/documents/:documentId/image   the stored photo
+✓ POST   /shipments/:id/extract         AI task shipment-extract + all checks → fields + checks
+✓ PATCH  /shipments/:id                 edit fields (plate, driverId too) → re-run checks
+✓ POST   /shipments/:id/approve         only if no errors
+✓ GET    /shipments/:id/xml             XML + ANAF XSD + Schematron result
+✓ POST   /shipments/:id/submit          send XML to ANAF (simulator) → poll status → UIT
+✓ GET    /drivers                       driver list (no login: drivers have none, demo shortcut)
+✓ GET    /drivers/:driverId/trips       driver: own trips with UIT, no prices / supplier
+✓ POST   /drivers/:driverId/trips/:tripId/delivered   driver marks delivered
+✓ POST   /shipments/:id/vehicle         (SHOULD) vehicle change → ANAF modifVehicul (DELETE .../truck-change refuses)
+✓ POST   /drivers/:driverId/trips/:tripId/truck-change   driver reports a new truck
+✓ POST   /drivers/:driverId/trips/:tripId/documents      driver sends a photo (papers: invoice / CMR / aviz; road: CMR / aviz)
+✓ POST   /drivers/:driverId/shipments  { plate }         driver starts papers at loading (draft for the office)
+✓ GET    /exchange-rates/:currency      BNR rate (values from EUR invoices are converted on /extract)
+✓ POST   /shipments/:id/confirm         (SHOULD) full / partial / rejected → ANAF confirmare → closed
 ```
 
 ### 2.7 Frontend (decided in Dávid's design brainstorm, 2026-12-05)

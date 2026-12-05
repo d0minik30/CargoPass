@@ -9,6 +9,7 @@
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import Database from "better-sqlite3";
+import { refreshDemoDates, seedDemoShipments } from "./demoShipments";
 import { SCHEMA_SQL } from "./schema";
 
 export type Db = Database.Database;
@@ -24,26 +25,7 @@ export function openDatabase(path: string): Db {
   // Enforce REFERENCES between tables (off by default in SQLite).
   db.pragma("foreign_keys = ON");
   db.exec(SCHEMA_SQL);
-  upgradeUsersTable(db);
+  seedDemoShipments(db);
+  refreshDemoDates(db);
   return db;
-}
-
-/**
- * Databases created before the `driver` role have the old users table (no
- * `name`, role check without 'driver'). SQLite cannot change a CHECK, so the
- * table is rebuilt once, keeping every row. New databases skip this.
- */
-function upgradeUsersTable(db: Db): void {
-  const row = db.prepare(`SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'users'`).get() as { sql: string };
-  if (row.sql.includes("'driver'")) return;
-  db.pragma("foreign_keys = OFF");
-  const createUsers = /CREATE TABLE IF NOT EXISTS users \(.*?\n\);/s.exec(SCHEMA_SQL)![0];
-  db.transaction(() => {
-    db.exec(createUsers.replace("users (", "users_new ("));
-    db.exec(`INSERT INTO users_new (id, email, password_hash, role, created_at)
-             SELECT id, email, password_hash, role, created_at FROM users`);
-    db.exec(`DROP TABLE users`);
-    db.exec(`ALTER TABLE users_new RENAME TO users`);
-  })();
-  db.pragma("foreign_keys = ON");
 }

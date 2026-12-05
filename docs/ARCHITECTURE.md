@@ -10,7 +10,7 @@ and an AI model that runs **locally** on the developer's PC by default.
  Android phone (Expo)            Windows PC
  ┌──────────────────┐  HTTP/JSON ┌──────────────────────┐  OpenAI-compatible  ┌─────────────────────────┐
  │ screens          │ ─────────▶ │ backend (Fastify)    │ ──────────────────▶ │ LM Studio / Ollama /    │
- │  └ services/ai.ts│   LAN or   │  auth · items · ai   │   localhost only    │ llama.cpp  (LFM3 GGUF)  │
+ │  └ services/ai.ts│   LAN or   │  auth·shipments·ai   │   localhost only    │ llama.cpp  (LFM3 GGUF)  │
  │    runAi(...)    │  hotspot   │  SQLite (data/*.db)  │                     └─────────────────────────┘
  └──────────────────┘            │                      │ ── or ──▶ Claude (AI_PROVIDER=anthropic)
                                  │                      │ ── or ──▶ mock   (AI_PROVIDER=mock, offline)
@@ -35,7 +35,9 @@ route  ->  guards (authGuard, roleGuard)  ->  zod validation  ->  service (rules
 | `src/security/` | argon2id passwords, tokens, optional AES-256-GCM field encryption, redaction |
 | `src/db/` | schema, one `*.repo.ts` per table, seed script |
 | `src/modules/auth/` | register, login, rotating refresh tokens with reuse detection, logout, `/me` |
-| `src/modules/items/` | the generic example entity (CRUD with an owner check) |
+| `src/modules/shipments/` | the operator's shipments: routes, status rules, field checks |
+| `src/modules/drivers/` | `GET /drivers` (drivers have no login) |
+| `src/modules/anaf/` | ANAF e-Transport simulator (XSD + Schematron, UIT) |
 | `src/modules/ai/` | provider switch, task registry, runner, `/ai/*` routes |
 
 Server-wide hardening (in `app.ts`): helmet headers, CORS closed by default,
@@ -49,10 +51,9 @@ answers with details only in the server log.
 |---|---|
 | `users` | id, email (unique), password_hash (argon2id), role (`user` \| `admin`), created_at |
 | `refresh_tokens` | id, user_id, token_hash (SHA-256), family_id, expires_at, revoked, created_at |
-| `items` | id, owner_id, title, status (default `open`), data (JSON text), client_request_id (unique per owner), created_at, updated_at |
-
-`items.data` holds theme-specific fields until they deserve real columns
-(the product replaces `items` with `shipments`, see [PROJECT.md](PROJECT.md)).
+| `drivers` | id, name (the two demo drivers `d-1`, `d-2`; no login) |
+| `shipments` | id, status, driver_id, data (JSON: the rest of the app's `Shipment`), created_at, updated_at |
+| `anaf_uploads` | the ANAF simulator's uploads (see `modules/anaf`) |
 
 ## How an AI call works
 

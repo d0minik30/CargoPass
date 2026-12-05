@@ -2,20 +2,22 @@
  * services/tokenStorage.ts
  *
  * What: saves, loads and deletes the login tokens.
- * Why:  tokens are the keys to the account, so they are stored ONLY in
+ * Why:  tokens are the keys to the account. On the phone they are stored in
  *       expo-secure-store, which encrypts them with the Android Keystore
- *       (iOS: Keychain). They are NEVER written to AsyncStorage, which is a
- *       plain unencrypted file.
+ *       (iOS: Keychain), and NEVER in AsyncStorage, which is a plain unencrypted
+ *       file. On web they live in sessionStorage, one session per pane (see the
+ *       shortcut below).
  */
 import { Platform } from "react-native";
 import * as SecureStore from "expo-secure-store";
 import { PROJECT } from "../config/project";
 import { paneFromSearch, storageKey } from "./pane";
-import type { SessionTokens, User } from "../types";
+import type { Driver, SessionTokens, User } from "../types";
 
 const ACCESS_KEY = "accessToken";
 const REFRESH_KEY = "refreshToken";
 const USER_KEY = "user";
+const DRIVER_KEY = "driver";
 
 /**
  * Web: one session per browser pane, so ?pane=operator and ?pane=driver can be
@@ -76,4 +78,24 @@ export async function clearSession(): Promise<void> {
   await deleteItem(ACCESS_KEY);
   await deleteItem(REFRESH_KEY);
   await deleteItem(USER_KEY);
+}
+
+/** The driver picked on this device (driver side, no login). Not a secret; stored next to the tokens. */
+export async function saveDriver(driver: Driver): Promise<void> {
+  await setItem(DRIVER_KEY, JSON.stringify({ id: driver.id, name: driver.name }));
+}
+
+export async function getStoredDriver(): Promise<Driver | null> {
+  const raw = await getItem(DRIVER_KEY);
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw) as Partial<Driver>;
+    return typeof parsed.id === "string" && typeof parsed.name === "string" ? { id: parsed.id, name: parsed.name } : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function clearDriver(): Promise<void> {
+  await deleteItem(DRIVER_KEY);
 }

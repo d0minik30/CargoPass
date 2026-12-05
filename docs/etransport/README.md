@@ -38,7 +38,7 @@ the UIT check-digit rule matches ANAF's example UIT. The Schematron rules have *
 | Real ANAF replies (exact error texts, real `dateResponse` format) | A mentor or company with SPV access: one test upload or a screenshot | `anaf-api/README.md` shapes, rule messages from the Schematron |
 | Proof ANAF accepts our XML | Same: one upload to ANAF's test environment, done on their computer | XSD + Schematron locally ("passes ANAF's official validation") |
 | Real foreign invoices and CMRs (photographed, stamped, handwritten) | Mentor / a forwarder, anonymised | `demo-shipment/` documents; print them and photograph on a table |
-| BNR exchange rate of the invoice date | The backend at runtime (`bnr.ro/nbrfxrates.xml`, public, no key) | placeholder 4.9750 in `expected.json` |
+| BNR exchange rate of the invoice date | The backend at runtime (`curs.bnr.ro/files/xml/years/nbrfxrates<year>.xml`, public, no key) | placeholder 4.9750 in `expected.json` |
 | ANAF company lookup answers (name, VAT status) | The backend at runtime (public API, no key) | treat as warning when offline |
 | Schematron run (and a compiled `.xsl` for the backend) | Any of us: SchXslt (Maven `name.dmaus.schxslt:schxslt`) + `xslt3` npm | hand-coded checks for op 10 |
 | Correct CN code for line 2 (cement grout) | Mentor or a customs broker | 38245090, our guess |

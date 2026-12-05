@@ -1,0 +1,128 @@
+# Gaps: missing, skipped, shortcuts
+
+Everything we know is **not done, done halfway, or done the quick way**. One section per
+person (what lies in their area) plus **Nobody yet**. Rules: `AGENTS.md` → "Gaps".
+
+- `missing`: in scope (`PROJECT.md` §2.1), not built yet
+- `shortcut`: built the quick way; there is a `// shortcut:` comment at the place in the code
+- `later`: deliberately out of the hackathon (WON'T / real product), keep for the pitch
+
+Format: `- [ ] <kind> · what · where (who added, date)`. Tick `[x]` with the commit when fixed;
+delete ticked lines after a day.
+
+## Dominik (backend)
+
+- [ ] later · `POST /shipments/:id/vehicle` with an explicit `plate` clears `truckChange` even when the driver reported a newer plate meanwhile; that newer report is lost (the driver must report again) · `modules/shipments/vehicle.ts` (Dávid, 12-05)
+- [x] missing · `POST /shipments/:id/extract`: `b38ec25`
+- [x] shortcut · `/extract` returned demo values until the AI task existed: task added `a7a1099`
+- [ ] shortcut · `AI_PROVIDER=mock` answers the demo Fliesen Weber values for any photo (offline
+      demo); a real model needs `openai-compatible` or `anthropic` · `ai/tasks/shipmentExtract.ts` (Dominik, 12-05)
+- [ ] shortcut · `/extract` reads the photos one after another in one request (slow model = long
+      wait); a value not in lei stays empty with a warning · `extract.ts`, `extraction.ts` (Dominik, 12-05)
+- [x] missing · `POST /shipments/:id/confirm` full / partial / rejected → `closed` (SHOULD): `e43157a`
+- [x] missing · `POST /shipments/:id/vehicle` truck change (SHOULD): `0a539fd`
+- [x] missing · "Is a declaration needed?" rule: `4c2a6bd`
+- [x] missing · validators: CUI check digit, live ANAF lookup, sums, border side: `8dd678e`, `f6b0622`, `ccd89f2`, `6afb6a8`
+- [x] shortcut · ANAF register answer never called live: checked live from a laptop 12-05 (found, active)
+- [ ] shortcut · ANAF's test CUIs (90000669, 90000650) are not looked up: the demo carrier uses one
+      · `modules/shipments/runChecks.ts` (Dominik, 12-05)
+- [ ] shortcut · the live lookup awaits between load and save of an edit: a second edit in that
+      moment is overwritten (cached a day, so only the first lookup waits) · `shipments.service.ts` (Dominik, 12-05)
+- [ ] shortcut · vehicle assumed ≥ 2.5 t; high-risk goods only named (they matter for domestic
+      transport, not built) · `modules/shipments/declarationRule.ts` (Dominik, 12-05)
+- [ ] shortcut · border side by supplier country only (BG/EL/CY via Bulgaria, others via Hungary),
+      a warning not an error · `shipments.checks.ts` (Dominik, 12-05)
+- [x] missing · CMR vs invoice cross-check: weight and plate (`0380725`); dates are not compared on purpose
+      (an invoice is often dated before or after the transport)
+- [ ] shortcut · sums checked for gross weight only (lines vs the document's total); no value total
+      is read · `extraction.ts` (Dominik, 12-05)
+- [x] missing · BNR exchange rate: `0f84694`
+- [x] shortcut · BNR never fetched live: checked 12-05; www.bnr.ro now answers the old XML path
+      with its home page, so rates come from `curs.bnr.ro` (fixed in this push)
+- [ ] shortcut · the rate of the invoice date (weekend → the day before); VAT rules can ask for
+      another day in some cases · `modules/shipments/extract.ts` (Dominik, 12-05)
+- [ ] shortcut · truck change and road photos are public driver routes like Delivered: anyone with a
+      driver and trip id can send them (photos rate-limited) · `modules/drivers` (Dominik, 12-05)
+- [x] shortcut · a busy vehicle change re-sent on retry: sent once now `9fed65f`
+- [x] missing · demo photos of s-demo not seeded: `2fcc2b0`
+- [ ] shortcut · demo photos are read from `mobile/assets/demo` at seed time; a backend-only deploy
+      seeds s-demo without photos · `db/demoShipments.ts` (Dominik, 12-05)
+- [x] shortcut · a busy confirmation re-sent on retry: sent once now `9fed65f`
+- [ ] shortcut · company profile is constants: declarant CUI `90000650` (ANAF test CUI), name
+      "BuildCo SRL" · `modules/shipments/declaration.ts` (Dominik, 12-05)
+- [ ] shortcut · delivery county known only for the 42 county seats · `declaration.ts` (Dominik, 12-05)
+- [ ] shortcut · drivers have no login: anyone who knows `d-1` sees that driver's trips and can
+      mark them delivered · `modules/drivers` (Dominik, 12-05)
+- [ ] shortcut · all operators share all shipments (one company per installation), no owner check
+      · `shipments.service.ts` (Dominik, 12-05)
+- [ ] shortcut · XML fixed choices: purpose code 101, no trailer plates (`nrRemorca`), street not
+      split into `numar` / `codPostal` · `declaration.ts` (Dominik, 12-05)
+- [ ] shortcut · `submit` waits up to 15 s on one request; if ANAF is still busy the app must call
+      submit again · `modules/shipments/submit.ts` (Dominik, 12-05)
+- [ ] shortcut · "Send papers" is a public route like the other driver routes: anyone with a driver id
+      can start drafts (rate limit + at most 5 waiting per driver) · `modules/drivers/drivers.service.ts` (Dominik, 12-05)
+- [ ] later · real ANAF API (qualified certificate + OAuth); `ANAF_MODE=real` throws today (Dominik, 12-05)
+- [x] shortcut · "today" is the UTC date: fixed `bfd3bda` (Romanian date everywhere). Was: (`toISOString().slice(0, 10)` in `db/demoShipments.ts`): between
+      00:00 and 02:00 Romanian time a new UIT starts yesterday and shows 14 days left, not 15 (Aron, 12-05)
+
+## Roby (AI)
+
+- [x] missing · extraction task: written by Dominik, `a7a1099` (`ai/tasks/shipmentExtract.ts`); tuning it is Roby's
+- [ ] missing · model test on Romanian + German documents, measured accuracy (MUST: "measure, never invent") (Dominik, 12-05)
+- [ ] missing · Claude fallback when the small model leaves required fields empty (SHOULD) (Dominik, 12-05)
+
+## Krisztian (ANAF simulator)
+
+From his handover (12-04):
+- [ ] shortcut · BR-216 and BR-217 have no id in `business-rules.json`
+- [ ] shortcut · the CIF in the upload URL is not compared with `codDeclarant` in the XML
+- [ ] shortcut · a crash inside the Schematron engine answers 500, not a clean error
+- [ ] shortcut · `confirmare`, `modifVehicul`, `stergere` do not look up the referenced UIT
+- [ ] shortcut · guessed: 2 s "in prelucrare", index from 5000000001, 60/min, 5 MB, `dateResponse` format
+
+## Dávid (operator web)
+
+From the `// shortcut:` comments in `mobile/src` (12-05):
+- [ ] later · Truck change box: the icon is not in the warning colour, and an old error or note stays when the driver reports again · `ShipmentDetailScreen.tsx` (Dávid, 12-05)
+- [ ] later · a driver's papers draft shows in the Inbox only once its first photo arrives (`fromDriver` without photos is not a card) · `operator/inbox.ts` (Dávid, 12-05)
+- [ ] missing · Review has no BNR rate lookup for a value typed by hand in EUR (`GET /exchange-rates/EUR?date=`) (Dávid, 12-05)
+- [ ] later · the "From the driver" mark sits inside the document viewer's tab list; screen readers may read it as part of the tabs · `DocumentViewer.tsx` (Dávid, 12-05)
+- [x] (`2aac23f`) missing · TRUCK card opens ShipmentDetail, which has no Approve / Refuse vehicle change yet (backend has `POST /shipments/:id/vehicle`, `DELETE /shipments/:id/truck-change`) (Dávid, 12-05)
+- [x] missing · Declaration, ShipmentDetail (`6cb9497`), presentation page (`5d1f395`)
+- [x] missing · end-to-end check on `/presentation.html`: passes, run by Aron 12-05 01:40 (`PROGRESS.md`, Aron)
+- [ ] shortcut · a closed shipment still shows its UIT countdown on ShipmentDetail · `ShipmentDetailScreen.tsx` (Aron, 12-05)
+- [ ] shortcut · `presentation.html` copies the look C hex values from `tokens.ts` and uses system fonts · `mobile/public/presentation.html` (Dávid, 12-05)
+- [ ] shortcut · Declaration XML uses the platform monospace font (no mono token) · `DeclarationScreen.tsx` (Dávid, 12-05)
+- [x] shortcut · extract and confirm faked in `services/shipments.ts` (`c669263`)
+- [x] shortcut · no token refresh on 401: image fetches now refresh and retry once (`71e272a`)
+- [ ] shortcut · web tokens in sessionStorage, not encrypted · `services/tokenStorage.ts`
+- [ ] shortcut · border crossing picker does not list all 38 · `ReviewScreen.tsx`
+- [ ] shortcut · no delivery company field; Inbox shows the town · `InboxScreen.tsx`
+- [x] missing · "Use demo document" fails on web · `CaptureScreen.tsx` (`0e4dad0`)
+- [x] missing · demo invoice PNG still showed line 2 net 520 kg · `mobile/assets/demo/` (`0e4dad0`)
+- [ ] shortcut · Approve all sends the card's `ready` ids without re-checking plate + driver on the fresh list (3 s window); server approve checks the driver (`ce95f7f`); a submit check asked of Dominik closes the rest · `InboxScreen.tsx` (Dávid, 12-05)
+- [ ] later · a shipment left in `draft` (capture abandoned) is not shown in the Inbox (Dávid, 12-05)
+- [x] shortcut · `services/useMockSync.ts` is an alias of `usePoll` for the driver screens; delete it once they import `usePoll` (Dávid, 12-05) (`8c09cb1`)
+
+## Aron (driver Android)
+
+From the `// shortcut:` comments in `mobile/src` (12-05):
+- [x] missing · driver picks their name (no login) and the app uses the backend routes; still mock · `services/driver.ts` (`9d4ee89`, `63fdbe9`)
+- [x] missing · TRUCK CHANGED button (SHOULD) (`e58fedf`)
+- [ ] missing · expiry push notification (SHOULD)
+- [ ] shortcut · trip detail filters the list (no single-trip route) · `TripDetailScreen.tsx`
+- [x] missing · CMR / papers photo upload from the driver app (decided 12-05; route asked of Dominik in `HANDOFFS.md`) (Aron, 12-05) (`9b2a608`)
+- [x] missing · CMR / aviz photo from the road on an existing trip (route is live, no button on Trip yet) (Aron, 12-05) (`e58fedf`)
+- [x] missing · UIT visible without internet: saved trip list on the phone (Dominik, `2c81e00`)
+- [ ] later · offline taps (Delivered, Truck changed, Send papers) fail with "Not saved"; a queue
+      that sends them when back online would help · `services/driver.ts` (Dominik, 12-05)
+- [ ] shortcut · a saved driver the server no longer knows shows "Not found" until the driver taps "Not you?" · `MyTripsScreen.tsx` (Aron, 12-05)
+
+## Nobody yet
+
+- [ ] missing · app name and tagline: the login still says "HackApp / Hackathon template" (shared `mobile/src/config/project.ts`, PROJECT.md open question 2) (Aron, 12-05)
+- [ ] missing · test documents: real (anonymised) foreign invoices and CMRs (`docs/etransport/README.md`)
+- [ ] missing · correct CN code for the demo's cement grout line (38245090 is a guess)
+- [ ] missing · interview a forwarder: time per declaration, pain, willingness to pay
+- [ ] missing · pitch, demo script rehearsal, backup video
+- [ ] later · other operation types (TTN 30, IMP 40...), GPS, multi-company accounts, on-phone model

@@ -14,7 +14,7 @@ First-time setup is in the [root README](../README.md).
 | `npm run typecheck` | TypeScript check of `src`, `tests` and `../scripts` |
 | `npm run build` then `npm start` | compile to `dist/` and run the compiled server |
 | `npm run secrets` | print fresh `DATA_KEY` and `JWT_SECRET` |
-| `npm run seed` | create the demo admin, operator and two drivers (`-- --reset` to reset their passwords) |
+| `npm run seed` | create the demo admin and user (`-- --reset` to reset their passwords) |
 | `npm run ai:smoke` | with the server running: AI valid-output rate and speed per task |
 
 ## Folder map
@@ -32,10 +32,11 @@ backend/
 │  │  ├─ project.ts      PROJECT_NAME (rename here on theme day)
 │  │  └─ env.ts          validates env with zod; fails fast on weak/missing secrets
 │  ├─ db/
-│  │  ├─ schema.ts       CREATE TABLE statements (users, refresh_tokens, items)
+│  │  ├─ schema.ts       CREATE TABLE statements (users, refresh_tokens, drivers, shipments, anaf_uploads)
 │  │  ├─ database.ts     opens SQLite (WAL, foreign keys)
-│  │  ├─ *.repo.ts       ALL SQL lives here (users, refreshTokens, items)
-│  │  └─ seed.ts         creates the demo admin, operator and drivers
+│  │  ├─ *.repo.ts       ALL SQL lives here (users, refreshTokens, drivers, shipments, anaf)
+│  │  ├─ demoShipments.ts the 8 demo shipments (same as the app's mockSeed.ts)
+│  │  └─ seed.ts         creates the demo admin and user (`-- --reset-shipments` resets shipments)
 │  ├─ security/
 │  │  ├─ crypto.ts       optional AES-256-GCM field encryption with DATA_KEY
 │  │  ├─ passwords.ts    argon2id hash/verify
@@ -48,7 +49,7 @@ backend/
 │  │  └─ errorHandler.ts generic error answers, details only in the log
 │  └─ modules/
 │     ├─ auth/           register, login, refresh rotation + reuse detection, logout, /me
-│     ├─ items/          generic example entity: CRUD with an owner check
+│     ├─ shipments/      operator's shipments: routes, status rules, field checks
 │     └─ ai/             provider switch, task registry, runner, /ai routes
 │        ├─ providers/   openai-compatible (local LFM3), anthropic, mock
 │        └─ tasks/       one file per AI task (extract, classify)
@@ -68,12 +69,26 @@ call service), `*.service.ts` (the rules), `*.schema.ts` (zod input shapes).
 | `POST /auth/refresh` | anyone with a refresh token | rotate tokens |
 | `POST /auth/logout` | anyone with a refresh token | revoke the session |
 | `GET /me` | logged in | current user |
-| `GET /drivers` | operator (`user`), admin | `{ drivers: [{ id, name }] }` for the driver picker |
-| `GET /items` | logged in | user: own items; admin: all |
-| `POST /items` | logged in | `{title, status?, data?, clientRequestId?}` (idempotent with `clientRequestId`) |
-| `GET /items/:id` | owner, admin | one item |
-| `PATCH /items/:id` | owner, admin | change `title`, `status` and/or `data` |
-| `DELETE /items/:id` | owner, admin | delete the item |
+| `GET /drivers` | anyone (drivers have no login) | `[{ id, name }]` |
+| `GET /drivers/:driverId/trips` | anyone | that driver's `DriverTrip[]` (status `ready` and later, plus papers they sent: `draft` / `needs_review`; no prices, no supplier) |
+| `POST /drivers/:driverId/shipments` | anyone (AI rate limit) | `{ plate }` "Send papers" at loading: 201 + `DriverTrip` of a new `draft` with that driver and truck (`fromDriver: true`); 404 unknown driver, 409 `TOO_MANY_PAPERS` (5 waiting in the office) |
+| `POST /drivers/:driverId/trips/:tripId/delivered` | anyone | `declared` → `delivered`, returns the `DriverTrip`; 404 for another driver's trip, 409 without a UIT |
+| `POST /drivers/:driverId/trips/:tripId/documents` | anyone (AI rate limit, photo body limit) | `{ kind: invoice\|cmr\|aviz, imageBase64 }`: on the driver's own papers (draft / in review) the photo is a document the office reads and declares (`byDriver: true`); on a trip past review a CMR / aviz from the road (`fromRoad: true`, not in the XML; invoice 400); returns the `DriverTrip` (`documentCount`); 404 another driver's trip or an office draft, 409 closed |
+| `POST /drivers/:driverId/trips/:tripId/truck-change` | anyone | `{ plate }` (spaces/dashes removed, capitals): sets `truckChange` on a `declared` trip for the office; 409 other status or same plate |
+| `GET /shipments` | operator, admin | `Shipment[]` (type in `mobile/src/types.ts`), newest first |
+| `POST /shipments` | operator, admin | new empty draft → `Shipment` |
+| `GET /shipments/:id` | operator, admin | one `Shipment` |
+| `PATCH /shipments/:id` | operator, admin | replace `partner`, `goods`, `transport`, `route` (until sent to ANAF; re-runs field checks; `ready` → `needs_review`) and/or `driverId` (until delivered) |
+| `POST /shipments/:id/documents` | operator, admin | `{ kind: invoice\|cmr\|aviz, imageBase64 }` (a real JPEG/PNG/WebP/GIF, up to `AI_MAX_BODY_BYTES`) or `{ kind, uri }`; optional `number`, `date` (draft, needs_review) |
+| `GET /shipments/:id/documents/:documentId/image` | operator, admin | the stored photo (the document's `uri`) |
+| `POST /shipments/:id/approve` | operator, admin | re-runs the checks (incl. the live ANAF lookup); `needs_review` → `ready`; 409 `HAS_ERRORS` if a check is an error, 409 `NO_DRIVER` if no driver is assigned |
+| `POST /shipments/:id/submit` | operator, admin | `ready` (driver assigned, else 409 `NO_DRIVER`) → ANAF (simulator) → `declared` with `uit`, `uitStartDate` (= transport date), `uitValidityDays` 15; refused → `needs_review` with ANAF's messages as `anaf` checks; 502 if ANAF is down. Waits up to 15 s; still busy → stays `submitted`, call again to re-check |
+| `POST /shipments/:id/confirm` | operator, admin | `{ kind: full\|partial\|rejected, note? }`: sends ANAF's `confirmare` for the UIT; `delivered` → `closed` with `confirmation`; 409 if not delivered or ANAF refuses, 502 if ANAF is down | ANAF still busy → 504; calling again only waits for that upload (sent once)
+| `POST /shipments/:id/extract` | operator, admin | reads every stored photo with the AI task `shipment-extract` (`AI_PROVIDER=mock`: the demo Fliesen Weber values), merges invoice + CMR into the fields, runs the checks; `draft`/`needs_review` → `needs_review`; 409 `NO_PHOTOS` / wrong status, 502 bad AI output, AI rate limit per user |
+| `POST /shipments/:id/vehicle` | operator, admin | `{ plate?, note? }` (plate left out = the driver's `truckChange`): sends ANAF's `modifVehicul` for the UIT; then `transport.plate` = new plate, `truckChange` = null, same UIT; 409 not declared / same plate / ANAF refused, 502 ANAF down; 504 busy: calling again only waits (sent once) |
+| `DELETE /shipments/:id/truck-change` | operator, admin | refuses the driver's truck change (nothing to ANAF); 409 if there is none |
+| `GET /exchange-rates/:currency?date=` | operator, admin | `{ currency, rate, date }`: lei per unit, BNR reference rate of that day or the latest earlier; 404 none / BNR silent |
+| `GET /shipments/:id/xml` | operator, admin | `{ xml, valid, errors }`: ANAF v2 XML (op 10); errors = our field checks + ANAF's XSD + ANAF's business rules |
 | `GET /ai/tasks` | logged in | `[{id, description, acceptsImage}]` |
 | `POST /ai/run` | logged in (20/min per user, 6 MB body) | `{task, input}` → `{task, output, provider, model, durationMs}` |
 | `GET /ai/health` | logged in | `{provider, model, reachable}` |
@@ -87,6 +102,13 @@ Useful codes: `VALIDATION_ERROR`, `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`,
 `UNKNOWN_TASK`, `UNSUPPORTED_IMAGE`, `AI_OUTPUT_INVALID`, `AI_UNAVAILABLE`,
 `AI_TIMEOUT`, `AI_BUSY`, `AI_REFUSED`.
 
+Every edit, document reading, approve and submit re-runs all checks (`modules/shipments/runChecks.ts`)
+and sets `declarationNeeded`: `{ required, reason }` (over 500 kg or over 10,000 lei), or `null`
+while weights/values are missing. A Romanian carrier's CUI is checked live in ANAF's public
+register (`COMPANY_LOOKUP=anaf`, the default; `off` skips it). ANAF not answering gives a
+warning, never an error. Values in another currency are converted to lei at BNR's reference
+rate of the document's date (`EXCHANGE_RATES=bnr`, the default; `off` leaves them to the operator).
+
 ## Tests
 
 | File | Proves |
@@ -94,8 +116,24 @@ Useful codes: `VALIDATION_ERROR`, `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`,
 | `crypto.test.ts` | round trip, unique IVs, tamper detection, row binding, wrong key |
 | `redaction.test.ts` | every redaction type + adversarial cases (zero-width, full-width, defanged, obfuscated) |
 | `auth.test.ts` | register (user role only), login leaks nothing, strict JWT checks, refresh rotation, **reuse revokes the family**, rate limits |
-| `items.test.ts` | CRUD, validation, idempotent create, JSON `data` |
-| `rbac.test.ts` | **user A cannot read/change/delete user B's item**, admin sees all, role guard, 401 everywhere without a token |
+| `documents.test.ts` | photo stored and served unchanged, operators only, non-images refused, big photos accepted |
+| `drivers.test.ts` | driver list, own trips only, no prices/supplier, Delivered once and only on a declared trip |
+| `confirm.test.ts` | confirmation XML passes ANAF's rules, delivered → closed, wrong status, ANAF down |
+| `extraction.test.ts`, `extract.test.ts` | reading contract, invoice + CMR merge and warnings; extract fills a draft, needs a photo, uses the AI task when registered, refuses bad output |
+| `declarationRule.test.ts` | 500 kg / 10,000 lei thresholds with the reason, unknown goods → no answer, high-risk goods named, recomputed on edit |
+| `cui.test.ts`, `companyLookup.test.ts` | CUI check digit; ANAF register answer → found / inactive / not found, ANAF down → warning, cache, unknown CUI blocks approval |
+| `driverPapers.test.ts` | driver starts papers with their truck, sends invoice + CMR, office reads them (CMR plate wins, warning names the driver's), declared in the XML; other driver / office draft 404; cap of 5 open papers |
+| `driverPhotos.test.ts` | driver photo onto the shipment, counted, not in the XML; own open trip only, images only |
+| `vehicle.test.ts` | modifVehicul XML passes ANAF's rules; report → send → new plate, same UIT; refuse; wrong status/plate; ANAF down |
+| `bnrRates.test.ts` | BNR XML with multipliers, weekend and early-January fallback, BNR down, one fetch per year, EUR invoice → lei, `/exchange-rates` |
+| `shipmentExtract.test.ts` | AI task: strict output schema, photo + document type sent, fenced answer read, retry then refuse, `/extract` with a real-shaped model |
+| `anafMessage.test.ts` | busy ANAF: confirmation / vehicle change sent once, the retry applies what was sent, a refusal frees a new send |
+| `demoDates.test.ts` | demo shipments' dates move with the server start; operators' own shipments untouched |
+| `borderSide.test.ts` | border crossing vs supplier country, non-EU border, port, unknown code |
+| `submit.test.ts` | UIT from the simulator, ANAF refusal → review, busy ANAF, ANAF down, double click uploads once |
+| `declaration.test.ts` | XML passes ANAF's XSD + Schematron (demo documents, clean seeds), field errors, approve re-check, unit/county lookups |
+| `shipments.test.ts` | demo data, list/read/create/edit/approve, field checks, status rules, no client-set status |
+| `rbac.test.ts` | role guard, role read from the database, 401 everywhere without a token |
 | `ai.runner.test.ts` | fake provider: valid JSON, fences, extra text, retry once, fail safely, redaction, delimiters |
 | `ai.openai.test.ts` | local HTTP server: request shape, Bearer only with a key, image part, 400 → retry without `response_format` |
 | `ai.routes.test.ts` | login required, unknown task, mock end to end, photo body limit, per-user rate limit |

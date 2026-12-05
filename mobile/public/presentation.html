@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>e-Transport Copilot</title>
+<style>
+  /* shortcut: hex values copied from mobile/src/theme/tokens.ts (darkPalette); keep in sync by hand.
+     Fonts: system sans fallback (the app's Barlow files are bundled by Expo, not reachable from public/). */
+  :root { --bg:#0A0A0A; --surface:#17191C; --border:#2C3036; --text:#F2F3F5; --muted:#A3A9B2; --accent:#FFCE00; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { display: grid; grid-template-columns: 7fr 3fr; gap: 24px; padding: 20px 24px;
+         background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; }
+  section { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  h2 { margin: 0 0 12px; font-size: 14px; font-weight: 700; letter-spacing: .14em; color: var(--muted); }
+  h2::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 10px; background: var(--accent); }
+  #office { flex: 1; width: 100%; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+  .stage { flex: 1; min-height: 0; display: flex; justify-content: center; align-items: flex-start; }
+  #slot { position: relative; }
+  #phone { width: 410px; height: 820px; padding: 10px; border: 2px solid var(--border); border-radius: 44px;
+           background: #000; transform-origin: top left; position: absolute; top: 0; left: 0; }
+  #road { width: 390px; height: 800px; border: 0; border-radius: 34px; background: var(--surface); }
+</style>
+</head>
+<body>
+<section>
+  <h2>OFFICE · OPERATOR</h2>
+  <iframe id="office" title="Office: operator view of the e-Transport Copilot" src="/?pane=operator"></iframe>
+</section>
+<section>
+  <h2>ROAD · DRIVER</h2>
+  <div class="stage">
+    <div id="slot"><div id="phone"><iframe id="road" title="Road: driver view of the e-Transport Copilot" src="/?pane=driver"></iframe></div></div>
+  </div>
+</section>
+<script>
+  // Scale the 410 x 820 phone to the free space of its column.
+  const stage = document.querySelector(".stage"), slot = document.getElementById("slot"), phone = document.getElementById("phone");
+  function fit() {
+    const s = Math.min(stage.clientWidth / 410, stage.clientHeight / 820, 1);
+    phone.style.transform = "scale(" + s + ")";
+    slot.style.width = 410 * s + "px"; slot.style.height = 820 * s + "px";
+  }
+  addEventListener("resize", fit); fit();
+</script>
+</body>
+</html>

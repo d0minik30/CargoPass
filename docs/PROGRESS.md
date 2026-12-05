@@ -1,0 +1,494 @@
+# Progress
+
+One section per teammate. **After every phase** (a finished step you push), add a situation
+report at the **top** of your own section, in the same push. Edit only your own section.
+Rules: `AGENTS.md` → "Progress reports".
+
+Report template (keep it short):
+
+```markdown
+### YYYY-MM-DD HH:MM · <phase name>
+- **Done:** what works now
+- **Changed:** routes, tables, types, shared files touched
+- **Others must do:** who, what (or "nothing")
+- **Next:** your next phase
+- **Blocked by:** who/what (or "nothing")
+```
+
+| Who | Area | Current phase |
+|---|---|---|
+| Dominik (captain) | Backend: shipments, declaration, driver routes | All MUST + SHOULD backend done; Driver papers route built; next: help with the demo |
+| Roby | AI: Qwen extraction (`backend/src/modules/ai`) | Setting up local model |
+| Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator done; open items listed below |
+| Dávid | Operator web app (Expo web) | Driver papers + truck change done; open items in GAPS |
+| Aron | Driver Android app | Papers, photos from the road and TRUCK CHANGED on the phone; next: expiry notification |
+
+---
+
+## Dominik: backend
+
+Pipeline, built and left as a checklist: `docs/BACKEND.md`.
+
+### 2026-12-05 09:50 · Driver app offline (UIT without internet)
+- **Done:** the app already opened offline (saved driver, QR drawn on the phone); now the trip list
+  is saved after every good load, and with no internet MyTrips / TripDetail show the saved copy
+  with a "No internet · saved at 09:42" banner. Checked in the browser (`?pane=driver`) with the
+  backend stopped: UIT code, QR and countdown all show. 4 new mobile tests (`2c81e00`).
+- **Changed:** Aron's area (asked by the team): new `mobile/src/services/savedTrips.ts`,
+  `loadMyTrips` in `services/driver.ts`, banner on MyTrips + TripDetail, "Not you?" forgets the copy.
+  No backend or shared-file change.
+- **Others must do:** Aron: pull before editing those screens (`HANDOFFS.md`).
+- **Next:** demo support.
+- **Blocked by:** nothing.
+
+### 2026-12-05 09:00 · Driver papers (Dávid's design)
+- **Done:** `POST /drivers/:driverId/shipments { plate }` starts a draft with the driver and truck;
+  the photo route takes invoice / CMR / aviz on it; the driver sees it on their trips from `draft`
+  on; the office reads it as usual and the photos are declared documents in the XML. Read documents:
+  the CMR's plate wins over the one already set, with a warning naming the driver's. Max 5 papers
+  waiting per driver. 207 tests (`cd82ad7`).
+- **Changed:** new route; `GET /drivers/:id/trips` also lists the driver's own papers (`draft`,
+  `needs_review`); backend extras `Shipment.fromDriver`, `ShipmentDocument.fromRoad`; invoice photos
+  accepted on papers only.
+- **Others must do:** Aron: "Send papers" screen (route ready). Dávid: Inbox card + labels (fields
+  in `HANDOFFS.md`).
+- **Next:** demo support.
+- **Blocked by:** nothing.
+
+### 2026-12-05 08:00 · ANAF lookup and BNR rates checked live
+- **Done:** ran both live from a laptop. ANAF company lookup works as built (RO14399840 → DANTE
+  INTERNATIONAL SA, active). BNR: `www.bnr.ro` now answers its old XML paths with the home page;
+  the rates XML is on `curs.bnr.ro` → host switched, test pins it. 202 tests.
+- **Changed:** nothing outside `modules/rates/bnrRates.ts` (+ comment in `companyLookup.ts`).
+- **Others must do:** nothing. `EXCHANGE_RATES=bnr` and `COMPANY_LOOKUP=anaf` are safe for the demo.
+- **Next:** demo support.
+- **Blocked by:** nothing.
+
+### 2026-12-05 07:00 · AI reading task + ANAF messages sent once
+- **Done:** AI task `shipment-extract` (agreed with the team, Roby tunes it): one photo + its kind →
+  the document's fields, strict JSON schema for LM Studio / Claude, null when unsure; `/extract`
+  always uses it (`AI_PROVIDER=mock` = demo values; audit names the model). Confirmation and
+  vehicle change are sent to ANAF once: a retry while ANAF is busy only polls the first upload.
+  201 tests.
+- **Changed:** new `ai/tasks/shipmentExtract.ts` + one line in shared `ai/tasks/index.ts`;
+  `modules/shipments/anafMessage.ts`; `Shipment.anafPending` (backend extra); confirm / vehicle
+  refactored onto it.
+- **Others must do:** Roby: run and tune the task on the local model (`HANDOFFS.md`). Dávid: a 504
+  `ANAF_BUSY` on confirm / vehicle can be retried safely.
+- **Next:** live test of ANAF lookup + BNR; demo support.
+- **Blocked by:** nothing.
+
+### 2026-12-05 06:00 · All backend SHOULD items + Aron's and Dávid's asks
+- **Done:** truck change end to end (driver `truck-change` → operator `POST /shipments/:id/vehicle`
+  sends ANAF's `modifVehicul`, passes ANAF's rules; or `DELETE .../truck-change` refuses). Driver
+  photos from the road (Aron's spec). BNR rates: EUR/HUF values become lei at the document date's
+  rate on `/extract`, `GET /exchange-rates/:currency` for typed values. Submit refuses a shipment
+  without a driver. Invoice vs CMR plate warning. "Today" is Romania's date everywhere
+  (Aron's ask: a UIT made after midnight no longer starts "yesterday"). 193 tests.
+- **Changed:** new `modules/shipments/vehicle.ts`, `modules/rates/`, driver routes; `DriverTrip`
+  + `documentCount`, `truckChange`; documents + `byDriver`; `AppContext` + `rates`; env
+  `EXCHANGE_RATES=bnr|off`; `app.ts` registers the rate route.
+- **Others must do:** Aron and Dávid: see `HANDOFFS.md` (new fields and routes to use).
+- **Next:** try the ANAF lookup and BNR rates live on a laptop; support the demo.
+- **Blocked by:** nothing.
+
+### 2026-12-05 05:00 · Dávid's two asks
+- **Done:** approve refuses a shipment without a driver (409 `NO_DRIVER`, after the error
+  check). Demo shipments' dates move to today on every server start, so a demo the day after
+  seeding still shows "15 days left" / "1 day left"; no re-seed needed.
+- **Changed:** `approveShipment`, `db/demoShipments.ts` (`refreshDemoDates`), `db/database.ts`,
+  `shipments.repo.ts` (`saveShipmentDates`).
+- **Others must do:** nothing. Dávid: the app can show the `NO_DRIVER` message as is.
+- **Next:** BNR exchange rate, `POST /shipments/:id/vehicle` (SHOULD).
+- **Blocked by:** nothing.
+
+### 2026-12-05 04:00 · "Declaration needed?" + validators (all MUST backend done)
+- **Done:** `declarationNeeded` is computed on every edit / read / approve: over 500 kg or over
+  10,000 lei, with the reason, high-risk goods named. New checks: carrier CUI check digit, live
+  ANAF register lookup of the carrier (unknown/inactive = error, ANAF silent = warning), border
+  crossing vs supplier country, document lines vs its total weight.
+- **Changed:** new `runChecks.ts`, `declarationRule.ts`, `modules/companies/`; `AppContext` has
+  `companies`; env `COMPANY_LOOKUP=anaf|off` (default anaf). The XML sends the carrier CUI as digits only.
+- **Others must do:** nothing required. Dávid: `declarationNeeded.reason` now comes from the
+  backend; new warnings may show on `route.borderCrossing` and `transport.carrierCode`.
+- **Next:** BNR exchange rate, `POST /shipments/:id/vehicle`.
+- **Blocked by:** nothing. Try the live lookup once on a laptop with internet.
+
+### 2026-12-05 03:00 · Document reading (`/extract`)
+- **Done:** `POST /shipments/:id/extract` reads every stored photo, merges invoice + CMR (invoice:
+  supplier, goods; CMR: transport, address), runs all checks → `needs_review`. Warns on CMR vs
+  invoice gross weight and on values not in lei. Until Roby's task exists it returns the demo values.
+- **Changed:** `modules/shipments/extraction.ts` (the reading contract), `extract.ts`, new route.
+- **Others must do:** Roby: register task `shipment-extract` (contract in `HANDOFFS.md`).
+  Dávid: `readDocuments` can call the route.
+- **Next:** "Is a declaration needed?" rule, then validators.
+- **Blocked by:** nothing (real reading waits on Roby).
+
+### 2026-12-05 02:10 · Demo photos + delivery confirmation
+- **Done:** s-demo's invoice and CMR photos are seeded (Review shows them).
+  `POST /shipments/:id/confirm` `{ kind: full|partial|rejected, note? }` sends ANAF's
+  `confirmare` for the UIT (passes ANAF's XSD + rules) and closes the shipment.
+- **Changed:** `modules/shipments/confirm.ts`, `buildConfirmationXml` in `declaration.ts`,
+  `waitForVerdict` shared in `submit.ts`, `db/demoShipments.ts`.
+- **Others must do:** see `HANDOFFS.md` (Dávid: reset demo data, use `/confirm`).
+- **Next:** `POST /shipments/:id/extract` (demo values until Roby's task).
+- **Blocked by:** nothing.
+
+### 2026-12-05 01:20 · Unblock new shipments for Dávid
+- **Done:** a PATCH that writes fields on a `draft` moves it to `needs_review` (assigning only a
+  driver does not), so a new shipment can be approved. Demo seed s-demo line 2 is now net 480,
+  gross 500, value 3100 (same as `mockSeed.ts`).
+- **Changed:** `shipments.service.ts`, `demoShipments.ts`. Existing databases keep the old
+  numbers until `npm run seed -- --reset-shipments`.
+- **Others must do:** Dávid: nothing; reset the demo data once.
+- **Next:** `POST /shipments/:id/extract` (mock values until Roby's task), `/confirm`.
+- **Blocked by:** nothing.
+
+### 2026-12-04 22:10 · Document photo upload
+- **Done:** `POST /shipments/:id/documents` takes the photo: `{ kind, imageBase64 }` (base64 or
+  a data: URL; must really be JPEG/PNG/WebP/GIF; up to `AI_MAX_BODY_BYTES`, 6 MB by default).
+  The document's `uri` becomes `/shipments/:id/documents/:documentId/image`, which serves the
+  photo to logged-in operators. `{ kind, uri }` without a photo still works.
+- **Changed:** new table `document_images` (shared `schema.ts`), `db/documentImages.repo.ts`.
+  Body-limit tests now use `PATCH /shipments/:id` (incl. one line in Krisztian's `anaf.test.ts`).
+- **Others must do:** Dávid: send the photo as `imageBase64` (e.g. `expo-image-picker` with
+  `base64: true`). To show it, fetch the `uri` with the auth header (a plain `<Image>` sends none).
+- **Next:** `POST /shipments/:id/extract` on the mock AI.
+- **Blocked by:** nothing.
+
+### 2026-12-04 22:00 · Step 6: driver routes
+- **Done:** the driver app's routes, no login: `GET /drivers/:driverId/trips` → `DriverTrip[]`
+  (the driver's shipments from `ready` on; no prices, no supplier; `routeFrom` = border crossing
+  name, `routeTo` = delivery town, `clientName` = our company "BuildCo SRL") and
+  `POST /drivers/:driverId/trips/:tripId/delivered` (declared → delivered; a second tap changes
+  nothing; another driver's trip → 404; no UIT → 409). The operator sees `delivered` and an
+  audit line "Driver <name>".
+- **Changed:** `modules/drivers/` (service + routes), `listDriverShipments` in `shipments.repo.ts`.
+- **Others must do:** Aron: in `services/driver.ts` set `USE_MOCK=false` and use
+  `GET /drivers/${driverId}/trips` and `POST /drivers/${driverId}/trips/${tripId}/delivered`
+  (the driver id the app picked from `GET /drivers`), instead of `/driver/shipments`.
+- **Next:** photo upload for documents, `POST /shipments/:id/extract` on the mock AI until Roby's
+  task lands, `POST /shipments/:id/confirm`.
+- **Blocked by:** nothing.
+
+### 2026-12-04 21:50 · Step 4: send to ANAF, get the UIT
+- **Done:** `POST /shipments/:id/submit` (approved shipment) builds the XML, uploads it to
+  Krisztian's simulator (`ctx.anaf`), waits for the verdict (~2 s) and returns the Shipment:
+  `declared` with `uit`, `uitStartDate` (= transport date) and `uitValidityDays` 15. If ANAF
+  refuses, the shipment goes back to `needs_review` with ANAF's messages as checks on field
+  `anaf` (cleared by the next edit). ANAF down → 502, shipment stays `ready`. A double click
+  uploads once.
+- **Changed:** `modules/shipments/submit.ts`; backend extra `Shipment.anaf` (upload index and
+  state; the app can ignore it).
+- **Others must do:** Dávid: `submitShipment` can use the real route; show `anaf` checks on
+  Review (they are general errors, not tied to one input). Krisztian: nothing; uploads go
+  through `ctx.anaf.upload(xml, "90000650", userId)`.
+- **Next:** step 5, `POST /shipments/:id/extract` with Roby's AI task.
+- **Blocked by:** nothing for step 5 itself; needs Roby's task name and output shape.
+
+### 2026-12-04 21:40 · Step 3: declaration checks + XML
+- **Done:** `GET /shipments/:id/xml` → `{ xml, valid, errors }`. The XML is ANAF e-Transport v2,
+  op 10, and is checked by Krisztian's validator (ANAF's XSD + Schematron). Clean demo shipments
+  and the demo documents' declaration pass. Field checks now cover every required field
+  (supplier, EU country, goods, unit, weights, value, plate, carrier, date, border crossing,
+  delivery town, documents), in English, per field; approve re-runs them on the server.
+  Template `items` and `agent` modules removed (and the app's unused `services/agent.ts`).
+- **Changed:** `modules/shipments/declaration.ts` (XML, unit codes, county of county seats,
+  EU list, declarant CUI 90000650 = ANAF's test CUI). Backend extras on `Shipment` (the app can
+  ignore them): `transport.carrierCode` (carrier CUI, ANAF rule BR-043 needs it for a Romanian
+  carrier; kept when a PATCH leaves it out) and `documents[].number` / `.date` (optional on
+  `POST /documents`). `items` table dropped (shared `schema.ts`).
+- **Others must do:** Dávid: `getXml` can use the real route; Review needs a "Carrier CUI"
+  field (`transport.carrierCode`, error check on that field) and the delivery address as
+  "Street, Town" (only county seats are recognised for now).
+- **Next:** step 4, `POST /shipments/:id/submit` → ANAF simulator → UIT.
+- **Blocked by:** nothing.
+
+### 2026-12-04 21:25 · Step 2: shipment routes
+- **Done:** shipments live in the backend. On start it holds the same 8 demo shipments as the
+  app's `mockSeed.ts`. Routes (operator login): `GET /shipments`, `POST /shipments`,
+  `GET /shipments/:id`, `PATCH /shipments/:id`, `POST /shipments/:id/documents`,
+  `POST /shipments/:id/approve`. Answers are the plain `Shipment` / `Shipment[]` of
+  `mobile/src/types.ts`. Edits re-run the plate / NC / weight checks; approve needs no errors;
+  edits are blocked once sent to ANAF; every change adds an audit line with the operator's email.
+- **Changed:** new `shipments` table (shared `schema.ts`), `db/shipments.repo.ts`,
+  `db/demoShipments.ts`, `modules/shipments/`. `npm run seed -- --reset-shipments` puts the demo back.
+- **Others must do:** Dávid: set `USE_MOCK=false` in `services/shipments.ts`; `getShipment` can
+  call `GET /shipments/:id`. Seed bug to fix in `mockSeed.ts` (backend copied it unchanged):
+  s-demo line 2 has net 520 kg > gross 500 kg, so after an edit it shows "Gross weight is below
+  net weight".
+- **Next:** step 3, declaration checks + `GET /shipments/:id/xml`.
+- **Blocked by:** nothing. Still mock in the app: `/extract` (step 5), `/xml` (step 3),
+  `/submit` (step 4), `/confirm` and driver routes (step 6).
+
+### 2026-12-04 21:10 · Step 1b: drivers without login
+- **Done:** drivers have no login. `GET /drivers` is public and returns `[{ id, name }]`
+  (`d-1` Kovács István, `d-2` Pop Andrei, created on server start).
+- **Changed:** new `drivers` table (shared `schema.ts`), `db/drivers.repo.ts`. Removed the
+  driver role, driver accounts, `SEED_DRIVER_PASSWORD` and the users-table upgrade from step 1.
+- **Others must do:** Aron: drop driver login, driver picks their name from `GET /drivers`.
+  Dávid: `listDrivers()` can call the real route.
+- **Next:** step 2, shipment routes on seeded data (matching `Shipment` in `mobile/src/types.ts`).
+- **Blocked by:** nothing.
+
+### 2026-12-04 21:04 · Step 1: driver accounts (replaced by 1b)
+- **Done:** driver role, two seeded driver accounts, `GET /drivers` for operators.
+
+## Roby: AI
+
+_No report yet._
+
+## Krisztian: ANAF simulator
+
+### 2026-12-04 23:09 · ANAF simulator on main (from Krisztian's handover)
+- **Done:** local stand-in for ANAF e-Transport. Checks the XML against ANAF's official XSD and
+  Schematron, answers in ANAF's JSON shapes, returns a UIT when valid.
+- **Changed:** `backend/src/modules/anaf/` (validator, uit, simulatedAnafClient, anafClient,
+  repo, schema, routes, compiled `rules/`); new table `anaf_uploads`; `env.ts` (`ANAF_MODE`,
+  default `simulated`), `context.ts` (`ctx.anaf`), `app.ts`, `server.ts`, `tests/helpers.ts`,
+  `.env.example`; driver's TripDetail label "UIT code · Simulated ANAF".
+  Routes (login needed): `POST /anaf-sim/upload/ETRANSP/:cif/2`, `GET /anaf-sim/stareMesaj/:index`,
+  `GET /anaf-sim/lista/:days/:cif`.
+- **Others must do:** Dominik: from shipments, check CIF `^\d{2,10}$`, call
+  `ctx.anaf.upload(xml, cif, ownerId)`, poll `ctx.anaf.status(index, ownerId)` until not
+  `in prelucrare` (~2 s): `ok`, `nok` ([BR-xxx] errors) or `XML cu erori nepreluat de sistem`.
+- **Next / open:** BR-216 and BR-217 have no id in `business-rules.json`; CIF in URL not
+  matched against `codDeclarant`; Schematron crash gives 500; `confirmare`, `modifVehicul`,
+  `stergere` do not look up the referenced UIT. Mobile typecheck: run by Dominik, passes.
+- **Blocked by:** nothing.
+
+## Dávid: operator web app
+
+### 2026-12-05 12:50 · Truck change on the operator side
+- **Done:** the TRUCK card's shipment screen now shows "The driver reports a new truck: old → new",
+  an optional note for ANAF, **Approve vehicle change** (sends `modifVehicul` for the same UIT,
+  "Sending to ANAF…", the plate changes) and **Refuse change** (nothing goes to ANAF). Approve sends
+  the plate the operator saw, so a newer report from the driver is never sent unseen. Checked live
+  with Kovács on the local backend: double click = one upload; refuse clears the request.
+- **Changed:** `services/shipments.ts` (`approveVehicleChange`, `refuseVehicleChange`),
+  `ShipmentDetailScreen.tsx`; design and plan in `docs/superpowers/`.
+- **Others must do:** Dominik: see your `GAPS.md` section (an approval clears a newer driver report).
+- **Next:** nothing planned on the operator side; open items are in my `GAPS.md` section.
+- **Blocked by:** nothing.
+
+### 2026-12-05 10:50 · Driver papers on the operator side
+- **Done:** when a driver sends papers, the Inbox shows "New papers from <driver> · <plate>" first;
+  Open papers goes to Capture with the photos in place, each marked "From the driver"; the operator
+  can replace a slot or add the emailed invoice, then Read documents → Review (the viewer marks the
+  driver's photos) → Send as usual. Once read, the papers card gives way to the usual card. Shipment
+  detail now lists every document, newest first, with the same mark. Checked live on the local
+  backend with Dominik's `POST /drivers/:driverId/shipments` and two photos from Kovács István.
+- **Changed:** `operator/inbox.ts` (new `papers` card, tested), `types.ts` (shared:
+  `ShipmentDocument.byDriver`), new `components/FromDriver.tsx`, Inbox, Capture, DocumentViewer,
+  ShipmentDetail.
+- **Others must do:** nothing.
+- **Next:** operator side of the truck change (Approve / Refuse on the TRUCK card).
+- **Blocked by:** nothing.
+
+### 2026-12-05 05:45 · Design: driver sends the papers (operator side)
+- **Done:** brainstormed and approved the operator side of Aron's idea, grounded in how Romanian
+  buyers really declare (the papers exist only at loading; today they travel by chat):
+  `docs/superpowers/specs/2026-12-05-driver-papers-design.md`. Picked: driver photos create a
+  draft; a new Inbox card "New papers from <driver> · <plate>" opens Capture with the photos in
+  place; the operator reads, reviews and sends; the UIT goes back to the phone.
+- **Changed:** docs only (design + handoffs).
+- **Others must do:** Dominik: driver route that starts a draft, photo route accepts it and an
+  invoice. Aron: "Send papers" screen. Details in `HANDOFFS.md`.
+- **Next:** implementation plan, then the operator side.
+- **Blocked by:** Dominik's route, for the end-to-end check only.
+
+### 2026-12-05 05:20 · Backend checks verified on Review
+- **Done:** read `docs/BACKEND.md` and checked Review against it, live on the local backend. The
+  live ANAF company lookup works: a real CUI with another name shows the warning "ANAF has this
+  CUI as …" in "Needs your attention" and at the Carrier CUI field (the demo carrier's test CUI
+  90000669 is skipped by design). Calafat for a German supplier shows the border-crossing warning
+  at the field; the "declaration needed" reason from the backend shows at the top.
+- **Changed:** nothing in the code; a new gap in my section (TRUCK card has no approve/refuse).
+- **Others must do:** nothing.
+- **Next:** operator side of the truck change (`POST /shipments/:id/vehicle`, `DELETE
+  /shipments/:id/truck-change`), then the brainstorm on Aron's driver-papers idea.
+- **Blocked by:** nothing.
+
+### 2026-12-05 04:50 · Side-by-side demo run with the driver app
+- **Done:** the full demo works live on `/presentation.html` against the backend: driver picks
+  Kovács István → operator fixes the demo shipment on Review (plate, NC code, driver) → Approve →
+  Declaration (valid against the ANAF schema) → Send to ANAF → UIT + QR on the driver's phone
+  within seconds → driver taps Delivered → DELIVERED card in the Inbox → Confirm → closed on both
+  sides. Review shows the backend's checks next to their fields (incl. the new border-crossing and
+  carrier CUI ones) and its "declaration needed" reason at the top; approve errors such as
+  NO_DRIVER show their message.
+- **Changed:** `mobile/src/services/useMockSync.ts` is back as a small alias of `usePoll`, so the
+  driver screens build; fixed two commit hashes in `GAPS.md` that changed in a rebase.
+- **Others must do:** Aron: switch the driver screens to `usePoll` (see `HANDOFFS.md`).
+- **Next:** brainstorm Aron's "driver sends the papers" idea for the operator side.
+- **Blocked by:** nothing.
+
+### 2026-12-05 04:30 · Real reading and confirm, final review fixes
+- **Done:** the app uses the backend's `/extract` (Read documents) and `/confirm` (full / partial /
+  rejected, with an optional note for partial and rejected). A final review of the whole operator
+  app found 11 things; all are fixed: "Use demo document" works on web (expo-asset), the demo
+  invoice image shows line 2 net 480 kg, approved-but-unsent shipments stay in the Inbox (CLEAN or
+  FIX), the 1 DAY / Expired card opens the shipment with a clear next step, screens poll only while
+  visible (fewer requests against the 120/min limit), visible keyboard focus on web, and the
+  leftover mock code is gone.
+- **Changed:** `mobile/package.json` (+ `expo-asset`), `services/usePoll.ts` (was `useMockSync.ts`),
+  `components/focusRing.ts`; deleted `services/mockStore.ts`, `services/shipmentsCore.ts` (and their
+  tests). `mobile/assets/demo/invoice-fliesen-weber.png` regenerated.
+- **Others must do:** Dominik: thanks for the approve driver check; submit could refuse a
+  shipment with no driver too (see `HANDOFFS.md`). Everyone: after pulling, run `npm install` in `mobile`
+  (new `expo-asset`) and restart `npm run web`.
+- **Next:** the side-by-side demo with Aron once his driver app is on the real routes.
+- **Blocked by:** Aron, for the end-to-end demo only.
+
+### 2026-12-05 03:20 · Presentation page
+- **Done:** `/presentation.html` (served by `npm run web` and included in `expo export`): OFFICE ·
+  OPERATOR on the left (~70 %), ROAD · DRIVER in a phone frame on the right. Each pane logs in on
+  its own. The operator pane works; the driver pane shows the old login until Aron lands his part.
+- **Changed:** `mobile/public/presentation.html`.
+- **Others must do:** Aron: driver picker without login + `driver.ts` on the real routes, then
+  we run the side-by-side demo together.
+- **Next:** use `/extract` and `/confirm` in the app, then a final review of the operator app.
+- **Blocked by:** Aron, for the end-to-end demo check only.
+
+### 2026-12-05 02:00 · Declaration and shipment detail
+- **Done:** the full operator path works against the backend: Review → Approve → Declaration
+  (the backend's XML, "Valid against ANAF schema v2") → Send to ANAF (simulated) → shipment
+  detail with UIT, countdown, driver and truck, timeline and audit log. ANAF refusal sends the
+  operator back to Review; ANAF down shows "Try again".
+- **Changed:** `mobile/src/screens/operator/{DeclarationScreen,ShipmentDetailScreen}.tsx`.
+- **Others must do:** Dominik: `POST /shipments/:id/confirm` (full / partial / rejected) when you
+  get to it; the app fakes it in memory until then. Note: the UIT countdown starts on the
+  transport date, and the seed sets that to the seeding day, so a demo the day after seeding
+  shows 14 days left, not 15.
+- **Next:** presentation page (operator and driver side by side).
+- **Blocked by:** nothing.
+
+### 2026-12-05 01:40 · Review screen (+ one backend line)
+- **Done:** Review works against the backend: document viewer (invoice / CMR, photos via
+  `fetchDocumentImage`), check summary, "Needs your attention", groups with English + RO labels,
+  plate, Carrier CUI, driver picker, border crossing, "Street, Town" hint, ANAF errors at the top.
+  Saves on leaving a field; a refused save blocks Approve. Number fields refuse thousands
+  separators ("1,240", "1.240") instead of guessing.
+- **Changed:** `backend/src/app.ts`: CORS now also allows PATCH and DELETE (the plugin default
+  was GET, HEAD, POST, so every browser PATCH failed); test in `tests/hardening.test.ts`. New
+  `mobile/src/components/{FieldRow,GoodsLineCard,CheckSummary,DocumentViewer}.tsx`,
+  `mobile/src/operator/parseNumber.ts`.
+- **Others must do:** Dominik: please look over the CORS line (your file, one change). Dominik:
+  seed the demo shipment's invoice and CMR photos (`mobile/assets/demo/*-fliesen-weber.png`) so
+  Review shows them; today the seeded documents have `uri: ""`.
+- **Next:** Declaration and shipment detail, then the presentation page.
+- **Blocked by:** nothing for the seeded demo path.
+
+### 2026-12-05 01:10 · Operator app on the backend routes
+- **Done:** `services/shipments.ts` calls the real routes (list, get, create, PATCH, documents
+  with `imageBase64`, approve, xml, submit, `GET /drivers`). Still mocked in the app:
+  `/extract` (1.5 s, then PATCH with the demo values) and `/confirm`. Photos load through
+  `fetchDocumentImage(uri)` with the auth header. Settings shows the backend reset command.
+- **Changed:** `mobile/src/types.ts` (optional `transport.carrierCode`, `documents[].number` /
+  `.date`). `mockSeed.ts` s-demo line 2 is now **net 480 kg, gross 500 kg, value 3100**
+  (invoice gross total still 1240, CMR 1180 warning unchanged).
+- **Others must do:** Dominik: copy the line-2 numbers into the backend seed. Dominik: a new
+  shipment stays `draft` after its fields are written (PATCH never moves it), so approve returns
+  409; please add `/extract` or let PATCH move `draft` → `needs_review`.
+- **Next:** Review screen (Carrier CUI, ANAF errors at the top), Declaration, detail, presentation.
+- **Blocked by:** Dominik (draft → needs_review) for new shipments; the seeded ones work.
+
+### 2026-12-05 00:40 · Operator web app: inbox and capture (plan tasks 1-7)
+- **Done:** the operator app runs on the web (`npm run web`). Login → Inbox (NEEDS YOU / RUNNING,
+  cards FIX, CHECK, CLEAN with *Approve all*, 1 DAY, DELIVERED, TRUCK) → New shipment → Capture
+  (invoice / CMR / aviz from a photo or a demo document, *Read documents* with loading and retry).
+  Settings has *Reset demo data*; AI Playground moved under Settings. Still on the app's mock store.
+- **Changed:** `mobile/src/types.ts` (Shipment types; Item types removed), navigation (operator
+  stack: Inbox, Capture, Review, Declaration, ShipmentDetail; tabs Shipments | Settings),
+  `services/shipments.ts`, `mockStore.ts`, `mockSeed.ts`, `operator/inbox.ts`, `tokenStorage.ts`
+  (web: sessionStorage per `?pane=`), `mobile/tsconfig.json` (`"types": ["node"]` for tests),
+  web deps (react-dom, react-native-web, @expo/metro-runtime), `npm test` in mobile.
+- **Others must do:** nothing yet. Dominik: the s-demo line-2 weight fix comes with the next push.
+- **Next:** switch `services/shipments.ts` to the backend routes (extract and confirm stay mock
+  until they exist), then Review (with Carrier CUI and ANAF errors), Declaration, detail,
+  presentation page.
+- **Blocked by:** nothing.
+
+## Aron: driver Android app
+
+### 2026-12-05 11:32 · Photos from the road and TRUCK CHANGED
+- **Done:** every open trip has **Add CMR / aviz photo** (papers still with the office: also the
+  invoice); it reuses the Send papers screen and shows "n photos sent". A declared trip has
+  **Truck changed**: new plate (spaces and dashes removed) → "Truck change sent" until the office
+  sends it to ANAF, then the trip shows the new plate with the same UIT. `SAME_PLATE` shows as
+  "Not saved". Checked on the Android emulator, office side through the API.
+- **Changed:** shared `navigation/types.ts` (`SendPapers` takes an optional `tripId` and
+  `withInvoice`); `services/driver.ts` (`reportTruckChange`). No backend or operator changes.
+- **Others must do:** Dávid: nothing; the truck change reaches your Inbox card as before.
+- **Next:** expiry warning notification (SHOULD, needs a new package; ask first).
+- **Blocked by:** nothing.
+
+### 2026-12-05 11:25 · Send papers on the driver app
+- **Done:** My trips has **Send papers**: truck plate (prefilled from the last trip), CMR /
+  Invoice · Factură / Aviz by camera or gallery, then a "Papers sent" card ("2 photos sent")
+  that turns into the trip with its UIT once the office declares it. A failed send resumes (the
+  draft once, each photo once); the backend's `TOO_MANY_PAPERS` shows as its message. Checked on
+  the Android emulator: papers → office read, fixed, approved, sent → UIT on the phone in ≤ 3 s.
+  Driver screens now use `usePoll`.
+- **Changed:** shared `types.ts` (`DriverTrip.documentCount`, `truckChange`), shared
+  `navigation/*` (new `SendPapers` screen). `StatusBadge` gained `papers`. Deleted
+  `services/useMockSync.ts` (its shortcut comment asked for it once the driver screens moved).
+- **Others must do:** Dávid: nothing; driver papers arrive as before (a `draft` with `byDriver`
+  photos). Nobody imports `useMockSync` any more.
+- **Next:** CMR / aviz photo from the road on Trip, then TRUCK CHANGED.
+- **Blocked by:** nothing.
+
+### 2026-12-05 01:40 · Full demo run on /presentation.html: passes
+- **Done:** ran the whole loop on `presentation.html` (local backend, mock AI, simulated ANAF), driver
+  Kovács István. Inbox *Approve all* (3 clean) → declared at the simulated ANAF → both trips appeared
+  on the phone within the 3 s refresh → same UIT on both sides (`W9CLV8PT96H0K653`, check digits
+  correct) with QR and countdown → driver DELIVERED (asks "Goods handed over?") → office saw
+  DELIVERED by itself → Confirm full delivery → phone shows "Trip closed by the office". Run alone,
+  without Dávid at the keyboard.
+- **Found:** a new UIT shows **14 days left, not 15**, before 02:00 local: the server dates "today"
+  in UTC (`toISOString` in `db/demoShipments.ts`), so after midnight in Romania the start date is
+  yesterday. Daytime demo unaffected. The operator login still says "HackApp / Hackathon template".
+  A closed shipment still shows its countdown on the operator detail. All three are in `GAPS.md`.
+- **Changed:** docs only.
+- **Others must do:** Dominik: look at the UTC date (`GAPS.md`). Dávid: nothing for the demo.
+- **Next:** driver screens on `usePoll` (Dávid's ask), then the CMR upload screen once the route lands.
+- **Blocked by:** nothing.
+
+### 2026-12-05 01:33 · Asked Dominik for the driver photo upload route
+- **Done:** wrote the route the driver CMR / papers upload needs (`HANDOFFS.md`, For Dominik).
+- **Changed:** docs only.
+- **Others must do:** Dominik: `POST /drivers/:driverId/trips/:tripId/documents` (details in `HANDOFFS.md`).
+- **Next:** full demo run with Dávid on `/presentation.html`; then `usePoll` in the driver screens.
+- **Blocked by:** Dominik, for the upload screen only.
+
+### 2026-12-05 01:35 · Driver screens refresh every 3 s (demo loop checked)
+- **Done:** My trips and Trip reload every 3 s (Dávid's `useMockSync`), so a new UIT and
+  "closed by the office" appear on the phone without pull to refresh. Ran the full loop on
+  `presentation.html` and on the Android emulator: Send to ANAF → UIT on the phone (same code) →
+  Delivered → office confirm → phone shows closed. A failed Delivered tap keeps its "Not saved"
+  message (the refresh no longer clears it).
+- **Changed:** `screens/driver/MyTripsScreen.tsx`, `TripDetailScreen.tsx` only. `?pane=` handling untouched.
+- **Others must do:** Dávid: nothing; ready for the joint demo run.
+- **Next:** TRUCK CHANGED (SHOULD), driver CMR photo upload.
+- **Blocked by:** nothing.
+
+### 2026-12-05 01:25 · Driver picker, real driver routes
+- **Done:** the driver side opens on **"Who's driving?"**: names from `GET /drivers`, one tap
+  keeps the driver on the device (secure store; on web sessionStorage per `?pane`) and opens
+  My trips. My trips / Trip use `GET /drivers/:id/trips` and `POST .../delivered` (mock removed).
+  "Not you?" in the My trips header goes back to the list. Driver side = the Android app, or the
+  web page `?pane=driver`; everything else is the operator app, unchanged. Checked on the Android
+  emulator and in the web pane against the local backend.
+- **Changed:** shared `navigation/RootNavigator.tsx` + `navigation/types.ts` (driver side no
+  longer needs a login; the `role === "driver"` branch is gone). Dávid's `services/pane.ts`
+  (`isDriverMode`, with a test) and `services/tokenStorage.ts` (`saveDriver`, `getStoredDriver`,
+  `clearDriver`), additions only. New `services/DriverContext.tsx`,
+  `screens/driver/DriverPickerScreen.tsx`.
+- **Others must do:** Dávid: nothing for the operator side; the presentation's driver pane now
+  shows the picker first. Android emulator: if the app says "Cannot reach the server", start
+  Expo with `EXPO_PUBLIC_API_URL=http://<your Mac's LAN IP>:3000` (`10.0.2.2` hung in Expo Go here).
+- **Next:** TRUCK CHANGED (SHOULD), driver CMR photo upload (needs backend routes, ask Dominik).
+- **Blocked by:** nothing.
+
+### 2026-12-04 22:42 · Driver screens on mock data (from git log)
+- **Done:** road-sign palette, Barlow fonts; MyTrips and TripDetail with UIT, QR and countdown.

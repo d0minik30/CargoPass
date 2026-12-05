@@ -19,13 +19,14 @@ import { insertUser } from "../src/db/users.repo";
 import { hashPassword } from "../src/security/passwords";
 import type { AiProvider } from "../src/modules/ai/modelCall";
 import { createMockProvider } from "../src/modules/ai/providers/mock";
+import { createCompanyLookup } from "../src/modules/companies/companyLookup";
+import { createExchangeRates } from "../src/modules/rates/bnrRates";
 import { createAnafClient } from "../src/modules/anaf/anafClient";
 
 /** The seeded admin and demo user, plus a second normal user created only for tests. */
 export const ADMIN = `admin@${PROJECT_NAME}.test`;
 export const USER_A = `user@${PROJECT_NAME}.test`;
 export const USER_B = `user-b@${PROJECT_NAME}.test`;
-export const DRIVER_1 = `driver1@${PROJECT_NAME}.test`;
 
 export function testEnvVars(overrides: Record<string, string> = {}): Record<string, string> {
   return {
@@ -39,6 +40,9 @@ export function testEnvVars(overrides: Record<string, string> = {}): Record<stri
     LOGIN_RATE_LIMIT_MAX: "100000",
     // Tests never call a real model.
     AI_PROVIDER: "mock",
+    // ...nor ANAF's company register.
+    COMPANY_LOOKUP: "off",
+    EXCHANGE_RATES: "off",
     ...overrides,
   };
 }
@@ -66,7 +70,7 @@ export interface TestServer {
 export async function createTestServer(options: { env?: Record<string, string>; ai?: AiProvider } = {}): Promise<TestServer> {
   const config = testConfig(options.env);
   const db = openDatabase(":memory:");
-  const ctx: AppContext = { config, db, ai: options.ai ?? createMockProvider(), anaf: createAnafClient(config, db) };
+  const ctx: AppContext = { config, db, ai: options.ai ?? createMockProvider(), anaf: createAnafClient(config, db), companies: createCompanyLookup(config), rates: createExchangeRates(config) };
 
   const passwords: Record<string, string> = {};
   for (const user of await seedDemoUsers(db, {}, false)) {
@@ -102,18 +106,3 @@ export async function createTestServer(options: { env?: Record<string, string>; 
   };
 }
 
-/** Creates an item through the API and returns its id. */
-export async function createItem(
-  server: TestServer,
-  session: Session,
-  overrides: Partial<{ title: string; status: string; data: Record<string, unknown>; clientRequestId: string }> = {},
-): Promise<string> {
-  const response = await server.app.inject({
-    method: "POST",
-    url: "/items",
-    headers: session.auth,
-    payload: { title: "Example item", ...overrides },
-  });
-  if (response.statusCode !== 201) throw new Error(`Test item creation failed: ${response.statusCode} ${response.body}`);
-  return response.json<{ item: { id: string } }>().item.id;
-}

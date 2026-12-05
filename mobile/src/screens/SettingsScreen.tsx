@@ -15,7 +15,6 @@ import { Banner } from "../components/StateViews";
 import { API_BASE_URL, API_USES_HTTPS } from "../config/api";
 import type { SettingsProps } from "../navigation/types";
 import { useAuth, useCurrentUser } from "../services/AuthContext";
-import { resetDemo } from "../services/shipments";
 import { useTheme, type ThemeMode } from "../theme/ThemeContext";
 import { MIN_TOUCH_SIZE, fontFamily, fontSize, fontWeight, lineHeight, pressed as pressedStyle, radius, spacing } from "../theme/tokens";
 
@@ -42,8 +41,6 @@ export function SettingsScreen({ navigation }: SettingsProps) {
   const { signOut } = useAuth();
   const user = useCurrentUser();
   const [signingOut, setSigningOut] = useState(false);
-  const [confirmReset, setConfirmReset] = useState(false);
-  const [resetDone, setResetDone] = useState(false);
 
   return (
     <Screen scroll>
@@ -81,34 +78,8 @@ export function SettingsScreen({ navigation }: SettingsProps) {
         </View>
       </Card>
 
-      <Card title="Demo data">
-        {resetDone ? <Banner tone="info" message="Demo data reset." /> : null}
-        {confirmReset ? (
-          <>
-            <Text style={[styles.value, { color: colors.text }]}>Replace all shipments with the demo set?</Text>
-            <AppButton
-              label="Reset demo data"
-              icon="refresh"
-              variant="danger"
-              onPress={() => {
-                resetDemo();
-                setConfirmReset(false);
-                setResetDone(true);
-              }}
-            />
-            <AppButton label="Keep current data" variant="secondary" onPress={() => setConfirmReset(false)} />
-          </>
-        ) : (
-          <AppButton
-            label="Reset demo data"
-            icon="refresh"
-            variant="secondary"
-            onPress={() => {
-              setResetDone(false);
-              setConfirmReset(true);
-            }}
-          />
-        )}
+      <Card title="Reset demo data">
+        <Text selectable style={[styles.value, { color: colors.text }]}>Reset from the backend: npm run seed -- --reset-shipments</Text>
       </Card>
 
       <AppButton

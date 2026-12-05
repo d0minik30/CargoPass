@@ -53,7 +53,7 @@ export interface AiRunResult<T> {
 export type ShipmentStatus = "draft" | "needs_review" | "ready" | "submitted" | "declared" | "delivered" | "closed";
 
 /**
- * GET /driver/shipments: one trip as the driver sees it. No prices and no
+ * GET /drivers/:driverId/trips: one trip as the driver sees it. No prices and no
  * supplier details: the backend leaves them out, the app does not just hide them.
  */
 export interface DriverTrip {
@@ -71,6 +71,10 @@ export interface DriverTrip {
   uitStartDate: string | null;
   /** 5 or 15 calendar days. */
   uitValidityDays: number | null;
+  /** Photos this driver sent for the trip (papers at loading, CMR / aviz from the road). */
+  documentCount: number;
+  /** TRUCK CHANGED reported, waiting for the office to send it to ANAF; then `plate` is the new one. */
+  truckChange: { plate: string } | null;
 }
 
 // --- Operator web: shipment as the operator sees it (docs/superpowers/specs/2026-12-05-frontend-design.md) ---
@@ -83,7 +87,7 @@ export interface GoodsLine {
   netKg: number | null; grossKg: number | null; valueLei: number | null;
 }
 export type DocumentKind = "invoice" | "cmr" | "aviz";
-export interface ShipmentDocument { id: string; kind: DocumentKind; uri: string }
+export interface ShipmentDocument { id: string; kind: DocumentKind; uri: string; number?: string | null; date?: string | null; byDriver?: boolean }
 export interface AuditEntry { at: string; who: string; what: string }
 export interface Driver { id: string; name: string }
 export interface Shipment {
@@ -91,7 +95,7 @@ export interface Shipment {
   operationType: 10;
   partner: { name: string | null; country: string | null; taxId: string | null };
   goods: GoodsLine[];
-  transport: { plate: string | null; carrierName: string | null; carrierCountry: string | null; date: string | null };
+  transport: { plate: string | null; carrierName: string | null; carrierCountry: string | null; carrierCode?: string | null; date: string | null };
   route: { borderCrossing: number | null; endAddress: string };
   documents: ShipmentDocument[];
   checks: FieldCheck[];

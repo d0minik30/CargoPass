@@ -35,11 +35,12 @@ describe("AI routes", () => {
     }
   });
 
-  it("GET /ai/tasks lists the example tasks", async () => {
+  it("GET /ai/tasks lists the example tasks and the shipment reader", async () => {
     const tasks = (await server.app.inject({ method: "GET", url: "/ai/tasks", headers: user.auth })).json().tasks;
     expect(tasks).toEqual([
       { id: "extract", description: expect.any(String), acceptsImage: true },
       { id: "classify", description: expect.any(String), acceptsImage: false },
+      { id: "shipment-extract", description: expect.any(String), acceptsImage: true },
     ]);
   });
 
@@ -76,8 +77,8 @@ describe("AI routes", () => {
     expect(response.json().output).toEqual({ name: "Ana", city: null });
 
     // The same size is still refused on other routes.
-    const items = await server.app.inject({ method: "POST", url: "/items", headers: user.auth, payload: { title: "x", data: { blob: padded } } });
-    expect(items.statusCode).toBe(413);
+    const other = await server.app.inject({ method: "PATCH", url: "/shipments/s-demo", headers: user.auth, payload: { route: { borderCrossing: 1, endAddress: padded } } });
+    expect(other.statusCode).toBe(413);
   });
 });
 

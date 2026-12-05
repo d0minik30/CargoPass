@@ -11,6 +11,8 @@ import type { AppConfig } from "./config/env";
 import type { Db } from "./db/database";
 import type { AiProvider } from "./modules/ai/modelCall";
 import type { AnafClient } from "./modules/anaf/anafClient";
+import type { CompanyLookup } from "./modules/companies/companyLookup";
+import type { ExchangeRates } from "./modules/rates/bnrRates";
 
 export interface AppContext {
   config: AppConfig;
@@ -19,4 +21,8 @@ export interface AppContext {
   ai: AiProvider;
   /** ANAF e-Transport (simulator unless ANAF_MODE=real). */
   anaf: AnafClient;
+  /** ANAF's public company register (COMPANY_LOOKUP=anaf) or nothing (off). */
+  companies: CompanyLookup;
+  /** BNR reference rates (EXCHANGE_RATES=bnr) or none (off). */
+  rates: ExchangeRates;
 }

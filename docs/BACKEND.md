@@ -1,0 +1,198 @@
+# Backend: how the pipeline works, what is built, what is left
+
+Dominik's living checklist for the backend. Read this to understand the pipeline end to end.
+Updated in the same push as every backend phase: tick `[x]` with the commit when done.
+Route details and status codes: `backend/README.md`. Shortcuts and gaps: `docs/GAPS.md`.
+
+## 1. The pipeline in one picture
+
+```
+ operator (web, Dávid)                          backend                                  ANAF
+ ─────────────────────                          ───────                                  ────
+ New shipment ───────────────▶ POST /shipments                 → draft
+ Photo of invoice / CMR ─────▶ POST /shipments/:id/documents   → photo stored (SQLite BLOB)
+ "Read documents" ───────────▶ POST /shipments/:id/extract     → AI reads each photo,
+                                                                 EUR/HUF... → lei (BNR rate),
+                                                                 invoice + CMR merged,
+                                                                 all checks run → needs_review
+ Fix fields by hand ─────────▶ PATCH /shipments/:id            → checks run again (incl. live
+                                                                 ANAF lookup of the carrier CUI,
+                                                                 "declaration needed?")
+ Pick driver ────────────────▶ PATCH /shipments/:id {driverId}
+ Approve ────────────────────▶ POST /shipments/:id/approve     → ready (no errors, driver assigned)
+ (optional) see the XML ─────▶ GET  /shipments/:id/xml         → XML + ANAF XSD/rules result
+ Send to ANAF ───────────────▶ POST /shipments/:id/submit      → submitted ──upload XML──▶ simulator
+                                                                 waits for the verdict ◀── UIT
+                                                               → declared (UIT, 15 days)
+ driver (Android, Aron)
+ ──────────────────────
+ Pick own name ──────────────▶ GET  /drivers
+ Send papers at loading ─────▶ POST /drivers/:driverId/shipments {plate} → draft (fromDriver)
+   + invoice / CMR photos ───▶ POST /drivers/:driverId/trips/:tripId/documents → office: Read documents
+ See trips + UIT ────────────▶ GET  /drivers/:driverId/trips   (no prices, no supplier; own papers too)
+ Photo of CMR on the road ───▶ POST /drivers/:driverId/trips/:tripId/documents → on the shipment
+ "TRUCK CHANGED" ────────────▶ POST /drivers/:driverId/trips/:tripId/truck-change → truckChange
+ "Delivered" ────────────────▶ POST /drivers/:driverId/trips/:tripId/delivered → delivered
+
+ operator again
+ Approve truck change ───────▶ POST /shipments/:id/vehicle     ──modifVehicul XML─▶ simulator
+                                                               → new plate, same UIT
+ Refuse truck change ────────▶ DELETE /shipments/:id/truck-change
+ Confirm goods ──────────────▶ POST /shipments/:id/confirm     ──confirmare XML──▶ simulator
+                                 full | partial | rejected     → closed
+```
+
+Statuses: `draft → needs_review → ready → submitted → declared → delivered → closed`.
+Every change adds an audit line (who, when, what) to the shipment.
+
+## 2. Where each step lives (`backend/src`)
+
+| Step | File | What it does |
+|---|---|---|
+| Routes | `modules/shipments/shipments.routes.ts` | guard (operator login) → zod validation → service |
+| Create, edit, photos, approve, XML | `modules/shipments/shipments.service.ts` | status rules, audit lines |
+| Reading contract + merge | `modules/shipments/extraction.ts` | what the AI must return per photo; invoice wins supplier/goods, CMR wins transport/address; weight + currency warnings; demo values |
+| Read photos | `modules/shipments/extract.ts` | runs AI task `shipment-extract` (or demo values) on every photo, then checks |
+| All checks, one call | `modules/shipments/runChecks.ts` | field checks + live ANAF lookup of the carrier's CUI + "declaration needed?"; used by edit, read, approve, submit |
+| Field checks | `modules/shipments/shipments.checks.ts` | every required field, CUI check digit, border crossing side: error / warning / ok |
+| Declaration needed? | `modules/shipments/declarationRule.ts` | over 500 kg OR over 10,000 lei → needed, with the reason; names high-risk goods |
+| Company register | `modules/companies/` | CUI check digit (`cui.ts`); ANAF public register lookup, cached a day (`companyLookup.ts`, `COMPANY_LOOKUP=anaf\|off`) |
+| ANAF XML | `modules/shipments/declaration.ts` | builds the e-Transport v2 XML (op 10 = intra-EU purchase) and the `confirmare` XML |
+| Send to ANAF | `modules/shipments/submit.ts` | upload → poll status → store UIT; ANAF refusal → back to review |
+| Confirm delivery | `modules/shipments/confirm.ts` | `confirmare` for the UIT → closed |
+| Truck change | `modules/shipments/vehicle.ts` | driver's request → `modifVehicul` for the UIT → new plate; or refuse |
+| Exchange rates | `modules/rates/` | BNR reference rates (`EXCHANGE_RATES=bnr\|off`), `GET /exchange-rates/:currency` |
+| Driver routes | `modules/drivers/` | trip list without prices, Delivered tap, photos from the road, truck change |
+| ANAF simulator | `modules/anaf/` (Krisztian) | validates with ANAF's real XSD + Schematron, gives UITs |
+| AI task | `modules/ai/tasks/shipmentExtract.ts` | one photo → `DocumentReading` (prompt, strict JSON schema, mock = demo values); Roby tunes it |
+| Follow-up messages | `modules/shipments/anafMessage.ts` | `confirmare` / `modifVehicul` sent once; a retry while ANAF is busy only polls |
+| Database | `db/schema.ts`, `db/*.repo.ts` | SQLite: users, drivers, shipments (JSON), document_images, anaf_uploads |
+| Demo data | `db/demoShipments.ts` | 8 shipments incl. `s-demo` with planted mistakes + photos; on every start their dates move to today |
+
+## 2b. What we check, and against what (for the pitch)
+
+Every shipment passes **four layers of checks**. The first two run while the operator is still
+on the Review screen, in English, on the exact field; ANAF itself only answers after sending,
+in Romanian, with "ok" or "nok" and a list of rule codes. Why it matters: a wrong or missing
+declaration costs **20,000-100,000 lei per offence**, the driver 5,000-10,000 lei, and repeat
+offences confiscate 15% → 50% → 100% of the goods' value (`PROJECT.md` §4).
+
+### Layer 1: our own checks (no internet, instant, on every edit)
+
+| What | Rule | Level | Why it matters |
+|---|---|---|---|
+| Is a declaration needed? | over 500 kg gross **or** over 10,000 lei → needed, with the reason | answer | The operator does not have to know the law; below both, no declaration (no wasted UIT) |
+| High-risk goods | NC heading on the OPANAF 802/2022 list (vegetables, fruit, drinks, sand/gravel, clothing, footwear, steel bars) | named in the reason | These are what ANAF inspects hardest |
+| Supplier | name and country present; country must be another EU state (op 10 = intra-EU purchase) | error | Wrong operation type = wrong declaration |
+| Goods lines | description, NC code (4/6/8 digits), quantity > 0, known unit (UN/ECE), net > 0, gross > 0, **gross ≥ net**, value in lei | error | Each one is an ANAF refusal (BR-020, BR-028, BR-034 ...) |
+| Truck plate | no spaces, capitals and digits only (`HU ABC 123` ✗ → `HUABC123`) | error | ANAF BR-031; the most common paper-to-form mistake |
+| Carrier | name and country; a Romanian carrier needs its CUI, with a valid **check digit** | error | ANAF BR-043; a typo is caught before sending |
+| Border crossing | must be one of ANAF's 38 codes; **side vs supplier country** (goods from DE via Calafat? from outside the EU?) | error / warning | A crossing that does not match the route is a red flag at a road check |
+| Delivery address | "Street, Town"; town must resolve to a county | error | ANAF needs the county code |
+| Documents | at least one invoice or CMR | error | The declaration lists the documents |
+| **Invoice vs CMR** (from the photos) | gross weight on the invoice vs on the CMR (more than 1% apart) | warning | Two papers for one load that disagree = a wrong quantity fine |
+| **Sums** (from the photos) | the document's lines add up to the total written on it | warning | Catches a misread line or a missing line |
+| Currency | EUR, HUF... converted to lei at **BNR's rate** of the invoice date (weekend → Friday's) | ok note | ANAF wants lei; nobody looks up a rate by hand |
+| Currency, BNR silent | the value stays empty | warning | The operator enters it (the app can ask `GET /exchange-rates`) |
+| **Invoice vs CMR truck** (from the photos) | the plate on both papers (spaces ignored) | warning | The declared truck must be the one on the CMR |
+
+### Layer 2: ANAF's public company register (live, internet)
+
+`POST webservicesp.anaf.ro/api/PlatitorTvaRest/v9/tva` (public, no certificate), for a Romanian
+carrier's CUI. Answers kept a day.
+
+| ANAF says | We show |
+|---|---|
+| CUI not in the register | **error**: "No company with this CUI in ANAF's register" (blocks approval) |
+| company inactive or deregistered | **error**: "<name> is inactive or deregistered at ANAF" |
+| company exists, other name than on the CMR | warning: "ANAF has this CUI as <name>" |
+| company exists, same name | ok: "Registered at ANAF: <name>" |
+| ANAF does not answer | warning: check the CUI by hand (never blocks) |
+
+Pitch line: *"We check the carrier against ANAF's own register before you declare: a fake or
+dissolved carrier is caught on the Review screen, not at the border."*
+
+### Layer 3: ANAF's official rules, run by us before sending
+
+`GET /shipments/:id/xml` (the Declaration screen) runs the XML through **ANAF's own files**
+(`docs/etransport/anaf-reference/`): the **XSD v2** (structure, types, code lists) and the
+**Schematron v2.0.2** (66 business rules); the simulator runs the same files on every upload.
+Groups of rules:
+- Message type: one of notification / correction / confirmation / deletion / vehicle change.
+- Declarant: CUI format valid in Romania (BR-002).
+- Operation type vs partner: e.g. intra-EU purchase needs an EU partner (BR-004..BR-007).
+- Goods: gross ≥ net (BR-020), positive weights, no negative quantity or value, max 2 decimals,
+  NC code 4/6/8 digits (BR-020, BR-027..BR-042).
+- Transport: plate and trailer plates 2-20 capitals/digits (BR-031..BR-033), Romanian carrier
+  CUI valid (BR-043).
+- Route: start and end each exactly one of border crossing / customs office / address
+  (BR-210, BR-211), town and street 2-100 characters.
+- Code lists: country (ISO, Greece = EL), county, unit, operation type, purpose, border crossing,
+  customs office, confirmation type, document type (BR-CL-001..010).
+- UIT: format and check digit (BR-003, BR-019).
+
+Pitch line: *"Before it leaves the office, the XML is checked with ANAF's own schema and all 66
+business rules: the operator sees a refusal before ANAF does."*
+
+### Layer 4: ANAF e-Transport itself (simulated today)
+
+Messages we send: `notificare` (the declaration), `modifVehicul` (truck changed on the road,
+same UIT) and `confirmare` (delivery). Krisztian's simulator (`modules/anaf`) has the real API's shape: upload XML →
+`index_incarcare` → poll `stareMesaj` → `ok` + **UIT** (official format, valid check digit) or
+`nok` + the rule codes. A refusal puts the shipment back in review with ANAF's messages on it.
+After delivery we send the **`confirmare`** (full / partial / rejected) for the UIT, which
+intra-EU purchases need. Switching to real ANAF = a qualified certificate + OAuth (`later`).
+
+### What ANAF cannot do, and we do
+
+- ANAF never sees the paper: only we compare the invoice, the CMR and the form.
+- ANAF does not say whether you need to declare at all: we do, with the reason.
+- ANAF answers after you send, in Romanian, per rule code: we answer while you type, in plain
+  English, on the field.
+- ANAF does not tell the driver: the UIT goes straight to the driver's app.
+
+## 3. Built
+
+- [x] Shipments table + 8 demo shipments: `21fef56`
+- [x] Routes: list, read, create, edit, documents, approve: `a6f3f27`
+- [x] Removed template leftovers (items, agent): `30ba6d3`
+- [x] ANAF XML + check of every declaration field: `6e4ade4`
+- [x] Send to ANAF and store the UIT: `a6b982b` (fake-clock test `7a118a6`)
+- [x] Driver routes, no login: `21f206a`, `4d999d3`
+- [x] Document photos stored and served: `c6e34bc`
+- [x] Draft → review when fields are written: `82ad525`
+- [x] Demo photos for `s-demo`: `2fcc2b0`
+- [x] Delivery confirmation to ANAF → closed: `04d7725`, `e43157a`
+- [x] Document reading `/extract` (demo values until Roby's task): `a43f61c`, `b38ec25`
+- [x] "Is a declaration needed?" rule (500 kg / 10,000 lei, high-risk goods named): `4c2a6bd`
+- [x] Validators: CUI check digit `8dd678e`, live ANAF company lookup `f6b0622`, border crossing
+      vs supplier country `ccd89f2`, lines vs document total `6afb6a8`
+- [x] Approve needs a driver (409 `NO_DRIVER`): `ee696e3`
+- [x] Demo dates follow the server start (countdowns read the same on demo day): `58e9307`
+- [x] Submit refuses a shipment whose driver was removed: `7eb136c`
+- [x] Driver photos from the road (CMR / aviz) on the shipment, not in the XML: `644e89e`
+- [x] Truck change: driver reports, operator sends `modifVehicul` or refuses: `0a539fd`
+- [x] BNR exchange rate: EUR/HUF... → lei at the document date's rate; `GET /exchange-rates`: `0f84694`
+- [x] Invoice vs CMR truck plate warning: `0380725`
+- [x] "Today" is Romania's date, not UTC (UIT start after midnight): `bfd3bda`
+- [x] AI task `shipment-extract` (real model reads the photos; mock = demo values): `a7a1099`
+- [x] Confirmation / vehicle change sent to ANAF once, even on retry: `9fed65f`
+- [x] Driver papers: driver starts a draft with their truck, sends invoice / CMR / aviz; the office
+      reads and declares them; the CMR's plate wins with a warning: `cd82ad7`
+- [x] Team tracking files (PROGRESS, HANDOFFS, GAPS): `7ce77f9`, `a11fb76`, `d66cf64`
+
+## 4. Left
+
+Backend MUST and SHOULD: **all built**. Checked live from a laptop (this container cannot reach
+ANAF or BNR), 2026-12-05:
+- [x] ANAF company lookup: RO14399840 → DANTE INTERNATIONAL SA, active
+- [x] BNR rates: the XML moved to `curs.bnr.ro` (www.bnr.ro answers with its home page); host fixed
+
+Not backend (SHOULD in other areas):
+- [ ] Expiry push notification to the driver: Aron (Expo push); the trip already has the UIT dates
+- [ ] Highlight on the photo where a field came from, Claude fallback: Roby (AI output)
+
+Waiting on others (no backend work):
+- [ ] Roby runs `shipment-extract` on the local model, measures accuracy, tunes the prompt
+
+Shortcuts to revisit after the hackathon: `docs/GAPS.md`, section Dominik.

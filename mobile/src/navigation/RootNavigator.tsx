@@ -5,7 +5,8 @@
  *
  *         not logged in  ->  auth stack: Login
  *         logged in      ->  tabs: Shipments (inbox -> capture, review, declaration, detail) | Settings (-> AI Playground)
- *         driver         ->  stack: MyTrips -> TripDetail
+ *         driver side    ->  no driver picked: DriverPicker; picked: MyTrips -> TripDetail, SendPapers
+ *                           (the Android app, and the web page ?pane=driver; no login)
  *
  * Why:  one small file to change when the app's structure changes on theme day.
  */
@@ -14,6 +15,7 @@ import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { DarkTheme, DefaultTheme, NavigationContainer, type Theme as NavigationTheme } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import React, { useMemo } from "react";
+import { Platform } from "react-native";
 import { LoadingView } from "../components/StateViews";
 import { PROJECT } from "../config/project";
 import { AiPlaygroundScreen } from "../screens/AiPlaygroundScreen";
@@ -24,26 +26,49 @@ import { DeclarationScreen } from "../screens/operator/DeclarationScreen";
 import { InboxScreen } from "../screens/operator/InboxScreen";
 import { ReviewScreen } from "../screens/operator/ReviewScreen";
 import { ShipmentDetailScreen } from "../screens/operator/ShipmentDetailScreen";
+import { DriverPickerScreen } from "../screens/driver/DriverPickerScreen";
 import { MyTripsScreen } from "../screens/driver/MyTripsScreen";
+import { SendPapersScreen } from "../screens/driver/SendPapersScreen";
 import { TripDetailScreen } from "../screens/driver/TripDetailScreen";
 import { useAuth } from "../services/AuthContext";
+import { DriverProvider, useDriver } from "../services/DriverContext";
+import { isDriverMode } from "../services/pane";
 import { useTheme } from "../theme/ThemeContext";
 import { fontFamily, fontSize } from "../theme/tokens";
-import type { AuthStackParamList, DriverStackParamList, MainTabParamList, OperatorStackParamList, SettingsStackParamList } from "./types";
+import type { AuthStackParamList, DriverPickerStackParamList, DriverStackParamList, MainTabParamList, OperatorStackParamList, SettingsStackParamList } from "./types";
 
 const AuthStack = createNativeStackNavigator<AuthStackParamList>();
 const OperatorStack = createNativeStackNavigator<OperatorStackParamList>();
 const SettingsStack = createNativeStackNavigator<SettingsStackParamList>();
 const Tabs = createBottomTabNavigator<MainTabParamList>();
 const DriverStack = createNativeStackNavigator<DriverStackParamList>();
+const DriverPickerStack = createNativeStackNavigator<DriverPickerStackParamList>();
+
+/** Decided once at start: the phone app, or the presentation's ?pane=driver. */
+const DRIVER_MODE = isDriverMode(Platform.OS, Platform.OS === "web" ? location.search : "");
 
 function DriverNavigator() {
   return (
     <DriverStack.Navigator screenOptions={{ headerTitleStyle: { fontFamily: fontFamily.condensedBold, fontSize: fontSize.title + 2 } }}>
       <DriverStack.Screen name="MyTrips" component={MyTripsScreen} options={{ title: "My trips" }} />
       <DriverStack.Screen name="TripDetail" component={TripDetailScreen} options={{ title: "Trip" }} />
+      <DriverStack.Screen name="SendPapers" component={SendPapersScreen} options={{ title: "Send papers" }} />
     </DriverStack.Navigator>
   );
+}
+
+function DriverSide() {
+  const { driver } = useDriver();
+  if (driver === undefined) return <LoadingView label="Starting..." />;
+  if (driver === null) {
+    return (
+      <DriverPickerStack.Navigator screenOptions={{ headerTitleStyle: { fontFamily: fontFamily.condensedBold, fontSize: fontSize.title + 2 } }}>
+        <DriverPickerStack.Screen name="DriverPicker" component={DriverPickerScreen} options={{ title: "Who's driving?" }} />
+      </DriverPickerStack.Navigator>
+    );
+  }
+  // `key` rebuilds the stack when another driver is picked, so no trip of the previous one stays.
+  return <DriverNavigator key={driver.id} />;
 }
 
 function OperatorNavigator() {
@@ -115,6 +140,16 @@ export function RootNavigator() {
     };
   }, [colors, isDark]);
 
+  if (DRIVER_MODE) {
+    return (
+      <NavigationContainer theme={navigationTheme}>
+        <DriverProvider>
+          <DriverSide />
+        </DriverProvider>
+      </NavigationContainer>
+    );
+  }
+
   if (state.status === "loading") return <LoadingView label={`Starting ${PROJECT.displayName}...`} />;
 
   return (
@@ -123,8 +158,6 @@ export function RootNavigator() {
           the previous user stays in memory after logout. */}
       {state.status !== "signedIn" ? (
         <AuthNavigator />
-      ) : state.user.role === "driver" ? (
-        <DriverNavigator key={state.user.id} />
       ) : (
         <MainTabs key={state.user.id} />
       )}

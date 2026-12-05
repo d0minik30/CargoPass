@@ -27,10 +27,20 @@ export type SettingsStackParamList = {
   AiPlayground: undefined;
 };
 
-/** Logged in as a driver: no tabs, just the trips. */
+/** Driver side before a name is picked (drivers have no login). */
+export type DriverPickerStackParamList = {
+  DriverPicker: undefined;
+};
+
+/** Driver side once a name is picked: no tabs, just the trips. */
 export type DriverStackParamList = {
   MyTrips: undefined;
   TripDetail: { tripId: string };
+  /**
+   * New papers: `plate` prefilled from the driver's last trip. Photos for a trip that exists:
+   * `tripId`, and `withInvoice` only while the office still has the papers (from the road: CMR / aviz).
+   */
+  SendPapers: { plate: string | null; tripId?: string; withInvoice?: boolean };
 };
 
 /** The bottom tabs after login. */
@@ -42,3 +52,4 @@ export type MainTabParamList = {
 export type SettingsProps = NativeStackScreenProps<SettingsStackParamList, "SettingsHome">;
 export type MyTripsProps = NativeStackScreenProps<DriverStackParamList, "MyTrips">;
 export type TripDetailProps = NativeStackScreenProps<DriverStackParamList, "TripDetail">;
+export type SendPapersProps = NativeStackScreenProps<DriverStackParamList, "SendPapers">;

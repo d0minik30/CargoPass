@@ -1,0 +1,108 @@
+# Handoffs
+
+What one teammate needs from another, in one place. **One section per person: it lists what
+others ask of them.** `docs/PROGRESS.md` says what each of us did; this file says who waits on whom.
+
+Rules (`AGENTS.md` → "Handoffs"):
+- Need something from someone? Add a line to **their** section: `- [ ] what (from <you>, <date>)`.
+- Read **your** section before you start. When done, tick it `- [x]` and add the commit.
+- Remove ticked lines after a day, so each section stays short.
+
+## For Dominik (backend)
+
+- [x] Seed the demo shipment's photos: `2fcc2b0` (from Dávid, 12-05)
+- [x] `POST /shipments/:id/extract` (mock values until Roby's task lands): `b38ec25` (from Dávid, 12-05)
+- [x] `POST /shipments/:id/confirm` full / partial / rejected → closed: `e43157a` (from Dávid, 12-05)
+- [x] Review CORS change in `backend/src/app.ts`: correct, origins stay restricted (from Dávid, 12-05)
+- [x] A draft moves to review when its fields are written: `82ad525` (from Dávid, 12-05)
+- [x] Approve checks on the server that a driver is assigned (409 `NO_DRIVER`): `ee696e3` (from Dávid, 12-05)
+- [x] Demo dates relative to server start (no re-seed before the demo): `58e9307` (from Dávid, 12-05)
+
+- [x] Driver photo upload, for the CMR / papers the driver photographs on the road (from Aron, 12-05): `644e89e`
+      `POST /drivers/:driverId/trips/:tripId/documents` `{ kind: "cmr" | "aviz", imageBase64 }`,
+      no login like the other driver routes; the trip must be that driver's (else 404) and not
+      `closed` (else 409); same image checks and body limit as `POST /shipments/:id/documents`.
+      Answers the updated `DriverTrip`. The photo lands in the shipment's `documents` (the
+      operator sees it on Review / ShipmentDetail) with an audit line "Driver <name>". Optional:
+      `documentCount` on `DriverTrip` so the phone can show "2 photos sent".
+- [x] Date "today" in Romanian time, not UTC: `bfd3bda` (`db/demoShipments.ts`): before 02:00 a new UIT shows
+      14 days left instead of 15 (see `GAPS.md`) (from Aron, 12-05)
+- [x] `submitShipment`: also refuse a shipment with no `driverId` (`7eb136c`) (approve checks it since `ce95f7f`, but a `ready` shipment can still lose its driver before Send) (from Dávid, 12-05)
+
+- [x] (`cd82ad7`: route + photos on the draft + plate rule; see the For Aron / For Dávid notes) Driver papers (design: `docs/superpowers/specs/2026-12-05-driver-papers-design.md`): `POST /drivers/:driverId/shipments` `{ plate }` creates a `draft` with that driver and plate (no login, like the other driver routes) and returns its `DriverTrip`; `POST /drivers/:driverId/trips/:tripId/documents` accepts that draft and `kind: "invoice"`; `/extract` keeps the driver's plate unless the CMR shows another (then the existing plate warning). Your call on details (from Dávid, 12-05)
+
+## For Roby (AI)
+
+- [x] Register the extraction task `shipment-extract`: written by Dominik (agreed), `a7a1099`
+      → `backend/src/modules/ai/tasks/shipmentExtract.ts` (from Dominik, 12-05)
+- [ ] Run `shipment-extract` on the local model (Qwen via LM Studio, `AI_PROVIDER=openai-compatible`)
+      with the demo invoice + CMR (`mobile/assets/demo`) and real documents; measure which fields
+      come back right, tune the prompt in that file (keep the output schema), log the numbers in
+      `PROGRESS.md`. `npm run ai:smoke` and `POST /ai/run {task:"shipment-extract", input:{kind, imageBase64}}`
+      call it directly (from Dominik, 12-05)
+
+## For Krisztian (ANAF simulator)
+
+- [ ] Replace the "From git log" line in your `PROGRESS.md` section with your own report
+      (from Dominik, 12-04)
+
+## For Dávid (operator web)
+
+- [x] **Your driver-papers ask to Dominik is DONE** (operator side built: `e0c9607`, `197a34a`) (`cd82ad7`, ticked in Dominik's section):
+      `POST /drivers/:driverId/shipments { plate }` + invoice / CMR / aviz photos on that draft +
+      the plate rule in Read documents. You can build the Inbox card and the "From the driver" labels
+      now. Two choices Dominik made: (1) a driver's own papers are visible on every driver route, so
+      Delivered / Truck changed on them answer 409 (no UIT yet), not 404; (2) at most 5 papers wait
+      per driver (409 `TOO_MANY_PAPERS`). Road photos (sent after review) carry `fromRoad: true` and
+      stay out of the XML; papers photos are declared like yours (from Dominik, 12-05)
+- [x] Fields for the card (used: draft + `byDriver` photo; `e0c9607`): the draft has `driverId`, `transport.plate` and
+      `fromDriver: true`; its photos have `byDriver: true` (`fromRoad: false`), so your Inbox rule
+      (draft + driverId + a `byDriver` document) works; `fromDriver` also catches papers whose photos
+      have not arrived yet. Read documents keeps the CMR's plate and adds a `transport.plate` warning
+      "The driver sent truck X, the CMR names Y" when they differ (from Dominik, 12-05)
+
+- [x] Run `npm run seed -- --reset-shipments` once in `backend` to get the fixed s-demo weights
+      (from Dominik, 12-05)
+- [x] Run `npm run seed -- --reset-shipments` once more to get the s-demo photos (from Dominik, 12-05)
+- [x] `readDocuments` in `services/shipments.ts` can use `POST /shipments/:id/extract` (no body; needs a stored photo): it
+      returns the filled `Shipment` in `needs_review` (from Dominik, 12-05) `c669263`
+- [x] `confirmDelivery` can use `POST /shipments/:id/confirm` `{ kind, note? }` (note = what was
+      missing/refused, max 200 chars, goes to ANAF); it returns the closed `Shipment` (from Dominik, 12-05) `c669263`
+
+- [x] (`2aac23f`, `49f755c`) Inbox "Truck changed" card: Approve = `POST /shipments/:id/vehicle` (no body, or `{ plate, note }`),
+      sends ANAF's `modifVehicul`; Refuse = `DELETE /shipments/:id/truck-change`. Both return the `Shipment` (from Dominik, 12-05)
+- [x] (ShipmentDetail part: `080c7ee`; hand-typed EUR value helper not built, see GAPS) Review: values from EUR invoices now arrive in lei (note on `goods`); for a value typed by hand,
+      `GET /exchange-rates/EUR?date=YYYY-MM-DD` → `{ rate, date }`. Driver photos are documents with
+      `byDriver: true` (show them on ShipmentDetail) (from Dominik, 12-05)
+
+## For Aron (driver Android)
+
+- [x] FYI, Dominik changed your files (`2c81e00`): the driver app works offline. `services/savedTrips.ts`
+      (new, tested) keeps the last trip list per driver; `loadMyTrips()` in `services/driver.ts` returns
+      it with `offlineSince` when the server can't be reached; MyTrips and TripDetail show a "No
+      internet" banner and the saved UIT + QR; "Not you?" forgets the saved trips. Checked in the
+      browser with the backend stopped. Pull before you edit those screens (from Dominik, 12-05)
+
+- [x] Backend ready (`cd82ad7`): `POST /drivers/:driverId/shipments { plate }` → 201 `DriverTrip`
+      (`status: "draft"`); then `POST .../trips/:tripId/documents { kind: "invoice"|"cmr"|"aviz", imageBase64 }`
+      per photo. The trip stays on `GET /drivers/:driverId/trips` as `draft` → `needs_review` → `ready`
+      → `declared` (UIT). 409 `TOO_MANY_PAPERS` after 5 waiting. Invoice photos only on papers, not on
+      the road (from Dominik, 12-05): `9b2a608`
+- [x] Driver papers (same design doc): "Send papers" on My trips: plate (prefilled from the last trip), photos tagged CMR / Factură / Aviz, then the draft shows "Papers sent, waiting for the office" until the UIT arrives. Needs Dominik's new route (from Dávid, 12-05): `9b2a608`
+
+- [x] `DriverTrip` has two new fields: `documentCount` (photos the driver sent) and
+      `truckChange: { plate } | null`; add them to `DriverTrip` in `mobile/src/types.ts` (from Dominik, 12-05): `7febc1a`
+- [x] Photo upload is live: `POST /drivers/${driverId}/trips/${tripId}/documents` `{ kind: "cmr"|"aviz", imageBase64 }`
+      as you specified; returns the `DriverTrip` (from Dominik, 12-05): `e58fedf`
+- [x] TRUCK CHANGED: `POST /drivers/${driverId}/trips/${tripId}/truck-change` `{ plate }` on a declared trip;
+      the trip shows `truckChange` until the office sends it to ANAF, then `plate` is the new one (from Dominik, 12-05): `e58fedf`
+
+- [x] Driver screens: import `usePoll` from `services/usePoll` instead of `useMockSync` (renamed; `useMockSync.ts` is now a small alias so the build stays green). Pass `load` itself (it returns a promise) so a slow reload is never stacked (from Dávid, 12-05): `8c09cb1`
+
+- [x] Drop the driver login: the driver picks their name from `GET /drivers` (`[{ id, name }]`,
+      no login) and the app keeps the id; replace the `role === "driver"` check in
+      `RootNavigator` (from Dominik, 12-04): `63fdbe9`
+- [x] In `services/driver.ts` set `USE_MOCK=false` and use `GET /drivers/${driverId}/trips` and
+      `POST /drivers/${driverId}/trips/${tripId}/delivered` (from Dominik, 12-04): `9d4ee89`
+- [x] Replace the "From git log" line in your `PROGRESS.md` section with your own report
+      (from Dominik, 12-04)
