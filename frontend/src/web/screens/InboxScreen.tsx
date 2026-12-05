@@ -297,5 +297,5 @@ const styles = StyleSheet.create({
   runMain: { flex: 1 },
   runExtra: { width: 320 },
   inline: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: spacing.sm },
-  plate: { fontFamily: fontFamily.condensedBold, fontSize: fontSize.body, letterSpacing: 1, borderWidth: 1, borderRadius: radius.sm, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs },
+  plate: { fontFamily: fontFamily.mono, fontSize: fontSize.body, letterSpacing: 0, borderWidth: 1, borderRadius: radius.sm, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs },
 });

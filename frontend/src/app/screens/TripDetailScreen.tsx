@@ -255,13 +255,13 @@ function Notice({ icon, title, text, tone = "neutral" }: { icon: keyof typeof Io
 const styles = StyleSheet.create({
   page: { padding: spacing.lg, gap: spacing.lg, width: "100%", maxWidth: DRIVER_MAX_WIDTH, alignSelf: "center", flexGrow: 1 },
   head: { gap: spacing.sm },
-  route: { fontFamily: fontFamily.condensedBold, fontSize: fontSize.heading + 4, lineHeight: lineHeight.heading + 4, textTransform: "uppercase" },
+  route: { fontFamily: fontFamily.condensedBold, fontSize: fontSize.heading, lineHeight: lineHeight.heading },
   client: { fontFamily: fontFamily.medium, fontSize: fontSize.body, lineHeight: lineHeight.body },
-  plate: { alignSelf: "flex-start", fontFamily: fontFamily.condensedBold, fontSize: fontSize.title, letterSpacing: 1.5, borderWidth: 2, borderRadius: 4, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
+  plate: { alignSelf: "flex-start", fontFamily: fontFamily.mono, fontSize: fontSize.title, letterSpacing: 0, borderWidth: 2, borderRadius: 4, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
   uitBlock: { borderRadius: radius.md, padding: spacing.lg, gap: spacing.md, alignItems: "stretch" },
   uitLabel: { fontFamily: fontFamily.condensedBold, fontSize: fontSize.body, letterSpacing: 1.2, textTransform: "uppercase" },
-  // 30 px keeps "XXXX-XXXX-XXXX-XXXX" on one line down to 360 dp phones (34 px wrapped at 375).
-  uitCode: { fontFamily: fontFamily.condensedBold, fontSize: 30, lineHeight: 36, letterSpacing: 1 },
+  // Overpass Mono at 24 px keeps "XXXX-XXXX-XXXX-XXXX" on one line down to 360 dp phones (checked).
+  uitCode: { fontFamily: fontFamily.mono, fontSize: 24, lineHeight: 30, letterSpacing: 0 },
   qr: { alignSelf: "center", backgroundColor: qrColors.background, borderRadius: radius.sm, overflow: "hidden" },
   bigButton: { minHeight: 64 },
   confirm: { borderWidth: 1, borderRadius: radius.md, padding: spacing.lg, gap: spacing.md },

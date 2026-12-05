@@ -141,8 +141,9 @@ const styles = StyleSheet.create({
   card: { minHeight: MIN_TOUCH_SIZE, borderWidth: 1, borderRadius: radius.md, padding: spacing.lg, gap: spacing.sm },
   header: { gap: spacing.md },
   cardTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  plate: { fontFamily: fontFamily.condensedBold, fontSize: fontSize.body, letterSpacing: 1, borderWidth: 1.5, borderRadius: 4, paddingHorizontal: spacing.sm, paddingVertical: 2 },
+  plate: { fontFamily: fontFamily.mono, fontSize: fontSize.body, letterSpacing: 0, borderWidth: 1.5, borderRadius: 4, paddingHorizontal: spacing.sm, paddingVertical: 2 },
   routeRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  route: { flex: 1, fontFamily: fontFamily.condensedBold, fontSize: fontSize.heading, lineHeight: lineHeight.heading, textTransform: "uppercase" },
+  // Normal case (capitals only for short labels and buttons): long routes stay on one line in Overpass.
+  route: { flex: 1, fontFamily: fontFamily.condensedBold, fontSize: fontSize.title + 4, lineHeight: lineHeight.title + 4 },
   client: { fontFamily: fontFamily.medium, fontSize: fontSize.body, lineHeight: lineHeight.body },
 });
