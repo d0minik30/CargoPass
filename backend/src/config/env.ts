@@ -65,6 +65,8 @@ const envSchema = z
     RATE_LIMIT_MAX: z.coerce.number().int().min(1).default(120),
     LOGIN_RATE_LIMIT_MAX: z.coerce.number().int().min(1).default(5),
     BODY_LIMIT_BYTES: z.coerce.number().int().min(1024).max(1_048_576).default(65_536),
+    // off = no login page: every office request without a token acts as the one office account.
+    OFFICE_LOGIN: z.enum(["on", "off"]).default("off"),
 
     // --- AI ----------------------------------------------------------------
     AI_PROVIDER: z.enum(AI_PROVIDERS).default("openai-compatible"),
@@ -113,6 +115,8 @@ export interface AppConfig {
   rateLimitMax: number;
   loginRateLimitMax: number;
   bodyLimitBytes: number;
+  /** off = no login: requests without a valid token act as the office account (db/users.repo.ts). */
+  officeLogin: "on" | "off";
   ai: AiConfig;
   /** simulated = local ANAF stand-in (modules/anaf); real needs a qualified certificate (not built). */
   anafMode: "simulated" | "real";
@@ -176,6 +180,7 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): AppConfig {
     rateLimitMax: env.RATE_LIMIT_MAX,
     loginRateLimitMax: env.LOGIN_RATE_LIMIT_MAX,
     bodyLimitBytes: env.BODY_LIMIT_BYTES,
+    officeLogin: env.OFFICE_LOGIN,
     ai: {
       provider: env.AI_PROVIDER,
       model: env.AI_MODEL ?? DEFAULT_ANTHROPIC_MODEL,

@@ -4,12 +4,14 @@
  * What: a check that runs before protected routes. It reads the
  *       "Authorization: Bearer <access token>" header, verifies the token
  *       and attaches the logged-in user to the request.
+ *       OFFICE_LOGIN=off (the default): no login page. A request without a valid
+ *       token acts as the one office account.
  * Why:  authentication happens in ONE place on the server. The mobile app
  *       hiding a button is never a security control.
  */
 import type { FastifyRequest, preHandlerAsyncHookHandler } from "fastify";
 import type { AppContext } from "../context";
-import { findUserById, type Role } from "../db/users.repo";
+import { ensureOfficeUser, findUserById, type Role } from "../db/users.repo";
 import { verifyAccessToken } from "../security/tokens";
 import { unauthorized } from "./errors";
 
@@ -29,17 +31,17 @@ declare module "fastify" {
 export function createAuthGuard(ctx: AppContext): preHandlerAsyncHookHandler {
   return async function requireAuth(request) {
     const header = request.headers.authorization;
-    if (typeof header !== "string" || !header.startsWith("Bearer ")) throw unauthorized();
-
-    const payload = verifyAccessToken(header.slice("Bearer ".length), ctx.config);
-    if (!payload) throw unauthorized();
+    const payload =
+      typeof header === "string" && header.startsWith("Bearer ") ? verifyAccessToken(header.slice("Bearer ".length), ctx.config) : null;
 
     // Load the user on every request: if the account was removed or its role
     // changed, the old token must not keep its old power for 15 minutes.
-    const user = findUserById(ctx.db, payload.userId);
-    if (!user) throw unauthorized();
+    // shortcut: OFFICE_LOGIN=off lets anyone who reaches the server act as the office (see docs/GAPS.md).
+    const user = payload ? findUserById(ctx.db, payload.userId) : undefined;
+    const acting = user ?? (ctx.config.officeLogin === "off" ? ensureOfficeUser(ctx.db) : undefined);
+    if (!acting) throw unauthorized();
 
-    request.authUser = { id: user.id, email: user.email, role: user.role };
+    request.authUser = { id: acting.id, email: acting.email, role: acting.role };
   };
 }
 

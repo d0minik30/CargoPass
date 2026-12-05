@@ -45,3 +45,20 @@ export const BORDER_CROSSINGS: [code: number, name: string, neighbour: string | 
   [37, "Nădlac 2 - A1", "HU"],
   [38, "Borș 2 - A3", "HU"],
 ];
+
+type Crossing = (typeof BORDER_CROSSINGS)[number];
+const plain = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+
+/** "2 · Borș (HU)". */
+export const crossingLabel = ([code, name, side]: Crossing): string => (side ? `${code} · ${name} (${side})` : `${code} · ${name}`);
+
+/**
+ * The crossings matching a typed search (code, name without diacritics, or neighbour country), Hungarian
+ * ones first (intra-EU loads mostly enter from Hungary); an exact code comes before everything else.
+ */
+export function searchCrossings(query: string): Crossing[] {
+  const q = plain(query.trim());
+  const hits = BORDER_CROSSINGS.filter(([code, name, side]) => !q || String(code).includes(q) || plain(name).includes(q) || (side ?? "").toLowerCase() === q);
+  const rank = ([code, , side]: Crossing) => (String(code) === q ? 0 : side === "HU" ? 1 : 2);
+  return hits.map((c, i) => [c, i] as const).sort(([a, i], [b, j]) => rank(a) - rank(b) || i - j).map(([c]) => c);
+}

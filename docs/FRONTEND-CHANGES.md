@@ -15,6 +15,23 @@ How to use it:
 
 ---
 
+## 9. No login page (2026-12-05)
+
+- Backend: `OFFICE_LOGIN=off` (default). Every office request without a valid token acts as one office
+  account (`u-office`, role admin, cannot log in). `GET /me` answers with it. `OFFICE_LOGIN=on` brings the
+  login back. A real token still works.
+- Frontend (done in the same push): `LoginScreen.tsx` deleted, no Auth stack; the app asks `GET /me`
+  at start and opens the tabs (server down: an error with "Try again"). Settings has no "Log out".
+  `AuthContext` keeps only `state`, `retry`, `useCurrentUser()`; old saved tokens are cleared.
+
+### Dávid (operator web)
+- [ ] Pull before you touch `SettingsScreen.tsx` or `RootNavigator.tsx`; nothing else to change.
+
+### Aron (driver app)
+- [x] Nothing to change: the driver side never had a login.
+
+---
+
 ## 8. No mock data; drivers are added by the office (backend `dc95833`, 2026-12-05)
 
 - The backend starts **empty**: no demo shipments, **no drivers** (`GET /drivers` → `[]` on a new database).

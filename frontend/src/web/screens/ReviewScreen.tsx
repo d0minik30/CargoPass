@@ -15,6 +15,7 @@ import { Card } from "../../components/Card";
 import { AddDriverForm } from "../components/AddDriverForm";
 import { CheckSummary } from "../components/CheckSummary";
 import { TransportEmailBox } from "../components/TransportEmailBox";
+import { BorderPicker } from "../components/BorderPicker";
 import { DocumentViewer } from "../components/DocumentViewer";
 import { CheckLine, FieldRow, checkFor } from "../components/FieldRow";
 import { focusRing } from "../../components/focusRing";
@@ -26,7 +27,6 @@ import { errorMessage } from "../../services/apiClient";
 import { approveShipment, getShipment, listDrivers, removeDocument, updateShipment } from "../services/shipments";
 import { useTheme } from "../../theme/ThemeContext";
 import { MIN_TOUCH_SIZE, fontFamily, fontSize, iconSize, lineHeight, spacing } from "../../theme/tokens";
-import { BORDER_CROSSINGS } from "../logic/borderCrossings";
 import { needsUit } from "../logic/inbox";
 import { canRemovePages } from "../logic/pages";
 import { parseNumber } from "../logic/parseNumber";
@@ -110,8 +110,6 @@ export function ReviewScreen({ navigation, route }: Props) {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [drivers, setDrivers] = useState<Driver[] | null>(null); // null: still loading
   const [addingDriver, setAddingDriver] = useState(false);
-  const [allCrossings, setAllCrossings] = useState(false);
-  const [editCrossing, setEditCrossing] = useState(false);
   const [showNotes, setShowNotes] = useState(false);
   const [driversError, setDriversError] = useState<string | null>(null);
   const [saveState, setSaveState] = useState<"saving" | "done" | null>(null);
@@ -252,9 +250,6 @@ export function ReviewScreen({ navigation, route }: Props) {
     : !shipment.driverId ? t.review.pickDriver
     : null;
 
-  // All 38 of ANAF's crossings; by default the Hungarian ones (where EU road imports arrive) plus the current pick.
-  const crossings = BORDER_CROSSINGS.filter(([n, , side]) => allCrossings || side === "HU" || n === way.borderCrossing);
-  const unknownCrossing = way.borderCrossing !== null && !BORDER_CROSSINGS.some(([n]) => n === way.borderCrossing);
 
   // Cards of one band sit side by side: goods up to 3 a row, the other bands 2, one column when narrow.
   const columns = (max: number) => Math.min(max, pageWidth >= 1100 ? 3 : pageWidth >= 720 ? 2 : 1);
@@ -272,7 +267,6 @@ export function ReviewScreen({ navigation, route }: Props) {
   const goodsNotes = checks.filter((c) => c.field === "goods");
   const goodsProblems = goodsNotes.filter((c) => c.level !== "ok");
   const goodsOk = goodsNotes.filter((c) => c.level === "ok");
-  const chosenCrossing = BORDER_CROSSINGS.find(([n]) => n === way.borderCrossing);
 
   return (
     <Screen scroll>
@@ -356,20 +350,8 @@ export function ReviewScreen({ navigation, route }: Props) {
             </Card>
 
             <Card style={across(2)} title={t.review.cardRoute}>
-              {way.borderCrossing !== null && !editCrossing && !checkFor(shown, "route.borderCrossing")?.level.match(/error|warning/) ? (
-                <View style={styles.choice}>
-                  <FieldRow label={FIELDS["route.borderCrossing"][0]} roLabel={FIELDS["route.borderCrossing"][1]} source={tag("route.borderCrossing")}
-                    value={chosenCrossing ? `${chosenCrossing[0]} · ${chosenCrossing[1]}${chosenCrossing[2] ? ` (${chosenCrossing[2]})` : ""}` : `Code ${way.borderCrossing}`} />
-                  <AppButton label={t.review.change} icon="create-outline" variant="ghost" onPress={() => setEditCrossing(true)} />
-                </View>
-              ) : (
-                <>
-                <FieldRow label={FIELDS["route.borderCrossing"][0]} roLabel={FIELDS["route.borderCrossing"][1]} value={way.borderCrossing === null ? "" : String(way.borderCrossing)}
-                  check={checkFor(shown, "route.borderCrossing")} options={[...crossings.map(([n, name, side]) => ({ value: String(n), label: side ? `${n} · ${name} (${side})` : `${n} · ${name}` })), ...(unknownCrossing ? [{ value: String(way.borderCrossing), label: `Code ${way.borderCrossing}` }] : [])]}
-                  onChange={(v) => { setEditCrossing(false); save("route.borderCrossing", (s) => ({ route: { ...s.route, borderCrossing: Number(v) } })); }} source={tag("route.borderCrossing")} />
-                {allCrossings ? null : <AppButton label={t.review.showAllCrossings} icon="list-outline" variant="ghost" onPress={() => setAllCrossings(true)} style={styles.alignStart} />}
-                </>
-              )}
+              <BorderPicker label={labelOf("route.borderCrossing", t, lang) ?? FIELDS["route.borderCrossing"][0]} value={way.borderCrossing} check={checkFor(shown, "route.borderCrossing")}
+                source={tag("route.borderCrossing")} onChange={(n) => save("route.borderCrossing", (s) => ({ route: { ...s.route, borderCrossing: n } }))} />
               {row("route.endAddress", way.endAddress, (v) => save("route.endAddress", (s) => ({ route: { ...s.route, endAddress: v } })), t.review.hintAddress, "route.endAddress")}
             </Card>
           </View>
@@ -417,7 +399,6 @@ const styles = StyleSheet.create({
   status: { fontFamily: fontFamily.regular, fontSize: fontSize.body, lineHeight: lineHeight.body },
   alignStart: { alignSelf: "flex-start" },
   sourceRow: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
-  choice: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", gap: spacing.sm },
   source: { fontFamily: fontFamily.regular, fontSize: fontSize.small, lineHeight: lineHeight.small },
   link: { textDecorationLine: "underline" },
 });

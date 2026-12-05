@@ -39,6 +39,8 @@ export function testEnvVars(overrides: Record<string, string> = {}): Record<stri
     // High limits so normal tests are never rate limited.
     RATE_LIMIT_MAX: "100000",
     LOGIN_RATE_LIMIT_MAX: "100000",
+    // Most tests check the login rules; the no-login mode has its own test.
+    OFFICE_LOGIN: "on",
     // Tests never call a real model.
     AI_PROVIDER: "openai-compatible",
     AI_MODEL: "test-model",

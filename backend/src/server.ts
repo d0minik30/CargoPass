@@ -50,6 +50,9 @@ async function main(): Promise<void> {
   if (ctx.ai.name === "openai-compatible" && !(await ctx.ai.isReachable())) {
     app.log.warn(`AI server not reachable at ${config.ai.baseUrl}. Start LM Studio / Ollama / llama.cpp (Read documents fails until then).`);
   }
+  if (config.officeLogin === "off") {
+    app.log.warn("OFFICE_LOGIN=off: no login. Anyone who can reach this server acts as the office. Keep it on a private network.");
+  }
   if (config.nodeEnv === "production" && !config.trustProxy) {
     app.log.warn("Production must be served over HTTPS (put a TLS reverse proxy in front and set TRUST_PROXY=true).");
   }
