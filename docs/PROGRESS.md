@@ -572,6 +572,17 @@ Ran `npm.cmd run ai:accuracy` from `backend/` with LM Studio, provider `openai-c
 
 ## Dávid: operator web app
 
+### 2026-12-05 23:55 · Border crossing as a searchable dropdown (done by Aron)
+- **Done:** the border crossing on Review is one field with a dropdown and a search box (name without diacritics,
+  code or country; Hungarian crossings first, an exact code on top; Enter picks the first match, Esc closes). It
+  replaces the 38 buttons, "Show all 38" and the "Change" line, which sat outside the card. Checked in the
+  browser: "bors" → 2 Borș, 38 Borș 2 - A3; Enter picked 2 Borș; Esc closed.
+- **Changed:** new `web/components/BorderPicker.tsx`, `web/logic/borderCrossings.ts` (`searchCrossings`,
+  `crossingLabel` + test), `ReviewScreen.tsx`, strings (`review.pickCrossing`, `searchCrossing`, `noCrossing`).
+- **Others must do:** nothing.
+- **Next:** nothing.
+- **Blocked by:** nothing.
+
 ### 2026-12-05 23:45 · Review with less text (done by Aron)
 - **Done:** hints under fields ("2-letter code…", "YYYY-MM-DD"…) and OK notes at fields show only while the
   field is focused or has an error/warning; where a value came from ("from the CMR", "typed by …") sits on the
