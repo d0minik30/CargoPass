@@ -18,7 +18,7 @@ Report template (keep it short):
 | Who | Area | Current phase |
 |---|---|---|
 | Dominik (captain) | Backend: shipments, declaration, driver routes | Clean office look + simpler Capture, no login page; next: shared backend + LM Studio on my laptop |
-| Roby | AI extraction (`backend/src/modules/ai`) | Shared backend and LM Studio running on Roby's laptop; ten multilingual mock invoices cover 18 quantity-unit codes. Phone check pending. |
+| Roby | AI extraction (`backend/src/modules/ai`) | Invoice and CMR weight safeguards verified on case 02 with the local model. |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator, research numbers, 6 test cases, pitch text and slides done (99.7% accuracy, empty-app demo); next: backup video, app name |
 | Dávid | Operator web app (Expo web) | Add drivers + Inbox columns done; next: Review notes check, shared-backend run |
 | Aron | Driver Android app | Driver app in Romanian + English (RO / EN switch); next: ask Robi about the UIT expiry day |
@@ -480,6 +480,13 @@ Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 - **Done:** driver role, two seeded driver accounts, `GET /drivers` for operators.
 
 ## Roby: AI
+
+### 2026-12-06 00:46 · Verify extracted invoice and CMR weights
+
+- **Done.** Unverified goods weights stay empty for review. The extractor drops the NC placeholder and net weights above the document gross total. CMR photo totals must reconcile with box 11 detail cells.
+- **Changed.** Shipment extraction, goods grouping, and regression tests. No public API shape change.
+- **Others must do.** Verify missing goods weights against the source before declaration.
+- **Next.** Check remaining translation and carrier identifier differences in the case 02 benchmark.
 
 ### 2026-12-05 · Check driver photos at upload
 

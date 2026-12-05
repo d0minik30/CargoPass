@@ -55,6 +55,21 @@ describe("task shipment-extract", () => {
     expect(model.requests[0]?.jsonSchema?.name).toBe("shipment-extract");
   });
 
+  it("uses reconciled CMR box 11 cells and rejects a total copied from box 12", async () => {
+    const reading = { ...testReading("cmr", "2026-12-05"), totalGrossKg: 1.5 };
+    const verified = { ...reading, cmrWeight: { grossTotalKg: 640, grossRowsKg: [330, 310], volumeTotalM3: 1.5 } };
+    const swapped = { ...reading, cmrWeight: { ...verified.cmrWeight, grossTotalKg: 1.5 } };
+    const volumeOnly = { ...reading, cmrWeight: { grossTotalKg: 1.5, grossRowsKg: [0.8, 0.7], volumeTotalM3: 1.5 } };
+    const partial = { ...reading, totalGrossKg: 0.8, cmrWeight: { grossTotalKg: 0.8, grossRowsKg: [null, 0.7], volumeTotalM3: 1.5 } };
+    const model = fakeModel(...[verified, swapped, volumeOnly, partial].map((answer) => JSON.stringify(answer)));
+    const read = () => runTask(model, task, { kind: "cmr", imageBase64: PNG }, log);
+    expect((await read()).output).toMatchObject({ totalGrossKg: 640 });
+    expect((await read()).output).toMatchObject({ totalGrossKg: null });
+    expect((await read()).output).toMatchObject({ totalGrossKg: null });
+    expect((await read()).output).toMatchObject({ totalGrossKg: null });
+    expect(strictEverywhere(model.requests[0]!.jsonSchema!.schema)).toBe(true);
+  });
+
   it("uses a unique labelled VAT ID from the invoice text", async () => {
     const reading = testReading("invoice", "2026-12-05");
     const footer = "Siret 12345678900010 - Intracom FR 12 123 456 789";

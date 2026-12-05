@@ -10,8 +10,8 @@
  *         1b. Quantity × unit price must give the line value (a misread number, e.g. 1 for 40).
  *            A line without a currency is not taken as lei: its value stays empty.
  *         2. Lines with the same NC code, unit and currency become one row (sums).
- *         3. Weight: only a total on the invoice ("Poids total : 640,00 Kg") → one row takes it;
- *            no net weight → net = gross, flagged.
+ *         3. Weight: a document gross total can fill a single goods row. Missing net and
+ *            per-row gross weights require review.
  *         4. Completeness: the lines must add up to the invoice total.
  *         5. Name: the generic Romanian name the model wrote (capitals, no diacritics), as the
  *            accountant writes it (stage 4.6); without one, the invoice's own text.
@@ -57,6 +57,7 @@ export function invoiceGoods(pages: DocumentReading[]): InvoiceGoods {
   const copied = new Set<string>();
   let fromLegend = 0;
   let cut = 0;
+  const totalKg = pages.map((p) => p.totalGrossKg).find((v) => v !== null && v > 0) ?? null;
   const lines = pages.flatMap((p) => p.goods).map((line): ReadLine => {
     const raw = line.ncCode?.trim() ?? "";
     let code: string | null = raw === "" ? null : digits(raw);
@@ -82,6 +83,14 @@ export function invoiceGoods(pages: DocumentReading[]): InvoiceGoods {
     if (code !== null && code.length === 10) {
       code = code.slice(0, 8);
       cut++;
+    }
+    if (code === "9999") {
+      note("A goods line has the placeholder NC code 9999: enter the code from the document");
+      code = null;
+    }
+    if (totalKg !== null && line.netKg !== null && line.netKg > totalKg + 0.01) {
+      note("A line net weight exceeds the document gross total (" + totalKg + " kg): verify the line weight");
+      return { ...line, ncCode: code, netKg: null };
     }
     return { ...line, ncCode: code };
   });
@@ -120,8 +129,7 @@ export function invoiceGoods(pages: DocumentReading[]): InvoiceGoods {
     const key = l.ncCode ? `${l.ncCode}|${(l.unit ?? "").trim().toUpperCase()}|${(l.currency ?? "").toUpperCase()}` : `line-${i}`;
     groups.set(key, [...(groups.get(key) ?? []), l]);
   });
-  const groupList = [...groups.values()];
-  const goods: GoodsLine[] = groupList.map((group) => {
+  const goods: GoodsLine[] = [...groups.values()].map((group) => {
     const [head] = group as [ReadLine, ...ReadLine[]];
     return {
       description: romanianName(head.nameRo) ?? head.description ?? "",
@@ -139,44 +147,12 @@ export function invoiceGoods(pages: DocumentReading[]): InvoiceGoods {
   else if (lines.some((l) => !inLei(l.currency) && l.value !== null)) note("Some values are not in lei: enter the lei value (BNR rate)");
 
   // 3. Weights.
-  const totalKg = pages.map((p) => p.totalGrossKg).find((v) => v !== null) ?? null;
-  if (goods.every((g) => g.grossKg === null) && totalKg !== null) {
-    const net = sum(goods.map((g) => g.netKg));
-    if (goods.length === 1) goods[0]!.grossKg = totalKg;
-    else if (net !== null && net > 0 && totalKg >= net && goods.every((g) => (g.netKg ?? 0) > 0)) {
-      const packingGrams = Math.round((totalKg - net) * 1000);
-      let netSoFar = 0;
-      let assignedGrams = 0;
-      for (const g of goods) {
-        netSoFar += g.netKg!;
-        const nextGrams = Math.round(packingGrams * netSoFar / net);
-        g.grossKg = Math.round(g.netKg! * 1000 + nextGrams - assignedGrams) / 1000;
-        assignedGrams = nextGrams;
-      }
-      note("Gross weight allocated in proportion to each row's net weight: check it");
-    }
-    else {
-      // Only a total: split it by each row's value (same currency), so no row is blocked; the operator checks it.
-      const values = groupList.map((group) => sum(group.map((l) => l.value)));
-      const currencies = new Set(groupList.flatMap((group) => group.map((l) => (l.currency ?? "").toUpperCase())));
-      const allValue = sum(values);
-      if (currencies.size === 1 && allValue !== null && allValue > 0 && values.every((v) => v !== null && v > 0)) {
-        const totalGrams = Math.round(totalKg * 1000);
-        let valueSoFar = 0;
-        let assignedGrams = 0;
-        goods.forEach((g, i) => {
-          valueSoFar += values[i]!;
-          const nextGrams = Math.round(totalGrams * valueSoFar / allValue);
-          g.grossKg = (nextGrams - assignedGrams) / 1000;
-          assignedGrams = nextGrams;
-        });
-        note(`The invoice gives only a total weight (${totalKg} kg): split across the rows by value: check each row's weight`);
-      } else note(`The invoice gives only a total weight (${totalKg} kg): enter each row's weight`);
+  if (totalKg !== null) {
+    if (goods.length === 1 && goods[0]!.grossKg === null) goods[0]!.grossKg = totalKg;
+    if (goods.length > 1 && goods.some((g) => g.grossKg === null)) {
+      note("The document gives a gross total (" + totalKg + " kg): verify the missing row weights");
     }
   }
-  const assumed = goods.filter((g) => g.netKg === null && g.grossKg !== null);
-  for (const g of assumed) g.netKg = g.grossKg;
-  if (assumed.length > 0) note("No net weight on the invoice: net weight set equal to gross (check it)");
 
   return { goods, warnings };
 }

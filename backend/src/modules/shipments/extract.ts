@@ -64,6 +64,9 @@ export async function extractShipment(
   for (const { doc, file } of files) {
     if (file!.mediaType !== PDF_MEDIA_TYPE) {
       await read(doc.id, doc.kind, { imageBase64: file!.data.toString("base64") });
+      if (doc.kind === "cmr" && docs[docs.length - 1]!.reading.totalGrossKg === null) {
+        notes.push({ field: "goods", level: "warning", message: "Verify gross weight in box 11 of the CMR photo" });
+      }
       continue;
     }
     const pdf = await pdfText(file!.data);

@@ -97,5 +97,6 @@ export function testReading(kind: ReadKind, today: string): DocumentReading {
     document: { number: "0047731", date: today },
     // Planted problem: the CMR weighs less than the invoice.
     totalGrossKg: 1180,
+    cmrWeight: { grossTotalKg: 1180, grossRowsKg: [1180], volumeTotalM3: null },
   };
 }
