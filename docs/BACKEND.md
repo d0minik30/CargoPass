@@ -192,7 +192,7 @@ intra-EU purchases need. Switching to real ANAF = a qualified certificate + OAut
 - [x] Send to ANAF and store the UIT: `a6b982b` (fake-clock test `7a118a6`)
 - [x] Driver routes, no login: `21f206a`, `4d999d3`
 - [x] Driver login (Aron's spec): CNP as a keyed hash, optional PIN, 30-day token, driver routes
-      locked to their own driver, logout + office sign-out, tries limited: `DRIVER_LOGIN_COMMIT`
+      locked to their own driver, logout + office sign-out, tries limited: `21075a5`
 - [x] Document photos stored and served: `c6e34bc`
 - [x] Draft → review when fields are written: `82ad525`
 - [x] Demo photos for `s-demo`: `2fcc2b0`

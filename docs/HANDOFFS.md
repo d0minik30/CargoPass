@@ -156,7 +156,7 @@ Details: Dávid's and Aron's sections in `PROGRESS.md`.
 
 ## For Dávid (operator web)
 
-- [ ] **Driver CNP and PIN in Settings** (`DRIVER_LOGIN_COMMIT`): `POST /drivers { name, cnp?, pin? }` and
+- [ ] **Driver CNP and PIN in Settings** (`21075a5`): `POST /drivers { name, cnp?, pin? }` and
       `PATCH /drivers/:id { name?, cnp?, pin? }` (`pin: null` removes it; a new CNP or PIN signs the driver out
       of every phone). Errors: 400 `INVALID_CNP`, 409 `CNP_TAKEN`, 400 `VALIDATION_ERROR` (PIN 4-8 digits).
       `GET /drivers` now also gives `hasCnp`, `hasPin` (never the CNP): drivers without a CNP cannot sign in, so
@@ -249,7 +249,7 @@ Details: Dávid's and Aron's sections in `PROGRESS.md`.
 
 ## For Aron (driver Android)
 
-- [ ] **Driver login is live on the backend (your spec)** (`DRIVER_LOGIN_COMMIT`): the driver routes now answer
+- [ ] **Driver login is live on the backend (your spec)** (`21075a5`): the driver routes now answer
       401 without a token, so the app needs the login screen before it works again.
       `POST /drivers/login { cnp, pin? }` → `{ driver: { id, name }, token }` (30 days); send
       `Authorization: Bearer <token>` on every `/drivers/:driverId/...` call; another driver's id → 403.
