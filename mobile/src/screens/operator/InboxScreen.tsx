@@ -191,7 +191,7 @@ export function InboxScreen({ navigation }: Props) {
           <>
             <Section title={`On the road ${running.onTheRoad.length}`} items={running.onTheRoad} wide={wide} onOpen={(id) => navigation.navigate("ShipmentDetail", { shipmentId: id })}
               extra={(s) => (s.uitStartDate && s.uitValidityDays ? <UitCountdown startDate={s.uitStartDate} validityDays={s.uitValidityDays} /> : null)} />
-            <Section title={`No UIT needed ${running.notNeeded.length}`} items={running.notNeeded} wide={wide} hideReadyBadge onOpen={(id) => navigation.navigate("ShipmentDetail", { shipmentId: id })}
+            <Section title={`No UIT needed ${running.notNeeded.length}`} items={running.notNeeded} wide={wide} noUitBadge onOpen={(id) => navigation.navigate("ShipmentDetail", { shipmentId: id })}
               extra={(s) => (
                 <View>
                   <Text style={[styles.reason, { color: colors.textMuted }]}>{s.declarationNeeded?.reason}</Text>
@@ -246,7 +246,7 @@ function InboxCardView({ card, shipments, busy, onPress }: { card: InboxCard; sh
   );
 }
 
-function Section({ title, items, wide, onOpen, extra, hideReadyBadge }: { title: string; items: Shipment[]; wide: boolean; onOpen: (id: string) => void; extra?: (s: Shipment) => React.ReactNode; hideReadyBadge?: boolean }) {
+function Section({ title, items, wide, onOpen, extra, noUitBadge }: { title: string; items: Shipment[]; wide: boolean; onOpen: (id: string) => void; extra?: (s: Shipment) => React.ReactNode; noUitBadge?: boolean }) {
   const { colors } = useTheme();
   if (items.length === 0) return null;
   return (
@@ -263,7 +263,7 @@ function Section({ title, items, wide, onOpen, extra, hideReadyBadge }: { title:
           <View style={[styles.runMain, styles.gapSm]}>
             <Text style={[styles.heading, { color: colors.text }]}>{whoToWhom(s)}</Text>
             <View style={styles.inline}>
-              {hideReadyBadge && s.status === "ready" ? null : <StatusBadge status={s.status} />}
+              <StatusBadge status={noUitBadge && s.status === "ready" ? "noUit" : s.status} />
               {s.transport.plate ? <Text style={[styles.plate, { color: colors.text, borderColor: colors.border }]}>{s.transport.plate}</Text> : null}
             </View>
           </View>

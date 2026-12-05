@@ -117,7 +117,7 @@ export function ShipmentDetailScreen({ route }: Props) {
     <Screen scroll>
       <View style={styles.page}>
         <View style={styles.row}>
-          {noUit && shipment.status === "ready" ? null : <StatusBadge status={expired ? "expired" : shipment.status} />}
+          <StatusBadge status={noUit && shipment.status === "ready" ? "noUit" : expired ? "expired" : shipment.status} />
           <Text style={[styles.title, { color: colors.text }]}>{shipment.partner.name ?? shipment.id}</Text>
         </View>
         {loadError ? <Banner tone="warning" title="Could not refresh" message={loadError} /> : null}
