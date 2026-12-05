@@ -24,3 +24,6 @@ __pycache__/
 # Local agent tooling (per machine)
 .claude/
 .superpowers/
+
+# Pitch material: decks, images and their sources stay local (docs/PITCH.md is the shared text)
+pitch/
