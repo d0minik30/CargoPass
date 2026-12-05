@@ -21,7 +21,7 @@ Report template (keep it short):
 | Roby | AI extraction (`backend/src/modules/ai`) | Ministral 3B baseline recorded (59/69). Next up is invoice accuracy. |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator, research numbers and 6 test cases done; next: simulator shortcuts in GAPS |
 | Dávid | Operator web app (Expo web) | PDF flow + noUit badge checked live, polish done (by Aron); open: BNR lookup for typed EUR |
-| Aron | Driver Android app | `frontend/` rename + web/app split done; next: ask Robi about the UIT expiry day |
+| Aron | Driver Android app | Delivered waits for a pending truck change; asked Dominik for the server rule |
 
 ---
 
@@ -624,6 +624,19 @@ Ran `npm.cmd run ai:accuracy` from `backend/` with LM Studio, provider `openai-c
 - **Blocked by:** nothing.
 
 ## Aron: driver Android app
+
+### 2026-12-05 16:00 · Delivered waits for a pending truck change
+- **Done:** found while testing the vehicle change from the web: a driver could tap Delivered while
+  their TRUCK CHANGED was not approved yet; the trip then ended with a truck ANAF never heard of, and
+  the office's TRUCK card could no longer be approved (`/vehicle` needs `declared`). Now Trip hides
+  Delivered (and closes an open "Yes, delivered") while `truckChange` is set: "Truck change sent,
+  waiting for the office … Delivered unlocks once the office has approved or refused the change"
+  (`f49d725`, `canDeliver` + test). Checked on the phone with the web: change → no Delivered → office
+  approves on ShipmentDetail → plate CJ55NEW, same UIT, Delivered back.
+- **Changed:** `app/screens/tripState.ts` (+ test), `app/screens/TripDetailScreen.tsx`.
+- **Others must do:** Dominik: the same rule on the server (HANDOFFS).
+- **Next:** ask Robi which day a UIT expires.
+- **Blocked by:** nothing.
 
 ### 2026-12-05 15:34 · `mobile/` → `frontend/`, split into web and app
 - **Done:** agreed by the team. `mobile/` renamed to `frontend/` (`9d4c9fc`, pure renames + every path
