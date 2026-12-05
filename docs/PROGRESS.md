@@ -30,7 +30,7 @@ Report template (keep it short):
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 
 ### 2026-12-05 23:00 · Clean office look, simpler Capture
-- **Done:** office web: white page, black buttons, small corners, Inter font, plain-case buttons (driver app unchanged).
+- **Done:** office web: white page, blue buttons and soft blue highlights (blue kept on request), small corners, Inter font, plain-case buttons (driver app unchanged).
   Capture: one "Add photo or PDF" button, "Sent by: Office · Change" instead of 4 chips, delivery note behind a link.
   Checked in the browser at desktop and phone width; photo and PDF upload both work
 - **Changed (shared):** `theme/tokens.ts` (Clean palette for the office web, `radius` and `fontFamily` per look,
