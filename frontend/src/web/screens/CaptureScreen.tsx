@@ -2,13 +2,14 @@
  * web/screens/CaptureScreen.tsx
  *
  * What: the operator adds the invoice (Factură), the CMR and optionally the delivery note (Aviz),
- *       then reads them. Each slot is filled from the photo or PDF picker.
+ *       then reads them. One "Add photo or PDF" button per paper; "Who sent it?" is folded to one
+ *       line; the optional delivery note opens from a link.
  * Why:  the documents are the only input; everything else on the shipment is read from them.
  */
 import { Ionicons } from "@expo/vector-icons";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import React, { useEffect, useRef, useState } from "react";
-import { Image, Platform, StyleSheet, Text, View } from "react-native";
+import { Image, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { AppButton } from "../../components/AppButton";
 import { Card } from "../../components/Card";
 import { RemovePageButton } from "../components/RemovePageButton";
@@ -20,9 +21,9 @@ import { Screen } from "../../components/Screen";
 import { Banner, LoadingView } from "../../components/StateViews";
 import type { OperatorStackParamList } from "../../navigation/types";
 import { errorMessage } from "../../services/apiClient";
-import { pickImageBase64 } from "../../services/imagePicker";
 import { addDocument, fetchDocument, getShipment, readDocuments, releasePapers, removeDocument, type LoadedPaper, type PaperFile } from "../services/shipments";
-import { canPickPdf, pickPdfBase64 } from "../services/pickPdf";
+import { pickPaperFile } from "../services/pickFile";
+import { focusRing } from "../../components/focusRing";
 import { useWebStrings } from "../i18n/useWebStrings";
 import { useTheme } from "../../theme/ThemeContext";
 import { MIN_TOUCH_SIZE, fontFamily, fontSize, iconSize, lineHeight, radius, spacing } from "../../theme/tokens";
@@ -43,7 +44,6 @@ export function CaptureScreen({ navigation, route }: Props) {
   const { shipmentId } = route.params;
   const [shipment, setShipment] = useState<Shipment | null>(null);
   const [busyKind, setBusyKind] = useState<Kind | null>(null);
-  const [busyWhat, setBusyWhat] = useState<"photo" | "pdf" | null>(null); // which button of the slot spins
   const [reading, setReading] = useState(false);
   // Pasted e-mail text not saved yet: Read documents waits for it, so the text is not lost on the way to Review.
   const [emailDirty, setEmailDirty] = useState(false);
@@ -52,6 +52,7 @@ export function CaptureScreen({ navigation, route }: Props) {
   const [removedKind, setRemovedKind] = useState<Kind | null>(null); // paper where a page was removed: say so there, until the next add
   const [thumbs, setThumbs] = useState<Record<string, LoadedPaper>>({});
   const [sources, setSources] = useState<Partial<Record<Kind, Source>>>({}); // who sent the slot's next upload
+  const [avizOpen, setAvizOpen] = useState(false); // the optional delivery note, opened from its link
   const requested = useRef(new Set<string>());
 
   useEffect(() => {
@@ -79,30 +80,19 @@ export function CaptureScreen({ navigation, route }: Props) {
   // Read documents works with papers, or with only the transport e-mail.
   const hasDocument = (shipment?.documents.length ?? 0) > 0 || !!shipment?.transportRequest;
 
-  const add = async (kind: Kind, getFile: () => Promise<PaperFile | null>, what: "photo" | "pdf") => {
+  const add = async (kind: Kind) => {
     if (busyKind) return;
     setBusyKind(kind);
-    setBusyWhat(what);
     setAddError(null);
     setRemovedKind(null);
     try {
-      const file = await getFile();
+      const file: PaperFile | null = await pickPaperFile();
       if (file) setShipment(await addDocument(shipmentId, kind, file, sources[kind] ?? "office"));
     } catch (caught) {
       setAddError(errorMessage(caught));
     } finally {
       setBusyKind(null);
-      setBusyWhat(null);
     }
-  };
-
-  const pick = () => async (): Promise<PaperFile | null> => {
-    const image = (await pickImageBase64())?.base64;
-    return image ? { imageBase64: image } : null;
-  };
-  const pickPdf = () => async (): Promise<PaperFile | null> => {
-    const pdf = await pickPdfBase64();
-    return pdf ? { pdfBase64: pdf } : null;
   };
 
   const read = async () => {
@@ -130,6 +120,14 @@ export function CaptureScreen({ navigation, route }: Props) {
           const pages = pagesOf(kind).length;
           const source = sources[kind] ?? "office";
           const busy = busyKind === kind;
+          if (kind === "aviz" && !pages && !avizOpen) {
+            return (
+              <Pressable key={kind} onPress={() => setAvizOpen(true)} accessibilityRole="button" style={(state) => [styles.addLink, focusRing(state, colors.text)]}>
+                <Ionicons name="add" size={iconSize.sm} color={colors.text} />
+                <Text style={[styles.addLinkText, { color: colors.text }]}>{t.capture.addAviz}</Text>
+              </Pressable>
+            );
+          }
           return (
             <Card key={kind}>
               <View style={styles.slot}>
@@ -148,8 +146,7 @@ export function CaptureScreen({ navigation, route }: Props) {
                   {newest ? <PaperLabel document={newest} /> : null}
                   <SourcePicker value={source} onChange={(v) => setSources((all) => ({ ...all, [kind]: v }))} about={label} />
                   <View style={styles.actions}>
-                    <AppButton label={uri ? t.capture.addPage : t.capture.addPhotoOrFile} icon="image-outline" variant="secondary" loading={busy && busyWhat === "photo"} disabled={!!busyKind && !(busy && busyWhat === "photo")} onPress={() => void add(kind, pick(), "photo")} />
-                    {canPickPdf ? <AppButton label={t.capture.addPdf} icon="document-attach-outline" variant="secondary" loading={busy && busyWhat === "pdf"} disabled={!!busyKind && !(busy && busyWhat === "pdf")} onPress={() => void add(kind, pickPdf(), "pdf")} /> : null}
+                    <AppButton label={uri ? t.capture.addPage : t.capture.addFile} icon="add" variant="secondary" loading={busy} disabled={!!busyKind && !busy} onPress={() => void add(kind)} />
                   </View>
                   {newest && shipment && canRemovePages(shipment.status) ? (
                     <RemovePageButton
@@ -194,11 +191,13 @@ export function CaptureScreen({ navigation, route }: Props) {
 const styles = StyleSheet.create({
   page: { width: "100%", maxWidth: 720, alignSelf: "center", gap: spacing.lg },
   slot: { flexDirection: "row", gap: spacing.lg },
-  thumb: { width: 96, height: 128, borderRadius: radius.md, borderWidth: 1, overflow: "hidden", alignItems: "center", justifyContent: "center" },
+  thumb: { width: 56, height: 72, borderRadius: radius.sm, borderWidth: 1, overflow: "hidden", alignItems: "center", justifyContent: "center" },
   image: { width: "100%", height: "100%" },
   pdfTile: { alignItems: "center", gap: spacing.xs },
   slotMain: { flex: 1, gap: spacing.sm },
   label: { fontFamily: fontFamily.semibold, fontSize: fontSize.title, lineHeight: lineHeight.title },
+  addLink: { minHeight: MIN_TOUCH_SIZE, flexDirection: "row", alignItems: "center", gap: spacing.xs, alignSelf: "flex-start" },
+  addLinkText: { fontFamily: fontFamily.medium, fontSize: fontSize.body, textDecorationLine: "underline" },
   hint: { fontFamily: fontFamily.regular, fontSize: fontSize.body, lineHeight: lineHeight.body },
   actions: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   gap: { gap: spacing.md },

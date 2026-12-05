@@ -17,7 +17,7 @@ Report template (keep it short):
 
 | Who | Area | Current phase |
 |---|---|---|
-| Dominik (captain) | Backend: shipments, declaration, driver routes | No login page (`OFFICE_LOGIN=off`), no mock data; next: shared backend + LM Studio on my laptop |
+| Dominik (captain) | Backend: shipments, declaration, driver routes | Clean office look + simpler Capture, no login page; next: shared backend + LM Studio on my laptop |
 | Roby | AI extraction (`backend/src/modules/ai`) | Shared backend and LM Studio running on Roby's laptop; ten multilingual mock invoices cover 18 quantity-unit codes. Phone check pending. |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator, research numbers, 6 test cases, pitch text and slides done (99.7% accuracy, empty-app demo); next: backup video, app name |
 | Dávid | Operator web app (Expo web) | Add drivers + Inbox columns done; next: Review notes check, shared-backend run |
@@ -28,6 +28,18 @@ Report template (keep it short):
 ## Dominik: backend
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
+
+### 2026-12-05 23:00 · Clean office look, simpler Capture
+- **Done:** office web: white page, black buttons, small corners, Inter font, plain-case buttons (driver app unchanged).
+  Capture: one "Add photo or PDF" button, "Sent by: Office · Change" instead of 4 chips, delivery note behind a link.
+  Checked in the browser at desktop and phone width; photo and PDF upload both work
+- **Changed (shared):** `theme/tokens.ts` (Clean palette for the office web, `radius` and `fontFamily` per look,
+  new `buttonText`), new `theme/look.ts`, `ThemeContext.tsx`, `AppButton.tsx`, `App.tsx` (loads Inter),
+  `package.json` (`@expo-google-fonts/inter`). Dávid's files: `CaptureScreen`, `SourcePicker`, Inbox and viewer tab labels,
+  new `pickFile.ts` (`pickPdf.ts` deleted), strings `addFile`, `addAviz`, `sentBy`, `change`
+- **Others must do:** everyone: `npm install` in `frontend/` after pulling. Dávid: pull before touching those files
+- **Next:** shared backend + LM Studio on my laptop
+- **Blocked by:** nothing
 
 ### 2026-12-05 22:45 · No login page
 - **Done:** the office web app opens straight away. Backend `OFFICE_LOGIN=off` (default): a request

@@ -85,8 +85,8 @@ export const webEn = {
     pages: (n: number) => enPlural(n, "page", "pages"),
     notAdded: "Not added yet",
     addPage: "Add page",
-    addPhotoOrFile: "Add photo or file",
-    addPdf: "Add PDF",
+    addFile: "Add photo or PDF",
+    addAviz: "Add a delivery note (optional)",
     couldNotAdd: "Could not add the document",
     couldNotRead: "Could not read the documents",
     finishEmail: "Finish the e-mail first (save it, or wait for the save or remove), then read the documents.",
@@ -96,6 +96,8 @@ export const webEn = {
   },
   sources: {
     whoSent: "Who sent it?",
+    sentBy: (who: string) => `Sent by: ${who}`,
+    change: "Change",
     whoSentThe: (about: string) => `Who sent the ${about}?`,
     option: { office: "Office", buyer: "Buyer", supplier: "Supplier", carrier: "Carrier" },
     paper: {
@@ -368,8 +370,8 @@ export const webRo: WebStrings = {
     pages: (n) => roPlural(n, "pagină", "pagini"),
     notAdded: "Încă neadăugat",
     addPage: "Adaugă pagină",
-    addPhotoOrFile: "Adaugă fotografie sau fișier",
-    addPdf: "Adaugă PDF",
+    addFile: "Adaugă poză sau PDF",
+    addAviz: "Adaugă aviz de însoțire (opțional)",
     couldNotAdd: "Nu s-a putut adăuga documentul",
     couldNotRead: "Nu s-au putut citi documentele",
     finishEmail: "Termină întâi e-mailul (salvează-l sau așteaptă salvarea ori ștergerea), apoi citește documentele.",
@@ -379,6 +381,8 @@ export const webRo: WebStrings = {
   },
   sources: {
     whoSent: "Cine l-a trimis?",
+    sentBy: (who) => `Trimis de: ${who}`,
+    change: "Schimbă",
     whoSentThe: (about) => `Cine a trimis ${about}?`,
     option: { office: "Biroul", buyer: "Cumpărătorul", supplier: "Furnizorul", carrier: "Transportatorul" },
     paper: {

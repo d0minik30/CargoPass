@@ -8,13 +8,12 @@
  */
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { Platform, useColorScheme } from "react-native";
+import { useColorScheme } from "react-native";
 import { PROJECT } from "../config/project";
 import { calmDarkPalette, calmLightPalette, darkPalette, lightPalette, type Palette } from "./tokens";
-import { isDriverMode } from "../services/pane";
+import { OPERATOR_WEB } from "./look";
 
-/** The office web app wears the Calm Workspace look; the driver app (phone or ?pane=driver) the road-sign one. */
-const OPERATOR_WEB = Platform.OS === "web" && !isDriverMode(Platform.OS, location.search);
+/** The office web app wears the Clean look; the driver app (phone or ?pane=driver) the road-sign one. */
 const [LIGHT, DARK] = OPERATOR_WEB ? [calmLightPalette, calmDarkPalette] : [lightPalette, darkPalette];
 
 export type ThemeMode = "system" | "light" | "dark";
@@ -33,7 +32,8 @@ const ThemeContext = createContext<Theme>({ colors: lightPalette, isDark: false,
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const systemScheme = useColorScheme(); // "light" | "dark" | null
-  const [mode, setModeState] = useState<ThemeMode>("system");
+  // The office web starts white whatever the computer's setting; Settings can still pick dark.
+  const [mode, setModeState] = useState<ThemeMode>(OPERATOR_WEB ? "light" : "system");
 
   useEffect(() => {
     AsyncStorage.getItem(STORAGE_KEY)

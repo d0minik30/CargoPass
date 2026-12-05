@@ -7,12 +7,13 @@
  *   SafeAreaProvider      screen insets (notch, gesture bar)
  *   ThemeProvider         light / dark colours + saved preference
  *   LanguageProvider      Romanian or English (both sides)
- *   AuthProvider          who is logged in
+ *   AuthProvider          who the office side acts as
  *   RootNavigator         the screens
  *
  * Why this order: each provider may use the ones above it.
- * The Overpass fonts load first; if they fail, the app runs on system fonts.
+ * The fonts (Overpass, Inter) load first; if they fail, the app runs on system fonts.
  */
+import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold } from "@expo-google-fonts/inter";
 import { Overpass_400Regular, Overpass_500Medium, Overpass_600SemiBold } from "@expo-google-fonts/overpass";
 import { OverpassMono_600SemiBold } from "@expo-google-fonts/overpass-mono";
 import { useFonts } from "expo-font";
@@ -36,6 +37,10 @@ export default function App() {
     Overpass_500Medium,
     Overpass_600SemiBold,
     OverpassMono_600SemiBold,
+    // The office web's font (theme/look.ts).
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
   });
   if (!fontsLoaded && !fontError) return null; // the splash screen stays up meanwhile
 

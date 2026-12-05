@@ -15,6 +15,24 @@ How to use it:
 
 ---
 
+## 10. Clean look on the office web + simpler Capture (2026-12-05, Dominik)
+
+- Office web only (`theme/look.ts` decides; the driver app keeps the road-sign look): white page,
+  black buttons, thin grey lines, small corners (`radius` 4/6/8), font **Inter** (new package
+  `@expo-google-fonts/inter`: run `npm install` after pulling), button and tab labels in plain case
+  (`buttonText` token). It starts in light mode; Settings can still pick dark.
+- Capture: one "Add photo or PDF" button per paper (`web/services/pickFile.ts`, `pickPdf.ts` deleted);
+  "Who sent it?" folded to "Sent by: Office · Change" (`SourcePicker`, also in the e-mail box);
+  the delivery note opens from a "+ Add a delivery note (optional)" link; smaller thumbnails.
+
+### Dávid (operator web)
+- [ ] Pull and `npm install` before you touch Capture, `SourcePicker`, Inbox tabs or the theme files.
+
+### Aron (driver app)
+- [x] Nothing to change: the driver look is the same. (`AppButton` reads `buttonText`: still capitals there.)
+
+---
+
 ## 9. No login page (2026-12-05)
 
 - Backend: `OFFICE_LOGIN=off` (default). Every office request without a valid token acts as one office
