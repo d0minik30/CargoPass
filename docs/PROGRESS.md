@@ -18,7 +18,7 @@ Report template (keep it short):
 | Who | Area | Current phase |
 |---|---|---|
 | Dominik (captain) | Backend: shipments, declaration, driver routes | Delivered waits for a truck change; remove-page route; goods note reworded; next: help with the demo |
-| Roby | AI extraction (`backend/src/modules/ai`) | Ministral 3B baseline recorded (59/69). Next up is invoice accuracy. |
+| Roby | AI extraction (`backend/src/modules/ai`) | Two full Ministral 3B runs logged (59/69 and 60/69). Next up is invoice accuracy. |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator, research numbers and 6 test cases done; next: simulator shortcuts in GAPS |
 | Dávid | Operator web app (Expo web) | PDF flow + noUit badge checked live, polish done (by Aron); open: BNR lookup for typed EUR |
 | Aron | Driver Android app | Driver app in Romanian + English (RO / EN switch); next: ask Robi about the UIT expiry day |
@@ -310,6 +310,17 @@ Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 - **Done:** driver role, two seeded driver accounts, `GET /drivers` for operators.
 
 ## Roby: AI
+
+### 2026-12-05 16:42 - Invoice currency prompt experiment
+
+The three baseline runs scored 59, 60 and 59 out of 69. All three missed the German invoice currency.
+With invoice-only guidance to read the amount heading and return RON for lei, one local Ministral 3B run at temperature zero scored 60/69 (3 empty, 6 wrong).
+The invoice photo returned RON and scored 21/22 (8.9 s). The CMR scored 12/12 (5.8 s) and the email 10/10 (2.8 s).
+The French PDF dropped from 18/25 to 17/25 (7.7 s) because a line value changed from 1104.32 to 1043.2. The prompt still needs work before demo use.
+
+### 2026-12-05 15:55 — Extraction test log
+
+[Full test log](../backend/eval/extract/RESULTS.md) includes both full runs, the standalone e-mail and PDF checks, the 69 field verdicts from the repeat, and the repository checks. The German invoice's plate improved on the repeat. Its currency and the French invoice's seven misses still need attention. Next step is an invoice prompt experiment. No action needed from teammates.
 
 ### 2026-12-05 15:37 — Ministral 3B extraction baseline
 
