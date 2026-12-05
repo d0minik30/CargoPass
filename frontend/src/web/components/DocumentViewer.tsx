@@ -17,11 +17,12 @@ import { AppButton } from "../../components/AppButton";
 import { Card } from "../../components/Card";
 import { focusRing } from "../../components/focusRing";
 import { PaperLabel } from "./PaperLabel";
+import { RemovePageButton } from "./RemovePageButton";
 
 const KINDS: DocumentKind[] = ["invoice", "cmr", "aviz"];
 const PAGE_RATIO = 3 / 4; // portrait A4-ish frame
 
-export function DocumentViewer({ documents, focusId, focusNonce }: { documents: ShipmentDocument[]; focusId?: string; focusNonce?: number }) {
+export function DocumentViewer({ documents, focusId, focusNonce, onRemove }: { documents: ShipmentDocument[]; focusId?: string; focusNonce?: number; onRemove?: (documentId: string) => Promise<void> }) {
   const { colors } = useTheme();
   const t = useWebStrings();
   const kinds = KINDS.filter((k) => documents.some((d) => d.kind === k));
@@ -33,7 +34,7 @@ export function DocumentViewer({ documents, focusId, focusNonce }: { documents: 
   const requested = useRef(new Set<string>());
   const activeKind = kind && kinds.includes(kind) ? kind : kinds[0]; // invoice first, else the first paper type that has pages
   const pages = documents.filter((d) => d.kind === activeKind);
-  const index = Math.min(page, pages.length - 1);
+  const index = Math.max(0, Math.min(page, pages.length - 1));
   const active = pages[index];
 
   const chooseKind = (k: DocumentKind) => { setKind(k); setPage(0); };
@@ -97,6 +98,7 @@ export function DocumentViewer({ documents, focusId, focusNonce }: { documents: 
         <AppButton label={zoomed ? t.viewer.fit : t.viewer.zoom} icon={zoomed ? "contract-outline" : "expand-outline"} variant="ghost" disabled={!image} onPress={() => setZoomed((z) => !z)} />
       </View>
       <PaperLabel document={active} />
+      {onRemove ? <RemovePageButton key={active.id} label={t.pages.removePage} onRemove={() => onRemove(active.id)} /> : null}
       {pages.length > 1 ? (
         <View style={styles.bar}>
           <AppButton label={t.viewer.prev} icon="chevron-back" variant="secondary" disabled={index === 0} onPress={() => setPage(index - 1)} />

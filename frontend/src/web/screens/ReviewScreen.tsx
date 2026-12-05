@@ -22,11 +22,12 @@ import { Screen } from "../../components/Screen";
 import { Banner, ErrorView, LoadingView } from "../../components/StateViews";
 import type { OperatorStackParamList } from "../../navigation/types";
 import { errorMessage } from "../../services/apiClient";
-import { approveShipment, getShipment, listDrivers, updateShipment } from "../services/shipments";
+import { approveShipment, getShipment, listDrivers, removeDocument, updateShipment } from "../services/shipments";
 import { useTheme } from "../../theme/ThemeContext";
 import { MIN_TOUCH_SIZE, fontFamily, fontSize, iconSize, lineHeight, spacing } from "../../theme/tokens";
 import { BORDER_CROSSINGS } from "../logic/borderCrossings";
 import { needsUit } from "../logic/inbox";
+import { canRemovePages } from "../logic/pages";
 import { parseNumber } from "../logic/parseNumber";
 import { fieldSourceLine } from "../logic/sources";
 import type { Driver, FieldCheck, FieldSource, FieldSourceKey, GoodsLine, Shipment } from "../../types";
@@ -124,6 +125,7 @@ export function ReviewScreen({ navigation, route }: Props) {
   const [approving, setApproving] = useState(false);
   const [approveError, setApproveError] = useState<string | null>(null);
   // The paper the viewer shows; n makes a second tap on the same source jump back to it.
+  const [removed, setRemoved] = useState(false);
   const [focus, setFocus] = useState<{ id?: string; n: number }>({ n: 0 });
   // Saves run one after another, each built from the newest shipment, so two quick edits to the
   // same part (PATCH replaces whole parts) never undo each other.
@@ -245,7 +247,9 @@ export function ReviewScreen({ navigation, route }: Props) {
 
   const viewer = (
     <View style={wide ? styles.left : undefined} onLayout={(e) => { viewerY.current = e.nativeEvent.layout.y; }}>
-      <DocumentViewer documents={shipment.documents} focusId={focus.id} focusNonce={focus.n} />
+      {removed ? <Banner tone="info" message={t.pages.removed} /> : null}
+      <DocumentViewer documents={shipment.documents} focusId={focus.id} focusNonce={focus.n}
+        onRemove={canRemovePages(shipment.status) ? async (documentId) => { apply(await removeDocument(shipmentId, documentId)); setRemoved(true); } : undefined} />
     </View>
   );
   const sources = (items: { label?: string; key: FieldSourceKey }[]) => (
