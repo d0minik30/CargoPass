@@ -35,6 +35,11 @@ export async function addDocument(id: string, kind: DocumentKind, file: PaperFil
   return apiRequest<Shipment>("POST", path(id, "/documents"), { body: { kind, ...file, ...(source ? { source } : {}) }, timeoutMs: 30_000 });
 }
 
+/** Removes one stored page; answers the shipment. 409 WRONG_STATUS outside draft / needs_review. */
+export async function removeDocument(id: string, documentId: string): Promise<Shipment> {
+  return apiRequest<Shipment>("DELETE", path(id, `/documents/${encodeURIComponent(documentId)}`));
+}
+
 /** Stores the pasted transport e-mail (empty text removes it). Draft / in review only. */
 export async function setTransportRequest(id: string, text: string, source?: OfficeSource): Promise<Shipment> {
   return apiRequest<Shipment>("POST", path(id, "/request"), { body: { text, ...(source ? { source } : {}) } });

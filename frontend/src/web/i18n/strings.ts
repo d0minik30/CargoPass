@@ -264,6 +264,14 @@ export const webEn = {
     zoomed: (label: string) => `${label}, zoomed in`,
     pageOf: (n: number, total: number) => `Page ${n} of ${total}`,
   },
+  pages: {
+    removePage: "Remove page",
+    removeLastPage: "Remove last page",
+    confirm: "Remove this page? It cannot be undone.",
+    remove: "Remove",
+    removed: "Page removed. Fields already read from it stay: check them, or read the documents again.",
+    couldNotRemove: "Could not remove the page",
+  },
   email: {
     title: "Transport e-mail",
     couldNotSave: "Could not save the e-mail",
@@ -532,6 +540,14 @@ export const webRo: WebStrings = {
     pdfInWeb: "Deschide PDF-ul în aplicația web.",
     zoomed: (label) => `${label}, mărit`,
     pageOf: (n, total) => `Pagina ${n} din ${total}`,
+  },
+  pages: {
+    removePage: "Șterge pagina",
+    removeLastPage: "Șterge ultima pagină",
+    confirm: "Ștergi această pagină? Nu se poate anula.",
+    remove: "Șterge",
+    removed: "Pagina a fost ștearsă. Câmpurile deja citite din ea rămân: verifică-le sau citește din nou documentele.",
+    couldNotRemove: "Nu s-a putut șterge pagina",
   },
   email: {
     title: "E-mailul de transport",
