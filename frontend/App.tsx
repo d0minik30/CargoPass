@@ -10,10 +10,10 @@
  *   RootNavigator         the screens
  *
  * Why this order: each provider may use the ones above it.
- * The Barlow fonts load first; if they fail, the app runs on system fonts.
+ * The Overpass fonts load first; if they fail, the app runs on system fonts.
  */
-import { Barlow_400Regular, Barlow_500Medium, Barlow_600SemiBold, Barlow_700Bold } from "@expo-google-fonts/barlow";
-import { BarlowCondensed_600SemiBold, BarlowCondensed_700Bold } from "@expo-google-fonts/barlow-condensed";
+import { Overpass_400Regular, Overpass_500Medium, Overpass_600SemiBold } from "@expo-google-fonts/overpass";
+import { OverpassMono_600SemiBold } from "@expo-google-fonts/overpass-mono";
 import { useFonts } from "expo-font";
 import { StatusBar } from "expo-status-bar";
 import React from "react";
@@ -30,12 +30,10 @@ function ThemedStatusBar() {
 
 export default function App() {
   const [fontsLoaded, fontError] = useFonts({
-    Barlow_400Regular,
-    Barlow_500Medium,
-    Barlow_600SemiBold,
-    Barlow_700Bold,
-    BarlowCondensed_600SemiBold,
-    BarlowCondensed_700Bold,
+    Overpass_400Regular,
+    Overpass_500Medium,
+    Overpass_600SemiBold,
+    OverpassMono_600SemiBold,
   });
   if (!fontsLoaded && !fontError) return null; // the splash screen stays up meanwhile
 

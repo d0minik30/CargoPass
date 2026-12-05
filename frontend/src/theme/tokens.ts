@@ -83,17 +83,21 @@ export const radius = { sm: 8, md: 12, lg: 16, pill: 999 } as const;
 export const fontSize = { small: 13, body: 16, title: 20, heading: 28 } as const;
 
 /**
- * Barlow for text, Barlow Condensed for headings, labels, buttons and codes
- * (loaded in App.tsx). Each weight is its own family: set `fontFamily`, not `fontWeight`,
+ * Overpass (the open take on the US highway-sign alphabet) for text, headings, labels and buttons;
+ * Overpass Mono for codes read out loud (UIT, plates): a clear 0 / O and 1 / l / I.
+ * Four files, loaded in App.tsx. Each weight is its own family: set `fontFamily`, not `fontWeight`,
  * or Android falls back to the system font.
  */
 export const fontFamily = {
-  regular: "Barlow_400Regular",
-  medium: "Barlow_500Medium",
-  semibold: "Barlow_600SemiBold",
-  bold: "Barlow_700Bold",
-  condensed: "BarlowCondensed_600SemiBold",
-  condensedBold: "BarlowCondensed_700Bold",
+  regular: "Overpass_400Regular",
+  medium: "Overpass_500Medium",
+  semibold: "Overpass_600SemiBold",
+  // shortcut: old names kept so no screen had to change; `bold`, `condensed` and `condensedBold` are
+  // Overpass 600 now (not bold, not condensed). Rename when the screens are next touched.
+  bold: "Overpass_600SemiBold",
+  condensed: "Overpass_600SemiBold",
+  condensedBold: "Overpass_600SemiBold",
+  mono: "OverpassMono_600SemiBold",
 } as const;
 
 export const fontWeight = { regular: "400", medium: "500", semibold: "600", bold: "700", heavy: "800" } as const;
