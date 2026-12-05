@@ -12,6 +12,7 @@ delete ticked lines after a day.
 
 ## Dominik (backend)
 
+- [ ] later · `POST /shipments/:id/vehicle` with an explicit `plate` clears `truckChange` even when the driver reported a newer plate meanwhile; that newer report is lost (the driver must report again) · `modules/shipments/vehicle.ts` (Dávid, 12-05)
 - [x] missing · `POST /shipments/:id/extract`: `b38ec25`
 - [x] shortcut · `/extract` returned demo values until the AI task existed: task added `a7a1099`
 - [ ] shortcut · `AI_PROVIDER=mock` answers the demo Fliesen Weber values for any photo (offline
@@ -82,10 +83,11 @@ From his handover (12-04):
 ## Dávid (operator web)
 
 From the `// shortcut:` comments in `mobile/src` (12-05):
+- [ ] later · Truck change box: the icon is not in the warning colour, and an old error or note stays when the driver reports again · `ShipmentDetailScreen.tsx` (Dávid, 12-05)
 - [ ] later · a driver's papers draft shows in the Inbox only once its first photo arrives (`fromDriver` without photos is not a card) · `operator/inbox.ts` (Dávid, 12-05)
 - [ ] missing · Review has no BNR rate lookup for a value typed by hand in EUR (`GET /exchange-rates/EUR?date=`) (Dávid, 12-05)
 - [ ] later · the "From the driver" mark sits inside the document viewer's tab list; screen readers may read it as part of the tabs · `DocumentViewer.tsx` (Dávid, 12-05)
-- [ ] missing · TRUCK card opens ShipmentDetail, which has no Approve / Refuse vehicle change yet (backend has `POST /shipments/:id/vehicle`, `DELETE /shipments/:id/truck-change`) (Dávid, 12-05)
+- [x] (`2aac23f`) missing · TRUCK card opens ShipmentDetail, which has no Approve / Refuse vehicle change yet (backend has `POST /shipments/:id/vehicle`, `DELETE /shipments/:id/truck-change`) (Dávid, 12-05)
 - [x] missing · Declaration, ShipmentDetail (`6cb9497`), presentation page (`5d1f395`)
 - [x] missing · end-to-end check on `/presentation.html`: passes, run by Aron 12-05 01:40 (`PROGRESS.md`, Aron)
 - [ ] shortcut · a closed shipment still shows its UIT countdown on ShipmentDetail · `ShipmentDetailScreen.tsx` (Aron, 12-05)

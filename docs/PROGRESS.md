@@ -20,7 +20,7 @@ Report template (keep it short):
 | Dominik (captain) | Backend: shipments, declaration, driver routes | All MUST + SHOULD backend done; Driver papers route built; next: help with the demo |
 | Roby | AI: Qwen extraction (`backend/src/modules/ai`) | Setting up local model |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator done; open items listed below |
-| Dávid | Operator web app (Expo web) | Driver papers done on the operator side; next: truck change |
+| Dávid | Operator web app (Expo web) | Driver papers + truck change done; open items in GAPS |
 | Aron | Driver Android app | Papers, photos from the road and TRUCK CHANGED on the phone; next: expiry notification |
 
 ---
@@ -258,6 +258,18 @@ _No report yet._
 - **Blocked by:** nothing.
 
 ## Dávid: operator web app
+
+### 2026-12-05 12:50 · Truck change on the operator side
+- **Done:** the TRUCK card's shipment screen now shows "The driver reports a new truck: old → new",
+  an optional note for ANAF, **Approve vehicle change** (sends `modifVehicul` for the same UIT,
+  "Sending to ANAF…", the plate changes) and **Refuse change** (nothing goes to ANAF). Approve sends
+  the plate the operator saw, so a newer report from the driver is never sent unseen. Checked live
+  with Kovács on the local backend: double click = one upload; refuse clears the request.
+- **Changed:** `services/shipments.ts` (`approveVehicleChange`, `refuseVehicleChange`),
+  `ShipmentDetailScreen.tsx`; design and plan in `docs/superpowers/`.
+- **Others must do:** Dominik: see your `GAPS.md` section (an approval clears a newer driver report).
+- **Next:** nothing planned on the operator side; open items are in my `GAPS.md` section.
+- **Blocked by:** nothing.
 
 ### 2026-12-05 10:50 · Driver papers on the operator side
 - **Done:** when a driver sends papers, the Inbox shows "New papers from <driver> · <plate>" first;

@@ -69,7 +69,7 @@ Rules (`AGENTS.md` → "Handoffs"):
 - [x] `confirmDelivery` can use `POST /shipments/:id/confirm` `{ kind, note? }` (note = what was
       missing/refused, max 200 chars, goes to ANAF); it returns the closed `Shipment` (from Dominik, 12-05) `c669263`
 
-- [ ] Inbox "Truck changed" card: Approve = `POST /shipments/:id/vehicle` (no body, or `{ plate, note }`),
+- [x] (`2aac23f`, `49f755c`) Inbox "Truck changed" card: Approve = `POST /shipments/:id/vehicle` (no body, or `{ plate, note }`),
       sends ANAF's `modifVehicul`; Refuse = `DELETE /shipments/:id/truck-change`. Both return the `Shipment` (from Dominik, 12-05)
 - [x] (ShipmentDetail part: `080c7ee`; hand-typed EUR value helper not built, see GAPS) Review: values from EUR invoices now arrive in lei (note on `goods`); for a value typed by hand,
       `GET /exchange-rates/EUR?date=YYYY-MM-DD` → `{ rate, date }`. Driver photos are documents with
