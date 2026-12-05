@@ -58,7 +58,9 @@ describe("POST /shipments/:id/extract", () => {
     expect(s.partner.name).toBe("Fliesen Weber GmbH");
     expect(s.goods).toHaveLength(2);
     const errors = s.checks.filter((c) => c.level === "error").map((c) => c.field);
-    expect(errors).toEqual(expect.arrayContaining(["goods.1.ncCode", "transport.plate"]));
+    // The CMR's "HU ABC 123" is stored as "HUABC123", so the plate is no longer an error.
+    expect(errors).toEqual(expect.arrayContaining(["goods.1.ncCode"]));
+    expect(errors).not.toContain("transport.plate");
     expect(s.checks).toContainEqual({ field: "goods", level: "warning", message: "Gross weight 1240 kg differs from CMR 1180 kg" });
     expect(s.audit.at(-1)?.what).toBe("Fields read from 2 documents (AI: test-model)");
 

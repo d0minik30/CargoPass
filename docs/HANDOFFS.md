@@ -69,6 +69,11 @@ Details: Dávid's and Aron's sections in `PROGRESS.md`.
 
 ## For Roby (AI)
 
+- [ ] **Your `7f72534` broke 6 backend tests; fixed in Dominik's next push** (12-06): the plate tests now expect
+      "HUABC123" (your no-spaces change is kept), and the warning "The shipment had truck X, the CMR names Y" was an
+      empty `// Generate warning` block: restored. Please run `npm run typecheck && npm test` before each push (from Dominik, 12-06)
+- [ ] `shipmentExtract.ts` nameRo rule: "Translate a material by its exact meaning (laiton/Messing/brass = ALAMA…)".
+      Lumière run read "laiton" as ALUMINIU. Re-run the accuracy check when you can (from Dominik, 12-06)
 - [ ] On the shared laptop set `AI_TIMEOUT_MS=120000` in `backend/.env` (SHARED-BACKEND.md said 300000). The app now
       waits 180 s for document reading and must outlast the backend. Your driver photo check runs a full reading
       (21-74 s), so the driver upload uses the same 180 s (from Krisztian, 12-05)

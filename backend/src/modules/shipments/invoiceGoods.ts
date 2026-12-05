@@ -108,13 +108,20 @@ export function invoiceGoods(pages: DocumentReading[]): InvoiceGoods {
     note(`Lines add up to ${linesValue}, the invoice total says ${total}: a line may be missing or misread`);
   }
 
+  // 1c. No unit printed but whole-number quantities: count pieces (H87), so the line is not blocked.
+  // shortcut: a guess the operator confirms (the note); a line counted in kg or m with no unit is wrong here.
+  const pieces = lines.filter((l) => (l.unit ?? "").trim() === "" && l.quantity !== null && Number.isInteger(l.quantity));
+  for (const l of pieces) l.unit = "H87";
+  if (pieces.length > 0) note(`No unit on the invoice: ${pieces.length} line${pieces.length > 1 ? "s" : ""} set to pieces (H87): check it`);
+
   // 2. Group by NC code + unit + currency; a line without a code stays on its own.
   const groups = new Map<string, ReadLine[]>();
   lines.forEach((l, i) => {
     const key = l.ncCode ? `${l.ncCode}|${(l.unit ?? "").trim().toUpperCase()}|${(l.currency ?? "").toUpperCase()}` : `line-${i}`;
     groups.set(key, [...(groups.get(key) ?? []), l]);
   });
-  const goods: GoodsLine[] = [...groups.values()].map((group) => {
+  const groupList = [...groups.values()];
+  const goods: GoodsLine[] = groupList.map((group) => {
     const [head] = group as [ReadLine, ...ReadLine[]];
     return {
       description: romanianName(head.nameRo) ?? head.description ?? "",
@@ -148,7 +155,24 @@ export function invoiceGoods(pages: DocumentReading[]): InvoiceGoods {
       }
       note("Gross weight allocated in proportion to each row's net weight: check it");
     }
-    else note(`The invoice gives only a total weight (${totalKg} kg): enter each row's weight`);
+    else {
+      // Only a total: split it by each row's value (same currency), so no row is blocked; the operator checks it.
+      const values = groupList.map((group) => sum(group.map((l) => l.value)));
+      const currencies = new Set(groupList.flatMap((group) => group.map((l) => (l.currency ?? "").toUpperCase())));
+      const allValue = sum(values);
+      if (currencies.size === 1 && allValue !== null && allValue > 0 && values.every((v) => v !== null && v > 0)) {
+        const totalGrams = Math.round(totalKg * 1000);
+        let valueSoFar = 0;
+        let assignedGrams = 0;
+        goods.forEach((g, i) => {
+          valueSoFar += values[i]!;
+          const nextGrams = Math.round(totalGrams * valueSoFar / allValue);
+          g.grossKg = (nextGrams - assignedGrams) / 1000;
+          assignedGrams = nextGrams;
+        });
+        note(`The invoice gives only a total weight (${totalKg} kg): split across the rows by value: check each row's weight`);
+      } else note(`The invoice gives only a total weight (${totalKg} kg): enter each row's weight`);
+    }
   }
   const assumed = goods.filter((g) => g.netKg === null && g.grossKg !== null);
   for (const g of assumed) g.netKg = g.grossKg;

@@ -34,7 +34,7 @@ describe("document readings", () => {
     expect(s.partner).toEqual({ name: "Fliesen Weber GmbH", country: "DE", taxId: "DE287451903" });
     expect(s.goods).toHaveLength(2);
     expect(s.goods[1]).toMatchObject({ ncCode: null, netKg: 480, grossKg: 500, valueLei: 3100 });
-    expect(s.transport).toEqual({ plate: "HU ABC 123", carrierName: "Transcarpat SRL", carrierCountry: "RO", carrierCode: "90000669", date: "2026-12-05", trailerPlate: null });
+    expect(s.transport).toEqual({ plate: "HUABC123", carrierName: "Transcarpat SRL", carrierCountry: "RO", carrierCode: "90000669", date: "2026-12-05", trailerPlate: null });
     expect(s.goods.map((g) => g.description)).toEqual(["PLACI CERAMICE PENTRU PARDOSEALA", "ADEZIV PENTRU PLACI CERAMICE"]);
     expect(s.route.endAddress).toBe("Str. Fabricii 12, Cluj-Napoca");
     expect(s.documents.map((d) => d.number)).toEqual(["RE-2026-04817", "0047731"]);

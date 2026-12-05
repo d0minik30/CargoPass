@@ -54,10 +54,23 @@ describe("invoice lines → ANAF rows", () => {
     expect(r.warnings.find((w) => w.message.startsWith("No net"))?.level).toBe("warning");
   });
 
-  it("different codes stay separate rows; a total weight over several rows is asked, not split", () => {
+  it("different codes stay separate rows; a total weight over several rows is split by value, with a note", () => {
     const r = invoiceGoods([invoice([line("LED star", "9405.42.39", 2, 100), line("Transformer", "8504 40 83 90", 1, 50)])]);
-    expect(r.goods.map((g) => [g.ncCode, g.grossKg])).toEqual([["94054239", null], ["85044083", null]]);
+    // 640 kg split 100 : 50, to the gram; net set equal to gross (both flagged for checking).
+    expect(r.goods.map((g) => [g.ncCode, g.grossKg, g.netKg])).toEqual([["94054239", 426.667, 426.667], ["85044083", 213.333, 213.333]]);
+    expect(messages(r)).toContain("The invoice gives only a total weight (640 kg): split across the rows by value: check each row's weight");
+  });
+
+  it("a total weight is asked, not split, when a row has no value", () => {
+    const r = invoiceGoods([invoice([line("LED star", "9405.42.39", 2, 100), line("Transformer", "8504 40 83 90", 1, 0)])]);
+    expect(r.goods.map((g) => g.grossKg)).toEqual([null, null]);
     expect(messages(r)).toContain("The invoice gives only a total weight (640 kg): enter each row's weight");
+  });
+
+  it("no unit printed: whole-number quantities count as pieces (H87), with a note", () => {
+    const r = invoiceGoods([invoice([line("LED star", "9405.42.39", 2, 100, { unit: null }), line("Cable", "8544 49 93", 2.5, 50, { unit: null })])]);
+    expect(r.goods.map((g) => g.unit)).toEqual(["H87", null]);
+    expect(messages(r)).toContain("No unit on the invoice: 1 line set to pieces (H87): check it");
   });
 
   it("an unknown key is never guessed; a missed line shows against the invoice total", () => {

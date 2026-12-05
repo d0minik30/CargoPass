@@ -29,6 +29,17 @@ Report template (keep it short):
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 
+### 2026-12-06 00:40 · Fewer false errors after reading (first full run)
+- **Done:** first real run (Lumière PDF + e-mail, Qwen) read everything right but left 7 errors. Now:
+  no unit printed + whole-number quantities → H87 (pieces) with a note; only a total weight → split across
+  the rows by value (net = gross) with a note; nameRo rule keeps materials exact ("laiton" was read as ALUMINIU);
+  the sample e-mail `eval/extract/email-lumiere.txt` uses ANAF's test CUI RO 90000669 (was a fake one failing the check digit).
+  Main was red (6 tests, from `7f72534`): plate tests updated to "HUABC123", the lost "CMR names another truck" warning restored
+- **Changed:** `invoiceGoods.ts`, `extraction.ts`, `ai/tasks/shipmentExtract.ts` (prompt line), `eval/extract/cases.json`, tests
+- **Others must do:** Roby: re-run accuracy (prompt line changed) and run the tests before pushing
+- **Next:** second full run, then the declaration
+- **Blocked by:** nothing
+
 ### 2026-12-05 23:20 · Read documents waits 10 minutes
 - **Done:** the browser waited only 3 min for Read documents; a PDF + the e-mail are two model calls of up to
   2-5 min each on a laptop, so it gave up while the server was still reading. Now 10 min (`MODEL_READ_TIMEOUT_MS`)

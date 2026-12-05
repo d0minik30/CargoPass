@@ -255,12 +255,9 @@ const invoicePlate = plain(first((r) => r.transport.plate, invoice));
 const normalizedCmrPlate = plain(cmrPlate);
 const setPlate = plain(plateBefore);
 
-if (
-    setPlate &&
-    normalizedCmrPlate &&
-    setPlate !== normalizedCmrPlate
-) {
-    // Generate warning
+if (setPlate && normalizedCmrPlate && setPlate !== normalizedCmrPlate) {
+  const who = s.fromDriver ? "The driver sent" : "The shipment had";
+  warnings.push({ field: "transport.plate", level: "warning", message: `${who} truck ${setPlate}, the CMR names ${normalizedCmrPlate}` });
 }
 if (invoicePlate && normalizedCmrPlate && invoicePlate !== normalizedCmrPlate) {
   warnings.push({
