@@ -18,7 +18,7 @@ Report template (keep it short):
 | Who | Area | Current phase |
 |---|---|---|
 | Dominik (captain) | Backend: shipments, declaration, driver routes | Extractor fixes from Roby's run (PDF columns, NC recovery, unit price, currency, VAT country); next: help with the demo |
-| Roby | AI extraction (`backend/src/modules/ai`) | Two full Ministral 3B runs logged (59/69 and 60/69). Next up is invoice accuracy. |
+| Roby | AI extraction (`backend/src/modules/ai`) | Real-document extraction improved from 117/156 to 148/156 on Ministral 3B. |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator, research numbers and 6 test cases done; next: simulator shortcuts in GAPS |
 | Dávid | Operator web app (Expo web) | Remove page + Romanian check done (by Aron); next: mono font polish; open: BNR lookup for typed EUR |
 | Aron | Driver Android app | Driver app in Romanian + English (RO / EN switch); next: ask Robi about the UIT expiry day |
@@ -347,6 +347,12 @@ Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 - **Done:** driver role, two seeded driver accounts, `GET /drivers` for operators.
 
 ## Roby: AI
+
+### 2026-12-05 - Tune extraction against the original invoice layout and request
+
+- Compared three prompt variants with the same local Ministral 3B and the existing scoring rules. Across all nine samples they scored 219, 214 and 220 out of 228 respectively.
+- Selected the third variant. The four real invoices and request improved from 117/156 (23 empty, 16 wrong) to 148/156 (2 empty, 6 wrong). Demo fixtures scored 72/72. These documents were used for tuning.
+- Remaining errors involve VAT identifiers, a preparation service counted as goods and its downstream grouping and weight, and the request date. No schema or API changes.
 
 ### 2026-12-05 16:42 - Invoice currency prompt experiment
 
