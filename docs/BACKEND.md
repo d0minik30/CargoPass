@@ -51,7 +51,8 @@ Every change adds an audit line (who, when, what) to the shipment.
 |---|---|---|
 | Routes | `modules/shipments/shipments.routes.ts` | guard (operator login) → zod validation → service |
 | Create, edit, photos, approve, XML | `modules/shipments/shipments.service.ts` | status rules, audit lines |
-| Reading contract + merge | `modules/shipments/extraction.ts` | what the AI must return per photo; invoice wins supplier/goods, CMR wins transport/address; weight + currency warnings; demo values |
+| Reading contract + merge | `modules/shipments/extraction.ts` | what the AI must return per photo; phase 1 = one invoice (its pages; another invoice number → warning); invoice wins supplier/goods, CMR wins transport/address; demo values |
+| Invoice lines → ANAF rows | `modules/shipments/invoiceGoods.ts` | NC legend lookup, 10 → 8 digits, group by NC code, total weight, net = gross flagged, lines vs invoice total (`WORKFLOW.md` §7) |
 | Read photos | `modules/shipments/extract.ts` | runs AI task `shipment-extract` (or demo values) on every photo, then checks |
 | All checks, one call | `modules/shipments/runChecks.ts` | field checks + live ANAF lookup of the carrier's CUI + "declaration needed?"; used by edit, read, approve, submit |
 | Field checks | `modules/shipments/shipments.checks.ts` | every required field, CUI check digit, border crossing side: error / warning / ok |
@@ -91,7 +92,10 @@ offences confiscate 15% → 50% → 100% of the goods' value (`PROJECT.md` §4).
 | Delivery address | "Street, Town"; town must resolve to a county | error | ANAF needs the county code |
 | Documents | at least one invoice or CMR | error | The declaration lists the documents |
 | **Invoice vs CMR** (from the photos) | gross weight on the invoice vs on the CMR (more than 1% apart) | warning | Two papers for one load that disagree = a wrong quantity fine |
-| **Sums** (from the photos) | the document's lines add up to the total written on it | warning | Catches a misread line or a missing line |
+| **Sums** (from the photos) | the document's lines add up to the total weight written on it, and to the **invoice total** (value) | warning | Catches a misread line or a missing line |
+| **NC from the legend** (from the photos) | a key on the line (`A`) is looked up in the invoice's footer legend; unknown key → empty, never guessed; 10 digits → 8 | ok note / warning | Real French invoices print only a key (`WORKFLOW.md`) |
+| **Rows** (from the photos) | lines with the same NC code + unit grouped into one ANAF row; only a total weight → it goes to the one row; no net weight → net = gross | ok note / warning | How the accountant files it; every assumption is visible |
+| **One invoice per shipment** (phase 1) | photos with another invoice number are not used | warning | Start another shipment for it |
 | Currency | EUR, HUF... converted to lei at **BNR's rate** of the invoice date (weekend → Friday's) | ok note | ANAF wants lei; nobody looks up a rate by hand |
 | Currency, BNR silent | the value stays empty | warning | The operator enters it (the app can ask `GET /exchange-rates`) |
 | **Invoice vs CMR truck** (from the photos) | the plate on both papers (spaces ignored) | warning | The declared truck must be the one on the CMR |
@@ -179,6 +183,8 @@ intra-EU purchases need. Switching to real ANAF = a qualified certificate + OAut
 - [x] Confirmation / vehicle change sent to ANAF once, even on retry: `9fed65f`
 - [x] Driver papers: driver starts a draft with their truck, sends invoice / CMR / aviz; the office
       reads and declares them; the CMR's plate wins with a warning: `cd82ad7`
+- [x] Extract phase 1 (real invoices, one per shipment): NC legend, grouping by NC code, total
+      weight + net = gross flagged, lines vs invoice total, prompt for real layouts: `bf829a9`
 - [x] Team tracking files (PROGRESS, HANDOFFS, GAPS): `7ce77f9`, `a11fb76`, `d66cf64`
 
 ## 4. Left

@@ -29,6 +29,20 @@ Report template (keep it short):
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 
+### 2026-12-05 14:00 · Extract phase 1: real invoices, one per shipment
+- **Done:** the reading now follows Robi's real case (`docs/etransport/WORKFLOW.md`, new §7): the
+  model skips non-goods lines and copies NC keys + the footer legend; code looks the key up (never
+  guesses), cuts 10 digits to 8, groups lines by NC code into ANAF rows, puts an invoice-only total
+  weight on the single row, sets net = gross with a warning, and checks the lines against the
+  invoice total (converted at the same BNR rate). Several photos of one invoice are its pages; a
+  second invoice number is not used (warning). 212 tests (`bf829a9`).
+- **Changed:** new `modules/shipments/invoiceGoods.ts`; AI output gains `totalValue` and `ncLegend`
+  (shared: `ai/tasks/shipmentExtract.ts`); WORKFLOW.md / WORKFLOW.hu.md say what phase 1 covers.
+- **Others must do:** Roby: test the task on his model with the real invoice (`HANDOFFS.md`).
+  Dávid: goods are now grouped rows with new notes on Review (FYI).
+- **Next:** phase 2 when phase 1 reads real invoices well (several invoices, split by address, PDF, e-mail text).
+- **Blocked by:** a vision model run (Roby).
+
 ### 2026-12-05 09:50 · Driver app offline (UIT without internet)
 - **Done:** the app already opened offline (saved driver, QR drawn on the phone); now the trip list
   is saved after every good load, and with no internet MyTrips / TripDetail show the saved copy

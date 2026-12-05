@@ -122,6 +122,7 @@ rate of the document's date (`EXCHANGE_RATES=bnr`, the default; `off` leaves the
 | `extraction.test.ts`, `extract.test.ts` | reading contract, invoice + CMR merge and warnings; extract fills a draft, needs a photo, uses the AI task when registered, refuses bad output |
 | `declarationRule.test.ts` | 500 kg / 10,000 lei thresholds with the reason, unknown goods → no answer, high-risk goods named, recomputed on edit |
 | `cui.test.ts`, `companyLookup.test.ts` | CUI check digit; ANAF register answer → found / inactive / not found, ANAF down → warning, cache, unknown CUI blocks approval |
+| `invoiceGoods.test.ts` | phase 1 extract: NC legend key → code, 10 → 8 digits, grouping by NC code, total weight on one row, net = gross flagged, lines vs invoice total, pages of one invoice merged, a second invoice not used |
 | `driverPapers.test.ts` | driver starts papers with their truck, sends invoice + CMR, office reads them (CMR plate wins, warning names the driver's), declared in the XML; other driver / office draft 404; cap of 5 open papers |
 | `driverPhotos.test.ts` | driver photo onto the shipment, counted, not in the XML; own open trip only, images only |
 | `vehicle.test.ts` | modifVehicul XML passes ANAF's rules; report → send → new plate, same UIT; refuse; wrong status/plate; ANAF down |

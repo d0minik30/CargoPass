@@ -33,6 +33,15 @@ Rules (`AGENTS.md` → "Handoffs"):
 
 ## For Roby (AI)
 
+- [ ] `shipment-extract` changed for real invoices (`bf829a9`, read `docs/etransport/WORKFLOW.md` §7): the
+      output has two new fields, `totalValue` (invoice total excl. VAT) and `ncLegend` (footer
+      key → code), and the prompt leaves out non-goods lines and copies NC keys as printed. Code does
+      the legend lookup, grouping and checks. Please test it with your LM Studio model (vision
+      needed: the input is a photo) on the real-case invoice pages, and log per field what came back
+      right, empty or wrong. Keep the output schema; tune only the prompt text. Your PowerShell
+      flow's XML-writing and file-saving steps are not needed: code builds and checks the ANAF XML
+      (from Dominik, 12-05)
+
 - [x] Register the extraction task `shipment-extract`: written by Dominik (agreed), `a7a1099`
       → `backend/src/modules/ai/tasks/shipmentExtract.ts` (from Dominik, 12-05)
 - [ ] Run `shipment-extract` on the local model (Qwen via LM Studio, `AI_PROVIDER=openai-compatible`)
@@ -47,6 +56,13 @@ Rules (`AGENTS.md` → "Handoffs"):
       (from Dominik, 12-04)
 
 ## For Dávid (operator web)
+
+- [ ] FYI (`bf829a9`): after Read documents, goods are ANAF **rows** (lines with the same NC code grouped),
+      and Review gets new `goods` checks: ok notes ("NC codes of 3 lines taken from the invoice's
+      legend", "12 invoice lines grouped into 1 row by NC code", "10-digit NC codes cut to 8") and
+      warnings ("net weight set equal to gross", "invoice total says ...", "Invoice X not used: one
+      invoice per shipment for now"). Nothing to change if the checks list already shows ok notes
+      (from Dominik, 12-05)
 
 - [ ] Run `npm install` in `mobile`: new package `expo-notifications` (`6e78b19`) for the driver's UIT expiry reminders; the web build is unaffected (from Aron, 12-05)
 

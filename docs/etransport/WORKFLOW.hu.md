@@ -155,6 +155,26 @@ mindenben javítani. Ezért ilyen óvatos a könyvelő.
 olvasnia, át kell váltania, össze kell vonnia, és kézzel be kell gépelnie** egy állami
 űrlapba. Mi ezt a munkát vesszük át.
 
+## 6b. Mit csinál ma az app (1. fázis: egy számla = egy szállítmány)
+
+Döntés 2026-12-05 (Dominik): először az **egy számla → egy szállítmány → egy bejelentés → egy UIT**
+út működjön végig, utána jön a többi. Kód: `bf829a9`.
+
+- **Bemenet:** **egy** számla fotói (több oldal is lehet), plusz CMR / aviz. Ha egy fotón **másik
+  számlaszám** van, azt nem használjuk, és figyelmeztetünk: „indíts neki külön szállítmányt".
+- **Nem áru sorok** (szállítás / PORT, fizetési feltételek, bankadatok, ÁSZF oldal): a modell kihagyja.
+- **NC kód jelmagyarázatból:** a modell kimásolja a sor kulcsát (`A`) és a lábléc jelmagyarázatát,
+  a **kód** keresi ki. Ismeretlen kulcs → üres mező + figyelmeztetés, soha nem találgatunk.
+- **Számok:** `1 104,32` → 1104.32.
+- **Súly:** ha soronként meg van adva, azt használjuk; ha csak összsúly van és **egy sor** marad,
+  az kapja; több sornál a kezelő írja be (arányos elosztás nincs az 1. fázisban). Nincs nettó súly
+  → **nettó = bruttó, figyelmeztetéssel**.
+- **Teljesség:** a sorok összege vs a számla végösszege (ugyanazon BNR árfolyammal) → figyelmeztetés.
+- **Összevonás:** azonos NC kód + mértékegység + pénznem → egy sor; a 10 jegyű kódot 8-ra vágjuk.
+- **Még nincs:** több számla egy szállítmányban, szétbontás lerakodási címenként, PDF, az e-mail
+  szövege (fuvarozó, rendszámok, határ, dátum), pótkocsi rendszám, általános román árunév,
+  határátkelő szabad szövegből.
+
 ## 7. Szótár
 
 | Szó | Jelentés |

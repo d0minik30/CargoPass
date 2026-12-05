@@ -158,7 +158,7 @@ present it as an average.
 ## 6. What this means for our code
 
 - The extraction schema must support **several invoices per shipment** and a **delivery address
-  per invoice**. Grouping into notifications happens **after** extraction, keyed by delivery
+  per invoice** (phase 2; phase 1 is one invoice, see §7). Grouping into notifications happens **after** extraction, keyed by delivery
   address.
 - NC codes can come from a **legend lookup**, so the extractor must read invoice footers.
 - RON conversion and weight allocation are **deterministic code**, not AI. The AI only reads the
@@ -168,7 +168,32 @@ present it as an average.
 - The demo uses fictitious companies (`docs/etransport/demo-shipment/`). This real case is for
   understanding and for test values; anonymise it before using it as a fixture.
 
-## 7. Open questions (do not resolve by guessing)
+## 7. What our app does today (phase 1: one invoice per shipment)
+
+Decided 2026-12-05 (Dominik): first make **one invoice → one shipment → one notification → one
+UIT** work end to end, then add the rest. Built in `bf829a9`.
+
+| Stage | Phase 1 (built) | Later |
+|---|---|---|
+| Inputs | Photos (JPEG/PNG/WebP) of **one** invoice, any number of pages, plus CMR / aviz. A photo with **another invoice number** is not used: warning "start another shipment for it" | Several invoices per shipment; PDF upload (pages → images); the request e-mail's free text (carrier, plates, border, date) |
+| 3.1 Non-goods lines | The model leaves out PORT / freight, payment terms, discounts, bank details, terms pages (prompt) | n/a |
+| 3.2 NC legend | The model copies the key on the line (`A`) and the footer legend; **code** looks it up. A key with no legend entry → empty + warning, never guessed | n/a |
+| 3.3 Numbers | `1 104,32` and `1.240,50` read as 1104.32 / 1240.5 (prompt) | n/a |
+| 3.4 Weight | Per-line weights when printed; else the invoice total goes to the row **when there is one row**; with several rows the operator enters them (no proportional split in phase 1). No net weight → **net = gross, warning** | Split by value over several rows |
+| 3.6 Completeness | Lines vs invoice total (`totalValue`, converted at the same BNR rate) → warning | n/a |
+| 4.1 EUR → RON | BNR rate of the invoice date (`curs.bnr.ro`) | Rate date is open question 1 |
+| 4.3 Split by address | No: one delivery address per shipment | One notification per address |
+| 4.4 Group by NC | Yes: same NC code + unit + currency → one row (sums); ok note "12 lines grouped into 1 row" | n/a |
+| 4.5 NC length | 10 digits cut to 8, ok note | n/a |
+| 4.6 Goods name | The first line's text (shortcut) | Generic Romanian name, uppercase, no diacritics |
+| Trailer plate | Not in the shipment / XML yet | `nrRemorca1` |
+| Border from free text | The operator picks from ANAF's list | Map `BORS 2` to the list, ask when ambiguous |
+
+Code: `backend/src/modules/shipments/invoiceGoods.ts` (lines → rows), `extraction.ts` (which
+invoice, merge with the CMR), `ai/tasks/shipmentExtract.ts` (the prompt). Every assumption is a
+check on the Review screen. Tests: `backend/tests/invoiceGoods.test.ts`.
+
+## 8. Open questions (do not resolve by guessing)
 
 1. **Rate date:** Robi's sheet says "usually the previous day's BNR rate"; our demo uses the
    invoice date. Unconfirmed which one ANAF expects.

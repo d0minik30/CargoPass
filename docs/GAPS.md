@@ -61,6 +61,11 @@ delete ticked lines after a day.
       submit again · `modules/shipments/submit.ts` (Dominik, 12-05)
 - [ ] shortcut · "Send papers" is a public route like the other driver routes: anyone with a driver id
       can start drafts (rate limit + at most 5 waiting per driver) · `modules/drivers/drivers.service.ts` (Dominik, 12-05)
+- [ ] later · extract phase 2 (`WORKFLOW.md` §7): several invoices per shipment, one notification per
+      delivery address, PDF input, the request e-mail's text (carrier, plates, border, date),
+      trailer plate `nrRemorca1`, free-text border → code, weight split over several rows (Dominik, 12-05)
+- [ ] shortcut · an ANAF row's goods name is the first invoice line's text, not a generic Romanian
+      name · `modules/shipments/invoiceGoods.ts` (Dominik, 12-05)
 - [ ] later · real ANAF API (qualified certificate + OAuth); `ANAF_MODE=real` throws today (Dominik, 12-05)
 - [x] shortcut · "today" is the UTC date: fixed `bfd3bda` (Romanian date everywhere). Was: (`toISOString().slice(0, 10)` in `db/demoShipments.ts`): between
       00:00 and 02:00 Romanian time a new UIT starts yesterday and shows 14 days left, not 15 (Aron, 12-05)
