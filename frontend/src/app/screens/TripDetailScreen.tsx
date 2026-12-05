@@ -31,7 +31,7 @@ import { useTheme } from "../../theme/ThemeContext";
 import { fontFamily, fontSize, iconSize, lineHeight, qrColors, radius, spacing } from "../../theme/tokens";
 import type { DriverTrip } from "../../types";
 import { DRIVER_MAX_WIDTH, photosSent } from "./MyTripsScreen";
-import { isPlate, normalisePlate, tripState, tripTitle } from "./tripState";
+import { canDeliver, isPlate, normalisePlate, tripState, tripTitle } from "./tripState";
 
 const QR_SIZE = 200;
 /** "8K3MXT6W2Q9D4F12" -> "8K3M-XT6W-2Q9D-4F12", as ANAF shows it; the QR keeps the plain 16 characters. */
@@ -63,6 +63,11 @@ export function TripDetailScreen({ route, navigation }: TripDetailProps) {
   const [confirming, setConfirming] = useState(false);
   const [saving, setSaving] = useState(false);
   const [newPlate, setNewPlate] = useState<string | null>(null); // null = the TRUCK CHANGED form is closed
+  // A truck change that arrives while "Yes, delivered" is open closes it (Delivered waits for the office).
+  const deliverable = trip ? canDeliver(trip) : false;
+  useEffect(() => {
+    if (!deliverable) setConfirming(false);
+  }, [deliverable]);
 
   // shortcut: no single-trip route (GET /drivers/:id/trips/:tripId), so the list is filtered; fine for a driver's few trips.
   const load = useCallback(async () => {
@@ -179,12 +184,16 @@ export function TripDetailScreen({ route, navigation }: TripDetailProps) {
       ) : null}
 
       {state === "declared" && trip.truckChange ? (
-        <Notice icon="swap-horizontal" title="Truck change sent" text={`New truck ${trip.truckChange.plate}. The office tells ANAF; the UIT stays valid.`} />
+        <Notice
+          icon="swap-horizontal"
+          title="Truck change sent, waiting for the office"
+          text={`New truck ${trip.truckChange.plate}. The office tells ANAF; the UIT stays valid. Delivered unlocks once the office has approved or refused the change.`}
+        />
       ) : null}
 
       {(state === "declared" || state === "noUit") && !confirming && newPlate === null ? (
         <>
-          <AppButton label="Delivered" icon="checkmark-done" onPress={() => setConfirming(true)} style={styles.bigButton} />
+          {canDeliver(trip) ? <AppButton label="Delivered" icon="checkmark-done" onPress={() => setConfirming(true)} style={styles.bigButton} /> : null}
           {state !== "declared" || trip.truckChange ? null : (
             <AppButton label="Truck changed" icon="swap-horizontal" variant="secondary" accessibilityHint="Tell the office you drive another truck" onPress={() => setNewPlate("")} />
           )}
@@ -199,7 +208,7 @@ export function TripDetailScreen({ route, navigation }: TripDetailProps) {
         </View>
       ) : null}
 
-      {(state === "declared" || state === "noUit") && confirming ? (
+      {canDeliver(trip) && confirming ? (
         <View style={[styles.confirm, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <Text style={[styles.confirmText, { color: colors.text }]}>Goods handed over to {trip.clientName}?</Text>
           <AppButton label="Yes, delivered" icon="checkmark-done" loading={saving} onPress={() => void deliver()} style={styles.bigButton} />

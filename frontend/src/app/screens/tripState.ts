@@ -22,6 +22,15 @@ export function tripState(trip: DriverTrip): TripState {
   return "waiting";
 }
 
+/**
+ * Can the driver tap Delivered? Only on a drivable trip (UIT or no UIT needed), and not while a
+ * TRUCK CHANGED waits for the office: ANAF must hear about the new truck before the trip ends.
+ */
+export function canDeliver(trip: DriverTrip): boolean {
+  const state = tripState(trip);
+  return (state === "declared" || state === "noUit") && !trip.truckChange;
+}
+
 /** "Petea → Cluj-Napoca"; papers show no route while the office is still reading and fixing it. */
 export function tripTitle(trip: DriverTrip): string {
   return tripState(trip) === "papers" || !trip.routeTo ? "Papers for the office" : `${trip.routeFrom} → ${trip.routeTo}`;

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { DriverTrip } from "../../types";
-import { TRIP_ORDER, tripState } from "./tripState.ts";
+import { TRIP_ORDER, canDeliver, tripState } from "./tripState.ts";
 
 const trip = (over: Partial<DriverTrip>): DriverTrip => ({
   id: "t1", status: "ready", routeFrom: "Petea", routeTo: "Oradea", clientName: "BuildCo SRL", plate: "BH07XYZ",
@@ -29,4 +29,13 @@ test("after Delivered a no-UIT trip is delivered, then closed", () => {
 
 test("no-UIT trips sort with the declared ones (both drivable)", () => {
   assert.equal(TRIP_ORDER.noUit, TRIP_ORDER.declared);
+});
+
+test("Delivered waits while a truck change is not approved or refused yet", () => {
+  const declared = trip({ status: "declared", uit: "4P7RCN1V8H2L5E25", uitStartDate: "2099-01-01", uitValidityDays: 15 });
+  assert.equal(canDeliver(declared), true);
+  assert.equal(canDeliver({ ...declared, truckChange: { plate: "CJ34XYZ" } }), false);
+  assert.equal(canDeliver(trip({ declarationNeeded: noUit })), true);
+  assert.equal(canDeliver(trip({ declarationNeeded: null })), false); // waiting for the office
+  assert.equal(canDeliver(trip({ status: "delivered", declarationNeeded: noUit })), false);
 });
