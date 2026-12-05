@@ -12,9 +12,10 @@ import type { AppContext } from "../../context";
 import { findShipment, saveShipment } from "../../db/shipments.repo";
 import type { AuthUser } from "../../middleware/authGuard";
 import { AppError, notFound } from "../../middleware/errors";
-import { DECLARANT_CUI, buildConfirmationXml, type ConfirmationKind } from "./declaration";
+import { sendOnce } from "./anafMessage";
+import { buildConfirmationXml, type ConfirmationKind } from "./declaration";
 import type { Shipment } from "./shipments.types";
-import { waitForVerdict, type PollOptions } from "./submit";
+import type { PollOptions } from "./submit";
 
 /** Shipments being confirmed right now: a double click must not send two confirmations. */
 const inProgress = new Set<string>();
@@ -33,27 +34,18 @@ export async function confirmDelivery(
 
   inProgress.add(id);
   try {
-    let upload;
-    try {
-      upload = await ctx.anaf.upload(buildConfirmationXml(s.uit, input.kind, input.note), DECLARANT_CUI, user.id);
-    } catch (error) {
-      throw new AppError(502, "ANAF_UNAVAILABLE", "ANAF did not answer. Try again.", undefined, error);
-    }
-    const errors = (upload.errors ?? []).map((e) => e.errorMessage);
-    if (upload.ExecutionStatus === 1 || upload.index_incarcare === undefined) {
-      throw new AppError(502, "ANAF_REFUSED", "ANAF could not read the confirmation.", errors);
-    }
-    const verdict = await waitForVerdict(ctx, upload.index_incarcare, user.id, poll);
-    if (verdict.stare === "in prelucrare") throw new AppError(504, "ANAF_BUSY", "ANAF is still processing. Try again in a moment.");
-    if (verdict.stare !== "ok") throw new AppError(409, "ANAF_REFUSED", "ANAF refused the confirmation.", verdict.errors);
-
+    const { index, sent } = await sendOnce(
+      ctx, user, id, "confirmare", { confirmation: input.kind, note: input.note ?? null },
+      () => buildConfirmationXml(s.uit!, input.kind, input.note), poll,
+    );
     const fresh = findShipment(ctx.db, id)!;
     fresh.status = "closed";
-    fresh.confirmation = input.kind;
+    fresh.confirmation = sent.confirmation;
+    fresh.anafPending = null;
     fresh.audit.push({
       at: new Date().toISOString(),
       who: user.email,
-      what: `Delivery confirmed to ANAF (${input.kind}, upload ${upload.index_incarcare})${input.note ? `: ${input.note}` : ""}`,
+      what: `Delivery confirmed to ANAF (${sent.confirmation}, upload ${index})${sent.note ? `: ${sent.note}` : ""}`,
     });
     saveShipment(ctx.db, fresh);
     return fresh;

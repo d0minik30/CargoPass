@@ -39,4 +39,14 @@ export interface Shipment {
   audit: AuditEntry[];
   /** Backend extra: the last ANAF upload (the app may ignore it). */
   anaf?: { index: number; ownerId: string; uit: string | null; state: string } | null;
+  /** Backend extra: a confirmation / vehicle change sent to ANAF and not answered yet. */
+  anafPending?: AnafPending | null;
+}
+
+/** One follow-up message waiting for ANAF's verdict, with the values that were sent. */
+export interface AnafPending {
+  kind: "confirmare" | "modifVehicul";
+  index: number;
+  ownerId: string;
+  sent: { confirmation: "full" | "partial" | "rejected"; note: string | null } | { plate: string; note: string | null };
 }

@@ -14,9 +14,10 @@ import type { AppContext } from "../../context";
 import { findShipment, saveShipment } from "../../db/shipments.repo";
 import type { AuthUser } from "../../middleware/authGuard";
 import { AppError, notFound } from "../../middleware/errors";
-import { DECLARANT_CUI, buildVehicleChangeXml } from "./declaration";
+import { sendOnce } from "./anafMessage";
+import { buildVehicleChangeXml } from "./declaration";
 import type { Shipment } from "./shipments.types";
-import { waitForVerdict, type PollOptions } from "./submit";
+import type { PollOptions } from "./submit";
 
 /** Shipments whose vehicle change is being sent right now: a double click sends one message. */
 const inProgress = new Set<string>();
@@ -43,29 +44,19 @@ export async function changeVehicle(
 
   inProgress.add(id);
   try {
-    let upload;
-    try {
-      upload = await ctx.anaf.upload(buildVehicleChangeXml(s.uit, plate, new Date(), input.note), DECLARANT_CUI, user.id);
-    } catch (error) {
-      throw new AppError(502, "ANAF_UNAVAILABLE", "ANAF did not answer. Try again.", undefined, error);
-    }
-    const errors = (upload.errors ?? []).map((e) => e.errorMessage);
-    if (upload.ExecutionStatus === 1 || upload.index_incarcare === undefined) {
-      throw new AppError(502, "ANAF_REFUSED", "ANAF could not read the vehicle change.", errors);
-    }
-    const verdict = await waitForVerdict(ctx, upload.index_incarcare, user.id, poll);
-    // shortcut: like confirm, a change still busy at ANAF answers 504 and trying again sends a second message.
-    if (verdict.stare === "in prelucrare") throw new AppError(504, "ANAF_BUSY", "ANAF is still processing. Try again in a moment.");
-    if (verdict.stare !== "ok") throw new AppError(409, "ANAF_REFUSED", "ANAF refused the vehicle change.", verdict.errors);
-
+    const { index, sent } = await sendOnce(
+      ctx, user, id, "modifVehicul", { plate, note: input.note ?? null },
+      () => buildVehicleChangeXml(s.uit, plate, new Date(), input.note), poll,
+    );
     const fresh = findShipment(ctx.db, id)!;
     const old = fresh.transport.plate;
-    fresh.transport.plate = plate;
+    fresh.transport.plate = sent.plate;
     fresh.truckChange = null;
+    fresh.anafPending = null;
     fresh.audit.push({
       at: new Date().toISOString(),
       who: user.email,
-      what: `Truck changed ${old ?? "?"} → ${plate}, sent to ANAF (upload ${upload.index_incarcare})${input.note ? `: ${input.note}` : ""}`,
+      what: `Truck changed ${old ?? "?"} → ${sent.plate}, sent to ANAF (upload ${index})${sent.note ? `: ${sent.note}` : ""}`,
     });
     saveShipment(ctx.db, fresh);
     return fresh;
@@ -79,6 +70,7 @@ export function refuseTruckChange(ctx: AppContext, user: AuthUser, id: string): 
   const s = findShipment(ctx.db, id);
   if (!s) throw notFound();
   if (!s.truckChange) throw new AppError(409, "NO_TRUCK_CHANGE", "The driver did not report a truck change");
+  if (s.anafPending?.kind === "modifVehicul") throw new AppError(409, "IN_PROGRESS", "This truck change was already sent to ANAF");
   s.audit.push({ at: new Date().toISOString(), who: user.email, what: `Truck change to ${s.truckChange.plate} refused` });
   s.truckChange = null;
   saveShipment(ctx.db, s);
