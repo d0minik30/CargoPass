@@ -5,16 +5,24 @@
  * Why:  the driver sees only what they need on the road. Drivers have no login (demo
  *       shortcut), so the driver id in the path decides whose trips these are; a trip of
  *       another driver answers 404, like a missing one.
+ *       Driver papers (docs/superpowers/specs/2026-12-05-driver-papers-design.md): at loading the
+ *       driver starts a draft with their plate and sends the invoice / CMR / aviz photos; the
+ *       office reads them (Read documents), reviews and declares; the UIT reaches the same trip.
  */
 import { randomUUID } from "node:crypto";
 import type { AppContext } from "../../context";
 import { insertDocumentImage } from "../../db/documentImages.repo";
 import { findDriver } from "../../db/drivers.repo";
-import { findShipment, listDriverShipments, saveShipment } from "../../db/shipments.repo";
+import { findShipment, insertShipment, listDriverShipments, saveShipment } from "../../db/shipments.repo";
 import { AppError, notFound } from "../../middleware/errors";
 import { toModelImage } from "../ai/image";
 import { BORDER_CROSSINGS, COMPANY_NAME, splitAddress } from "../shipments/declaration";
-import type { Shipment, ShipmentStatus } from "../shipments/shipments.types";
+import { blankShipment } from "../shipments/shipments.service";
+import type { DocumentKind, Shipment, ShipmentStatus } from "../shipments/shipments.types";
+
+/** Papers a driver can have waiting in the office at once (the routes have no login). */
+export const MAX_OPEN_PAPERS = 5;
+const IN_OFFICE: ShipmentStatus[] = ["draft", "needs_review"];
 
 /** One trip as the driver sees it. Mirrors `DriverTrip` in mobile/src/types.ts. */
 export interface DriverTrip {
@@ -61,25 +69,53 @@ export function listTrips(ctx: AppContext, driverId: string): DriverTrip[] {
   return listDriverShipments(ctx.db, driverId).map(toDriverTrip);
 }
 
-/** The driver's own trip that left review, else 404 (as if it did not exist). */
+/**
+ * The driver's own trip, else 404 (as if it did not exist). A shipment still in the office counts
+ * only if the driver started it (their papers); the office's own drafts stay hidden.
+ */
 function driverTripOr404(ctx: AppContext, driverId: string, tripId: string): Shipment {
   const s = findShipment(ctx.db, tripId);
-  if (!s || s.driverId !== driverId || s.status === "draft" || s.status === "needs_review") throw notFound();
+  if (!s || s.driverId !== driverId || (IN_OFFICE.includes(s.status) && !s.fromDriver)) throw notFound();
   return s;
 }
 
+/** "Send papers" at loading: a draft with this driver and truck, waiting for the photos. */
+export function startPapers(ctx: AppContext, driverId: string, plate: string): DriverTrip {
+  const driver = driverOr404(ctx, driverId);
+  const open = listDriverShipments(ctx.db, driverId).filter((s) => s.fromDriver && IN_OFFICE.includes(s.status));
+  if (open.length >= MAX_OPEN_PAPERS) {
+    throw new AppError(409, "TOO_MANY_PAPERS", `${MAX_OPEN_PAPERS} papers are already waiting for the office`);
+  }
+  const s = blankShipment(`Driver ${driver.name}`, `Papers started at loading (truck ${plate})`);
+  s.driverId = driverId;
+  s.fromDriver = true;
+  s.transport.plate = plate;
+  insertShipment(ctx.db, s);
+  return toDriverTrip(s);
+}
+
 /**
- * A CMR / aviz photo taken on the road. Stored like the operator's photos (checked to be a real
- * image before anything is saved) and shown on Review / ShipmentDetail.
+ * A photo from the driver, stored like the operator's photos (checked to be a real image before
+ * anything is saved) and shown on Review / ShipmentDetail:
+ *   - on papers they started (still in the office): invoice / CMR / aviz, read by the office
+ *     and declared like the operator's;
+ *   - on a trip that left review: a CMR / aviz from the road, evidence only (not in the XML).
  */
-export function addTripPhoto(ctx: AppContext, driverId: string, tripId: string, input: { kind: "cmr" | "aviz"; imageBase64: string }): DriverTrip {
+export function addTripPhoto(ctx: AppContext, driverId: string, tripId: string, input: { kind: DocumentKind; imageBase64: string }): DriverTrip {
   const driver = driverOr404(ctx, driverId);
   const s = driverTripOr404(ctx, driverId, tripId);
   if (s.status === "closed") throw new AppError(409, "WRONG_STATUS", "This trip is closed");
+  const papers = IN_OFFICE.includes(s.status);
+  if (!papers && input.kind === "invoice") {
+    throw new AppError(400, "VALIDATION_ERROR", "Send the invoice with the papers at loading; from the road only a CMR or aviz");
+  }
   const image = toModelImage(input.imageBase64);
   const documentId = randomUUID();
-  s.documents.push({ id: documentId, kind: input.kind, uri: `/shipments/${s.id}/documents/${documentId}/image`, number: null, date: null, byDriver: true });
-  s.audit.push({ at: new Date().toISOString(), who: `Driver ${driver.name}`, what: `Photo sent from the road (${input.kind})` });
+  s.documents.push({
+    id: documentId, kind: input.kind, uri: `/shipments/${s.id}/documents/${documentId}/image`,
+    number: null, date: null, byDriver: true, fromRoad: !papers,
+  });
+  s.audit.push({ at: new Date().toISOString(), who: `Driver ${driver.name}`, what: papers ? `Papers sent (${input.kind})` : `Photo sent from the road (${input.kind})` });
   ctx.db.transaction(() => {
     insertDocumentImage(ctx.db, documentId, s.id, { mediaType: image.mediaType, data: Buffer.from(image.base64, "base64") });
     saveShipment(ctx.db, s);

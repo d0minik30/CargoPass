@@ -102,7 +102,8 @@ export function buildXml(s: Shipment): string {
       `${num("greutateBruta", g.grossKg)}${num("valoareLeiFaraTva", g.valueLei)}/>`,
   );
   // Photos the driver sends from the road are evidence for the office, not declared documents.
-  const documents = s.documents.filter((d) => !d.byDriver).map(
+  // (Older rows have no fromRoad: every driver photo was a road photo then.)
+  const documents = s.documents.filter((d) => !(d.fromRoad ?? d.byDriver)).map(
     (d) =>
       `    <documenteTransport${attr("tipDocument", DOCUMENT_TYPE[d.kind])}${attr("numarDocument", d.number)}` +
       `${attr("dataDocument", d.date ?? s.transport.date)}/>`,

@@ -53,17 +53,22 @@ export function getShipment(ctx: AppContext, id: string): Shipment {
 }
 
 export function createShipment(ctx: AppContext, user: AuthUser): Shipment {
+  const s = blankShipment(user.email, "Shipment created");
+  insertShipment(ctx.db, s);
+  return s;
+}
+
+/** An empty draft (not stored); `what` is its first audit line. */
+export function blankShipment(who: string, what: string): Shipment {
   const now = new Date().toISOString();
-  const s: Shipment = {
+  return {
     id: `s-${randomUUID()}`, status: "draft", createdAt: now, operationType: 10,
     partner: { name: null, country: null, taxId: null }, goods: [],
     transport: { plate: null, carrierName: null, carrierCountry: null, date: null },
     route: { borderCrossing: null, endAddress: "" }, documents: [], checks: [], declarationNeeded: null,
     driverId: null, uit: null, uitStartDate: null, uitValidityDays: null,
-    confirmation: null, truckChange: null, audit: [{ at: now, who: user.email, what: "Shipment created" }],
+    confirmation: null, truckChange: null, audit: [{ at: now, who, what }],
   };
-  insertShipment(ctx.db, s);
-  return s;
 }
 
 export async function updateShipment(ctx: AppContext, user: AuthUser, id: string, patch: UpdateShipmentInput): Promise<Shipment> {

@@ -37,9 +37,14 @@ export function listShipments(db: Db, limit = 200): Shipment[] {
 }
 
 /** A driver's trips: shipments assigned to them that left review (ready and later). */
+/** The driver's trips: approved ones, and the papers they sent themselves (still in the office). */
 export function listDriverShipments(db: Db, driverId: string): Shipment[] {
   const rows = db
-    .prepare(`${SELECT_SHIPMENT} WHERE driver_id = ? AND status NOT IN ('draft', 'needs_review') ORDER BY created_at DESC, id`)
+    .prepare(
+      `${SELECT_SHIPMENT} WHERE driver_id = ?
+         AND (status NOT IN ('draft', 'needs_review') OR json_extract(data, '$.fromDriver') = 1)
+       ORDER BY created_at DESC, id`,
+    )
     .all(driverId) as ShipmentRow[];
   return rows.map(toShipment);
 }

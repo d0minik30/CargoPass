@@ -86,6 +86,7 @@ const differ = (a: number, b: number): boolean => Math.abs(a - b) > Math.max(1, 
 export function applyReadings(s: Shipment, docs: ReadDocument[]): FieldCheck[] {
   const invoice = docs.filter((d) => d.kind === "invoice").map((d) => d.reading);
   const cmr = docs.filter((d) => d.kind !== "invoice").map((d) => d.reading);
+  const plateBefore = s.transport.plate;
   const first = <T>(pick: (r: DocumentReading) => T | null, ...groups: DocumentReading[][]): T | null => {
     for (const r of groups.flat()) {
       const value = pick(r);
@@ -103,7 +104,9 @@ export function applyReadings(s: Shipment, docs: ReadDocument[]): FieldCheck[] {
   const goodsSource = [...invoice, ...cmr].find((r) => r.goods.length > 0);
   if (goodsSource) s.goods = goodsSource.goods.map(toGoodsLine);
   s.transport = {
-    plate: first((r) => r.transport.plate, cmr, invoice) ?? s.transport.plate,
+    // The CMR names the truck that loaded; a plate already set (the driver's, the operator's)
+    // beats the invoice's, which is written before loading.
+    plate: first((r) => r.transport.plate, cmr) ?? s.transport.plate ?? first((r) => r.transport.plate, invoice),
     carrierName: first((r) => r.transport.carrierName, cmr, invoice) ?? s.transport.carrierName,
     carrierCountry: upper(first((r) => r.transport.carrierCountry, cmr, invoice)) ?? s.transport.carrierCountry,
     carrierCode: first((r) => r.transport.carrierCode, cmr, invoice) ?? s.transport.carrierCode ?? null,
@@ -139,6 +142,11 @@ export function applyReadings(s: Shipment, docs: ReadDocument[]): FieldCheck[] {
   const plain = (p: string | null) => (p ? p.toUpperCase().replace(/[\s-]/g, "") : null);
   const invoicePlate = plain(first((r) => r.transport.plate, invoice));
   const cmrPlate = plain(first((r) => r.transport.plate, cmr));
+  const setPlate = plain(plateBefore);
+  if (setPlate && cmrPlate && setPlate !== cmrPlate) {
+    const who = s.fromDriver ? "The driver sent" : "The shipment had";
+    warnings.push({ field: "transport.plate", level: "warning", message: `${who} truck ${setPlate}, the CMR names ${cmrPlate}` });
+  }
   if (invoicePlate && cmrPlate && invoicePlate !== cmrPlate) {
     warnings.push({ field: "transport.plate", level: "warning", message: `The invoice names truck ${invoicePlate}, the CMR ${cmrPlate}` });
   }

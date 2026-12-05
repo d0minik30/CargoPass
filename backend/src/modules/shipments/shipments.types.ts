@@ -16,9 +16,12 @@ export interface GoodsLine {
 }
 export const DOCUMENT_KINDS = ["invoice", "cmr", "aviz"] as const;
 export type DocumentKind = (typeof DOCUMENT_KINDS)[number];
-/** `number`, `date` and `byDriver` (photographed on the road by the driver) are backend extras (the app may
- *  ignore them); without a date the XML uses the transport date. */
-export interface ShipmentDocument { id: string; kind: DocumentKind; uri: string; number?: string | null; date?: string | null; byDriver?: boolean }
+/** `number`, `date`, `byDriver` (photographed by the driver) and `fromRoad` (sent after the shipment
+ *  left review: evidence, not a declared document) are backend extras (the app may ignore them);
+ *  without a date the XML uses the transport date. */
+export interface ShipmentDocument {
+  id: string; kind: DocumentKind; uri: string; number?: string | null; date?: string | null; byDriver?: boolean; fromRoad?: boolean;
+}
 export interface AuditEntry { at: string; who: string; what: string }
 
 export interface Shipment {
@@ -39,6 +42,8 @@ export interface Shipment {
   audit: AuditEntry[];
   /** Backend extra: the last ANAF upload (the app may ignore it). */
   anaf?: { index: number; ownerId: string; uit: string | null; state: string } | null;
+  /** Backend extra: the driver started it by sending the papers (POST /drivers/:driverId/shipments). */
+  fromDriver?: boolean;
   /** Backend extra: a confirmation / vehicle change sent to ANAF and not answered yet. */
   anafPending?: AnafPending | null;
 }
