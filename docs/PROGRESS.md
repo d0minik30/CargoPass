@@ -554,6 +554,15 @@ Ran `npm.cmd run ai:accuracy` from `backend/` with LM Studio, provider `openai-c
 
 ## Dávid: operator web app
 
+### 2026-12-05 20:50 · Driver: unreadable photo message
+- **Done:** on Send papers, a photo the server refuses with 422 `PHOTO_UNREADABLE` is cleared and its slot says
+  "This photo is blurry or shows nothing. Take it again." (RO too); photos already sent stay sent; every
+  other error shows as before (`d65531d`). Tested with a faked 422 in the browser; the real check is Roby's.
+- **Changed:** `app/screens/SendPapersScreen.tsx`, `app/i18n/strings.ts` (Aron's files, with Dávid's OK; Aron told).
+- **Others must do:** Roby/Dominik: answer 422 with code `PHOTO_UNREADABLE` exactly (`HANDOFFS.md`).
+- **Next:** Review notes check; end-to-end on the shared backend.
+- **Blocked by:** Roby's backend flag for a real test.
+
 ### 2026-12-05 20:30 · Needs you columns drop down
 - **Done:** the four columns are buttons (name + count + chevron); a tap drops that column's cards down, another tap folds them (`c044a4d`). All start folded.
 - **Changed:** `web/screens/InboxScreen.tsx` only.

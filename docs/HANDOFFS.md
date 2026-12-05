@@ -10,7 +10,7 @@ Rules (`AGENTS.md` → "Handoffs"):
 
 ## For Dominik (backend)
 
-- [ ] With Roby: on the driver's photo route (`POST /drivers/:id/trips/:tripId/documents`) refuse a blurry or empty photo with **422 `PHOTO_UNREADABLE`** + a message; you decide what counts. Other errors stay as they are. Aron shows it to the driver (from Dávid, 12-05)
+- [ ] With Roby: on the driver's photo route (`POST /drivers/:id/trips/:tripId/documents`) refuse a blurry or empty photo with **422 `PHOTO_UNREADABLE`** + a message; you decide what counts. Other errors stay as they are. The driver app already shows it (`d65531d`): the app matches the code `PHOTO_UNREADABLE` only, so please use exactly that (from Dávid, 12-05)
 
 **Frontend briefing (from Aron, 12-05 17:45; Aron covered Dávid's area until 19:40).** All your
 FRONTEND-CHANGES items are done or ticked (§4 Remove page built; §4/§5 checked, nothing to code). Built on
@@ -219,7 +219,7 @@ Details: Dávid's and Aron's sections in `PROGRESS.md`.
 
 ## For Aron (driver Android)
 
-- [ ] Send papers: when a photo upload answers 422 `PHOTO_UNREADABLE`, stop on that slot, say in RO/EN "This photo is blurry or shows nothing. Take it again.", clear that photo, keep the ones already sent; other errors as now. Backend: Dominik + Roby (from Dávid, 12-05)
+- [x] (d65531d, done by Dávid with his OK; FYI it is in your SendPapersScreen + word list) Send papers: when a photo upload answers 422 `PHOTO_UNREADABLE`, stop on that slot, say in RO/EN "This photo is blurry or shows nothing. Take it again.", clear that photo, keep the ones already sent; other errors as now. Backend: Dominik + Roby (from Dávid, 12-05)
 
 - [ ] No demo drivers any more: the picker list is empty until the office adds drivers; a short
       "no drivers yet" text please (FRONTEND-CHANGES §8) (from Dominik, 12-05)
