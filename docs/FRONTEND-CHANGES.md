@@ -2,15 +2,15 @@
 
 What changed in the backend and what the apps must do about it. Newest first.
 
-- **Aron:** driver Android app (`mobile/src/screens/driver`, `services/driver.ts`).
-- **Dávid:** operator web (`mobile/src/screens/operator`, `services/shipments.ts`, `operator/inbox.ts`).
+- **Aron:** driver Android app (`frontend/src/screens/driver`, `services/driver.ts`).
+- **Dávid:** operator web (`frontend/src/screens/operator`, `services/shipments.ts`, `operator/inbox.ts`).
 
 How to use it:
 - Dominik's agent adds a section per backend change, with what changed, the error codes, and a
   checkbox per owner.
 - When you finish yours, tick it with your commit, `- [x] ... (abc1234)`, in the same push.
 - Questions go to Dominik's section in `docs/HANDOFFS.md`.
-- `mobile/src/types.ts` is a shared file: whoever adds a field says so in the commit message;
+- `frontend/src/types.ts` is a shared file: whoever adds a field says so in the commit message;
   the other one pulls first.
 
 ---
@@ -39,7 +39,7 @@ Details: `docs/etransport/WORKFLOW.md` §7.
 | `goods[].description` | now the **generic Romanian name in capitals** (e.g. `PLACI CERAMICE PENTRU PARDOSEALA`) when the model gave one; else the invoice's text |
 
 ### Dávid (operator web)
-- [x] (1169cd5) `mobile/src/types.ts` (shared): `transport.trailerPlate?: string | null`, `transportRequest?: {…} | null`
+- [x] (1169cd5) `frontend/src/types.ts` (shared): `transport.trailerPlate?: string | null`, `transportRequest?: {…} | null`
       on `Shipment`; `"request"` in `FieldSource.from`; `"transport.trailerPlate"` in the field keys.
 - [x] (3176a37; web only, see GAPS) Upload (Capture / ShipmentDetail): accept **PDF** next to photos (web file picker
       `accept="image/*,application/pdf"`), sent as `pdfBase64`; show the 400 `UNSUPPORTED_FILE` message.
@@ -96,7 +96,7 @@ Where each value comes from:
 | UIT, start date, validity | ANAF (simulator) on submit | `uit`, `uitStartDate`, `uitValidityDays` |
 
 ### Dávid (operator web)
-- [x] (e2bb664) `mobile/src/types.ts` (shared): add `source?`, `addedBy?`, `addedAt?` to `ShipmentDocument`
+- [x] (e2bb664) `frontend/src/types.ts` (shared): add `source?`, `addedBy?`, `addedAt?` to `ShipmentDocument`
       and `fieldSources?` to `Shipment` (types above).
 - [x] (776c18b) Capture / upload: a small picker "Who sent it?": Buyer / Supplier / Carrier (default: office),
       sent as `source`.
@@ -138,7 +138,7 @@ is **not** "no UIT".
 | `POST /shipments/:id/confirm` | on a `delivered` shipment without a UIT that needs none: closes at once, no ANAF message (audit line says so) |
 
 ### Aron (driver app)
-- [x] `mobile/src/types.ts` (shared): add `declarationNeeded: { required: boolean; reason: string } | null`
+- [x] `frontend/src/types.ts` (shared): add `declarationNeeded: { required: boolean; reason: string } | null`
       to `DriverTrip` (the `Shipment` type already has it). (43b9c2d)
 - [x] `tripState.ts`: a new state, e.g. `"noUit"`, for `status === "ready" && declarationNeeded?.required === false`
       (before the `"waiting"` fallback). Put it first in `TRIP_ORDER` with `declared`, since it is drivable. (43b9c2d)

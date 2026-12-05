@@ -68,8 +68,8 @@ These are touched by everyone. Keep edits small and say in the commit message wh
 
 - `backend/src/db/schema.ts` (tables and columns)
 - `backend/src/modules/ai/tasks/index.ts` (AI task list)
-- `mobile/src/types.ts`, `mobile/src/navigation/*`
-- `mobile/src/theme/tokens.ts`, `mobile/src/config/project.ts`, `backend/src/config/project.ts`
+- `frontend/src/types.ts`, `frontend/src/navigation/*`
+- `frontend/src/theme/tokens.ts`, `frontend/src/config/project.ts`, `backend/src/config/project.ts`
 
 No broad renames or reformatting of files you are not working on.
 
@@ -77,7 +77,7 @@ No broad renames or reformatting of files you are not working on.
 
 ```bash
 cd backend && npm run typecheck && npm test
-cd ../mobile && npm run typecheck
+cd ../frontend && npm run typecheck
 ```
 
 All must pass. Add or update tests for new backend behaviour.
@@ -88,7 +88,7 @@ All must pass. Add or update tests for new backend behaviour.
   and is parameterised. Every item route checks the owner on the server.
 - New AI features = one file in `backend/src/modules/ai/tasks/` + one line in `tasks/index.ts`.
   Short system prompt, zod output schema, a `mock`.
-- Mobile: colours, spacing and fonts come only from `mobile/src/theme/tokens.ts`.
+- Mobile: colours, spacing and fonts come only from `frontend/src/theme/tokens.ts`.
   Screens call AI only through `runAi(...)` in `services/ai.ts`. No secrets in the app.
 
 ## Skills every agent uses

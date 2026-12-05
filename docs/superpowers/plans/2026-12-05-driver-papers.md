@@ -6,16 +6,16 @@
 
 **Architecture:** One pure rule in `operator/inbox.ts` (new card kind `papers`, node-tested), thin screen changes in Inbox, Capture, DocumentViewer and ShipmentDetail. The backend route that creates the draft is Dominik's (`HANDOFFS.md`); until it lands, the rule is proven by tests and the screens by a draft built through the existing routes.
 
-**Tech Stack:** Expo SDK 58 (web + Android), React Native, TypeScript strict, `node --test`, tokens from `mobile/src/theme/tokens.ts`.
+**Tech Stack:** Expo SDK 58 (web + Android), React Native, TypeScript strict, `node --test`, tokens from `frontend/src/theme/tokens.ts`.
 
 **Spec:** `docs/superpowers/specs/2026-12-05-driver-papers-design.md`
 
 ## Global Constraints
 
-- Stay in the operator app; never edit backend files or Aron's (`screens/driver/*`, `services/driver.ts`, `StatusBadge`, `UitCountdown`, `uitValidity`). `mobile/src/types.ts` is shared: one small edit, named in the commit.
+- Stay in the operator app; never edit backend files or Aron's (`screens/driver/*`, `services/driver.ts`, `StatusBadge`, `UitCountdown`, `uitValidity`). `frontend/src/types.ts` is shared: one small edit, named in the commit.
 - Colours, spacing, fonts only from `tokens.ts`; status = icon + word; targets ≥ `MIN_TOUCH_SIZE`; buttons verb + object; no AI wording; no invented numbers.
 - Tested modules import runtime modules with the `.ts` extension.
-- Every push: `git pull --rebase origin main`, then `cd backend && npm run typecheck && npm test`, `cd mobile && npm run typecheck && npm test`, each with its own exit code; push only if all pass. Same push: `PROGRESS.md` report, `HANDOFFS.md` ticks/asks, `GAPS.md` lines. Commits authored by Dávid, no AI trailer.
+- Every push: `git pull --rebase origin main`, then `cd backend && npm run typecheck && npm test`, `cd frontend && npm run typecheck && npm test`, each with its own exit code; push only if all pass. Same push: `PROGRESS.md` report, `HANDOFFS.md` ticks/asks, `GAPS.md` lines. Commits authored by Dávid, no AI trailer.
 
 ## Review Focus
 
@@ -30,9 +30,9 @@
 ### Task 1: Papers card rule
 
 **Files:**
-- Modify: `mobile/src/types.ts` (shared: `ShipmentDocument` gains `byDriver?: boolean`)
-- Modify: `mobile/src/operator/inbox.ts`
-- Test: `mobile/src/operator/inbox.test.ts`
+- Modify: `frontend/src/types.ts` (shared: `ShipmentDocument` gains `byDriver?: boolean`)
+- Modify: `frontend/src/operator/inbox.ts`
+- Test: `frontend/src/operator/inbox.test.ts`
 
 **Interfaces:**
 - Produces: `InboxKind` gains `"papers"`; `deriveInbox(shipments, now?, driverName?: (id: string) => string | undefined)`. A papers card: `{ kind: "papers", shipmentIds: [id], title, reason }`. `ORDER` starts with `"papers"`.
@@ -43,7 +43,7 @@
   - `unknown driver falls back to the plate`: no `driverName` → `title === "New papers · AR21MKT"`.
   - `a draft without driver photos has no card`: same draft, documents without `byDriver` → `needsYou.length === 0`.
   - `once read, the papers card gives way`: same shipment with `status: "needs_review"` and the s-demo checks → no `papers` card, one `fix` card.
-- [ ] **Step 2: Run** `cd mobile && npm test` → the new tests FAIL.
+- [ ] **Step 2: Run** `cd frontend && npm test` → the new tests FAIL.
 - [ ] **Step 3: Implement** the type field, the `papers` kind (status `draft` and ≥ 1 `byDriver` document; count = number of `byDriver` documents; reuse `plural`), the optional `driverName` parameter, `ORDER` with `papers` first.
 - [ ] **Step 4: Run** `npm test` → PASS; `npm run typecheck` → exit 0.
 - [ ] **Step 5: Commit** `Add the papers card rule for driver photos (shared: types.ts)`.
@@ -51,7 +51,7 @@
 ### Task 2: Inbox card and Capture
 
 **Files:**
-- Modify: `mobile/src/screens/operator/InboxScreen.tsx`, `mobile/src/screens/operator/CaptureScreen.tsx`, `mobile/src/components/DocumentViewer.tsx`
+- Modify: `frontend/src/screens/operator/InboxScreen.tsx`, `frontend/src/screens/operator/CaptureScreen.tsx`, `frontend/src/components/DocumentViewer.tsx`
 
 **Interfaces:**
 - Consumes: Task 1's `deriveInbox(..., driverName)` and `papers` kind; existing `listDrivers()`.
@@ -66,7 +66,7 @@
 ### Task 3: Driver photos on ShipmentDetail
 
 **Files:**
-- Modify: `mobile/src/screens/operator/ShipmentDetailScreen.tsx`
+- Modify: `frontend/src/screens/operator/ShipmentDetailScreen.tsx`
 
 - [ ] **Step 1: Implement** a "Documents" card (before Timeline): one row per document, newest first per kind, label from `DOCUMENT_LABEL` (exported by `DocumentViewer`), plus "From the driver" (icon + word) for `byDriver: true`. No images here; the row names the paper.
 - [ ] **Step 2: Run** `npm run typecheck` → exit 0; web export → exit 0.

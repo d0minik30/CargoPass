@@ -240,7 +240,7 @@ function borderFrom(s: Shipment, docs: ReadDocument[], order: DocumentReading[],
 }
 
 /**
- * What the demo invoice and CMR say (mobile/assets/demo/*-fliesen-weber.png, the same values as
+ * What the demo invoice and CMR say (frontend/assets/demo/*-fliesen-weber.png, the same values as
  * the app's mockSeed s-demo). The AI task's answer with AI_PROVIDER=mock.
  */
 export function demoReading(kind: ReadKind, today: string): DocumentReading {

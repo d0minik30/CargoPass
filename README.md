@@ -27,7 +27,7 @@ The company's documents never leave its own machine. Full product spec, scope an
 
 Built on the template:
 
-- **Mobile** (`mobile/`): Expo Android app (operator and driver screens).
+- **Mobile** (`frontend/`): Expo Android app (operator and driver screens).
 - **Backend** (`backend/`): Fastify + SQLite, secure auth, an AI module with a task registry.
 - **AI**: a **local vision model** in LM Studio by default; Claude and an offline mock are one
   setting away. Fine-tuning tools: [FineTuner](https://github.com/d0minik30/FineTuner).
@@ -92,12 +92,12 @@ network: allow it on **private** networks (not public).
 ### 3. Mobile
 
 ```powershell
-cd mobile
+cd frontend
 npm install
 Copy-Item .env.example .env
 ```
 
-In `mobile/.env` set `EXPO_PUBLIC_API_URL=http://192.168.1.50:3000` (your
+In `frontend/.env` set `EXPO_PUBLIC_API_URL=http://192.168.1.50:3000` (your
 IPv4 address), then:
 
 ```powershell
@@ -115,7 +115,7 @@ cd backend
 npm run typecheck
 npm test
 npm run ai:smoke     # with the server running: AI success rate and speed
-cd ../mobile
+cd ../frontend
 npm run typecheck
 ```
 
@@ -129,7 +129,7 @@ npm run typecheck
 | [docs/LOCAL-AI.md](docs/LOCAL-AI.md) | Set up LFM3 on Windows (LM Studio, Ollama, llama.cpp), safety, troubleshooting |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How the parts fit together, data model, how `runAi` works |
 | [backend/README.md](backend/README.md) | Backend commands, folder map, API, tests |
-| [mobile/README.md](mobile/README.md) | Mobile folder map, `runAi`, security notes |
+| [frontend/README.md](frontend/README.md) | Mobile folder map, `runAi`, security notes |
 | [FineTuner](https://github.com/d0minik30/FineTuner) (separate repo) | Build a fine-tuning dataset for LFM3 with a teacher model |
 | [scripts/README.md](scripts/README.md) | Helper scripts (secrets, seed, AI smoke test) |
 

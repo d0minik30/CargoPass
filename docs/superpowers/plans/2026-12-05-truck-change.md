@@ -6,7 +6,7 @@
 
 **Architecture:** Two thin service calls in `services/shipments.ts` over Dominik's routes, and one card on ShipmentDetail. No pure logic is added, so there is no new node test; the proof is the type check and a live browser run against the local backend.
 
-**Tech Stack:** Expo SDK 58 (web + Android), React Native, TypeScript strict, tokens from `mobile/src/theme/tokens.ts`.
+**Tech Stack:** Expo SDK 58 (web + Android), React Native, TypeScript strict, tokens from `frontend/src/theme/tokens.ts`.
 
 **Spec:** `docs/superpowers/specs/2026-12-05-truck-change-design.md`
 
@@ -29,13 +29,13 @@
 ### Task 1: Approve or refuse the truck change
 
 **Files:**
-- Modify: `mobile/src/services/shipments.ts`, `mobile/src/screens/operator/ShipmentDetailScreen.tsx`
+- Modify: `frontend/src/services/shipments.ts`, `frontend/src/screens/operator/ShipmentDetailScreen.tsx`
 
 **Interfaces:**
 - Produces: `approveVehicleChange(id: string, note?: string): Promise<Shipment>` (`POST /shipments/:id/vehicle`, body `{ note }` only when a note is given, the same timeout `submitShipment` uses) and `refuseVehicleChange(id: string): Promise<Shipment>` (`DELETE /shipments/:id/truck-change`).
 
 - [ ] **Step 1: Implement** both service functions.
 - [ ] **Step 2: Implement** the "Truck change" card at the top of ShipmentDetail when `shipment.truckChange` is set: warning tone with icon + "Truck change"; text "The driver reports a new truck: <transport.plate> → <truckChange.plate>"; `AppTextField` note (label "Note for ANAF (optional)", `maxLength={200}`, counter); buttons **Approve vehicle change** (primary, loading label "Sending to ANAF…") and **Refuse change** (secondary); both disabled while either call runs; success replaces the shipment with the response; failure shows the server message (`errorMessage`) in a danger `Banner` and keeps the card.
-- [ ] **Step 3: Run** `cd mobile && npm run typecheck` → exit 0; `npm test` → PASS; web export → exit 0.
+- [ ] **Step 3: Run** `cd frontend && npm run typecheck` → exit 0; `npm test` → PASS; web export → exit 0.
 - [ ] **Step 4: Verify live** (local backend): `POST /drivers/d-1/trips/<declared trip>/truck-change { plate: "CJ77NEW" }` → Inbox TRUCK card → Open → card shows old → new → Approve → plate becomes CJ77NEW, card gone, audit line "Truck changed … sent to ANAF"; report again and Refuse → card gone, plate unchanged; report the current plate → Approve → `SAME_PLATE` message, card stays.
 - [ ] **Step 5: Commit** `Approve or refuse a truck change on the shipment screen`; same push: `PROGRESS.md` report, tick Dominik's "Truck changed card" handoff, tick the TRUCK gap in `GAPS.md`.

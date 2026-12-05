@@ -38,7 +38,7 @@ to the driver happen in the same second.
 
 ## 3. Constraints (found in the code)
 
-- One Expo SDK 58 codebase (`mobile/`), React Navigation, `apiRequest` client, `runAi` only in
+- One Expo SDK 58 codebase (`frontend/`), React Navigation, `apiRequest` client, `runAi` only in
   `services/ai.ts`. Web build is not set up yet: `react-dom` and `react-native-web` are not
   installed.
 - Login tokens use `expo-secure-store` (`services/tokenStorage.ts`), which has **no web
@@ -142,7 +142,7 @@ Each card: tag (icon + word), one line of who → whom, one line of why, one but
 2. **One shared mock store, written by Dávid:** `services/mockStore.ts` (localStorage on web,
    in-memory on Android) with the seed data. Both `shipments.ts` (Dávid) and `driver.ts` (Aron)
    read and write through it, so the hand-off works across the two panes. Tell Aron.
-3. **The frontend defines the shipment types now** in `mobile/src/types.ts` from PROJECT.md §2.5:
+3. **The frontend defines the shipment types now** in `frontend/src/types.ts` from PROJECT.md §2.5:
    `Shipment` (status, fields grouped as in Review, goods lines, plate, driverId, uit,
    uitStartDate, validityDays), `FieldCheck` (`field`, `level: "ok" | "warning" | "error"`,
    `message`), `AuditEntry`, `DriverTrip` (no prices or supplier details). Shared with the

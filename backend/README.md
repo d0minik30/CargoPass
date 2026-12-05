@@ -77,7 +77,7 @@ call service), `*.service.ts` (the rules), `*.schema.ts` (zod input shapes).
 | `POST /drivers/:driverId/trips/:tripId/delivered` | anyone | `declared` → `delivered` (or `ready` → `delivered` when no UIT is needed), returns the `DriverTrip`; 404 for another driver's trip, 409 without a UIT when one is needed |
 | `POST /drivers/:driverId/trips/:tripId/documents` | anyone (AI rate limit, photo body limit) | `{ kind: invoice\|cmr\|aviz, imageBase64 }`: on the driver's own papers (draft / in review) the photo is a document the office reads and declares (`byDriver: true`); on a trip past review a CMR / aviz from the road (`fromRoad: true`, not in the XML; invoice 400); returns the `DriverTrip` (`documentCount`); 404 another driver's trip or an office draft, 409 closed |
 | `POST /drivers/:driverId/trips/:tripId/truck-change` | anyone | `{ plate }` (spaces/dashes removed, capitals): sets `truckChange` on a `declared` trip for the office; 409 other status or same plate |
-| `GET /shipments` | operator, admin | `Shipment[]` (type in `mobile/src/types.ts`), newest first |
+| `GET /shipments` | operator, admin | `Shipment[]` (type in `frontend/src/types.ts`), newest first |
 | `POST /shipments` | operator, admin | new empty draft → `Shipment` |
 | `GET /shipments/:id` | operator, admin | one `Shipment` |
 | `PATCH /shipments/:id` | operator, admin | replace `partner`, `goods`, `transport`, `route` (until sent to ANAF; re-runs field checks; `ready` → `needs_review`) and/or `driverId` (until delivered) |

@@ -26,7 +26,7 @@ import type { DocumentKind, Shipment, ShipmentStatus } from "../shipments/shipme
 export const MAX_OPEN_PAPERS = 5;
 const IN_OFFICE: ShipmentStatus[] = ["draft", "needs_review"];
 
-/** One trip as the driver sees it. Mirrors `DriverTrip` in mobile/src/types.ts. */
+/** One trip as the driver sees it. Mirrors `DriverTrip` in frontend/src/types.ts. */
 export interface DriverTrip {
   id: string;
   status: ShipmentStatus;

@@ -13,9 +13,9 @@
 ## Global Constraints
 
 - Work on `main`. Before every push: `git pull --rebase origin main`, then the checks; push only if all pass (AGENTS.md). Run each check as its own command and read its exit code: never pipe a check through `tail`/`grep` (that hides failures).
-- Checks: `cd backend && npm run typecheck && npm test`, then `cd mobile && npm run typecheck && npm test`.
-- Commits authored by Dávid, imperative message, **no AI co-author trailer**. Shared files (`mobile/src/types.ts`, `mobile/src/navigation/*`, `mobile/src/theme/tokens.ts`, `mobile/src/config/project.ts`) get small edits and are named in the commit message.
-- Colours, spacing, fonts only from `mobile/src/theme/tokens.ts` (look C · Road sign). Status always icon + word. Targets ≥ 48 dp (`MIN_TOUCH_SIZE`). Keyboard focus visible on web.
+- Checks: `cd backend && npm run typecheck && npm test`, then `cd frontend && npm run typecheck && npm test`.
+- Commits authored by Dávid, imperative message, **no AI co-author trailer**. Shared files (`frontend/src/types.ts`, `frontend/src/navigation/*`, `frontend/src/theme/tokens.ts`, `frontend/src/config/project.ts`) get small edits and are named in the commit message.
+- Colours, spacing, fonts only from `frontend/src/theme/tokens.ts` (look C · Road sign). Status always icon + word. Targets ≥ 48 dp (`MIN_TOUCH_SIZE`). Keyboard focus visible on web.
 - **No AI wording anywhere in the UI** (no "AI", "model", provider names). Loading copy: "Reading the documents…". Audit line: "Fields read from the documents".
 - No invented numbers in the UI. Buttons are verb + object.
 - Driver data never includes prices or supplier details.
@@ -35,10 +35,10 @@
 ### Task 1: Test runner, shipment types and the shared mock store
 
 **Files:**
-- Modify: `mobile/package.json` (script `"test": "node --test src/**/*.test.ts"`)
-- Modify: `mobile/src/types.ts` (shared: add shipment types below; remove nothing yet)
-- Create: `mobile/src/services/mockStore.ts`, `mobile/src/services/mockSeed.ts`
-- Test: `mobile/src/services/mockStore.test.ts`
+- Modify: `frontend/package.json` (script `"test": "node --test src/**/*.test.ts"`)
+- Modify: `frontend/src/types.ts` (shared: add shipment types below; remove nothing yet)
+- Create: `frontend/src/services/mockStore.ts`, `frontend/src/services/mockSeed.ts`
+- Test: `frontend/src/services/mockStore.test.ts`
 
 **Interfaces:**
 - Produces (types.ts):
@@ -83,7 +83,7 @@
   - `reset restores the seed after writes` (Review Focus 4).
   - `read reseeds when the stored version differs` → store `{version: 0, ...}`, `read().version === seedData().version`.
   - `mockUit("4K7PQ2XRT9M3LF")` → `"4K7PQ2XRT9M3LF" + two digits`, length 16, matches `/^[0-9ACDEFHJKLMNPQRTUVWXY]{14}[0-9]{2}$/`.
-- [ ] **Step 2: Run** `cd mobile && npm test` → FAIL (module not found).
+- [ ] **Step 2: Run** `cd frontend && npm test` → FAIL (module not found).
 - [ ] **Step 3: Implement** types, `mockSeed.ts`, `mockStore.ts`. Seed (spec §5.5), dates relative to `now`:
   1. `s-demo`: Fliesen Weber GmbH (DE) → BuildCo SRL, `needs_review`, plate `"HU ABC 123"` (error: "No spaces allowed"), goods line 2 `ncCode: null` (error), gross 1240 vs CMR 1180 (warning), `declarationNeeded: {required: true, reason: "1,240 kg > 500 kg · intra-EU acquisition · 15-day UIT"}`, `driverId: null`, border crossing 1.
   2. `s-clean-1..3`: `needs_review`, all checks `ok`, plate + driver set.
@@ -98,8 +98,8 @@
 ### Task 2: Inbox rules
 
 **Files:**
-- Create: `mobile/src/operator/inbox.ts`
-- Test: `mobile/src/operator/inbox.test.ts`
+- Create: `frontend/src/operator/inbox.ts`
+- Test: `frontend/src/operator/inbox.test.ts`
 
 **Interfaces:**
 - Consumes: `Shipment` (Task 1), `uitValidity` from `../utils/uitValidity.ts`.
@@ -139,9 +139,9 @@
 ### Task 3: Shipments service on the mock store (+ driver hand-off)
 
 **Files:**
-- Create: `mobile/src/services/shipments.ts`
-- Create: `mobile/src/services/useMockSync.ts`
-- Modify (with Aron's OK, or ask Aron to do it): `mobile/src/services/driver.ts` → read/write trips through `mockStore` via `toDriverTrip`.
+- Create: `frontend/src/services/shipments.ts`
+- Create: `frontend/src/services/useMockSync.ts`
+- Modify (with Aron's OK, or ask Aron to do it): `frontend/src/services/driver.ts` → read/write trips through `mockStore` via `toDriverTrip`.
 
 **Interfaces:**
 - Consumes: `mockStore`, `seedData`, `mockUit` (Task 1), `isClean` (Task 2), `apiRequest`.
@@ -151,7 +151,7 @@
   `useMockSync(reload: () => void): void`: on web subscribes to `window` `"storage"` events for `MOCK_KEY` and calls `reload`; also polls every 3 s while mounted (works on Android and later against the backend).
 - Every write appends an `AuditEntry` (`who`: current user email, or "Driver" for driver actions).
 
-- [ ] **Step 1: Write the failing test** `mobile/src/services/shipmentsCore.test.ts` for the pure part, extracted to `mobile/src/services/shipmentsCore.ts`: `applyLocalChecks(s: Shipment): FieldCheck[]` (plate with spaces → error "No spaces allowed"; ncCode `"3214 10 10"` normalised to `"32141010"` → ok; gross < net → error) and `toDriverTrip` (result has no key containing "value" or "partner").
+- [ ] **Step 1: Write the failing test** `frontend/src/services/shipmentsCore.test.ts` for the pure part, extracted to `frontend/src/services/shipmentsCore.ts`: `applyLocalChecks(s: Shipment): FieldCheck[]` (plate with spaces → error "No spaces allowed"; ncCode `"3214 10 10"` normalised to `"32141010"` → ok; gross < net → error) and `toDriverTrip` (result has no key containing "value" or "partner").
 - [ ] **Step 2: Run** `npm test` → FAIL.
 - [ ] **Step 3: Implement** `shipmentsCore.ts`, then `shipments.ts` and `useMockSync.ts` on top.
 - [ ] **Step 4: Ask Aron** to point `services/driver.ts` at `mockStore` (`listMyTrips` = shipments with `driverId` = current driver mapped by `toDriverTrip`; `markDelivered` sets status `delivered`); do it yourself only with his OK. Until then the driver pane shows his old mock.
@@ -161,10 +161,10 @@
 ### Task 4: Web build and pane-scoped login storage
 
 **Files:**
-- Modify: `mobile/package.json` / lockfile via `npx expo install react-dom react-native-web @expo/metro-runtime`
-- Create: `mobile/src/services/pane.ts`
-- Modify: `mobile/src/services/tokenStorage.ts`
-- Test: `mobile/src/services/pane.test.ts`
+- Modify: `frontend/package.json` / lockfile via `npx expo install react-dom react-native-web @expo/metro-runtime`
+- Create: `frontend/src/services/pane.ts`
+- Modify: `frontend/src/services/tokenStorage.ts`
+- Test: `frontend/src/services/pane.test.ts`
 
 **Interfaces:**
 - Produces: `export type Pane = "operator" | "driver"`, `export function paneFromSearch(search: string): Pane` (`?pane=driver` → `"driver"`, anything else → `"operator"`), `export function storageKey(pane: Pane, name: string): string` (`"operator.accessToken"` style, prefixed with `PROJECT.slug` the way `tokenStorage.ts` does).
@@ -178,9 +178,9 @@
 ### Task 5: Operator navigation skeleton
 
 **Files:**
-- Modify: `mobile/src/navigation/types.ts`, `mobile/src/navigation/RootNavigator.tsx` (shared)
-- Create: `mobile/src/screens/operator/{InboxScreen,CaptureScreen,ReviewScreen,DeclarationScreen,ShipmentDetailScreen}.tsx` (each a titled placeholder in this task)
-- Modify: `mobile/src/screens/SettingsScreen.tsx` (link to AI Playground, "Reset demo data" button → `resetDemo()`)
+- Modify: `frontend/src/navigation/types.ts`, `frontend/src/navigation/RootNavigator.tsx` (shared)
+- Create: `frontend/src/screens/operator/{InboxScreen,CaptureScreen,ReviewScreen,DeclarationScreen,ShipmentDetailScreen}.tsx` (each a titled placeholder in this task)
+- Modify: `frontend/src/screens/SettingsScreen.tsx` (link to AI Playground, "Reset demo data" button → `resetDemo()`)
 - Delete: `HomeScreen.tsx`, `ItemDetailScreen.tsx`, `services/items.ts` and their types (`Item`, `NewItemInput`, `ItemChanges`) once nothing imports them.
 
 **Interfaces:**
@@ -193,7 +193,7 @@
 
 ### Task 6: Inbox screen
 
-**Files:** `mobile/src/screens/operator/InboxScreen.tsx`
+**Files:** `frontend/src/screens/operator/InboxScreen.tsx`
 **Consumes:** `listShipments`, `approveAll`, `useMockSync`, `deriveInbox`, `StatusBadge`, `UitCountdown`.
 
 - [ ] **Step 1: Implement:** header with tabs **NEEDS YOU n** / **RUNNING n** (Barlow Condensed, yellow active tab); needs-you cards per spec §5.3 (tag with icon + word in the kind's colour, "who → whom" line, reason line, one button: Review → `Review`, Approve all → `approveAll(ids)`, Decide/Confirm → `ShipmentDetail`); Running lists with `UitCountdown` on on-the-road rows; **New shipment** → `createShipment()` → `Capture`. Content max width 1280; refresh via `useMockSync`.
@@ -203,7 +203,7 @@
 
 ### Task 7: Capture screen
 
-**Files:** `mobile/src/screens/operator/CaptureScreen.tsx`; demo placeholder images `mobile/assets/demo/invoice-fliesen-weber.png`, `cmr-fliesen-weber.png` (rendered placeholders matching the seed; swapped for the team's real ones later).
+**Files:** `frontend/src/screens/operator/CaptureScreen.tsx`; demo placeholder images `frontend/assets/demo/invoice-fliesen-weber.png`, `cmr-fliesen-weber.png` (rendered placeholders matching the seed; swapped for the team's real ones later).
 **Consumes:** `pickImageBase64` (existing), `addDocument`, `readDocuments`.
 
 - [ ] **Step 1: Implement:** two slots (Factură, CMR; Aviz optional) each filled from the picker or "Use demo document"; **Read documents** disabled until one document exists; loading state "Reading the documents…"; on error: message + **Try again** (Review Focus 5); success → `Review`.
@@ -214,8 +214,8 @@
 ### Task 8: Review screen and its components
 
 **Files:**
-- Create: `mobile/src/components/{FieldRow,GoodsLineCard,CheckSummary,DocumentViewer}.tsx`
-- Modify: `mobile/src/screens/operator/ReviewScreen.tsx`
+- Create: `frontend/src/components/{FieldRow,GoodsLineCard,CheckSummary,DocumentViewer}.tsx`
+- Modify: `frontend/src/screens/operator/ReviewScreen.tsx`
 **Consumes:** `getShipment`, `updateShipment`, `listDrivers`, `approveShipment`, `FieldCheck`.
 **Produces:** `FieldRow({ label: string; roLabel?: string; value: string; check?: FieldCheck; onChange?: (v: string) => void })`, `GoodsLineCard({ line: GoodsLine; index: number; checks: FieldCheck[]; onChange })`, `CheckSummary({ shipment: Shipment })`, `DocumentViewer({ documents: ShipmentDocument[] })`.
 
@@ -226,7 +226,7 @@
 
 ### Task 9: Declaration and shipment detail
 
-**Files:** `mobile/src/screens/operator/DeclarationScreen.tsx`, `ShipmentDetailScreen.tsx`
+**Files:** `frontend/src/screens/operator/DeclarationScreen.tsx`, `ShipmentDetailScreen.tsx`
 **Consumes:** `getXml`, `submitShipment`, `confirmDelivery`, `useMockSync`, `StatusBadge`, `UitCountdown`.
 
 - [ ] **Step 1: Implement Declaration:** read-only XML (monospace from tokens), "Valid against ANAF schema v2" or the error list, **Send to ANAF** labelled "simulated ANAF", status *in processing → ok*, then → `ShipmentDetail`.
@@ -237,7 +237,7 @@
 
 ### Task 10: Presentation page (layout A) and end-to-end check
 
-**Files:** `mobile/public/presentation.html` (static page served by the Expo web dev server; if Expo doesn't serve `public/` in this setup, use a web-only screen instead and note it).
+**Files:** `frontend/public/presentation.html` (static page served by the Expo web dev server; if Expo doesn't serve `public/` in this setup, use a web-only screen instead and note it).
 
 - [ ] **Step 1: Implement:** one page, look C colours, two labelled panes: OFFICE · OPERATOR (`<iframe src="/?pane=operator">`, ~70 %, full height) and ROAD · DRIVER (`<iframe src="/?pane=driver">` at 390 × 800 inside a phone frame, scaled to fit, ~30 %). Nothing else on the page.
 - [ ] **Step 2: Verify by hand** (spec §7 "Done means"): open `/presentation.html`; log in left as operator, right as driver (Kovács István); run PROJECT.md §2.3 on mock data; the driver pane switches from *Waiting for the office* to the UIT + QR within 3 s of *Send to ANAF*; driver taps DELIVERED → operator inbox shows the DELIVERED card → Confirm → both sides closed. Settings → Reset demo data → both panes back to the seed. (Needs Task 3 Step 4 done by Aron and the backend driver login.)

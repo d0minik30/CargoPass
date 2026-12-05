@@ -45,7 +45,7 @@ delete ticked lines after a day.
       driver and trip id can send them (photos rate-limited) · `modules/drivers` (Dominik, 12-05)
 - [x] shortcut · a busy vehicle change re-sent on retry: sent once now `9fed65f`
 - [x] missing · demo photos of s-demo not seeded: `2fcc2b0`
-- [ ] shortcut · demo photos are read from `mobile/assets/demo` at seed time; a backend-only deploy
+- [ ] shortcut · demo photos are read from `frontend/assets/demo` at seed time; a backend-only deploy
       seeds s-demo without photos · `db/demoShipments.ts` (Dominik, 12-05)
 - [x] shortcut · a busy confirmation re-sent on retry: sent once now `9fed65f`
 - [ ] shortcut · company profile is constants: declarant CUI `90000650` (ANAF test CUI), name
@@ -102,7 +102,7 @@ From the test cases (12-05):
 
 ## Dávid (operator web)
 
-From the `// shortcut:` comments in `mobile/src` (12-05):
+From the `// shortcut:` comments in `frontend/src` (12-05):
 - [ ] shortcut · PDF upload and "Open PDF" are web only (the operator app runs in the browser); on Android the office adds photos and sees "Open the PDF in the web app" · `services/pickPdf.ts`, `DocumentViewer.tsx` (Dávid, 12-05)
 - [ ] shortcut · PDF blob URLs are never revoked; each PDF shown stays in memory until the tab closes · `services/shipments.ts` (Dávid, 12-05)
 - [ ] missing · no way to remove a wrong page from a paper ("Add page" only appends; no backend delete route) · `CaptureScreen.tsx` (Dávid, 12-05)
@@ -116,7 +116,7 @@ From the `// shortcut:` comments in `mobile/src` (12-05):
 - [x] missing · Declaration, ShipmentDetail (`6cb9497`), presentation page (`5d1f395`)
 - [x] missing · end-to-end check on `/presentation.html`: passes, run by Aron 12-05 01:40 (`PROGRESS.md`, Aron)
 - [x] (1e0a6d4) shortcut · a closed shipment still shows its UIT countdown on ShipmentDetail · `ShipmentDetailScreen.tsx` (Aron, 12-05)
-- [ ] shortcut · `presentation.html` copies the look C hex values from `tokens.ts` and uses system fonts · `mobile/public/presentation.html` (Dávid, 12-05)
+- [ ] shortcut · `presentation.html` copies the look C hex values from `tokens.ts` and uses system fonts · `frontend/public/presentation.html` (Dávid, 12-05)
 - [ ] shortcut · Declaration XML uses the platform monospace font (no mono token) · `DeclarationScreen.tsx` (Dávid, 12-05)
 - [x] shortcut · extract and confirm faked in `services/shipments.ts` (`c669263`)
 - [x] shortcut · no token refresh on 401: image fetches now refresh and retry once (`71e272a`)
@@ -124,7 +124,7 @@ From the `// shortcut:` comments in `mobile/src` (12-05):
 - [x] (71a63fd) shortcut · border crossing picker does not list all 38 · `ReviewScreen.tsx`
 - [ ] shortcut · no delivery company field; Inbox shows the town · `InboxScreen.tsx`
 - [x] missing · "Use demo document" fails on web · `CaptureScreen.tsx` (`0e4dad0`)
-- [x] missing · demo invoice PNG still showed line 2 net 520 kg · `mobile/assets/demo/` (`0e4dad0`)
+- [x] missing · demo invoice PNG still showed line 2 net 520 kg · `frontend/assets/demo/` (`0e4dad0`)
 - [x] (7eb136c: submit refuses a shipment without a driver) shortcut · Approve all sends the card's `ready` ids without re-checking plate + driver on the fresh list (3 s window); server approve checks the driver (`ce95f7f`); a submit check asked of Dominik closes the rest · `InboxScreen.tsx` (Dávid, 12-05)
 - [x] (f843934) later · a shipment left in `draft` (capture abandoned) is not shown in the Inbox (Dávid, 12-05)
 - [x] shortcut · `services/useMockSync.ts` is an alias of `usePoll` for the driver screens; delete it once they import `usePoll` (Dávid, 12-05) (`8c09cb1`)
@@ -132,7 +132,7 @@ From the `// shortcut:` comments in `mobile/src` (12-05):
 
 ## Aron (driver Android)
 
-From the `// shortcut:` comments in `mobile/src` (12-05):
+From the `// shortcut:` comments in `frontend/src` (12-05):
 - [x] missing · driver picks their name (no login) and the app uses the backend routes; still mock · `services/driver.ts` (`9d4ee89`, `63fdbe9`)
 - [x] missing · TRUCK CHANGED button (SHOULD) (`e58fedf`)
 - [x] missing · expiry push notification (SHOULD) (`6e78b19`)
@@ -147,7 +147,7 @@ From the `// shortcut:` comments in `mobile/src` (12-05):
 
 ## Nobody yet
 
-- [ ] missing · app name and tagline: the login still says "HackApp / Hackathon template" (shared `mobile/src/config/project.ts`, PROJECT.md open question 2) (Aron, 12-05)
+- [ ] missing · app name and tagline: the login still says "HackApp / Hackathon template" (shared `frontend/src/config/project.ts`, PROJECT.md open question 2) (Aron, 12-05)
 - [ ] missing · test documents: real (anonymised) foreign invoices and CMRs (`docs/etransport/README.md`)
 - [ ] missing · correct CN code for the demo's cement grout line (38245090 is a guess)
 - [ ] missing · interview a forwarder: time per declaration, pain, willingness to pay

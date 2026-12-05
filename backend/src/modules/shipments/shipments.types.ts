@@ -1,7 +1,7 @@
 /**
  * modules/shipments/shipments.types.ts
  *
- * What: the Shipment shape the API sends. Mirrors `Shipment` in mobile/src/types.ts;
+ * What: the Shipment shape the API sends. Mirrors `Shipment` in frontend/src/types.ts;
  *       change both together.
  */
 import type { DocumentSource, FieldKey, FieldSource } from "./sources";

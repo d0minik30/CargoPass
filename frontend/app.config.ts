@@ -3,7 +3,7 @@
  *
  * What: the Expo app configuration (name, icons, native plugins) plus the
  *       address of the backend. Names and ids come from src/config/project.ts.
- * Why:  the API address comes from the environment (mobile/.env ->
+ * Why:  the API address comes from the environment (frontend/.env ->
  *       EXPO_PUBLIC_API_URL), so nothing is hardcoded in the screens.
  *
  * SECURITY NOTES
@@ -19,7 +19,7 @@ import { PROJECT } from "./src/config/project.ts";
 
 // 10.0.2.2 is how the Android emulator reaches "localhost" of your computer.
 // On a real phone set EXPO_PUBLIC_API_URL to your computer's LAN address,
-// for example http://192.168.1.50:3000 (see mobile/README.md).
+// for example http://192.168.1.50:3000 (see frontend/README.md).
 const apiBaseUrl = process.env.EXPO_PUBLIC_API_URL ?? "http://10.0.2.2:3000";
 
 const config: ExpoConfig = {

@@ -6,13 +6,13 @@
 
 **Architecture:** Rules live in two pure, node-tested modules (`operator/sources.ts`, `operator/inbox.ts`); screens stay thin. The backend contract is `docs/FRONTEND-CHANGES.md` §1-§2.
 
-**Tech Stack:** Expo SDK 58 (web + Android), React Native, TypeScript strict, `node --test`, tokens from `mobile/src/theme/tokens.ts`.
+**Tech Stack:** Expo SDK 58 (web + Android), React Native, TypeScript strict, `node --test`, tokens from `frontend/src/theme/tokens.ts`.
 
 **Spec:** `docs/superpowers/specs/2026-12-05-sources-no-uit-design.md`
 
 ## Global Constraints
 
-- Operator app only (`screens/operator`, `services/shipments.ts`, `operator/*`, operator components). `mobile/src/types.ts` is shared: name it in the commit. Never edit backend files or Aron's.
+- Operator app only (`screens/operator`, `services/shipments.ts`, `operator/*`, operator components). `frontend/src/types.ts` is shared: name it in the commit. Never edit backend files or Aron's.
 - Tokens only; status = icon + word; targets ≥ `MIN_TOUCH_SIZE`; buttons verb + object; no AI wording; design-taste-frontend rules for UI.
 - "No UIT needed" means `declarationNeeded?.required === false`; `null` is **not** "no UIT".
 - Tested modules import runtime modules with `.ts`.
@@ -30,7 +30,7 @@
 
 ### Task 1: Source rules and UIT format
 
-**Files:** Modify `mobile/src/types.ts` (shared); Create `mobile/src/operator/sources.ts`; Test `mobile/src/operator/sources.test.ts`.
+**Files:** Modify `frontend/src/types.ts` (shared); Create `frontend/src/operator/sources.ts`; Test `frontend/src/operator/sources.test.ts`.
 
 **Interfaces (Produces):**
 - types: `DocumentSource = "buyer" | "supplier" | "carrier" | "office" | "driver_loading" | "driver_road"`; `ShipmentDocument` gains `source?: DocumentSource; addedBy?: string; addedAt?: string; fromRoad?: boolean`; `FieldSource = { from: "invoice" | "cmr" | "aviz" | "driver" | "operator"; documentId?: string | null; by?: string | null; at?: string | null }`; `Shipment.fieldSources?: Partial<Record<FieldSourceKey, FieldSource>>` with `FieldSourceKey` = the eight keys of `FRONTEND-CHANGES.md` §2.
@@ -44,14 +44,14 @@
   - `paperLabel({source:"supplier", addedBy:"ana@x.ro", addedAt:"2026-12-05T14:32:00"})` → `"From the supplier · ana@x.ro · 14:32"`; `{source:"driver_loading", addedBy:"Driver Kovács István", addedAt:…}` → `"From the driver at loading · Kovács István · 14:32"` (the `"Driver "` prefix dropped); `{byDriver:true}` (no time) → `"From the road"`; `{}` → `"From the office"`.
   - `fieldSourceLine`: `{from:"cmr"}` → `"from the CMR"`; `{from:"invoice"}` → `"from the invoice"`; `{from:"aviz"}` → `"from the delivery note"`; `{from:"operator", by:"ana@x.ro"}` → `"typed by ana@x.ro"`; `{from:"driver"}` → `"from the driver"`; `undefined` → `null`.
   - `formatUit("6A1C2J4C97076297")` → `"6A1C-2J4C-9707-6297"`; a string that isn't 16 characters comes back unchanged.
-- [ ] **Step 2: Run** `cd mobile && npm test` → the new tests FAIL.
+- [ ] **Step 2: Run** `cd frontend && npm test` → the new tests FAIL.
 - [ ] **Step 3: Implement** the types and `sources.ts`.
 - [ ] **Step 4: Run** `npm test` → PASS; `npm run typecheck` → exit 0.
 - [ ] **Step 5: Commit** `Add paper and field source rules (shared: types.ts)`.
 
 ### Task 2: Inbox rules for no-UIT loads and driver papers
 
-**Files:** Modify `mobile/src/operator/inbox.ts`; Test `mobile/src/operator/inbox.test.ts`.
+**Files:** Modify `frontend/src/operator/inbox.ts`; Test `frontend/src/operator/inbox.test.ts`.
 
 **Interfaces (Produces):** `needsUit(s: Shipment): boolean` (`declarationNeeded?.required !== false`); `running.notNeeded` = no-UIT shipments that are **not** `closed`; closed no-UIT ones join `running.closed`; the papers card also counts documents with `paperSource(d) === "driver_loading"`.
 

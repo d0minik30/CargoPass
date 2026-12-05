@@ -35,7 +35,7 @@ pure modules with node tests, and make the screens thin.
 
 ## Design
 
-1. **Types** (`mobile/src/types.ts`, shared): `ShipmentDocument.source?`, `addedBy?`, `addedAt?`;
+1. **Types** (`frontend/src/types.ts`, shared): `ShipmentDocument.source?`, `addedBy?`, `addedAt?`;
    `Shipment.fieldSources?` as in `FRONTEND-CHANGES.md` §2.
 2. **Pure rules** (`operator/sources.ts`, tested): a paper's source with the fallback rule
    (`byDriver && fromRoad === false` → driver_loading, `byDriver` → driver_road, else office);

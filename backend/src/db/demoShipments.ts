@@ -1,7 +1,7 @@
 /**
  * db/demoShipments.ts
  *
- * What: the demo shipments, the same ones as the app's mobile/src/services/mockSeed.ts.
+ * What: the demo shipments, the same ones as the app's frontend/src/services/mockSeed.ts.
  *       Dates are relative to `now`, so UIT countdowns stay meaningful.
  * Why:  the operator and driver apps show real backend data right after setup.
  *       Inserted once, when the shipments table is empty;
@@ -18,7 +18,7 @@ import { insertDocumentImage } from "./documentImages.repo";
 import { countShipments, deleteAllShipments, findShipment, insertShipment, saveShipmentDates } from "./shipments.repo";
 
 /** The app's demo documents (Fliesen Weber invoice + CMR), from src/db or dist/db alike. */
-const DEMO_PHOTO_DIR = join(__dirname, "..", "..", "..", "mobile", "assets", "demo");
+const DEMO_PHOTO_DIR = join(__dirname, "..", "..", "..", "frontend", "assets", "demo");
 const DEMO_PHOTOS = [
   { documentId: "s-demo-inv", file: "invoice-fliesen-weber.png" },
   { documentId: "s-demo-cmr", file: "cmr-fliesen-weber.png" },

@@ -3,7 +3,7 @@
  *
  * What: the field checks behind the Review screen's colours, re-run after every edit and
  *       before approve: everything the op-10 declaration needs, in plain English, on the
- *       field it belongs to. Plate / NC / weight messages match mobile/src/services/shipmentsCore.ts.
+ *       field it belongs to. Plate / NC / weight messages match frontend/src/services/shipmentsCore.ts.
  * Why:  the operator sees exactly which field is red. ANAF's own XSD and Schematron run on
  *       the XML afterwards (GET /shipments/:id/xml) as the final word.
  */

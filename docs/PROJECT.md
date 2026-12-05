@@ -292,7 +292,7 @@ As built (details and status codes: `backend/README.md`). ✓ = on main.
 **Look "C · Road sign"** for both sides: EU road-sign blue `#0B4EA2`, sign yellow `#FFCE00`,
 ink `#0A0A0A`, surface `#ECEEF1`, white cards, error `#D7261E`, success `#1C7C3C`; Barlow for
 text, Barlow Condensed for headings, labels, buttons and codes (uppercase only for short labels
-and buttons). Colours and fonts only from `mobile/src/theme/tokens.ts`. No violet, gradients,
+and buttons). Colours and fonts only from `frontend/src/theme/tokens.ts`. No violet, gradients,
 glass or invented stats. Status always icon + word; tap targets ≥ 48 dp.
 
 **Operator (web): a human-in-the-loop inbox, following the 9-step workflow.** Automation runs
@@ -328,7 +328,7 @@ states come from seed data.
 (Dávid).
 
 ```
-mobile/src/
+frontend/src/
   navigation/types.ts, RootNavigator.tsx      EDIT (shared): role "driver" → driver stack
   screens/shipments/  Inbox, Capture, Review ★, Declaration, ShipmentDetail   (Dávid, web)
   screens/driver/     MyTripsScreen, TripDetailScreen                          (Aron, Android)

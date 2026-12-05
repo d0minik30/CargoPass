@@ -65,7 +65,7 @@ Rules (`AGENTS.md` → "Handoffs"):
 - [x] Register the extraction task `shipment-extract`: written by Dominik (agreed), `a7a1099`
       → `backend/src/modules/ai/tasks/shipmentExtract.ts` (from Dominik, 12-05)
 - [ ] Run `shipment-extract` on the local model (Qwen via LM Studio, `AI_PROVIDER=openai-compatible`)
-      with the demo invoice + CMR (`mobile/assets/demo`) and real documents; measure which fields
+      with the demo invoice + CMR (`frontend/assets/demo`) and real documents; measure which fields
       come back right, tune the prompt in that file (keep the output schema), log the numbers in
       `PROGRESS.md`. `npm run ai:smoke` and `POST /ai/run {task:"shipment-extract", input:{kind, imageBase64}}`
       call it directly (from Dominik, 12-05)
@@ -105,7 +105,7 @@ Rules (`AGENTS.md` → "Handoffs"):
       invoice per shipment for now"). Nothing to change if the checks list already shows ok notes
       (from Dominik, 12-05)
 
-- [x] (done) Run `npm install` in `mobile`: new package `expo-notifications` (`6e78b19`) for the driver's UIT expiry reminders; the web build is unaffected (from Aron, 12-05)
+- [x] (done) Run `npm install` in `frontend`: new package `expo-notifications` (`6e78b19`) for the driver's UIT expiry reminders; the web build is unaffected (from Aron, 12-05)
 
 - [x] **Your driver-papers ask to Dominik is DONE** (operator side built: `e0c9607`, `197a34a`) (`cd82ad7`, ticked in Dominik's section):
       `POST /drivers/:driverId/shipments { plate }` + invoice / CMR / aviz photos on that draft +
@@ -162,7 +162,7 @@ Rules (`AGENTS.md` → "Handoffs"):
 - [x] Driver papers (same design doc): "Send papers" on My trips: plate (prefilled from the last trip), photos tagged CMR / Factură / Aviz, then the draft shows "Papers sent, waiting for the office" until the UIT arrives. Needs Dominik's new route (from Dávid, 12-05): `9b2a608`
 
 - [x] `DriverTrip` has two new fields: `documentCount` (photos the driver sent) and
-      `truckChange: { plate } | null`; add them to `DriverTrip` in `mobile/src/types.ts` (from Dominik, 12-05): `7febc1a`
+      `truckChange: { plate } | null`; add them to `DriverTrip` in `frontend/src/types.ts` (from Dominik, 12-05): `7febc1a`
 - [x] Photo upload is live: `POST /drivers/${driverId}/trips/${tripId}/documents` `{ kind: "cmr"|"aviz", imageBase64 }`
       as you specified; returns the `DriverTrip` (from Dominik, 12-05): `e58fedf`
 - [x] TRUCK CHANGED: `POST /drivers/${driverId}/trips/${tripId}/truck-change` `{ plate }` on a declared trip;

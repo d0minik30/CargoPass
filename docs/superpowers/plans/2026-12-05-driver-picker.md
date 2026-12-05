@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Colours, spacing, fonts only from `mobile/src/theme/tokens.ts`; tap targets ≥ `MIN_TOUCH_SIZE`; max width `DRIVER_MAX_WIDTH`.
+- Colours, spacing, fonts only from `frontend/src/theme/tokens.ts`; tap targets ≥ `MIN_TOUCH_SIZE`; max width `DRIVER_MAX_WIDTH`.
 - Driver screens must run on web too: no Android-only APIs.
 - Driver routes are public: call them with `{ auth: false }`.
 - Status always icon + word; English copy.
@@ -30,9 +30,9 @@
 ### Task 1: Driver mode + storage + service
 
 **Files:**
-- Modify: `mobile/src/services/pane.ts`, `mobile/src/services/pane.test.ts`
-- Modify: `mobile/src/services/tokenStorage.ts` (add `saveDriver`, `getStoredDriver`, `clearDriver`; same per-pane keys)
-- Modify: `mobile/src/services/driver.ts` (drop mock)
+- Modify: `frontend/src/services/pane.ts`, `frontend/src/services/pane.test.ts`
+- Modify: `frontend/src/services/tokenStorage.ts` (add `saveDriver`, `getStoredDriver`, `clearDriver`; same per-pane keys)
+- Modify: `frontend/src/services/driver.ts` (drop mock)
 
 **Interfaces:**
 - Produces: `isDriverMode(os: string, search: string): boolean`;
@@ -46,9 +46,9 @@
 ### Task 2: DriverContext, picker screen, navigation
 
 **Files:**
-- Create: `mobile/src/services/DriverContext.tsx` (`DriverProvider`, `useDriver(): { driver: Driver | null | undefined; pick(d): Promise<void>; forget(): Promise<void> }`, `undefined` = still loading)
-- Create: `mobile/src/screens/driver/DriverPickerScreen.tsx`
-- Modify: `mobile/src/navigation/RootNavigator.tsx`, `mobile/src/navigation/types.ts` (`DriverPickerStackParamList`)
+- Create: `frontend/src/services/DriverContext.tsx` (`DriverProvider`, `useDriver(): { driver: Driver | null | undefined; pick(d): Promise<void>; forget(): Promise<void> }`, `undefined` = still loading)
+- Create: `frontend/src/screens/driver/DriverPickerScreen.tsx`
+- Modify: `frontend/src/navigation/RootNavigator.tsx`, `frontend/src/navigation/types.ts` (`DriverPickerStackParamList`)
 - Modify: `MyTripsScreen.tsx` ("Not you?" → `forget`; pass `driver.id`), `TripDetailScreen.tsx` (pass `driver.id`)
 
 - [ ] Build; `npm run typecheck` passes.

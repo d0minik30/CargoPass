@@ -82,7 +82,7 @@ Providers (`AI_PROVIDER`):
 
 ## Where on-device AI plugs in
 
-`mobile/src/services/ai.ts` defines an `AiBackend` interface with one method,
+`frontend/src/services/ai.ts` defines an `AiBackend` interface with one method,
 `run(task, input)`. Today `activeBackend = remoteAiBackend`. Later an
 `onDeviceAiBackend` can run the same fine-tuned LFM3 GGUF file on the phone
 with llama.rn (EAS development build) and implement the same interface:

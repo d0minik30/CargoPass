@@ -150,7 +150,7 @@ Once the model works well on the PC:
    (it is a native module, so it does not work in Expo Go). Ship or download
    the GGUF to the app's storage.
 4. **Swap the backend in the app**: implement `onDeviceAiBackend` in
-   `mobile/src/services/ai.ts` with the same `AiBackend.run(task, input)`
+   `frontend/src/services/ai.ts` with the same `AiBackend.run(task, input)`
    interface and set `activeBackend` to it. Screens keep calling `runAi`.
    Reuse the same system prompts and validate the JSON on the phone as the
    backend runner does.

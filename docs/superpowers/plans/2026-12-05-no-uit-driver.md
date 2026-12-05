@@ -13,8 +13,8 @@
 ## Global Constraints
 
 - "No UIT needed" = `status === "ready" && declarationNeeded?.required === false`. `declarationNeeded === null` is **not** "no UIT" (stays `waiting`).
-- Colours, spacing, fonts only from `mobile/src/theme/tokens.ts`; status = icon + word; tap targets ≥ `MIN_TOUCH_SIZE`.
-- `mobile/src/types.ts` is shared: say so in the commit message.
+- Colours, spacing, fonts only from `frontend/src/theme/tokens.ts`; status = icon + word; tap targets ≥ `MIN_TOUCH_SIZE`.
+- `frontend/src/types.ts` is shared: say so in the commit message.
 - No UIT block, QR, countdown, TRUCK CHANGED or expiry reminder on a `noUit` trip.
 
 ## Review Focus
@@ -30,23 +30,23 @@
 ### Task 1: Type + state (with test)
 
 **Files:**
-- Modify: `mobile/src/types.ts` (`DriverTrip`)
-- Modify: `mobile/src/screens/driver/tripState.ts` (imports with `.ts` so node can load it; `noUit` state; `TRIP_ORDER`)
-- Create: `mobile/src/screens/driver/tripState.test.ts`
+- Modify: `frontend/src/types.ts` (`DriverTrip`)
+- Modify: `frontend/src/screens/driver/tripState.ts` (imports with `.ts` so node can load it; `noUit` state; `TRIP_ORDER`)
+- Create: `frontend/src/screens/driver/tripState.test.ts`
 
 **Interfaces:**
 - Produces: `DriverTrip.declarationNeeded: { required: boolean; reason: string } | null`; `TripState` includes `"noUit"`; `TRIP_ORDER.noUit === TRIP_ORDER.declared`.
 
 - [ ] Test `tripState.test.ts`: ready + `{ required: false }` → `"noUit"`; ready + `null` → `"waiting"`; ready + `undefined` (old saved copy) → `"waiting"`; ready + `{ required: true }` → `"waiting"`; delivered + `{ required: false }` → `"delivered"`; `TRIP_ORDER.noUit === TRIP_ORDER.declared`.
-- [ ] Run `cd mobile && npm test` → FAIL. Implement. Run → PASS. `npm run typecheck` passes.
+- [ ] Run `cd frontend && npm test` → FAIL. Implement. Run → PASS. `npm run typecheck` passes.
 - [ ] Commit: "Add declarationNeeded to DriverTrip and a noUit trip state (shared: types.ts)".
 
 ### Task 2: Badge, My trips card, Trip screen
 
 **Files:**
-- Modify: `mobile/src/components/StatusBadge.tsx` (`noUit`: "No UIT needed", check icon, success tone)
-- Modify: `mobile/src/screens/driver/MyTripsScreen.tsx` (card: reason line instead of countdown)
-- Modify: `mobile/src/screens/driver/TripDetailScreen.tsx` (notice + Delivered/confirm for `noUit`; header comment lists the state)
+- Modify: `frontend/src/components/StatusBadge.tsx` (`noUit`: "No UIT needed", check icon, success tone)
+- Modify: `frontend/src/screens/driver/MyTripsScreen.tsx` (card: reason line instead of countdown)
+- Modify: `frontend/src/screens/driver/TripDetailScreen.tsx` (notice + Delivered/confirm for `noUit`; header comment lists the state)
 
 - [ ] Trip `noUit`: notice "No UIT needed for this load" + `declarationNeeded.reason`; Delivered button and the existing confirm box (both today gated on `declared`) also for `noUit`; no UIT block / truck change; "Add CMR / aviz photo" stays.
 - [ ] `npm run typecheck` passes.

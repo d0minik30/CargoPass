@@ -1,4 +1,4 @@
-# mobile/
+# frontend/
 
 Expo SDK 58 · React Native · TypeScript (strict) · React Navigation ·
 `expo-secure-store` · `expo-image-picker` · AsyncStorage (theme preference only).
@@ -6,7 +6,7 @@ Target: Android (iOS is not broken on purpose, but untested).
 
 First-time setup is in the [root README](../README.md).
 
-## Commands (run inside `mobile/`)
+## Commands (run inside `frontend/`)
 
 | Command | What it does |
 |---|---|
@@ -17,7 +17,7 @@ First-time setup is in the [root README](../README.md).
 
 ## Pointing the phone at your computer
 
-The app reads the server address from `EXPO_PUBLIC_API_URL` in `mobile/.env`
+The app reads the server address from `EXPO_PUBLIC_API_URL` in `frontend/.env`
 (see `app.config.ts`).
 
 | Where the app runs | Value |
@@ -39,7 +39,7 @@ The phone talks only to the backend; the backend talks to the AI.
 A minimal skeleton, meant to be redesigned on theme day.
 
 ```
-mobile/
+frontend/
 ├─ App.tsx                 stacks the providers, shows the navigator
 ├─ app.config.ts           Expo config; name/slug/package from src/config/project.ts
 ├─ index.ts                registers App (Expo template file)

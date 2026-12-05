@@ -17,7 +17,7 @@ use a Wi-Fi you trust and **only fictitious data** (never Robi's real papers).
 The address is `http://<IP>:3000`. Dominik posts `<IP>` in the team chat; it changes with the Wi-Fi.
 
 1. Check it answers, in a browser: `http://<IP>:3000/health` shows `{"status":"ok"...}`.
-2. Web app (operator), in `mobile/`:
+2. Web app (operator), in `frontend/`:
    ```powershell
    $env:EXPO_PUBLIC_API_URL="http://<IP>:3000"
    npm run web
