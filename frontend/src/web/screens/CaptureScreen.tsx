@@ -171,8 +171,8 @@ export function CaptureScreen({ navigation, route }: Props) {
           </View>
         ) : null}
 
-        {emailDirty ? <Text style={[styles.hint, { color: colors.textMuted }]}>Save the e-mail first, then read the documents.</Text> : null}
-        <AppButton label="Read documents" icon="scan-outline" disabled={!hasDocument || !!busyKind || emailDirty} onPress={() => void read()} style={styles.alignStart} accessibilityHint={emailDirty ? "Save the e-mail first" : hasDocument ? undefined : "Add at least one document first"} />
+        {emailDirty ? <Text style={[styles.hint, { color: colors.textMuted }]}>Finish the e-mail first (save it, or wait for the save or remove), then read the documents.</Text> : null}
+        <AppButton label="Read documents" icon="scan-outline" disabled={!hasDocument || !!busyKind || emailDirty} onPress={() => void read()} style={styles.alignStart} accessibilityHint={emailDirty ? "Finish the e-mail first" : hasDocument ? undefined : "Add at least one document first"} />
       </View>
     </Screen>
   );
