@@ -18,7 +18,7 @@ Report template (keep it short):
 | Who | Area | Current phase |
 |---|---|---|
 | Dominik (captain) | Backend: shipments, declaration, driver routes | Real-paper test set; extractor fixes from Roby's and Qwen runs (PDF columns, NC recovery, unit price, currency, VAT country/format, buyer, terms pages, weight); next: re-run with Qwen and help with the demo |
-| Roby | AI extraction (`backend/src/modules/ai`) | Added four fictitious PDF invoices to the accuracy suite; real-document extraction improved from 117/156 to 149/156 on Ministral 3B. |
+| Roby | AI extraction (`backend/src/modules/ai`) | Added ten multilingual mock invoices covering 18 quantity-unit codes. |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator, research numbers and 6 test cases done; next: simulator shortcuts in GAPS |
 | Dávid | Operator web app (Expo web) | Remove page + Romanian check done (by Aron); next: mono font polish; open: BNR lookup for typed EUR |
 | Aron | Driver Android app | Driver app in Romanian + English (RO / EN switch); next: ask Robi about the UIT expiry day |
@@ -371,6 +371,14 @@ Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 - **Done:** driver role, two seeded driver accounts, `GET /drivers` for operators.
 
 ## Roby: AI
+
+### 2026-12-05 18:02 - Add multilingual invoice fixtures
+- **Done:** Ten synthetic PDF invoices in ten languages add 260 checks, including all 18 quantity-unit codes in the supplied reference list. Two invoices check that goods with the same NC code and different units stay on separate rows.
+- **Accuracy:** Ministral 3B scored 244/260 (93.8%), with 16 empty fields and no wrong values. All 20 unit fields passed. The empty readings were gross weight, supplier identifiers or country, and three NC codes.
+- **Changed:** `backend/eval/extract/` PDFs and answer key.
+- **Others must do:** Nothing.
+- **Next:** Re-run with `npm run ai:accuracy -- --case "Multilingual mock invoice"`.
+- **Blocked by:** Nothing.
 
 ### 2026-12-05 - Reconcile the original invoice PDFs
 

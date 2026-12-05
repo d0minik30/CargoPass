@@ -1,0 +1,106 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 8 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding 6 0 R /ToUnicode 7 0 R >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding 6 0 R /ToUnicode 7 0 R >>
+endobj
+6 0 obj
+<< /Type /Encoding /BaseEncoding /WinAnsiEncoding /Differences [128 /Abreve /abreve /uni0219 /acircumflex /uni021B /uni0218 /icircumflex] >>
+endobj
+7 0 obj
+<< /Length 435 >>
+stream
+/CIDInit /ProcSet findresource begin
+12 dict begin
+begincmap
+/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def
+/CMapName /Unicode def
+/CMapType 2 def
+1 begincodespacerange
+<00> <ff>
+endcodespacerange
+1 beginbfrange
+<20> <7e> <0020>
+endbfrange
+7 beginbfchar
+<80> <0102>
+<81> <0103>
+<82> <0219>
+<83> <00e2>
+<84> <021b>
+<85> <0218>
+<86> <00ee>
+endbfchar
+endcmap
+CMapName currentdict /CMap defineresource pop
+end
+end
+endstream
+endobj
+8 0 obj
+<< /Length 2692 >>
+stream
+0.91 0.94 0.97 rg 38 603 519 24 re f
+0.84 0.88 0.92 RG 38 770 m 557 770 l S 38 523 m 557 523 l S
+BT 0.08 0.14 0.23 rg /F2 24 Tf 42 801 Td <46414354555280> Tj ET
+BT 0.08 0.14 0.23 rg /F2 9 Tf 326 818 Td <53504543494d454e202f20544553542044415441> Tj ET
+BT 0.08 0.14 0.23 rg /F2 14 Tf 326 800 Td <4d4c2d524f2d343032> Tj ET
+BT 0.08 0.14 0.23 rg /F1 10 Tf 326 782 Td <446174813a2030332e31322e32303236> Tj ET
+BT 0.08 0.14 0.23 rg /F2 10 Tf 42 743 Td <4675726e697a6f72> Tj ET
+BT 0.08 0.14 0.23 rg /F2 13 Tf 42 725 Td <4174656c696572206465204d6f737472652053524c> Tj ET
+BT 0.08 0.14 0.23 rg /F1 9 Tf 42 705 Td <5374722e204d6f64656c756c756920392c20427261826f762c20526f6d836e69612028524f29> Tj ET
+BT 0.08 0.14 0.23 rg /F1 9 Tf 42 687 Td <436f64205456413a20524f3030303030303232> Tj ET
+BT 0.08 0.14 0.23 rg /F2 10 Tf 326 743 Td <43756d70817281746f72> Tj ET
+BT 0.08 0.14 0.23 rg /F2 13 Tf 326 725 Td <526563657074696520546573742053524c> Tj ET
+BT 0.08 0.14 0.23 rg /F1 9 Tf 326 705 Td <526f6d616e69612028524f29> Tj ET
+BT 0.08 0.14 0.23 rg /F1 9 Tf 326 687 Td <5641543a20524f3030303030303939> Tj ET
+BT 0.08 0.14 0.23 rg /F2 9 Tf 42 651 Td <416472657381206465206c6976726172653a205374722e204465706f7a6974756c75692031382c2035313039303020416c62612049756c69612c20524f> Tj ET
+BT 0.08 0.14 0.23 rg /F2 8 Tf 44 611 Td <44656e756d6972652070726f647573> Tj ET
+BT 0.08 0.14 0.23 rg /F2 8 Tf 219 611 Td <4e43202f204853> Tj ET
+BT 0.08 0.14 0.23 rg /F2 8 Tf 286 611 Td <43616e746974617465> Tj ET
+BT 0.08 0.14 0.23 rg /F2 8 Tf 350 611 Td <436f6420554d> Tj ET
+BT 0.08 0.14 0.23 rg /F2 8 Tf 425 611 Td <5072658420756e69746172> Tj ET
+BT 0.08 0.14 0.23 rg /F2 8 Tf 493 611 Td <56616c6f617265206e657481> Tj ET
+BT 0.08 0.14 0.23 rg /F1 9 Tf 44 582 Td <4d816e758269206465206c75637275> Tj ET
+BT 0.08 0.14 0.23 rg /F1 9 Tf 219 582 Td <3631313631303230> Tj ET
+BT 0.08 0.14 0.23 rg /F1 9 Tf 286 582 Td <313434> Tj ET
+BT 0.08 0.14 0.23 rg /F1 9 Tf 350 582 Td <5052> Tj ET
+BT 0.08 0.14 0.23 rg /F1 9 Tf 425 582 Td <31332c3735> Tj ET
+BT 0.08 0.14 0.23 rg /F1 9 Tf 493 582 Td <312e3938302c3030> Tj ET
+BT 0.08 0.14 0.23 rg /F1 9 Tf 44 555 Td <8575727562656c6e69846520866e20736574> Tj ET
+BT 0.08 0.14 0.23 rg /F1 9 Tf 219 555 Td <3832303534303030> Tj ET
+BT 0.08 0.14 0.23 rg /F1 9 Tf 286 555 Td <3330> Tj ET
+BT 0.08 0.14 0.23 rg /F1 9 Tf 350 555 Td <534554> Tj ET
+BT 0.08 0.14 0.23 rg /F1 9 Tf 425 555 Td <35392c3430> Tj ET
+BT 0.08 0.14 0.23 rg /F1 9 Tf 493 555 Td <312e3738322c3030> Tj ET
+BT 0.08 0.14 0.23 rg /F2 10 Tf 322 501 Td <546f74616c206681728120545641> Tj ET
+BT 0.08 0.14 0.23 rg /F2 10 Tf 468 501 Td <332e3736322c303020524f4e> Tj ET
+BT 0.08 0.14 0.23 rg /F1 10 Tf 42 501 Td <47726575746174652062727574813a2038362c3030206b67> Tj ET
+endstream
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000251 00000 n 
+0000000354 00000 n 
+0000000462 00000 n 
+0000000618 00000 n 
+0000001104 00000 n 
+trailer
+<< /Size 9 /Root 1 0 R >>
+startxref
+3848
+%%EOF
