@@ -48,7 +48,14 @@ Rules (`AGENTS.md` → "Handoffs"):
 
 ## For Dávid (operator web)
 
-- [ ] Driver papers backend is in (`cd82ad7`): the draft has `driverId`, `transport.plate` and
+- [ ] **Your driver-papers ask to Dominik is DONE** (`cd82ad7`, ticked in Dominik's section):
+      `POST /drivers/:driverId/shipments { plate }` + invoice / CMR / aviz photos on that draft +
+      the plate rule in Read documents. You can build the Inbox card and the "From the driver" labels
+      now. Two choices Dominik made: (1) a driver's own papers are visible on every driver route, so
+      Delivered / Truck changed on them answer 409 (no UIT yet), not 404; (2) at most 5 papers wait
+      per driver (409 `TOO_MANY_PAPERS`). Road photos (sent after review) carry `fromRoad: true` and
+      stay out of the XML; papers photos are declared like yours (from Dominik, 12-05)
+- [ ] Fields for the card: the draft has `driverId`, `transport.plate` and
       `fromDriver: true`; its photos have `byDriver: true` (`fromRoad: false`), so your Inbox rule
       (draft + driverId + a `byDriver` document) works; `fromDriver` also catches papers whose photos
       have not arrived yet. Read documents keeps the CMR's plate and adds a `transport.plate` warning
