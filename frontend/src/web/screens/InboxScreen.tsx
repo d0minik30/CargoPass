@@ -162,7 +162,9 @@ export function InboxScreen({ navigation }: Props) {
             <TabButton label={t.inbox.needsYou(needsYou.length)} active={tab === "needs"} onPress={() => setTab("needs")} />
             <TabButton label={t.inbox.running(runningCount)} active={tab === "running"} onPress={() => setTab("running")} />
           </View>
-          <LanguageSwitch />
+          <View style={!wide && styles.langNarrow}>
+            <LanguageSwitch />
+          </View>
           <AppButton label={t.inbox.newShipment} icon="add" loading={creating} onPress={() => void newShipment()} />
         </View>
 
@@ -283,6 +285,7 @@ function Section({ title, items, wide, onOpen, extra, noUitBadge }: { title: str
 }
 
 const styles = StyleSheet.create({
+  langNarrow: { alignSelf: "flex-start" },
   page: { width: "100%", maxWidth: 1280, alignSelf: "center", gap: spacing.lg },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.md },
   headerNarrow: { flexDirection: "column", alignItems: "stretch" },
