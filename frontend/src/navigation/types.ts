@@ -10,7 +10,8 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 /** Screens inside the "Shipments" tab. */
 export type OperatorStackParamList = {
   Inbox: undefined;
-  Capture: { shipmentId: string };
+  /** `fresh`: just made with New shipment; kept only when the operator saves it or reads it. */
+  Capture: { shipmentId: string; fresh?: boolean };
   Review: { shipmentId: string };
   Declaration: { shipmentId: string };
   ShipmentDetail: { shipmentId: string };

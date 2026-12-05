@@ -26,6 +26,11 @@ export async function createShipment(): Promise<Shipment> {
   return apiRequest<Shipment>("POST", "/shipments");
 }
 
+/** Deletes a draft with its papers (only drafts: 409 otherwise). */
+export async function deleteShipment(id: string): Promise<void> {
+  await apiRequest<unknown>("DELETE", path(id));
+}
+
 export type OfficeSource = "buyer" | "supplier" | "carrier" | "office";
 
 /** A photo or a PDF, as base64 or a data: URL; the backend takes exactly one of the two. */

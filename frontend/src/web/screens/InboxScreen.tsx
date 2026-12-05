@@ -19,7 +19,7 @@ import { UitCountdown } from "../../components/UitCountdown";
 import type { OperatorStackParamList } from "../../navigation/types";
 import { COLUMNS, deriveInbox, type ColumnId, inboxColumns, needsUit, timeTag, type InboxCard, type InboxKind } from "../logic/inbox";
 import { errorMessage } from "../../services/apiClient";
-import { approveAll, createShipment, listDrivers, listShipments, submitShipment } from "../services/shipments";
+import { approveAll, createShipment, deleteShipment, listDrivers, listShipments, submitShipment } from "../services/shipments";
 import { usePoll } from "../../services/usePoll";
 import { useTheme } from "../../theme/ThemeContext";
 import { buttonText, MIN_TOUCH_SIZE, fontFamily, fontSize, iconSize, lineHeight, radius, spacing, type Palette } from "../../theme/tokens";
@@ -27,6 +27,7 @@ import type { Driver, Shipment } from "../../types";
 import { uitValidity } from "../../utils/uitValidity";
 import { useWebStrings } from "../i18n/useWebStrings";
 import type { WebStrings } from "../i18n/strings";
+import { RemovePageButton } from "../components/RemovePageButton";
 import { LanguageSwitch, useLang } from "../../i18n/LanguageContext";
 
 type Props = NativeStackScreenProps<OperatorStackParamList, "Inbox">;
@@ -138,7 +139,7 @@ export function InboxScreen({ navigation }: Props) {
     setCreateError(null);
     try {
       const s = await createShipment();
-      navigation.navigate("Capture", { shipmentId: s.id });
+      navigation.navigate("Capture", { shipmentId: s.id, fresh: true });
     } catch (caught) {
       setCreateError(errorMessage(caught));
     } finally {
@@ -223,7 +224,8 @@ export function InboxScreen({ navigation }: Props) {
               )} />
             <Section title={t.inbox.closed(running.closed.length)} items={running.closed} wide={wide} onOpen={(id) => navigation.navigate("ShipmentDetail", { shipmentId: id })} />
             {/* Drafts the office started and left: open Capture to finish them. */}
-            <Section title={t.inbox.drafts(running.drafts.length)} items={running.drafts} wide={wide} onOpen={(id) => navigation.navigate("Capture", { shipmentId: id })} />
+            <Section title={t.inbox.drafts(running.drafts.length)} items={running.drafts} wide={wide} onOpen={(id) => navigation.navigate("Capture", { shipmentId: id })}
+              extra={(s) => <RemovePageButton key={s.id} label={t.inbox.deleteDraft} confirmText={t.inbox.deleteDraftConfirm} confirmLabel={t.inbox.deleteDraftYes} errorTitle={t.inbox.couldNotDelete} onRemove={async () => { await deleteShipment(s.id); await load(); }} />} />
           </>
         )}
       </View>

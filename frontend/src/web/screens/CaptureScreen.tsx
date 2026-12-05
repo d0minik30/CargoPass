@@ -9,7 +9,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import React, { useEffect, useRef, useState } from "react";
-import { Image, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { Image, Modal, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { AppButton } from "../../components/AppButton";
 import { Card } from "../../components/Card";
 import { RemovePageButton } from "../components/RemovePageButton";
@@ -21,7 +21,7 @@ import { Screen } from "../../components/Screen";
 import { Banner, LoadingView } from "../../components/StateViews";
 import type { OperatorStackParamList } from "../../navigation/types";
 import { errorMessage } from "../../services/apiClient";
-import { addDocument, fetchDocument, getShipment, readDocuments, releasePapers, removeDocument, type LoadedPaper, type PaperFile } from "../services/shipments";
+import { addDocument, deleteShipment, fetchDocument, getShipment, readDocuments, releasePapers, removeDocument, type LoadedPaper, type PaperFile } from "../services/shipments";
 import { pickPaperFile } from "../services/pickFile";
 import { focusRing } from "../../components/focusRing";
 import { useWebStrings } from "../i18n/useWebStrings";
@@ -41,8 +41,46 @@ const failRead = Platform.OS === "web" && typeof window !== "undefined" && windo
 export function CaptureScreen({ navigation, route }: Props) {
   const { colors } = useTheme();
   const t = useWebStrings();
-  const { shipmentId } = route.params;
+  const { shipmentId, fresh } = route.params;
   const [shipment, setShipment] = useState<Shipment | null>(null);
+  // A new shipment is kept only when the operator saves it or reads it; leaving otherwise discards it.
+  const kept = useRef(!fresh);
+  const latest = useRef<Shipment | null>(null);
+  latest.current = shipment;
+  const [leaving, setLeaving] = useState<Parameters<typeof navigation.dispatch>[0] | null>(null);
+  const [discarding, setDiscarding] = useState(false);
+  const [discardError, setDiscardError] = useState<string | null>(null);
+
+  useEffect(() => navigation.addListener("beforeRemove", (e) => {
+    if (kept.current) return;
+    const s = latest.current;
+    if (!s || (s.documents.length === 0 && !s.transportRequest)) {
+      // Nothing added: discard quietly. shortcut: a failed delete leaves an empty draft (Delete draft in Running removes it).
+      void deleteShipment(shipmentId).catch(() => undefined);
+      return;
+    }
+    e.preventDefault();
+    setLeaving(e.data.action);
+  }), [navigation, shipmentId]);
+
+  const leave = (action: Parameters<typeof navigation.dispatch>[0]) => {
+    kept.current = true;
+    setLeaving(null);
+    navigation.dispatch(action);
+  };
+  const discard = async () => {
+    if (!leaving || discarding) return;
+    setDiscarding(true);
+    setDiscardError(null);
+    try {
+      await deleteShipment(shipmentId);
+      leave(leaving);
+    } catch (caught) {
+      setDiscardError(errorMessage(caught));
+    } finally {
+      setDiscarding(false);
+    }
+  };
   const [busyKind, setBusyKind] = useState<Kind | null>(null);
   const [reading, setReading] = useState(false);
   // Pasted e-mail text not saved yet: Read documents waits for it, so the text is not lost on the way to Review.
@@ -101,6 +139,7 @@ export function CaptureScreen({ navigation, route }: Props) {
     setReadError(null);
     try {
       await readDocuments(shipmentId, { failOnce: failRead });
+      kept.current = true; // read: no longer a throwaway draft
       navigation.replace("Review", { shipmentId });
     } catch (caught) {
       setReadError(errorMessage(caught));
@@ -182,7 +221,24 @@ export function CaptureScreen({ navigation, route }: Props) {
         ) : null}
 
         {emailDirty ? <Text style={[styles.hint, { color: colors.textMuted }]}>{t.capture.finishEmail}</Text> : null}
-        <AppButton label={t.capture.read} icon="scan-outline" disabled={!hasDocument || !!busyKind || emailDirty} onPress={() => void read()} style={styles.alignStart} accessibilityHint={emailDirty ? t.capture.finishEmailHint : hasDocument ? undefined : t.capture.addDocFirst} />
+        <View style={styles.actions}>
+          <AppButton label={t.capture.read} icon="scan-outline" disabled={!hasDocument || !!busyKind || emailDirty} onPress={() => void read()} accessibilityHint={emailDirty ? t.capture.finishEmailHint : hasDocument ? undefined : t.capture.addDocFirst} />
+          {fresh ? <AppButton label={t.capture.saveDraft} icon="save-outline" variant="secondary" disabled={!!busyKind} onPress={() => { kept.current = true; navigation.goBack(); }} /> : null}
+        </View>
+        <Modal visible={leaving !== null} transparent animationType="fade" onRequestClose={() => setLeaving(null)}>
+          <View style={styles.scrim}>
+            <View style={[StyleSheet.absoluteFill, styles.dim, { backgroundColor: colors.text }]} />
+            <Card title={t.capture.discardTitle} style={styles.dialog}>
+              <Text style={[styles.hint, { color: colors.text }]}>{t.capture.discardText}</Text>
+              <View style={styles.actions}>
+                <AppButton label={t.capture.discard} icon="trash-outline" variant="danger" loading={discarding} disabled={discarding} onPress={() => void discard()} />
+                <AppButton label={t.capture.saveDraft} icon="save-outline" variant="secondary" disabled={discarding} onPress={() => leaving && leave(leaving)} />
+                <AppButton label={t.capture.keepEditing} variant="ghost" disabled={discarding} onPress={() => { setLeaving(null); setDiscardError(null); }} />
+              </View>
+              {discardError ? <Banner tone="danger" title={t.capture.couldNotDiscard} message={discardError} /> : null}
+            </Card>
+          </View>
+        </Modal>
       </View>
     </Screen>
   );
@@ -202,4 +258,7 @@ const styles = StyleSheet.create({
   actions: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   gap: { gap: spacing.md },
   alignStart: { alignSelf: "flex-start" },
+  scrim: { flex: 1, alignItems: "center", justifyContent: "center", padding: spacing.lg },
+  dim: { opacity: 0.4 },
+  dialog: { width: "100%", maxWidth: 480 },
 });
