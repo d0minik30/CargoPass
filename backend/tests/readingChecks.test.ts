@@ -142,6 +142,12 @@ describe("from the real case (Qwen run, 2026-12-05)", () => {
   it("finds the total weight in a packing note; two different weights are not guessed", () => {
     expect(totalWeight("Colisage BL N°1 :\n7 elements\nPoids total : 126,00 Kg\nTOTAL | 5 033,39")).toBe(126);
     expect(totalWeight("Gesamtgewicht: 1.240,5 kg")).toBe(1240.5);
+    // Other EU languages (Roby's multilingual mock invoices).
+    for (const [line, kg] of [
+      ["Bruttó tömeg: 1559,00 kg", 1559], ["Peso lordo: 2009,00 kg", 2009], ["Masa brutto: 1121,00 kg", 1121],
+      ["Peso bruto: 404,00 kg", 404], ["Brutogewicht: 1.460,00 kg", 1460], ["Bruttovikt: 6 102,00 kg", 6102],
+      ["Hrubá hmotnost: 194,20 kg", 194.2],
+    ] as const) expect(totalWeight(`${line} | Total | 1 000,00 EUR`)).toBe(kg);
     expect(totalWeight("Poids total : 36,00 Kg ... Poids total : 640,00 Kg")).toBeNull();
     expect(totalWeight("col.n1 et n2 carton de 42x38x21=1kg chacun")).toBeNull();
   });
