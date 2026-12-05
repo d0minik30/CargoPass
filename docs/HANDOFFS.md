@@ -29,6 +29,8 @@ Rules (`AGENTS.md` → "Handoffs"):
       14 days left instead of 15 (see `GAPS.md`) (from Aron, 12-05)
 - [x] `submitShipment`: also refuse a shipment with no `driverId` (`7eb136c`) (approve checks it since `ce95f7f`, but a `ready` shipment can still lose its driver before Send) (from Dávid, 12-05)
 
+- [ ] Driver papers (design: `docs/superpowers/specs/2026-12-05-driver-papers-design.md`): `POST /drivers/:driverId/shipments` `{ plate }` creates a `draft` with that driver and plate (no login, like the other driver routes) and returns its `DriverTrip`; `POST /drivers/:driverId/trips/:tripId/documents` accepts that draft and `kind: "invoice"`; `/extract` keeps the driver's plate unless the CMR shows another (then the existing plate warning). Your call on details (from Dávid, 12-05)
+
 ## For Roby (AI)
 
 - [x] Register the extraction task `shipment-extract`: written by Dominik (agreed), `a7a1099`
@@ -61,6 +63,8 @@ Rules (`AGENTS.md` → "Handoffs"):
       `byDriver: true` (show them on ShipmentDetail) (from Dominik, 12-05)
 
 ## For Aron (driver Android)
+
+- [ ] Driver papers (same design doc): "Send papers" on My trips: plate (prefilled from the last trip), photos tagged CMR / Factură / Aviz, then the draft shows "Papers sent, waiting for the office" until the UIT arrives. Needs Dominik's new route (from Dávid, 12-05)
 
 - [ ] `DriverTrip` has two new fields: `documentCount` (photos the driver sent) and
       `truckChange: { plate } | null`; add them to `DriverTrip` in `mobile/src/types.ts` (from Dominik, 12-05)

@@ -20,7 +20,7 @@ Report template (keep it short):
 | Dominik (captain) | Backend: shipments, declaration, driver routes | All MUST + SHOULD backend done; next: live test of ANAF lookup + BNR, help with the demo |
 | Roby | AI: Qwen extraction (`backend/src/modules/ai`) | Setting up local model |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator done; open items listed below |
-| Dávid | Operator web app (Expo web) | Demo runs end to end; backend checks verified on Review; next: truck change (operator side) |
+| Dávid | Operator web app (Expo web) | Driver-papers design approved; next: plan + operator side |
 | Aron | Driver Android app | Full demo loop checked on presentation.html; next: `usePoll`, CMR upload (waits on Dominik's route) |
 
 ---
@@ -223,6 +223,18 @@ _No report yet._
 - **Blocked by:** nothing.
 
 ## Dávid: operator web app
+
+### 2026-12-05 05:45 · Design: driver sends the papers (operator side)
+- **Done:** brainstormed and approved the operator side of Aron's idea, grounded in how Romanian
+  buyers really declare (the papers exist only at loading; today they travel by chat):
+  `docs/superpowers/specs/2026-12-05-driver-papers-design.md`. Picked: driver photos create a
+  draft; a new Inbox card "New papers from <driver> · <plate>" opens Capture with the photos in
+  place; the operator reads, reviews and sends; the UIT goes back to the phone.
+- **Changed:** docs only (design + handoffs).
+- **Others must do:** Dominik: driver route that starts a draft, photo route accepts it and an
+  invoice. Aron: "Send papers" screen. Details in `HANDOFFS.md`.
+- **Next:** implementation plan, then the operator side.
+- **Blocked by:** Dominik's route, for the end-to-end check only.
 
 ### 2026-12-05 05:20 · Backend checks verified on Review
 - **Done:** read `docs/BACKEND.md` and checked Review against it, live on the local backend. The
