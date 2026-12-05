@@ -87,6 +87,7 @@ describe("in the backend", () => {
     expect(withDoc.documents).toHaveLength(1);
     const invoice = demoReading("invoice", "2026-12-04");
     invoice.goods = invoice.goods.map((g) => ({ ...g, value: 1000, currency: "EUR" }));
+    invoice.totalValue = 2100; // EUR, like the lines: 100 EUR more than they add up to
     const task = defineTask({
       id: READ_TASK_ID, description: "test", acceptsImage: true, redactInput: false,
       inputSchema: z.object({ kind: z.string(), imageBase64: z.string() }).strict(),
@@ -97,6 +98,8 @@ describe("in the backend", () => {
     expect(read.goods.map((g) => g.valueLei)).toEqual([4975, 4975]);
     expect(read.checks).toContainEqual({ field: "goods", level: "ok", message: "Values in EUR converted to lei at the BNR rate of 2026-12-04: 4.975" });
     expect(read.checks.some((c) => c.message.includes("not in lei"))).toBe(false);
+    // The invoice total is converted at the same rate before the completeness check.
+    expect(read.checks.map((c) => c.message)).toContain("Lines add up to 9950, the invoice total says 10447.5: a line may be missing or misread");
   });
 
   it("GET /exchange-rates/:currency for operators; 404 without a rate", async () => {

@@ -7,9 +7,13 @@
  *                                     output DocumentReading (below; every field null when unsure)
  * Why:  the model only reads; this file decides which document wins for which field and adds
  *       the CMR-vs-invoice weight warning. Plain code, so it is tested without a model.
+ *       Phase 1 (docs/etransport/WORKFLOW.md §8): ONE invoice per shipment. Several invoice photos
+ *       are pages of it; a photo with another invoice number is not used (warning). Its lines
+ *       become ANAF rows in invoiceGoods.ts.
  */
 import { z } from "zod";
-import type { DocumentKind, FieldCheck, GoodsLine, Shipment } from "./shipments.types";
+import { invoiceGoods } from "./invoiceGoods";
+import type { DocumentKind, FieldCheck, Shipment } from "./shipments.types";
 
 /** The id of the AI task in backend/src/modules/ai/tasks/index.ts. */
 export const READ_TASK_ID = "shipment-extract";
@@ -47,6 +51,10 @@ export const documentReadingSchema = z
     document: z.object({ number: str, date: str }).strict(),
     /** Total gross weight written on the document, kg. */
     totalGrossKg: num,
+    /** Invoice total excl. VAT, in the lines' currency (completeness check). Optional for older readings. */
+    totalValue: num.optional(),
+    /** Footer legend of NC codes ("A -> 94 05 42 39 90") when lines carry only a key. */
+    ncLegend: z.array(z.object({ key: str, code: str }).strict()).max(30).optional(),
   })
   .strict();
 export type DocumentReading = z.infer<typeof documentReadingSchema>;
@@ -61,19 +69,8 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const isoOrNull = (date: string | null): string | null => (date && ISO_DATE.test(date) ? date : null);
 const upper = (code: string | null): string | null => (code ? code.trim().toUpperCase() : null);
 
-/** Lei values only: a value still in another currency (no BNR rate, see extract.ts) stays empty. */
-function toGoodsLine(g: DocumentReading["goods"][number]): GoodsLine {
-  const inLei = g.currency === null || ["RON", "LEI"].includes(g.currency.toUpperCase());
-  return {
-    description: g.description ?? "",
-    ncCode: g.ncCode ? g.ncCode.replace(/\s+/g, "") : null,
-    quantity: g.quantity,
-    unit: g.unit,
-    netKg: g.netKg,
-    grossKg: g.grossKg,
-    valueLei: inLei ? g.value : null,
-  };
-}
+/** "RE 2026/04817" and "RE-2026-04817" are the same invoice. */
+const sameNumber = (a: string, b: string): boolean => a.replace(/[\s\-/.]/g, "").toUpperCase() === b.replace(/[\s\-/.]/g, "").toUpperCase();
 
 /** More than 1 kg and 1% apart (rounding on paper is fine). */
 const differ = (a: number, b: number): boolean => Math.abs(a - b) > Math.max(1, b * 0.01);
@@ -84,8 +81,12 @@ const differ = (a: number, b: number): boolean => Math.abs(a - b) > Math.max(1, 
  * extra checks (warnings) the readings raise; the field checks run afterwards as for any edit.
  */
 export function applyReadings(s: Shipment, docs: ReadDocument[]): FieldCheck[] {
-  const invoice = docs.filter((d) => d.kind === "invoice").map((d) => d.reading);
+  const invoices = docs.filter((d) => d.kind === "invoice").map((d) => d.reading);
   const cmr = docs.filter((d) => d.kind !== "invoice").map((d) => d.reading);
+  // Phase 1: the first invoice number read; photos without a number are its pages.
+  const invoiceNumber = invoices.map((r) => r.document.number).find((n) => n) ?? null;
+  const invoice = invoices.filter((r) => !invoiceNumber || !r.document.number || sameNumber(r.document.number, invoiceNumber));
+  const otherInvoices = [...new Set(invoices.filter((r) => !invoice.includes(r)).map((r) => r.document.number))];
   const plateBefore = s.transport.plate;
   const first = <T>(pick: (r: DocumentReading) => T | null, ...groups: DocumentReading[][]): T | null => {
     for (const r of groups.flat()) {
@@ -101,8 +102,10 @@ export function applyReadings(s: Shipment, docs: ReadDocument[]): FieldCheck[] {
     country: upper(first((r) => r.supplier.country, invoice, cmr)) ?? s.partner.country,
     taxId: first((r) => r.supplier.taxId, invoice, cmr) ?? s.partner.taxId,
   };
-  const goodsSource = [...invoice, ...cmr].find((r) => r.goods.length > 0);
-  if (goodsSource) s.goods = goodsSource.goods.map(toGoodsLine);
+  // The invoice's lines; only when it has none, the first CMR / aviz that lists goods.
+  const goodsPages = invoice.some((r) => r.goods.length > 0) ? invoice : cmr.filter((r) => r.goods.length > 0).slice(0, 1);
+  const rows = goodsPages.length > 0 ? invoiceGoods(goodsPages) : null;
+  if (rows) s.goods = rows.goods;
   s.transport = {
     // The CMR names the truck that loaded; a plate already set (the driver's, the operator's)
     // beats the invoice's, which is written before loading.
@@ -122,13 +125,18 @@ export function applyReadings(s: Shipment, docs: ReadDocument[]): FieldCheck[] {
     }
   }
 
-  const warnings: FieldCheck[] = [];
-  if (s.goods.some((g, i) => g.valueLei === null && goodsSource?.goods[i]?.value !== null)) {
-    warnings.push({ field: "goods", level: "warning", message: "Some values are not in lei: enter the lei value (BNR rate)" });
+  const warnings: FieldCheck[] = [...(rows?.warnings ?? [])];
+  if (otherInvoices.length > 0) {
+    warnings.push({
+      field: "goods",
+      level: "warning",
+      message: `Invoice ${otherInvoices.map((n) => n ?? "?").join(", ")} not used: one invoice per shipment for now (start another shipment for it)`,
+    });
   }
   // Sums: the lines must add up to the total written on the same document.
-  const linesGross = goodsSource?.goods.reduce<number | null>((sum, g) => (sum === null || g.grossKg === null ? null : sum + g.grossKg), 0) ?? null;
-  const writtenGross = goodsSource?.totalGrossKg ?? null;
+  const sourceLines = goodsPages.flatMap((r) => r.goods);
+  const linesGross = sourceLines.length === 0 ? null : sourceLines.reduce<number | null>((sum, g) => (sum === null || g.grossKg === null ? null : sum + g.grossKg), 0);
+  const writtenGross = goodsPages.map((r) => r.totalGrossKg).find((v) => v !== null) ?? null;
   if (linesGross !== null && writtenGross !== null && differ(linesGross, writtenGross)) {
     warnings.push({ field: "goods", level: "warning", message: `Lines add up to ${linesGross} kg, the document's total says ${writtenGross} kg` });
   }
@@ -177,6 +185,8 @@ export function demoReading(kind: DocumentKind, today: string): DocumentReading 
       ],
       document: { number: "RE-2026-04817", date: today },
       totalGrossKg: 1240,
+      totalValue: 12900,
+      ncLegend: [],
     };
   }
   return {

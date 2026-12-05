@@ -7,7 +7,9 @@
  * currencies and runs every check, so a null is safe and a guess is not.
  *
  * Input:  { kind: "invoice" | "cmr" | "aviz", imageBase64 }
- * Output: { supplier, goods[], transport, deliveryAddress, document, totalGrossKg }
+ * Output: { supplier, goods[], transport, deliveryAddress, document, totalGrossKg, totalValue, ncLegend[] }
+ * What real invoices look like (lines that are not goods, NC keys + a footer legend, "1 104,32",
+ * one total weight): docs/etransport/WORKFLOW.md stage 3. The model copies; code converts.
  * Used by POST /shipments/:id/extract (one call per stored photo).
  */
 import { z } from "zod";
@@ -47,6 +49,8 @@ const OUTPUT_JSON_SCHEMA = object({
   deliveryAddress: text,
   document: object({ number: text, date: text }),
   totalGrossKg: number,
+  totalValue: number,
+  ncLegend: { type: "array", maxItems: 30, items: object({ key: text, code: text }) },
 });
 
 export const shipmentExtractTask = defineTask<ShipmentExtractInput, DocumentReading>({
@@ -60,13 +64,17 @@ export const shipmentExtractTask = defineTask<ShipmentExtractInput, DocumentRead
     [
       `You read one photographed ${DOCUMENT_NAMES[input.kind]} and answer with JSON only, in the given schema.`,
       "Copy what is written. Use null when the document does not show a value or you are not sure. Never guess.",
-      "supplier = the seller / sender (CMR box 1). country and carrierCountry = 2-letter codes (Germany DE, Greece EL).",
-      "goods = one item per line: ncCode = the customs tariff code (HS, Zolltarifnummer, cod NC), digits only;",
-      "value = the line total without VAT; currency = 3 letters (EUR, RON, HUF); weights in kg.",
+      "supplier = the seller / sender (CMR box 1). country and carrierCountry = 2-letter codes (Germany DE, France FR, Greece EL).",
+      "goods = one item per goods line. Leave out lines that are not goods: transport / freight (PORT, Fracht),",
+      "payment terms, discounts, bank details, and pages of general terms.",
+      "ncCode = the customs tariff code (HS, Zolltarifnummer, nomenclature douaniere, cod NC) exactly as printed on the line;",
+      "if the line shows only a letter key (e.g. A), put that key and copy the footer legend into ncLegend (key -> code).",
+      "value = the line total without VAT; currency = 3 letters (EUR, RON, HUF). netKg / grossKg only when written per line.",
       "transport.plate = the truck plate (CMR box 25); carrierCode = the carrier's VAT or tax number.",
-      "deliveryAddress = place of delivery (CMR box 3) as \"Street number, Town\".",
-      "document = this document's own number and date. totalGrossKg = the total gross weight written on it.",
-      "Dates as YYYY-MM-DD. Numbers as plain JSON numbers with a dot: \"1.240,50 kg\" -> 1240.5.",
+      "deliveryAddress = place of delivery (CMR box 3, or the invoice's delivery address) as \"Street number, Town\".",
+      "document = this document's own number and date. totalGrossKg = the total gross weight written on it",
+      "(also in packing notes: Poids total, Gesamtgewicht, Greutate bruta). totalValue = the invoice total without VAT.",
+      "Dates as YYYY-MM-DD. Numbers as plain JSON numbers with a dot: \"1.240,50 kg\" -> 1240.5, \"1 104,32\" -> 1104.32.",
       'Example goods line: {"description":"Ceramic floor tiles 60x60","ncCode":"69072100","quantity":720,"unit":"KGM","netKg":720,"grossKg":740,"value":9800,"currency":"EUR"}',
       untrustedDataRule(dataTag),
     ].join("\n"),

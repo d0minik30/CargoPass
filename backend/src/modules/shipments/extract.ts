@@ -89,6 +89,12 @@ async function convertToLei(rates: ExchangeRates, docs: ReadDocument[], today: s
   for (const { reading } of docs) {
     // shortcut: the invoice date's rate; the VAT rules may ask for another day's rate in some cases.
     const day = reading.document.date && /^\d{4}-\d{2}-\d{2}$/.test(reading.document.date) ? reading.document.date : today;
+    // The invoice total is in the lines' currency: converted at the same rate (completeness check).
+    const foreign = reading.goods.find((g) => g.currency !== null && !IN_LEI.includes(g.currency.toUpperCase()))?.currency;
+    if (foreign && reading.totalValue != null) {
+      const bnr = await rates(foreign, day);
+      reading.totalValue = bnr ? Math.round(reading.totalValue * bnr.rate * 100) / 100 : null;
+    }
     for (const g of reading.goods) {
       if (g.value === null || g.currency === null || IN_LEI.includes(g.currency.toUpperCase())) continue;
       const bnr = await rates(g.currency, day);
