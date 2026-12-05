@@ -57,6 +57,9 @@ Rules (`AGENTS.md` → "Handoffs"):
 
 ## For Dávid (operator web)
 
+- [ ] Read `docs/FRONTEND-CHANGES.md` §2 "Where each paper and field came from" (`9c381c1`): document
+      `source` / `addedBy` / `addedAt`, upload `source` picker, `fieldSources` on Review (from Dominik, 12-05)
+
 - [ ] Read `docs/FRONTEND-CHANGES.md` §1 "No UIT needed" (`b7b954e`): new `DriverTrip.declarationNeeded`,
       submit 409 `NOT_NEEDED`, Delivered / confirm without a UIT. Your checklist is there; tick it in
       that file (from Dominik, 12-05)

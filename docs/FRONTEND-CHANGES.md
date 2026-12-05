@@ -15,6 +15,57 @@ How to use it:
 
 ---
 
+## 2. Where each paper and field came from (backend `9c381c1`, 2026-12-05)
+
+**Why:** papers reach the office in several ways, and the operator must see where each came from:
+- the **buyer** company sends the invoice to the office (e-mail, hand-over, scan)
+- the foreign **supplier** e-mails it straight to the office
+- the **carrier** or forwarder sends it
+- the **driver** is handed the papers at loading and photographs them ("Send papers")
+- the driver sends a CMR / aviz photo **during the trip**
+
+Each field also says which paper or person set it last, so a wrong value can be traced.
+
+**Backend contract** (all additive, older rows may lack them):
+
+| Where | New field |
+|---|---|
+| `Shipment.documents[]` | `source`: `"buyer" \| "supplier" \| "carrier" \| "office" \| "driver_loading" \| "driver_road"`, `addedBy` (operator e-mail or `"Driver <name>"`), `addedAt` (ISO time). Without `source` (older rows): `byDriver && fromRoad === false` → driver_loading, `byDriver` → driver_road, else office |
+| `POST /shipments/:id/documents` | optional body field `source`: `"buyer" \| "supplier" \| "carrier" \| "office"` (default `"office"`; driver sources → 400) |
+| `Shipment.fieldSources` | per field key (`partner`, `goods`, `transport.plate`, `transport.carrier`, `transport.date`, `route.endAddress`, `route.borderCrossing`, `driverId`): `{ from: "invoice" \| "cmr" \| "aviz" \| "driver" \| "operator", documentId, by, at }`. Read documents sets the paper it read; an edit sets `operator` only for the parts whose value changed |
+
+Where each value comes from:
+
+| Field | Where it comes from | Recorded as |
+|---|---|---|
+| Supplier (name, country, VAT) | invoice (else CMR box 1); operator edit | `fieldSources.partner` |
+| Goods rows: NC, quantity, unit, **weight**, value | invoice lines + legend + invoice total weight (else a CMR / aviz with goods); value → lei at BNR; operator edit | `fieldSources.goods` |
+| **Truck plate** | CMR box 25; the driver at "Send papers"; the invoice only when nothing else; operator edit; a truck change (driver reports, office sends) | `fieldSources["transport.plate"]` |
+| Carrier (name, country, CUI) | CMR (else invoice); operator edit; CUI checked live at ANAF | `fieldSources["transport.carrier"]` |
+| Transport date | CMR (else invoice); operator edit | `fieldSources["transport.date"]` |
+| Delivery address | CMR box 3 (else the invoice's delivery address); operator edit | `fieldSources["route.endAddress"]` |
+| Border crossing | operator picks from ANAF's list | `fieldSources["route.borderCrossing"]` |
+| **Driver** | operator assigns; or the driver who sent the papers | `fieldSources.driverId`; the name from `GET /drivers` |
+| UIT, start date, validity | ANAF (simulator) on submit | `uit`, `uitStartDate`, `uitValidityDays` |
+
+### Dávid (operator web)
+- [ ] `mobile/src/types.ts` (shared): add `source?`, `addedBy?`, `addedAt?` to `ShipmentDocument`
+      and `fieldSources?` to `Shipment` (types above).
+- [ ] Capture / upload: a small picker "Who sent it?": Buyer / Supplier / Carrier (default: office),
+      sent as `source`.
+- [ ] Documents list (ShipmentDetail, Review, document viewer): a label per paper, e.g. "From the
+      supplier · ana@... · 14:32" or "From the driver at loading · Kovács István · 14:32" /
+      "From the road". This replaces the `byDriver` "From the driver" label.
+- [ ] Review: next to each field group, a quiet "from the CMR" / "from the invoice" / "typed by
+      ana@..." / "from the driver" line; tapping a document source can open that photo
+      (`documentId`).
+- [ ] Inbox papers card: can use `source === "driver_loading"` (or the old rule).
+
+### Aron (driver app)
+- [ ] Nothing to change: the driver routes fill `source` and `addedBy` themselves.
+
+---
+
 ## 1. "No UIT needed" loads (backend `b7b954e`, 2026-12-05)
 
 **Why:** below **500 kg gross and 10,000 lei** no declaration is needed (`docs/PROJECT.md` §4).

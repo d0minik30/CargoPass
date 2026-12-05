@@ -70,6 +70,24 @@ Every change adds an audit line (who, when, what) to the shipment.
 | Database | `db/schema.ts`, `db/*.repo.ts` | SQLite: users, drivers, shipments (JSON), document_images, anaf_uploads |
 | Demo data | `db/demoShipments.ts` | 8 shipments incl. `s-demo` with planted mistakes + photos; on every start their dates move to today |
 
+## 2a. Where each value comes from
+
+Papers come from the buyer, the supplier, the carrier, the office, or the driver (at loading or
+on the road): `documents[].source`. Each field records the paper or person that set it last:
+`fieldSources` (`modules/shipments/sources.ts`, `9c381c1`).
+
+| Field | Where it comes from | Recorded as |
+|---|---|---|
+| Supplier (name, country, VAT) | invoice (else CMR box 1); operator edit | `fieldSources.partner` |
+| Goods rows: NC, quantity, unit, **weight**, value | invoice lines + legend + invoice total weight (else a CMR / aviz with goods); value → lei at BNR; operator edit | `fieldSources.goods` |
+| **Truck plate** | CMR box 25; the driver at "Send papers"; the invoice only when nothing else; operator edit; a truck change (driver reports, office sends) | `fieldSources["transport.plate"]` |
+| Carrier (name, country, CUI) | CMR (else invoice); operator edit; CUI checked live at ANAF | `fieldSources["transport.carrier"]` |
+| Transport date | CMR (else invoice); operator edit | `fieldSources["transport.date"]` |
+| Delivery address | CMR box 3 (else the invoice's delivery address); operator edit | `fieldSources["route.endAddress"]` |
+| Border crossing | operator picks from ANAF's list | `fieldSources["route.borderCrossing"]` |
+| **Driver** | operator assigns; or the driver who sent the papers | `fieldSources.driverId`; the name from `GET /drivers` |
+| UIT, start date, validity | ANAF (simulator) on submit | `uit`, `uitStartDate`, `uitValidityDays` |
+
 ## 2b. What we check, and against what (for the pitch)
 
 Every shipment passes **four layers of checks**. The first two run while the operator is still
@@ -187,6 +205,7 @@ intra-EU purchases need. Switching to real ANAF = a qualified certificate + OAut
       weight + net = gross flagged, lines vs invoice total, prompt for real layouts: `5d88e80`
 - [x] No UIT needed (below 500 kg and 10,000 lei): never sent to ANAF (409 `NOT_NEEDED`), the
       approved trip goes to the driver, Delivered and confirm work without a UIT: `b7b954e`
+- [x] Where papers and fields come from (document source + who/when, field sources): `9c381c1`
 - [x] Team tracking files (PROGRESS, HANDOFFS, GAPS): `7ce77f9`, `a11fb76`, `d66cf64`
 
 ## 4. Left

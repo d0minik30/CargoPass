@@ -79,7 +79,7 @@ call service), `*.service.ts` (the rules), `*.schema.ts` (zod input shapes).
 | `POST /shipments` | operator, admin | new empty draft → `Shipment` |
 | `GET /shipments/:id` | operator, admin | one `Shipment` |
 | `PATCH /shipments/:id` | operator, admin | replace `partner`, `goods`, `transport`, `route` (until sent to ANAF; re-runs field checks; `ready` → `needs_review`) and/or `driverId` (until delivered) |
-| `POST /shipments/:id/documents` | operator, admin | `{ kind: invoice\|cmr\|aviz, imageBase64 }` (a real JPEG/PNG/WebP/GIF, up to `AI_MAX_BODY_BYTES`) or `{ kind, uri }`; optional `number`, `date` (draft, needs_review) |
+| `POST /shipments/:id/documents` | operator, admin | `{ kind: invoice\|cmr\|aviz, imageBase64 }` (a real JPEG/PNG/WebP/GIF, up to `AI_MAX_BODY_BYTES`) or `{ kind, uri }`; optional `number`, `date` (draft, needs_review); optional `source`: buyer \| supplier \| carrier \| office (who handed it in); each document gets `source`, `addedBy`, `addedAt` |
 | `GET /shipments/:id/documents/:documentId/image` | operator, admin | the stored photo (the document's `uri`) |
 | `POST /shipments/:id/approve` | operator, admin | re-runs the checks (incl. the live ANAF lookup); `needs_review` → `ready`; 409 `HAS_ERRORS` if a check is an error, 409 `NO_DRIVER` if no driver is assigned |
 | `POST /shipments/:id/submit` | operator, admin | `ready` (driver assigned, else 409 `NO_DRIVER`) → ANAF (simulator) → `declared` with `uit`, `uitStartDate` (= transport date), `uitValidityDays` 15; refused → `needs_review` with ANAF's messages as `anaf` checks; 502 if ANAF is down. Waits up to 15 s; still busy → stays `submitted`, call again to re-check; 409 `NOT_NEEDED` below 500 kg and 10,000 lei (no UIT wasted) |
@@ -122,6 +122,7 @@ rate of the document's date (`EXCHANGE_RATES=bnr`, the default; `off` leaves the
 | `extraction.test.ts`, `extract.test.ts` | reading contract, invoice + CMR merge and warnings; extract fills a draft, needs a photo, uses the AI task when registered, refuses bad output |
 | `declarationRule.test.ts` | 500 kg / 10,000 lei thresholds with the reason, unknown goods → no answer, high-risk goods named, recomputed on edit |
 | `cui.test.ts`, `companyLookup.test.ts` | CUI check digit; ANAF register answer → found / inactive / not found, ANAF down → warning, cache, unknown CUI blocks approval |
+| `sources.test.ts` | where papers and fields come from: office upload source + who/when, driver loading / road photos, the paper each field was read from, an edit marks only changed fields, older documents |
 | `noUit.test.ts` | no UIT needed: submit 409 `NOT_NEEDED`, the trip is on the driver's phone with the reason, Delivered without a UIT, confirm closes without ANAF; a load that needs a UIT cannot be delivered before it |
 | `invoiceGoods.test.ts` | phase 1 extract: NC legend key → code, 10 → 8 digits, grouping by NC code, total weight on one row, net = gross flagged, lines vs invoice total, pages of one invoice merged, a second invoice not used |
 | `driverPapers.test.ts` | driver starts papers with their truck, sends invoice + CMR, office reads them (CMR plate wins, warning names the driver's), declared in the XML; other driver / office draft 404; cap of 5 open papers |

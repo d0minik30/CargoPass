@@ -29,6 +29,19 @@ Report template (keep it short):
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 
+### 2026-12-05 15:45 · Where papers and fields come from
+- **Done:** every document records who handed it in (`buyer`, `supplier`, `carrier`, `office`,
+  `driver_loading`, `driver_road`), who added it and when; every field records the paper or
+  person that set it last (`fieldSources`): Read documents names the invoice / CMR it read, an
+  edit marks only changed fields as the operator's, driver papers and truck changes mark the
+  driver. Office uploads take an optional `source`. 217 tests (`9c381c1`).
+- **Changed:** backend extras `ShipmentDocument.source/addedBy/addedAt`, `Shipment.fieldSources`;
+  `POST /shipments/:id/documents` accepts `source`. BACKEND.md §2a: where each value comes from.
+- **Others must do:** Dávid: `docs/FRONTEND-CHANGES.md` §2 (labels, upload picker, Review lines).
+  Aron: nothing.
+- **Next:** more items for the frontend file.
+- **Blocked by:** nothing.
+
 ### 2026-12-05 15:00 · "No UIT needed" path + frontend change list
 - **Done:** below 500 kg and 10,000 lei the backend never sends the declaration (submit 409
   `NOT_NEEDED`); once approved the trip is on the driver's phone with the reason, Delivered works
