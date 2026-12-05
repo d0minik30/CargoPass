@@ -20,7 +20,7 @@ Report template (keep it short):
 | Dominik (captain) | Backend: shipments, declaration, driver routes | All MUST + SHOULD backend done; extractor finished (PDF, e-mail, trailer, border, Romanian names, accuracy harness); next: help with the demo |
 | Roby | AI: Qwen extraction (`backend/src/modules/ai`) | Setting up local model |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator, research numbers and 6 test cases done; next: simulator shortcuts in GAPS |
-| Dávid | Operator web app (Expo web) | FRONTEND-CHANGES §1-§2 done; open items in GAPS |
+| Dávid | Operator web app (Expo web) | Gaps closed; open: BNR lookup for a hand-typed EUR value |
 | Aron | Driver Android app | No-UIT loads on the phone (FRONTEND-CHANGES §1 done); next: ask Robi about the UIT expiry day |
 
 ---
@@ -335,6 +335,22 @@ _No report yet._
 - **Blocked by:** nothing.
 
 ## Dávid: operator web app
+
+### 2026-12-05 19:10 · Open gaps closed (operator web)
+- **Done:** ten of my `GAPS.md` lines ticked. New: a driver's papers draft shows "Papers coming
+  from <driver>" before the first photo; drafts left in Capture are listed under Running "Drafts"
+  and open Capture; Review lists goods notes once, offers all 38 ANAF border crossings (Hungarian
+  ones first, "Show all 38 crossings"), and on a narrow screen a source link scrolls to the paper;
+  the truck change box uses the warning colour and starts clean per report; a closed shipment no
+  longer shows its UIT countdown. Checked live.
+- **Changed:** `mobile/package.json` test script: the single quotes from `199067a` matched no files
+  on Windows, so `npm test` ran **0 tests** there and still passed; now escaped double quotes
+  (48 tests run on Windows). `mobile/src/types.ts` (shared: `Shipment.fromDriver?`),
+  `components/Screen.tsx` (optional `scrollRef`), new `operator/borderCrossings.ts`.
+- **Others must do:** Aron: see `HANDOFFS.md` (test script). Dominik: a route to remove a wrong
+  page from a paper (`HANDOFFS.md`).
+- **Next:** open items in my `GAPS.md` section (BNR lookup for a hand-typed EUR value).
+- **Blocked by:** nothing.
 
 ### 2026-12-05 17:30 · Where each paper and field came from; goods notes; multi-page papers
 - **Done:** Capture asks "Who sent it?" per paper (Office / Buyer / Supplier / Carrier, sent as

@@ -31,6 +31,8 @@ Rules (`AGENTS.md` → "Handoffs"):
 
 - [x] (`cd82ad7`: route + photos on the draft + plate rule; see the For Aron / For Dávid notes) Driver papers (design: `docs/superpowers/specs/2026-12-05-driver-papers-design.md`): `POST /drivers/:driverId/shipments` `{ plate }` creates a `draft` with that driver and plate (no login, like the other driver routes) and returns its `DriverTrip`; `POST /drivers/:driverId/trips/:tripId/documents` accepts that draft and `kind: "invoice"`; `/extract` keeps the driver's plate unless the CMR shows another (then the existing plate warning). Your call on details (from Dávid, 12-05)
 
+- [ ] A route to remove one wrong page (document) from a shipment before it is sent, e.g. `DELETE /shipments/:id/documents/:documentId` (draft / needs_review only); the operator app can then offer "Remove page" (from Dávid, 12-05)
+
 ## For Roby (AI)
 
 - [ ] Run **`cd backend && npm run ai:accuracy`** with your LM Studio model (`AI_PROVIDER=openai-compatible`
@@ -114,6 +116,8 @@ Rules (`AGENTS.md` → "Handoffs"):
       `byDriver: true` (show them on ShipmentDetail) (from Dominik, 12-05)
 
 ## For Aron (driver Android)
+
+- [ ] FYI: the mobile test script from `199067a` used single quotes; on Windows they matched no files, so `npm test` ran 0 tests and still passed. Now `node --test \"src/**/*.test.ts\"` (`26168d7`), 48 tests run on Windows and Unix; please keep the double quotes (from Dávid, 12-05)
 
 - [ ] `StatusBadge`: a "No UIT needed" variant (e.g. status `noUit`) for a `ready` load with `declarationNeeded.required === false`; today it can only say "Ready to send", which is false for these loads, so the operator screens hide the badge (from Dávid, 12-05)
 

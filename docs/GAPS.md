@@ -104,29 +104,29 @@ From the test cases (12-05):
 
 From the `// shortcut:` comments in `mobile/src` (12-05):
 - [ ] missing · no way to remove a wrong page from a paper ("Add page" only appends; no backend delete route) · `CaptureScreen.tsx` (Dávid, 12-05)
-- [ ] shortcut · on a narrow screen a Review source link switches the viewer but does not scroll to it · `ReviewScreen.tsx` (Dávid, 12-05)
-- [ ] later · a goods warning shows twice on Review ("Needs your attention" and "Goods notes") · `ReviewScreen.tsx` (Dávid, 12-05)
-- [ ] later · Truck change box: the icon is not in the warning colour, and an old error or note stays when the driver reports again · `ShipmentDetailScreen.tsx` (Dávid, 12-05)
-- [ ] later · a driver's papers draft shows in the Inbox only once its first photo arrives (`fromDriver` without photos is not a card) · `operator/inbox.ts` (Dávid, 12-05)
+- [x] (71a63fd) shortcut · on a narrow screen a Review source link switches the viewer but does not scroll to it · `ReviewScreen.tsx` (Dávid, 12-05)
+- [x] (71a63fd) later · a goods warning shows twice on Review ("Needs your attention" and "Goods notes") · `ReviewScreen.tsx` (Dávid, 12-05)
+- [x] (1e0a6d4) later · Truck change box: the icon is not in the warning colour, and an old error or note stays when the driver reports again · `ShipmentDetailScreen.tsx` (Dávid, 12-05)
+- [x] (f843934) later · a driver's papers draft shows in the Inbox only once its first photo arrives (`fromDriver` without photos is not a card) · `operator/inbox.ts` (Dávid, 12-05)
 - [ ] missing · Review has no BNR rate lookup for a value typed by hand in EUR (`GET /exchange-rates/EUR?date=`) (Dávid, 12-05)
-- [ ] later · the "From the driver" mark sits inside the document viewer's tab list; screen readers may read it as part of the tabs · `DocumentViewer.tsx` (Dávid, 12-05)
+- [x] (776c18b) later · the "From the driver" mark sits inside the document viewer's tab list; screen readers may read it as part of the tabs · `DocumentViewer.tsx` (Dávid, 12-05)
 - [x] (`2aac23f`) missing · TRUCK card opens ShipmentDetail, which has no Approve / Refuse vehicle change yet (backend has `POST /shipments/:id/vehicle`, `DELETE /shipments/:id/truck-change`) (Dávid, 12-05)
 - [x] missing · Declaration, ShipmentDetail (`6cb9497`), presentation page (`5d1f395`)
 - [x] missing · end-to-end check on `/presentation.html`: passes, run by Aron 12-05 01:40 (`PROGRESS.md`, Aron)
-- [ ] shortcut · a closed shipment still shows its UIT countdown on ShipmentDetail · `ShipmentDetailScreen.tsx` (Aron, 12-05)
+- [x] (1e0a6d4) shortcut · a closed shipment still shows its UIT countdown on ShipmentDetail · `ShipmentDetailScreen.tsx` (Aron, 12-05)
 - [ ] shortcut · `presentation.html` copies the look C hex values from `tokens.ts` and uses system fonts · `mobile/public/presentation.html` (Dávid, 12-05)
 - [ ] shortcut · Declaration XML uses the platform monospace font (no mono token) · `DeclarationScreen.tsx` (Dávid, 12-05)
 - [x] shortcut · extract and confirm faked in `services/shipments.ts` (`c669263`)
 - [x] shortcut · no token refresh on 401: image fetches now refresh and retry once (`71e272a`)
 - [ ] shortcut · web tokens in sessionStorage, not encrypted · `services/tokenStorage.ts`
-- [ ] shortcut · border crossing picker does not list all 38 · `ReviewScreen.tsx`
+- [x] (71a63fd) shortcut · border crossing picker does not list all 38 · `ReviewScreen.tsx`
 - [ ] shortcut · no delivery company field; Inbox shows the town · `InboxScreen.tsx`
 - [x] missing · "Use demo document" fails on web · `CaptureScreen.tsx` (`0e4dad0`)
 - [x] missing · demo invoice PNG still showed line 2 net 520 kg · `mobile/assets/demo/` (`0e4dad0`)
-- [ ] shortcut · Approve all sends the card's `ready` ids without re-checking plate + driver on the fresh list (3 s window); server approve checks the driver (`ce95f7f`); a submit check asked of Dominik closes the rest · `InboxScreen.tsx` (Dávid, 12-05)
-- [ ] later · a shipment left in `draft` (capture abandoned) is not shown in the Inbox (Dávid, 12-05)
+- [x] (7eb136c: submit refuses a shipment without a driver) shortcut · Approve all sends the card's `ready` ids without re-checking plate + driver on the fresh list (3 s window); server approve checks the driver (`ce95f7f`); a submit check asked of Dominik closes the rest · `InboxScreen.tsx` (Dávid, 12-05)
+- [x] (f843934) later · a shipment left in `draft` (capture abandoned) is not shown in the Inbox (Dávid, 12-05)
 - [x] shortcut · `services/useMockSync.ts` is an alias of `usePoll` for the driver screens; delete it once they import `usePoll` (Dávid, 12-05) (`8c09cb1`)
-- [ ] later · ShipmentDetail shows the UIT as 16 plain characters; ANAF and the driver app show `XXXX-XXXX-XXXX-XXXX` (`7e5ef8a`) (Aron, 12-05)
+- [x] (04b72b4) later · ShipmentDetail shows the UIT as 16 plain characters; ANAF and the driver app show `XXXX-XXXX-XXXX-XXXX` (`7e5ef8a`) (Aron, 12-05)
 
 ## Aron (driver Android)
 
