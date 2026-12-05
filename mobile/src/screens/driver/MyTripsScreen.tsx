@@ -8,6 +8,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import React, { useCallback, useLayoutEffect, useState } from "react";
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppButton } from "../../components/AppButton";
 import { Banner, EmptyView, ErrorView, LoadingView } from "../../components/StateViews";
 import { StatusBadge } from "../../components/StatusBadge";
@@ -28,6 +29,8 @@ export const DRIVER_MAX_WIDTH = 480;
 
 export function MyTripsScreen({ navigation }: MyTripsProps) {
   const { colors } = useTheme();
+  // Android draws under the button bar: keep the last item (e.g. "Add CMR / aviz photo") above it.
+  const { bottom } = useSafeAreaInsets();
   const { forget } = useDriver();
   const driver = useCurrentDriver();
   const [trips, setTrips] = useState<DriverTrip[] | null>(null);
@@ -70,7 +73,7 @@ export function MyTripsScreen({ navigation }: MyTripsProps) {
   return (
     <FlatList
       style={{ backgroundColor: colors.background }}
-      contentContainerStyle={styles.list}
+      contentContainerStyle={[styles.list, { paddingBottom: spacing.lg + bottom }]}
       data={trips}
       keyExtractor={(trip) => trip.id}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} tintColor={colors.primary} />}

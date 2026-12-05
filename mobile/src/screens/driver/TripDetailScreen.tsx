@@ -15,6 +15,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import React, { useCallback, useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import QRCode from "react-native-qrcode-svg";
 import { AppButton } from "../../components/AppButton";
 import { AppTextField } from "../../components/AppTextField";
@@ -39,6 +40,8 @@ const groupUit = (uit: string): string => uit.replace(/(.{4})(?=.)/g, "$1-");
 export function TripDetailScreen({ route, navigation }: TripDetailProps) {
   const { tripId } = route.params;
   const { colors } = useTheme();
+  // Android draws under the button bar: keep the last item (e.g. "Add CMR / aviz photo") above it.
+  const { bottom } = useSafeAreaInsets();
   const driver = useCurrentDriver();
   const [trip, setTrip] = useState<DriverTrip | null | undefined>(undefined); // undefined = loading, null = not found
   const [error, setError] = useState<string | null>(null); // loading the trip
@@ -105,7 +108,7 @@ export function TripDetailScreen({ route, navigation }: TripDetailProps) {
   return (
     <ScrollView
       style={{ backgroundColor: colors.background }}
-      contentContainerStyle={styles.page}
+      contentContainerStyle={[styles.page, { paddingBottom: spacing.lg + bottom }]}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} tintColor={colors.primary} />}
     >
       <View style={styles.head}>

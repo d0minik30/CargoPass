@@ -10,6 +10,7 @@
 import * as ImagePicker from "expo-image-picker";
 import React, { useLayoutEffect, useState } from "react";
 import { Image, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppButton } from "../../components/AppButton";
 import { AppTextField } from "../../components/AppTextField";
 import { Banner } from "../../components/StateViews";
@@ -46,6 +47,8 @@ async function takePhoto(): Promise<PickedImage | null> {
 
 export function SendPapersScreen({ route, navigation }: SendPapersProps) {
   const { colors } = useTheme();
+  // Android draws under the button bar: keep the last item (e.g. "Add CMR / aviz photo") above it.
+  const { bottom } = useSafeAreaInsets();
   const driver = useCurrentDriver();
   const [plate, setPlate] = useState(route.params.plate ?? "");
   const [photos, setPhotos] = useState<Partial<Record<DocumentKind, PickedImage>>>({});
@@ -105,7 +108,7 @@ export function SendPapersScreen({ route, navigation }: SendPapersProps) {
   };
 
   return (
-    <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
+    <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={[styles.page, { paddingBottom: spacing.lg + bottom }]} keyboardShouldPersistTaps="handled">
       <Text style={[styles.hint, { color: colors.textMuted }]}>
         {existingTrip
           ? "Photograph the CMR or aviz for this trip. The office sees them with the shipment."

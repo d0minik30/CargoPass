@@ -8,6 +8,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import React, { useCallback, useEffect, useState } from "react";
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { EmptyView, ErrorView, LoadingView } from "../../components/StateViews";
 import { errorMessage } from "../../services/apiClient";
 import { useDriver } from "../../services/DriverContext";
@@ -19,6 +20,8 @@ import { DRIVER_MAX_WIDTH } from "./MyTripsScreen";
 
 export function DriverPickerScreen() {
   const { colors } = useTheme();
+  // Android draws under the button bar: keep the last item (e.g. "Add CMR / aviz photo") above it.
+  const { bottom } = useSafeAreaInsets();
   const { pick } = useDriver();
   const [drivers, setDrivers] = useState<Driver[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -60,7 +63,7 @@ export function DriverPickerScreen() {
   return (
     <FlatList
       style={{ backgroundColor: colors.background }}
-      contentContainerStyle={styles.list}
+      contentContainerStyle={[styles.list, { paddingBottom: spacing.lg + bottom }]}
       data={drivers}
       keyExtractor={(driver) => driver.id}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} tintColor={colors.primary} />}
