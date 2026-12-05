@@ -121,6 +121,9 @@ function TripCard({ trip, onPress }: { trip: DriverTrip; onPress: () => void }) 
       <Text style={[styles.client, { color: colors.textMuted }]}>{trip.clientName}</Text>
       {trip.documentCount > 0 ? <Text style={[styles.client, { color: colors.textMuted }]}>{photosSent(trip.documentCount)}</Text> : null}
       {trip.truckChange ? <Text style={[styles.client, { color: colors.textMuted }]}>Truck change to {trip.truckChange.plate} sent</Text> : null}
+      {state === "noUit" && trip.declarationNeeded ? (
+        <Text style={[styles.client, { color: colors.textMuted }]}>{trip.declarationNeeded.reason}</Text>
+      ) : null}
       {state === "declared" && trip.uitStartDate && trip.uitValidityDays ? (
         <UitCountdown startDate={trip.uitStartDate} validityDays={trip.uitValidityDays} />
       ) : null}

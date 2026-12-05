@@ -4,6 +4,7 @@
  * What: one trip in one of its states:
  *         papers     the papers the driver sent, still with the office
  *         waiting    "Waiting for the office" until ANAF issues the UIT
+ *         noUit      "No UIT needed for this load" + the reason, DELIVERED (no UIT, QR or truck change)
  *         declared   the yellow UIT block: code, QR, countdown, DELIVERED, TRUCK CHANGED
  *         expired    the UIT ran out: call the office
  *         delivered  "Delivered, waiting for the office"
@@ -130,6 +131,15 @@ export function TripDetailScreen({ route, navigation }: TripDetailProps) {
         <Notice icon="hourglass-outline" title="Waiting for the office" text="The UIT code appears here as soon as ANAF issues it." />
       ) : null}
 
+      {state === "noUit" ? (
+        <Notice
+          icon="checkmark-circle-outline"
+          title="No UIT needed for this load"
+          text={`${trip.declarationNeeded?.reason ?? "Below 500 kg and 10,000 lei"}. You can drive; tap Delivered at unloading.`}
+          tone="success"
+        />
+      ) : null}
+
       {(state === "declared" || state === "expired") && trip.uit && trip.uitStartDate && trip.uitValidityDays ? (
         <View style={[styles.uitBlock, { backgroundColor: colors.accent }]}>
           <Text style={[styles.uitLabel, { color: colors.onAccent }]}>UIT code · Simulated ANAF</Text>
@@ -152,10 +162,10 @@ export function TripDetailScreen({ route, navigation }: TripDetailProps) {
         <Notice icon="swap-horizontal" title="Truck change sent" text={`New truck ${trip.truckChange.plate}. The office tells ANAF; the UIT stays valid.`} />
       ) : null}
 
-      {state === "declared" && !confirming && newPlate === null ? (
+      {(state === "declared" || state === "noUit") && !confirming && newPlate === null ? (
         <>
           <AppButton label="Delivered" icon="checkmark-done" onPress={() => setConfirming(true)} style={styles.bigButton} />
-          {trip.truckChange ? null : (
+          {state !== "declared" || trip.truckChange ? null : (
             <AppButton label="Truck changed" icon="swap-horizontal" variant="secondary" accessibilityHint="Tell the office you drive another truck" onPress={() => setNewPlate("")} />
           )}
         </>
@@ -169,7 +179,7 @@ export function TripDetailScreen({ route, navigation }: TripDetailProps) {
         </View>
       ) : null}
 
-      {state === "declared" && confirming ? (
+      {(state === "declared" || state === "noUit") && confirming ? (
         <View style={[styles.confirm, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <Text style={[styles.confirmText, { color: colors.text }]}>Goods handed over to {trip.clientName}?</Text>
           <AppButton label="Yes, delivered" icon="checkmark-done" loading={saving} onPress={() => void deliver()} style={styles.bigButton} />
