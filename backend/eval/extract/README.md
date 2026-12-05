@@ -4,6 +4,10 @@
 on the samples here and prints **right / empty / wrong** per field. Options: `-- --case PDF`
 (name contains), `-- --all` (print right fields too), `-- --local` (only your own samples).
 
+Scored as the app delivers it: after the model, code fills empty fields the text says plainly
+(total weight, supplier VAT number, e-mail plates, carrier, date; `textFallbacks.ts`). Scores from
+before 5 Dec 2026 (afternoon) are the model alone.
+
 The samples in this folder are fictitious. **`real/`** holds Robi's real case (4 invoices split one
 per file, the request e-mail; answers checked against the two ANAF notifications), committed with
 the team's agreement until the demo: `npm run ai:accuracy -- --real`. Other real papers go in
