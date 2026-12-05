@@ -98,9 +98,10 @@ export function ShipmentDetailScreen({ route }: Props) {
   const expired = shipment.status === "declared" && !!validity?.expired;
   const endsSoon = shipment.status === "declared" && !!validity && !validity.expired && validity.daysLeft <= 1;
   const driver = drivers.find((d) => d.id === shipment.driverId);
-  const reached = TIMELINE.findIndex(([s]) => s === shipment.status);
   const canConfirm = shipment.status === "delivered";
   const noUit = !needsUit(shipment);
+  const timeline = noUit ? TIMELINE.filter(([s]) => s !== "submitted" && s !== "declared") : TIMELINE; // nothing is sent to ANAF
+  const reached = timeline.findIndex(([s]) => s === shipment.status);
   const audit = [...shipment.audit].sort((a, b) => b.at.localeCompare(a.at));
   const buttons: [string, "full" | "partial" | "rejected", "primary" | "secondary" | "danger"][] = [
     ["Confirm full delivery", "full", "primary"], ["Confirm partial delivery", "partial", "secondary"], ["Reject delivery", "rejected", "danger"],
@@ -182,7 +183,7 @@ export function ShipmentDetailScreen({ route }: Props) {
         </Card>
 
         <Card title="Timeline">
-          {TIMELINE.map(([status, label], i) => (
+          {timeline.map(([status, label], i) => (
             <View key={status} style={styles.row} accessibilityRole="text" accessibilityLabel={`${label}: ${i <= reached ? "reached" : "not yet"}`}>
               <Ionicons name={i <= reached ? "checkmark-circle" : "ellipse-outline"} size={iconSize.md} color={i <= reached ? colors.success : colors.textMuted} />
               <Text style={[styles.body, { color: i <= reached ? colors.text : colors.textMuted }]}>{label}</Text>

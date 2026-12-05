@@ -79,7 +79,7 @@ export function DeclarationScreen({ navigation, route }: Props) {
   if (notNeeded) {
     next = (
       <>
-        <Banner tone="danger" title="No UIT needed" message={notNeeded} />
+        <Banner tone="info" title="No UIT needed" message={notNeeded} />
         <AppButton label="Open shipment" icon="open-outline" onPress={open("ShipmentDetail")} style={styles.alignStart} />
       </>
     );
