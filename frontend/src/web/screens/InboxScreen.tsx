@@ -22,7 +22,7 @@ import { errorMessage } from "../../services/apiClient";
 import { approveAll, createShipment, listDrivers, listShipments, submitShipment } from "../services/shipments";
 import { usePoll } from "../../services/usePoll";
 import { useTheme } from "../../theme/ThemeContext";
-import { MIN_TOUCH_SIZE, fontFamily, fontSize, iconSize, lineHeight, radius, spacing, type Palette } from "../../theme/tokens";
+import { buttonText, MIN_TOUCH_SIZE, fontFamily, fontSize, iconSize, lineHeight, radius, spacing, type Palette } from "../../theme/tokens";
 import type { Driver, Shipment } from "../../types";
 import { uitValidity } from "../../utils/uitValidity";
 import { useWebStrings } from "../i18n/useWebStrings";
@@ -308,7 +308,7 @@ const styles = StyleSheet.create({
   headerNarrow: { flexDirection: "column", alignItems: "stretch" },
   tabs: { flexDirection: "row", gap: spacing.sm },
   tab: { minHeight: MIN_TOUCH_SIZE, paddingHorizontal: spacing.lg, borderRadius: radius.md, borderWidth: 1, justifyContent: "center" },
-  tabLabel: { fontFamily: fontFamily.condensedBold, fontSize: fontSize.body + 2, letterSpacing: 0.8, textTransform: "uppercase" },
+  tabLabel: { fontFamily: fontFamily.condensedBold, fontSize: fontSize.body + 2, ...buttonText },
   row: { gap: spacing.lg },
   rowWide: { flexDirection: "row" },
   cell: { flex: 1 },

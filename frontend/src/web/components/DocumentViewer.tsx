@@ -11,7 +11,7 @@ import { ActivityIndicator, Image, Platform, Pressable, ScrollView, StyleSheet, 
 import { fetchDocument, releasePapers, type LoadedPaper } from "../services/shipments";
 import { useTheme } from "../../theme/ThemeContext";
 import { useWebStrings } from "../i18n/useWebStrings";
-import { MIN_TOUCH_SIZE, fontFamily, fontSize, iconSize, lineHeight, radius, spacing } from "../../theme/tokens";
+import { buttonText, MIN_TOUCH_SIZE, fontFamily, fontSize, iconSize, lineHeight, radius, spacing } from "../../theme/tokens";
 import type { DocumentKind, ShipmentDocument } from "../../types";
 import { AppButton } from "../../components/AppButton";
 import { Card } from "../../components/Card";
@@ -149,7 +149,7 @@ const styles = StyleSheet.create({
   bar: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: spacing.sm },
   tabs: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   tab: { minHeight: MIN_TOUCH_SIZE, paddingHorizontal: spacing.md, borderRadius: radius.md, borderWidth: 1, justifyContent: "center" },
-  tabLabel: { fontFamily: fontFamily.condensedBold, fontSize: fontSize.body, letterSpacing: 0.6, textTransform: "uppercase" },
+  tabLabel: { fontFamily: fontFamily.condensedBold, fontSize: fontSize.body, ...buttonText },
   frame: { borderWidth: 1, borderRadius: radius.md, overflow: "hidden" },
   page: { width: "100%", aspectRatio: PAGE_RATIO },
   center: { width: "100%", aspectRatio: PAGE_RATIO, alignItems: "center", justifyContent: "center", gap: spacing.md, padding: spacing.lg },

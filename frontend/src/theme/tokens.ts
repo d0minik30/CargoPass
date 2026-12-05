@@ -8,6 +8,7 @@
  *       (plus the brand colours in config/project.ts).
  */
 import { PROJECT } from "../config/project";
+import { OPERATOR_WEB } from "./look";
 
 export interface Palette {
   background: string;
@@ -73,17 +74,17 @@ export const darkPalette: Palette = {
 };
 
 /** A QR code stays black on white in both themes: scanners need the contrast. */
-// Look "Calm Workspace" (operator web only): ~90% white and cool gray, one blue for actions,
-// soft blue category badges (accent), soft-tinted status colours. The driver app keeps the road-sign look.
+// Look "Clean" (operator web only): white page, ink-black actions, thin grey lines, small corners,
+// soft-tinted status colours. The driver app keeps the road-sign look.
 export const calmLightPalette: Palette = {
-  background: "#F5F7FA",
+  background: "#FFFFFF",
   surface: "#FFFFFF",
-  text: "#111827",
-  textMuted: "#5B6472",
-  border: "#E3E7ED",
-  primary: "#2563EB",
+  text: "#111111",
+  textMuted: "#62625E",
+  border: "#E4E4E1",
+  primary: "#111111",
   onPrimary: "#FFFFFF",
-  primarySoft: "#EAF1FE",
+  primarySoft: "#F1F1EF",
   success: "#15803D",
   successSoft: "#ECFDF3",
   warning: "#B45309",
@@ -91,8 +92,8 @@ export const calmLightPalette: Palette = {
   danger: "#B91C1C",
   onDanger: "#FFFFFF",
   dangerSoft: "#FEF2F2",
-  accent: "#EAF1FE",
-  onAccent: "#1D4ED8",
+  accent: "#F1F1EF",
+  onAccent: "#111111",
 };
 
 export const calmDarkPalette: Palette = {
@@ -120,17 +121,18 @@ export const qrColors = { background: "#FFFFFF", foreground: "#0A0A0A" } as cons
 /** Distances between things, in density-independent pixels. */
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
 
-export const radius = { sm: 8, md: 12, lg: 16, pill: 999 } as const;
+/** Office web: small, sharp corners; driver app: rounder, for thumbs. */
+export const radius = OPERATOR_WEB ? ({ sm: 4, md: 6, lg: 8, pill: 999 } as const) : ({ sm: 8, md: 12, lg: 16, pill: 999 } as const);
 
 export const fontSize = { small: 13, body: 16, title: 20, heading: 28 } as const;
 
 /**
- * Overpass (the open take on the US highway-sign alphabet) for text, headings, labels and buttons;
+ * Driver app: Overpass (the open take on the US highway-sign alphabet) for text, headings, labels and buttons;
  * Overpass Mono for codes read out loud (UIT, plates): a clear 0 / O and 1 / l / I.
  * Four files, loaded in App.tsx. Each weight is its own family: set `fontFamily`, not `fontWeight`,
  * or Android falls back to the system font.
  */
-export const fontFamily = {
+const OVERPASS = {
   regular: "Overpass_400Regular",
   medium: "Overpass_500Medium",
   semibold: "Overpass_600SemiBold",
@@ -141,6 +143,24 @@ export const fontFamily = {
   condensedBold: "Overpass_600SemiBold",
   mono: "OverpassMono_600SemiBold",
 } as const;
+
+/** Office web: Inter, a plain modern sans; codes keep Overpass Mono. Same keys as above. */
+const INTER: Record<keyof typeof OVERPASS, string> = {
+  regular: "Inter_400Regular",
+  medium: "Inter_500Medium",
+  semibold: "Inter_600SemiBold",
+  bold: "Inter_600SemiBold",
+  condensed: "Inter_600SemiBold",
+  condensedBold: "Inter_600SemiBold",
+  mono: OVERPASS.mono,
+};
+
+export const fontFamily = OPERATOR_WEB ? INTER : OVERPASS;
+
+/** Button labels: plain case on the office web, road-sign capitals on the driver app. */
+export const buttonText = OPERATOR_WEB
+  ? ({ textTransform: "none", letterSpacing: 0 } as const)
+  : ({ textTransform: "uppercase", letterSpacing: 0.8 } as const);
 
 export const fontWeight = { regular: "400", medium: "500", semibold: "600", bold: "700", heavy: "800" } as const;
 
