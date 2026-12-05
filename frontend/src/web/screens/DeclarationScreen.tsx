@@ -7,7 +7,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import React, { useCallback, useEffect, useState } from "react";
-import { Platform, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { AppButton } from "../../components/AppButton";
 import { Card } from "../../components/Card";
 import { Screen } from "../../components/Screen";
@@ -24,8 +24,6 @@ import type { Shipment } from "../../types";
 type Props = NativeStackScreenProps<OperatorStackParamList, "Declaration">;
 type Xml = { xml: string; valid: boolean; errors: string[] };
 
-// shortcut: the shared tokens have no monospace font, so use the platform one instead of editing tokens.ts.
-const MONO = Platform.select({ ios: "Menlo", default: "monospace" });
 
 export function DeclarationScreen({ navigation, route }: Props) {
   const { colors } = useTheme();
@@ -141,6 +139,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: spacing.md },
   body: { fontFamily: fontFamily.regular, fontSize: fontSize.body, lineHeight: lineHeight.body },
   note: { fontFamily: fontFamily.medium, fontSize: fontSize.small },
-  xml: { fontFamily: MONO, fontSize: fontSize.small, lineHeight: lineHeight.small, padding: spacing.md, borderRadius: radius.sm },
+  xml: { fontFamily: fontFamily.mono, fontSize: fontSize.small, lineHeight: lineHeight.small, padding: spacing.md, borderRadius: radius.sm },
   alignStart: { alignSelf: "flex-start" },
 });

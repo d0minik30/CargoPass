@@ -166,9 +166,15 @@ export function CaptureScreen({ navigation, route }: Props) {
                     <RemovePageButton
                       key={newest.id}
                       label={t.pages.removeLastPage}
+                      disabled={!!busyKind}
                       onRemove={async () => {
-                        setShipment(await removeDocument(shipmentId, newest.id));
-                        setRemovedKind(kind);
+                        setBusyKind(kind); // blocks Add and Read while the page is removed
+                        try {
+                          setShipment(await removeDocument(shipmentId, newest.id));
+                          setRemovedKind(kind);
+                        } finally {
+                          setBusyKind(null);
+                        }
                       }}
                     />
                   ) : null}

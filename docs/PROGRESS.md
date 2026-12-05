@@ -416,6 +416,17 @@ Ran `npm.cmd run ai:accuracy` from `backend/` with LM Studio, provider `openai-c
 
 ## Dávid: operator web app
 
+### 2026-12-05 17:40 · Font polish, Capture add/remove guard (done by Aron, covering until 19:40)
+- **Done:** Declaration XML in Overpass Mono (`fontFamily.mono`, platform font shortcut removed);
+  `presentation.html` headings in Overpass 600 (font file copied to `public/fonts/`, weight 700 → 600
+  like the app). On Capture a page removal now blocks Add and Read, and Remove waits while a page is
+  being added. Not looked at in the browser (Declaration needs an approved shipment); typecheck + tests.
+- **Changed:** `DeclarationScreen`, `public/presentation.html`, new `public/fonts/Overpass_600SemiBold.ttf`,
+  `RemovePageButton` (`disabled` prop), `CaptureScreen`.
+- **Others must do:** nothing.
+- **Next:** EUR rate lookup (design first).
+- **Blocked by:** nothing.
+
 ### 2026-12-05 17:25 · Remove page on Capture and Review (done by Aron, covering until 19:40)
 - **Done:** Review's document viewer has "Remove page" for the page on screen; Capture has "Remove last
   page" on each paper. Both ask "Remove this page? It cannot be undone." first, only show on drafts and

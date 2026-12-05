@@ -14,7 +14,7 @@ import { fontFamily, fontSize, lineHeight, spacing } from "../../theme/tokens";
 import { AppButton } from "../../components/AppButton";
 import { Banner } from "../../components/StateViews";
 
-export function RemovePageButton({ label, onRemove }: { label: string; onRemove: () => Promise<void> }) {
+export function RemovePageButton({ label, onRemove, disabled = false }: { label: string; onRemove: () => Promise<void>; disabled?: boolean }) {
   const { colors } = useTheme();
   const t = useWebStrings();
   const [asking, setAsking] = useState(false);
@@ -46,7 +46,7 @@ export function RemovePageButton({ label, onRemove }: { label: string; onRemove:
           </View>
         </View>
       ) : (
-        <AppButton label={label} icon="trash-outline" variant="secondary" onPress={() => setAsking(true)} />
+        <AppButton label={label} icon="trash-outline" variant="secondary" disabled={disabled} onPress={() => setAsking(true)} />
       )}
       {error ? <Banner tone="danger" title={t.pages.couldNotRemove} message={error} /> : null}
     </View>
