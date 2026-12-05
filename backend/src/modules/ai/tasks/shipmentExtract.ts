@@ -93,6 +93,7 @@ export const shipmentExtractTask = defineTask<ShipmentExtractInput, DocumentRead
       "ncCode = the customs tariff code (HS, Zolltarifnummer, nomenclature douaniere, cod NC) exactly as printed on the line;",
       "if the line shows only a letter key (e.g. A), put that key and copy the footer legend into ncLegend (key -> code).",
       "value = the line total without VAT; currency = 3 letters (EUR, RON, HUF). netKg / grossKg only when written per line.",
+      ...(input.kind === "invoice" ? ["Read the currency beside the amount or in its column heading. For lei write RON. If no currency is printed, use null. Never infer currency from the supplier's country."] : []),
       "nameRo = a short generic name of the goods in Romanian, capitals, no diacritics (\"Ceramic floor tiles 60x60\" -> \"PLACI CERAMICE PENTRU PARDOSEALA\").",
       "transport.plate = the truck (tractor) plate (CMR box 25); trailerPlate = the trailer's plate (remorca, Anhanger, remorque);",
       "carrierCode = the carrier's VAT or tax number (CUI). transport.date = the loading / transport date.",
