@@ -6,7 +6,6 @@
  * Why:  used in a truck cab: big text, one tap per trip, nothing else on screen.
  */
 import { Ionicons } from "@expo/vector-icons";
-import { useFocusEffect } from "@react-navigation/native";
 import React, { useCallback, useLayoutEffect, useState } from "react";
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { AppButton } from "../../components/AppButton";
@@ -17,7 +16,7 @@ import type { MyTripsProps } from "../../navigation/types";
 import { useCurrentDriver, useDriver } from "../../services/DriverContext";
 import { errorMessage } from "../../services/apiClient";
 import { listMyTrips } from "../../services/driver";
-import { useMockSync } from "../../services/useMockSync";
+import { usePoll } from "../../services/usePoll";
 import { useTheme } from "../../theme/ThemeContext";
 import { MIN_TOUCH_SIZE, fontFamily, fontSize, iconSize, lineHeight, pressed as pressedStyle, radius, spacing } from "../../theme/tokens";
 import type { DriverTrip } from "../../types";
@@ -44,13 +43,8 @@ export function MyTripsScreen({ navigation }: MyTripsProps) {
     }
   }, [driver.id]);
 
-  useFocusEffect(
-    useCallback(() => {
-      void load();
-    }, [load]),
-  );
-  // The office's changes (new UIT, closed) show up within 3 s, with no pull to refresh.
-  useMockSync(() => void load());
+  // On focus and every 3 s: the office's changes (new UIT, closed) show up with no pull to refresh.
+  usePoll(load);
 
   useLayoutEffect(() => {
     navigation.setOptions({

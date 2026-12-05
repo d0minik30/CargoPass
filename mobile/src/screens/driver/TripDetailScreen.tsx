@@ -10,7 +10,6 @@
  * Why:  the driver shows the UIT at a roadside check; one task per screen.
  */
 import { Ionicons } from "@expo/vector-icons";
-import { useFocusEffect } from "@react-navigation/native";
 import React, { useCallback, useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import QRCode from "react-native-qrcode-svg";
@@ -22,7 +21,7 @@ import type { TripDetailProps } from "../../navigation/types";
 import { errorMessage } from "../../services/apiClient";
 import { useCurrentDriver } from "../../services/DriverContext";
 import { listMyTrips, markDelivered } from "../../services/driver";
-import { useMockSync } from "../../services/useMockSync";
+import { usePoll } from "../../services/usePoll";
 import { useTheme } from "../../theme/ThemeContext";
 import { fontFamily, fontSize, iconSize, lineHeight, qrColors, radius, spacing } from "../../theme/tokens";
 import type { DriverTrip } from "../../types";
@@ -54,13 +53,8 @@ export function TripDetailScreen({ route, navigation }: TripDetailProps) {
     }
   }, [driver.id, tripId]);
 
-  useFocusEffect(
-    useCallback(() => {
-      void load();
-    }, [load]),
-  );
-  // The office's changes (new UIT, closed) show up within 3 s, with no pull to refresh.
-  useMockSync(() => void load());
+  // On focus and every 3 s: the office's changes (new UIT, closed) show up with no pull to refresh.
+  usePoll(load);
 
   const refresh = async (): Promise<void> => {
     setRefreshing(true);
