@@ -146,12 +146,24 @@ describe("driver login", () => {
     expect((await login({ cnp: CNP_A })).statusCode).toBe(200);
   });
 
-  it("a deleted driver's token stops working", async () => {
+  it("cnp: null removes the CNP: signed out, cannot sign in, the CNP is free again", async () => {
+    const id = (await addDriver({ name: "No Cnp Later", cnp: CNP_LEAP })).json<{ id: string }>().id;
+    const { token } = (await login({ cnp: CNP_LEAP })).json<{ token: string }>();
+    expect((await inject("PATCH", `/drivers/${id}`, { cnp: null }, operator.auth)).statusCode).toBe(200);
+    expect((await inject("GET", `/drivers/${id}/trips`, undefined, bearer(token))).statusCode).toBe(401);
+    expect((await login({ cnp: CNP_LEAP })).statusCode).toBe(401);
+    expect((await inject("GET", "/drivers", undefined, operator.auth)).json()).toContainEqual({ id, name: "No Cnp Later", hasCnp: false, hasPin: false });
+    await inject("DELETE", `/drivers/${id}`, undefined, operator.auth);
+  });
+
+  it("deleting a driver removes their CNP and ends their sign-ins", async () => {
     const id = (await addDriver({ name: "Short Stay", cnp: CNP_LEAP })).json<{ id: string }>().id;
     const { token } = (await login({ cnp: CNP_LEAP })).json<{ token: string }>();
     expect((await inject("DELETE", `/drivers/${id}`, undefined, operator.auth)).statusCode).toBe(204);
     expect((await inject("GET", `/drivers/${id}/trips`, undefined, bearer(token))).statusCode).toBe(401);
     expect((await login({ cnp: CNP_LEAP })).statusCode).toBe(401);
+    // The CNP is gone with the row: a new driver can take it.
+    expect((await addDriver({ name: "Next Driver", cnp: CNP_LEAP })).statusCode).toBe(201);
   });
 });
 

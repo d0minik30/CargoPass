@@ -156,8 +156,10 @@ Details: Dávid's and Aron's sections in `PROGRESS.md`.
 
 ## For Dávid (operator web)
 
-- [ ] **Driver CNP and PIN in Settings** (`21075a5`): `POST /drivers { name, cnp?, pin? }` and
-      `PATCH /drivers/:id { name?, cnp?, pin? }` (`pin: null` removes it; a new CNP or PIN signs the driver out
+- [x] (Dominik did the CNP part in your Settings files, see `PROGRESS.md`: CNP on Add driver and Edit, "Remove CNP",
+      "CNP set / No CNP" per driver, delete says the CNP goes too) **Driver CNP in Settings**
+- [ ] **Driver PIN in Settings** (still open; the CNP part above is done) (`21075a5`): `POST /drivers { name, cnp?, pin? }` and
+      `PATCH /drivers/:id { name?, cnp?, pin? }` (`null` removes the CNP / PIN; a CNP or PIN change signs the driver out
       of every phone). Errors: 400 `INVALID_CNP`, 409 `CNP_TAKEN`, 400 `VALIDATION_ERROR` (PIN 4-8 digits).
       `GET /drivers` now also gives `hasCnp`, `hasPin` (never the CNP): drivers without a CNP cannot sign in, so
       show "needs CNP". Optional: a "Sign out of all phones" button → `DELETE /drivers/:id/sessions` (204).

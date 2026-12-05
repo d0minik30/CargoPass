@@ -121,17 +121,21 @@ export async function listDrivers(): Promise<Driver[]> {
   return apiRequest<Driver[]>("GET", "/drivers");
 }
 
-/** The office adds a driver by name (2-80 characters); 400 on a bad name. */
-export async function createDriver(name: string): Promise<Driver> {
-  return apiRequest<Driver>("POST", "/drivers", { body: { name: name.trim() } });
+/** The office adds a driver (name 2-80 characters, optional 13-digit CNP); 400 INVALID_CNP, 409 CNP_TAKEN. */
+export async function createDriver(name: string, cnp?: string): Promise<Driver> {
+  return apiRequest<Driver>("POST", "/drivers", { body: { name: name.trim(), ...(cnp ? { cnp } : {}) } });
 }
 
-/** The office corrects a driver's name (2-80 characters). */
-export async function renameDriver(id: string, name: string): Promise<Driver> {
-  return apiRequest<Driver>("PATCH", `/drivers/${encodeURIComponent(id)}`, { body: { name: name.trim() } });
+/**
+ * The office edits a driver: name, and the CNP (a new one, or null to remove it). Any CNP change signs
+ * the driver out of every phone. The server never sends the CNP back.
+ */
+export async function updateDriver(id: string, change: { name?: string; cnp?: string | null }): Promise<Driver> {
+  const body = { ...change, ...(change.name !== undefined ? { name: change.name.trim() } : {}) };
+  return apiRequest<Driver>("PATCH", `/drivers/${encodeURIComponent(id)}`, { body });
 }
 
-/** Removes a driver; 409 DRIVER_BUSY while the driver is on an open shipment. */
+/** Removes a driver, with their CNP; 409 DRIVER_BUSY while the driver is on an open shipment. */
 export async function deleteDriver(id: string): Promise<void> {
   await apiRequest<unknown>("DELETE", `/drivers/${encodeURIComponent(id)}`);
 }

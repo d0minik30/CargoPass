@@ -29,6 +29,18 @@ Report template (keep it short):
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 
+### 2026-12-06 · Driver CNP in Settings (edit, remove, delete)
+- **Done:** Settings › Drivers: optional CNP on "Add driver"; Edit has a "New CNP" field (empty = keep) and
+  "Remove CNP" (asks first); each driver shows "CNP set" or "No CNP: cannot sign in"; Delete says the CNP goes
+  too (the row and its hash are deleted, the CNP is free again). Backend: `PATCH /drivers/:id { cnp: null }`
+  removes the CNP and signs the driver out. RO + EN. Checked in the browser against a local backend. 321 tests
+- **Changed:** Dávid's files: `web/components/DriversCard.tsx`, `AddDriverForm.tsx`, `web/services/shipments.ts`
+  (`renameDriver` → `updateDriver`, `createDriver(name, cnp?)`), `web/i18n/strings.ts` (`drivers.*`). Shared
+  `frontend/src/types.ts`: `Driver.hasCnp?`, `hasPin?`
+- **Others must do:** Dávid: pull before touching Settings; the PIN field is still yours (`HANDOFFS.md`)
+- **Next:** second full run, then the declaration
+- **Blocked by:** nothing
+
 ### 2026-12-06 · Driver login (Aron's spec)
 - **Done:** the office sets a driver's CNP (checked: 13 digits, real date, check digit) and optional PIN; the
   driver signs in with them and gets a 30-day token. Every `/drivers/:driverId/...` route needs that driver's

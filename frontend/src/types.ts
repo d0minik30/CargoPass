@@ -100,7 +100,8 @@ export interface ShipmentDocument {
 export type FieldSourceKey = "partner" | "goods" | "transport.plate" | "transport.trailerPlate" | "transport.carrier" | "transport.date" | "route.endAddress" | "route.borderCrossing" | "driverId";
 export interface FieldSource { from: "invoice" | "cmr" | "aviz" | "driver" | "operator" | "request"; documentId?: string | null; by?: string | null; at?: string | null }
 export interface AuditEntry { at: string; who: string; what: string }
-export interface Driver { id: string; name: string }
+/** hasCnp / hasPin: only in the office list (GET /drivers); the CNP itself is never sent back. */
+export interface Driver { id: string; name: string; hasCnp?: boolean; hasPin?: boolean }
 export interface Shipment {
   id: string; status: ShipmentStatus; createdAt: string;
   operationType: 10;

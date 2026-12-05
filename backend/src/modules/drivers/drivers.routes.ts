@@ -4,7 +4,7 @@
  * What: office (office login):
  *       GET    /drivers                              (list, with hasCnp / hasPin, never the CNP)
  *       POST   /drivers          { name, cnp?, pin? } (adds a driver)
- *       PATCH  /drivers/:driverId { name?, cnp?, pin? } (pin: null removes it)
+ *       PATCH  /drivers/:driverId { name?, cnp?, pin? } (null removes the CNP / PIN)
  *       DELETE /drivers/:driverId
  *       DELETE /drivers/:driverId/sessions            (sign the driver out of every phone)
  *       driver app, public:
@@ -43,7 +43,7 @@ const cnp = z.string().trim().regex(/^\d{13}$/, "13 digits");
 const pin = z.string().regex(/^\d{4,8}$/, "4 to 8 digits");
 const newDriverBody = z.object({ name, cnp: cnp.optional(), pin: pin.optional() }).strict();
 const editDriverBody = z
-  .object({ name: name.optional(), cnp: cnp.optional(), pin: pin.nullable().optional() })
+  .object({ name: name.optional(), cnp: cnp.nullable().optional(), pin: pin.nullable().optional() })
   .strict()
   .refine((b) => Object.keys(b).length > 0, "Send name, cnp or pin");
 const loginBody = z.object({ cnp, pin: pin.optional() }).strict();

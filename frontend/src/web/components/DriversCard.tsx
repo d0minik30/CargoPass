@@ -1,8 +1,9 @@
 /**
  * web/components/DriversCard.tsx
  *
- * What: Settings' "Drivers" card: the list, rename a driver in place, delete one (asks first; the
- *       server refuses while the driver is on an open shipment), and add a new one.
+ * What: Settings' "Drivers" card: the list (with whether each driver has a CNP), edit a driver in place
+ *       (name, a new CNP, or remove the CNP), delete one with their CNP (asks first; the server refuses
+ *       while the driver is on an open shipment), and add a new one. The server never sends a CNP back.
  * Why:  the backend starts with no drivers; the office keeps the list right. `onNotice` shows the
  *       result at the bottom of the screen ("Kovács István added").
  */
@@ -19,7 +20,7 @@ import { MIN_TOUCH_SIZE, fontFamily, fontSize, iconSize, lineHeight, radius, spa
 import { focusRing } from "../../components/focusRing";
 import type { Driver } from "../../types";
 import { useWebStrings } from "../i18n/useWebStrings";
-import { deleteDriver, listDrivers, renameDriver } from "../services/shipments";
+import { deleteDriver, listDrivers, updateDriver } from "../services/shipments";
 import { AddDriverForm } from "./AddDriverForm";
 import { RemovePageButton } from "./RemovePageButton";
 
@@ -28,7 +29,7 @@ export function DriversCard({ onNotice }: { onNotice: (message: string) => void 
   const t = useWebStrings().drivers;
   const [drivers, setDrivers] = useState<Driver[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [editing, setEditing] = useState<string | null>(null); // driver id being renamed
+  const [editing, setEditing] = useState<string | null>(null); // driver id being edited
   const [open, setOpen] = useState(false); // the list drops down from its button; adding stays below
 
   const load = () => listDrivers().then((d) => { setDrivers(d); setLoadError(null); }).catch((caught) => setLoadError(errorMessage(caught)));
@@ -47,10 +48,11 @@ export function DriversCard({ onNotice }: { onNotice: (message: string) => void 
       ) : null}
       {open && drivers?.map((d) =>
         editing === d.id ? (
-          <RenameRow key={d.id} driver={d} onCancel={() => setEditing(null)} onSaved={(saved) => { setEditing(null); onNotice(t.renamed(saved.name)); void load(); }} />
+          <EditRow key={d.id} driver={d} onCancel={() => setEditing(null)} onSaved={(message) => { setEditing(null); onNotice(message); void load(); }} />
         ) : (
           <View key={d.id} style={[styles.row, { borderColor: colors.border }]}>
             <Text style={[styles.name, { color: colors.text }]}>{d.name}</Text>
+            <Text style={[styles.text, { color: d.hasCnp ? colors.textMuted : colors.danger }]}>{d.hasCnp ? t.hasCnp : t.noCnp}</Text>
             <View style={styles.actions}>
               <AppButton label={t.edit} icon="create-outline" variant="ghost" onPress={() => setEditing(d.id)} accessibilityHint={d.name} />
               <RemovePageButton key={d.id} label={t.delete} confirmText={t.deleteConfirm(d.name)} confirmLabel={t.delete} errorTitle={t.couldNotDelete}
@@ -64,10 +66,11 @@ export function DriversCard({ onNotice }: { onNotice: (message: string) => void 
   );
 }
 
-function RenameRow({ driver, onSaved, onCancel }: { driver: Driver; onSaved: (d: Driver) => void; onCancel: () => void }) {
+function EditRow({ driver, onSaved, onCancel }: { driver: Driver; onSaved: (message: string) => void; onCancel: () => void }) {
   const { colors } = useTheme();
   const t = useWebStrings().drivers;
   const [name, setName] = useState(driver.name);
+  const [cnp, setCnp] = useState(""); // empty = keep the current CNP (the server never sends it back)
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const length = name.trim().length;
@@ -75,10 +78,13 @@ function RenameRow({ driver, onSaved, onCancel }: { driver: Driver; onSaved: (d:
   const save = async () => {
     if (busy) return;
     if (length < 2 || length > 80) return setError(t.nameLength);
+    if (cnp && !/^\d{13}$/.test(cnp)) return setError(t.cnpDigits);
     setBusy(true);
     setError(null);
     try {
-      onSaved(await renameDriver(driver.id, name));
+      const saved = await updateDriver(driver.id, { name, ...(cnp ? { cnp } : {}) });
+      setCnp("");
+      onSaved(t.renamed(saved.name));
     } catch (caught) {
       setError(`${t.couldNotSave}: ${errorMessage(caught)}`);
       setBusy(false);
@@ -88,10 +94,16 @@ function RenameRow({ driver, onSaved, onCancel }: { driver: Driver; onSaved: (d:
   return (
     <View style={styles.gap}>
       <AppTextField label={t.name} value={name} onChangeText={(v) => { setName(v); setError(null); }} maxLength={80} autoFocus onSubmitEditing={() => void save()} />
+      <AppTextField label={driver.hasCnp ? t.cnpNew : t.cnp} value={cnp} onChangeText={(v) => { setCnp(v.replace(/\D/g, "")); setError(null); }} maxLength={13}
+        keyboardType="number-pad" inputMode="numeric" autoComplete="off" onSubmitEditing={() => void save()} />
       {error ? <Text style={[styles.text, { color: colors.danger }]} accessibilityLiveRegion="polite">{error}</Text> : null}
       <View style={styles.actions}>
         <AppButton label={t.saveName} icon="save-outline" loading={busy} disabled={!length || busy} onPress={() => void save()} />
         <AppButton label={t.cancel} variant="ghost" disabled={busy} onPress={onCancel} />
+        {driver.hasCnp ? (
+          <RemovePageButton label={t.removeCnp} confirmText={t.removeCnpConfirm(driver.name)} confirmLabel={t.removeCnp} errorTitle={t.couldNotRemoveCnp} disabled={busy}
+            onRemove={async () => { await updateDriver(driver.id, { cnp: null }); onSaved(t.cnpRemoved(driver.name)); }} />
+        ) : null}
       </View>
     </View>
   );

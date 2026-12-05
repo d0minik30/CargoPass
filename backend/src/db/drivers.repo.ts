@@ -49,7 +49,8 @@ export function renameDriverRow(db: Db, id: string, name: string): void {
   db.prepare(`UPDATE drivers SET name = ? WHERE id = ?`).run(name, id);
 }
 
-export function setDriverCnpHash(db: Db, id: string, cnpHash: string): void {
+/** null removes the CNP (the driver cannot sign in until the office sets one). */
+export function setDriverCnpHash(db: Db, id: string, cnpHash: string | null): void {
   db.prepare(`UPDATE drivers SET cnp_hash = ? WHERE id = ?`).run(cnpHash, id);
 }
 

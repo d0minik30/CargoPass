@@ -70,7 +70,7 @@ Every change adds an audit line (who, when, what) to the shipment.
 | Truck change | `modules/shipments/vehicle.ts` | driver's request → `modifVehicul` for the UIT → new plate; or refuse |
 | Exchange rates | `modules/rates/` | BNR reference rates (`EXCHANGE_RATES=bnr\|off`), `GET /exchange-rates/:currency` |
 | Driver routes | `modules/drivers/` | trip list without prices, Delivered tap, photos from the road, truck change; every `/drivers/:driverId/...` route needs that driver's token (`middleware/driverGuard.ts`) |
-| Driver login | `modules/drivers/driverAuth.service.ts` | office sets CNP (+ PIN); `POST /drivers/login` → 30-day token, one `driver_sessions` row per phone; logout, office sign-out of every phone; tries limited per phone and per CNP |
+| Driver login | `modules/drivers/driverAuth.service.ts` | office sets or removes CNP (+ PIN); `POST /drivers/login` → 30-day token, one `driver_sessions` row per phone; logout, office sign-out of every phone; tries limited per phone and per CNP |
 | CNP | `security/cnp.ts` | 13 digits, real date, check digit; stored only as HMAC-SHA256 with `CNP_PEPPER` (never returned or logged) |
 | ANAF simulator | `modules/anaf/` (Krisztian) | validates with ANAF's real XSD + Schematron, gives UITs |
 | AI task | `modules/ai/tasks/shipmentExtract.ts` | one photo or text → `DocumentReading` (prompt, strict JSON schema, mock = demo values); Roby tunes it |

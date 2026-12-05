@@ -66,15 +66,18 @@ export async function createDriver(ctx: AppContext, input: { name: string; cnp?:
   return driver;
 }
 
-/** PATCH /drivers/:driverId: name, CNP and PIN (null = no PIN). A new CNP or PIN signs every phone out. */
+/**
+ * PATCH /drivers/:driverId: name, CNP and PIN. null removes the CNP (the driver cannot sign in) or the
+ * PIN (the CNP alone signs in). Any CNP or PIN change signs every phone out.
+ */
 export async function updateDriver(
   ctx: AppContext,
   driverId: string,
-  input: { name?: string; cnp?: string; pin?: string | null },
+  input: { name?: string; cnp?: string | null; pin?: string | null },
 ): Promise<DriverRow> {
   const driver = findDriver(ctx.db, driverId);
   if (!driver) throw notFound();
-  const cnp = input.cnp === undefined ? undefined : checkedCnpHash(ctx, input.cnp, driverId);
+  const cnp = input.cnp === undefined ? undefined : input.cnp === null ? null : checkedCnpHash(ctx, input.cnp, driverId);
   const pinHash = input.pin === undefined ? undefined : input.pin === null ? null : await hashPassword(input.pin);
   uniqueCnp(() =>
     ctx.db.transaction(() => {
