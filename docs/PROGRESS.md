@@ -19,7 +19,7 @@ Report template (keep it short):
 |---|---|---|
 | Dominik (captain) | Backend: shipments, declaration, driver routes | All MUST + SHOULD backend done; Driver papers route built; next: help with the demo |
 | Roby | AI: Qwen extraction (`backend/src/modules/ai`) | Setting up local model |
-| Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator done; open items listed below |
+| Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator, research numbers and 6 test cases done; next: simulator shortcuts in GAPS |
 | Dávid | Operator web app (Expo web) | FRONTEND-CHANGES §1-§2 done; open items in GAPS |
 | Aron | Driver Android app | No-UIT loads on the phone (FRONTEND-CHANGES §1 done); next: ask Robi about the UIT expiry day |
 
@@ -277,6 +277,27 @@ Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 _No report yet._
 
 ## Krisztian: ANAF simulator
+
+### 2026-12-05 13:48 · e-Transport test cases
+- **Done:** 6 test cases in `docs/etransport/test-cases/`: 01 anonymised real case (4 French
+  invoices → 2 UITs by delivery address), 02 DE invoice + CMR, 03 PL in PLN, 04 HU,
+  05 IT below threshold (no UIT), 06 NL total mismatch. Each has PDF/PNG, `email.txt`,
+  `expected.json` and the expected XML. `render.ps1` rebuilds the PDF/PNG (headless Edge).
+- **Changed:** new test `backend/tests/testCases.test.ts` (XML passes XSD + Schematron, sums
+  match). No routes, tables or shared files.
+- **Others must do:** Roby: run the AI reading on these cases and measure accuracy against
+  `expected.json`. Everyone: rates in them are placeholders (EUR 5.085, PLN 1.19), not BNR.
+- **Next:** simulator shortcuts in GAPS; more real documents from Robi's contact.
+- **Blocked by:** nothing.
+
+### 2026-12-05 12:50 · Research numbers for the pitch
+- **Done:** fines, UIT volume, declaring firms, competitor prices and our price proposal in
+  `docs/PROJECT.md` §1 and §3; sources and detail in `docs/research-numbers.md`.
+- **Changed:** docs only.
+- **Others must do:** pitch: use only these numbers; there is no public record of BMW being
+  fined by ANAF, never claim one.
+- **Next:** test cases.
+- **Blocked by:** nothing.
 
 ### 2026-12-04 23:09 · ANAF simulator on main (from Krisztian's handover)
 - **Done:** local stand-in for ANAF e-Transport. Checks the XML against ANAF's official XSD and

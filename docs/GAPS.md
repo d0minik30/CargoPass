@@ -89,6 +89,9 @@ From his handover (12-04):
 - [ ] shortcut · `confirmare`, `modifVehicul`, `stergere` do not look up the referenced UIT
 - [ ] shortcut · guessed: 2 s "in prelucrare", index from 5000000001, 60/min, 5 MB, `dateResponse` format
 
+From the test cases (12-05):
+- [ ] shortcut · test-case rates are placeholders (EUR 5.085, PLN 1.19), not real BNR rates · `docs/etransport/test-cases/*/expected.json`
+
 ## Dávid (operator web)
 
 From the `// shortcut:` comments in `mobile/src` (12-05):
