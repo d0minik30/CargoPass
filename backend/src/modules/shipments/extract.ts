@@ -1,8 +1,9 @@
 /**
  * modules/shipments/extract.ts
  *
- * What: POST /shipments/:id/extract. Reads every stored document photo of a draft (or a shipment
- *       in review), merges the readings into the fields and runs the checks.
+ * What: POST /shipments/:id/extract. Reads every stored document of a draft (or a shipment in
+ *       review): a photo as an image, a PDF by its text layer, and the transport e-mail's text;
+ *       merges the readings into the fields and runs the checks.
  *         draft | needs_review ──extract──▶ needs_review (fields filled, errors/warnings set)
  *       Values in EUR, HUF... are converted to lei at BNR's rate of the document's date.
  * Why:  the reading is the AI task "shipment-extract" (ai/tasks/shipmentExtract.ts), one call per
@@ -19,7 +20,8 @@ import { getTask } from "../ai/tasks";
 import type { AnyAiTask } from "../ai/tasks/types";
 import type { ExchangeRates } from "../rates/bnrRates";
 import { romanianDate } from "./declaration";
-import { READ_TASK_ID, applyReadings, documentReadingSchema, type ReadDocument } from "./extraction";
+import { READ_TASK_ID, applyReadings, documentReadingSchema, type ReadDocument, type ReadKind } from "./extraction";
+import { PDF_MEDIA_TYPE, pdfText } from "./pdfText";
 import { runChecks } from "./runChecks";
 import { normaliseNc } from "./shipments.checks";
 import type { FieldCheck, Shipment } from "./shipments.types";
@@ -44,34 +46,53 @@ export async function extractShipment(
   task: AnyAiTask = getTask(READ_TASK_ID),
 ): Promise<Shipment> {
   const before = load(ctx, id);
-  const photos = before.documents
-    .map((d) => ({ doc: d, image: findDocumentImage(ctx.db, id, d.id) }))
-    .filter((p) => p.image !== undefined);
-  if (photos.length === 0) throw new AppError(409, "NO_PHOTOS", "Add a photo of the invoice or the CMR first");
+  const files = before.documents
+    .map((d) => ({ doc: d, file: findDocumentImage(ctx.db, id, d.id) }))
+    .filter((p) => p.file !== undefined);
+  const request = before.transportRequest?.text ?? null;
+  if (files.length === 0 && !request) throw new AppError(409, "NO_PHOTOS", "Add a photo or PDF of the invoice or the CMR first");
 
   const today = romanianDate();
   const docs: ReadDocument[] = [];
-  for (const { doc, image } of photos) {
-    const { output } = await runTask(ctx.ai, task, { kind: doc.kind, imageBase64: image!.data.toString("base64") }, log);
+  const notes: FieldCheck[] = [];
+  const read = async (documentId: string, kind: ReadKind, input: { imageBase64: string } | { text: string }) => {
+    const { output } = await runTask(ctx.ai, task, { kind, ...input }, log);
     const parsed = documentReadingSchema.safeParse(output);
     if (!parsed.success) throw new AppError(502, "AI_OUTPUT_INVALID", "The AI did not return a valid result. Please try again.");
-    docs.push({ documentId: doc.id, kind: doc.kind, reading: parsed.data });
+    docs.push({ documentId, kind, reading: parsed.data });
+  };
+  for (const { doc, file } of files) {
+    if (file!.mediaType !== PDF_MEDIA_TYPE) {
+      await read(doc.id, doc.kind, { imageBase64: file!.data.toString("base64") });
+      continue;
+    }
+    const pdf = await pdfText(file!.data);
+    const name = `The ${doc.kind === "cmr" ? "CMR" : doc.kind} PDF${doc.number ? ` ${doc.number}` : ""}`;
+    if (pdf.text === "") {
+      notes.push({ field: "documents", level: "warning", message: `${name} has no text (a scan?): upload a photo of it instead` });
+      continue;
+    }
+    if (pdf.cut) notes.push({ field: "documents", level: "warning", message: `${name} is long (${pdf.pages} pages): only the first pages were read` });
+    await read(doc.id, doc.kind, { text: pdf.text });
   }
+  if (request) await read("request", "request", { text: request });
+  if (docs.length === 0) throw new AppError(409, "NO_TEXT", notes[0]?.message ?? "Nothing to read");
 
   const converted = await convertToLei(ctx.rates, docs, today);
 
   // The model can take seconds: work on the shipment as it is now, not as it was before.
   const s = load(ctx, id);
-  const warnings = [...converted, ...applyReadings(s, docs, user.email)];
+  const warnings = [...notes, ...converted, ...applyReadings(s, docs, user.email)];
   for (const g of s.goods) if (g.ncCode) g.ncCode = normaliseNc(g.ncCode);
   // The reading's own warnings replace the ones from an earlier reading.
   s.checks = s.checks.filter((c) => c.field !== "goods");
   await runChecks(ctx, s, warnings);
   s.status = "needs_review";
+  const papers = docs.filter((d) => d.kind !== "request").length;
   s.audit.push({
     at: new Date().toISOString(),
     who: user.email,
-    what: `Fields read from ${docs.length} document${docs.length > 1 ? "s" : ""}${ctx.ai.name === "mock" ? " (demo values: AI_PROVIDER=mock)" : ` (AI: ${ctx.ai.model})`}`,
+    what: `Fields read from ${papers} document${papers === 1 ? "" : "s"}${request ? " and the transport e-mail" : ""}${ctx.ai.name === "mock" ? " (demo values: AI_PROVIDER=mock)" : ` (AI: ${ctx.ai.model})`}`,
   });
   saveShipment(ctx.db, s);
   return s;

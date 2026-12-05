@@ -29,7 +29,7 @@ export function buildChatBody(config: AiConfig, request: ModelRequest, withSchem
       { role: "system", content: request.system },
       { role: "user", content: userContent },
     ],
-    max_tokens: config.maxTokens,
+    max_tokens: Math.max(config.maxTokens, request.minMaxTokens ?? 0),
     temperature: config.temperature,
     stream: false,
     ...(withSchema && request.jsonSchema

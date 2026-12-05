@@ -114,7 +114,7 @@ export function buildXml(s: Shipment): string {
     `  <notificare${attr("codTipOperatiune", s.operationType)}>`,
     ...goods,
     `    <partenerComercial${attr("codTara", s.partner.country)}${attr("cod", s.partner.taxId)}${attr("denumire", s.partner.name)}/>`,
-    `    <dateTransport${attr("nrVehicul", s.transport.plate)}${attr("codTaraOrgTransport", s.transport.carrierCountry)}` +
+    `    <dateTransport${attr("nrVehicul", s.transport.plate)}${attr("nrRemorca1", s.transport.trailerPlate)}${attr("codTaraOrgTransport", s.transport.carrierCountry)}` +
       `${attr("codOrgTransport", carrierCode(s))}${attr("denumireOrgTransport", s.transport.carrierName)}${attr("dataTransport", s.transport.date)}/>`,
     `    <locStartTraseuRutier${attr("codPtf", s.route.borderCrossing)}/>`,
     `    <locFinalTraseuRutier>`,

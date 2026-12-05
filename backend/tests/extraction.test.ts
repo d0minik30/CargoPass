@@ -33,10 +33,11 @@ describe("document readings", () => {
     expect(s.partner).toEqual({ name: "Fliesen Weber GmbH", country: "DE", taxId: "DE287451903" });
     expect(s.goods).toHaveLength(2);
     expect(s.goods[1]).toMatchObject({ ncCode: null, netKg: 480, grossKg: 500, valueLei: 3100 });
-    expect(s.transport).toEqual({ plate: "HU ABC 123", carrierName: "Transcarpat SRL", carrierCountry: "RO", carrierCode: "90000669", date: "2026-12-05" });
+    expect(s.transport).toEqual({ plate: "HU ABC 123", carrierName: "Transcarpat SRL", carrierCountry: "RO", carrierCode: "90000669", date: "2026-12-05", trailerPlate: null });
+    expect(s.goods.map((g) => g.description)).toEqual(["PLACI CERAMICE PENTRU PARDOSEALA", "ADEZIV PENTRU PLACI CERAMICE"]);
     expect(s.route.endAddress).toBe("Str. Fabricii 12, Cluj-Napoca");
     expect(s.documents.map((d) => d.number)).toEqual(["RE-2026-04817", "0047731"]);
-    expect(warnings).toEqual([{ field: "goods", level: "warning", message: "Gross weight 1240 kg differs from CMR 1180 kg" }]);
+    expect(warnings.filter((w) => w.level !== "ok")).toEqual([{ field: "goods", level: "warning", message: "Gross weight 1240 kg differs from CMR 1180 kg" }]);
   });
 
   it("lines that do not add up to the document's total give a warning", () => {
@@ -44,7 +45,7 @@ describe("document readings", () => {
     const invoice = demoReading("invoice", "2026-12-05");
     invoice.totalGrossKg = 1300;
     const warnings = applyReadings(s, [{ documentId: "inv", kind: "invoice", reading: invoice }]);
-    expect(warnings).toEqual([{ field: "goods", level: "warning", message: "Lines add up to 1240 kg, the document's total says 1300 kg" }]);
+    expect(warnings.filter((w) => w.level !== "ok")).toEqual([{ field: "goods", level: "warning", message: "Lines add up to 1240 kg, the document's total says 1300 kg" }]);
   });
 
   it("a different truck on the invoice and the CMR gives a warning", () => {

@@ -9,13 +9,13 @@ import type { FastifyInstance } from "fastify";
 import type { RouteDeps } from "../../app";
 import { currentUser } from "../../middleware/authGuard";
 import { parseInput } from "../../middleware/errors";
-import { addDocumentSchema, confirmSchema, vehicleChangeSchema, documentParamsSchema, shipmentIdParamSchema, updateShipmentSchema } from "./shipments.schema";
+import { addDocumentSchema, confirmSchema, vehicleChangeSchema, documentParamsSchema, shipmentIdParamSchema, transportRequestSchema, updateShipmentSchema } from "./shipments.schema";
 import { perUserAiLimit } from "../ai/ai.routes";
 import { confirmDelivery } from "./confirm";
 import { changeVehicle, refuseTruckChange } from "./vehicle";
 import { extractShipment } from "./extract";
 import { submitShipment } from "./submit";
-import { addDocument, approveShipment, getDocumentImage, createShipment, getShipment, getXml, listShipments, updateShipment } from "./shipments.service";
+import { addDocument, approveShipment, getDocumentImage, createShipment, getShipment, getXml, listShipments, setTransportRequest, updateShipment } from "./shipments.service";
 
 export function registerShipmentRoutes(app: FastifyInstance, deps: RouteDeps): void {
   const { ctx, requireAuth, requireRole } = deps;
@@ -43,6 +43,12 @@ export function registerShipmentRoutes(app: FastifyInstance, deps: RouteDeps): v
     const { id } = parseInput(shipmentIdParamSchema, request.params);
     const body = parseInput(addDocumentSchema, request.body);
     return addDocument(ctx, currentUser(request), id, body);
+  });
+
+  app.post("/shipments/:id/request", operators, async (request) => {
+    const { id } = parseInput(shipmentIdParamSchema, request.params);
+    const body = parseInput(transportRequestSchema, request.body);
+    return setTransportRequest(ctx, currentUser(request), id, body);
   });
 
   app.get("/shipments/:id/documents/:documentId/image", operators, async (request, reply) => {

@@ -28,6 +28,8 @@ export interface ModelRequest {
   image?: ModelImage;
   /** JSON Schema the answer must follow (structured output), with a short name. */
   jsonSchema?: { name: string; schema: Record<string, unknown> };
+  /** The task needs at least this many output tokens (AI_MAX_TOKENS may be lower). */
+  minMaxTokens?: number;
   /** What the offline mock returns for this call (must be valid output). */
   mock: () => unknown;
 }

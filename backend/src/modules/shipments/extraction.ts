@@ -3,8 +3,9 @@
  *
  * What: the contract between document reading (the AI task, ai/tasks/shipmentExtract.ts) and the shipment, and the code
  *       that merges the readings of an invoice and a CMR into the shipment's fields.
- *         AI task "shipment-extract": input { kind: "invoice" | "cmr" | "aviz", imageBase64 }
+ *         AI task "shipment-extract": input { kind: "invoice" | "cmr" | "aviz" | "request", imageBase64 | text }
  *                                     output DocumentReading (below; every field null when unsure)
+ *       "request" = the buyer's transport e-mail (carrier, plates, date, border), stored as text.
  * Why:  the model only reads; this file decides which document wins for which field and adds
  *       the CMR-vs-invoice weight warning. Plain code, so it is tested without a model.
  *       Phase 1 (docs/etransport/WORKFLOW.md §8): ONE invoice per shipment. Several invoice photos
@@ -12,6 +13,8 @@
  *       become ANAF rows in invoiceGoods.ts.
  */
 import { z } from "zod";
+import { matchBorderCrossing } from "./borderCrossing";
+import { BORDER_CROSSINGS } from "./declaration";
 import { invoiceGoods } from "./invoiceGoods";
 import { setSource, type FieldKey } from "./sources";
 import type { DocumentKind, FieldCheck, Shipment } from "./shipments.types";
@@ -39,13 +42,21 @@ export const documentReadingSchema = z
             /** Line value excl. VAT, in `currency`. */
             value: num,
             currency: z.string().max(3).nullable(),
+            /** A generic Romanian name for the goods (ANAF's denumireMarfa), written by the model. */
+            nameRo: str.optional(),
           })
           .strict(),
       )
       .max(50),
     transport: z
-      .object({ plate: str, carrierName: str, carrierCountry: z.string().max(2).nullable(), carrierCode: str, date: str })
+      .object({
+        plate: str, carrierName: str, carrierCountry: z.string().max(2).nullable(), carrierCode: str, date: str,
+        /** The trailer's plate (optional for older readings). */
+        trailerPlate: str.optional(),
+      })
       .strict(),
+    /** The border crossing as written ("vama Borș 2"), mapped to ANAF's code by borderCrossing.ts. */
+    borderCrossing: str.optional(),
     /** Place of delivery as written (CMR box 3), e.g. "Str. Fabricii 12, Cluj-Napoca". */
     deliveryAddress: str,
     /** The document's own number and date (YYYY-MM-DD). */
@@ -60,9 +71,13 @@ export const documentReadingSchema = z
   .strict();
 export type DocumentReading = z.infer<typeof documentReadingSchema>;
 
+/** What was read: a document photo / PDF, or the transport request e-mail. */
+export type ReadKind = DocumentKind | "request";
+
 export interface ReadDocument {
+  /** The document's id; "request" for the transport e-mail. */
   documentId: string;
-  kind: DocumentKind;
+  kind: ReadKind;
   reading: DocumentReading;
 }
 
@@ -78,17 +93,22 @@ const differ = (a: number, b: number): boolean => Math.abs(a - b) > Math.max(1, 
 
 /**
  * Writes the readings into the shipment. The invoice wins for supplier and goods; the CMR wins
- * for transport and delivery address; whatever one leaves empty, the other may fill. Returns the
- * extra checks (warnings) the readings raise; the field checks run afterwards as for any edit.
+ * for transport and delivery address, then the transport e-mail ("request"), then the invoice;
+ * whatever one leaves empty, the next may fill. Returns the extra checks (warnings) the readings
+ * raise; the field checks run afterwards as for any edit.
  */
 export function applyReadings(s: Shipment, docs: ReadDocument[], by = "AI reading"): FieldCheck[] {
   const invoices = docs.filter((d) => d.kind === "invoice").map((d) => d.reading);
-  const cmr = docs.filter((d) => d.kind !== "invoice").map((d) => d.reading);
+  const cmr = docs.filter((d) => d.kind === "cmr" || d.kind === "aviz").map((d) => d.reading);
+  const request = docs.filter((d) => d.kind === "request").map((d) => d.reading);
   // Phase 1: the first invoice number read; photos without a number are its pages.
   const invoiceNumber = invoices.map((r) => r.document.number).find((n) => n) ?? null;
   const invoice = invoices.filter((r) => !invoiceNumber || !r.document.number || sameNumber(r.document.number, invoiceNumber));
   const otherInvoices = [...new Set(invoices.filter((r) => !invoice.includes(r)).map((r) => r.document.number))];
-  const plateBefore = s.transport.plate;
+  // A plate the driver or the operator set stays unless a CMR names the truck; one read from a
+  // paper earlier is read again. Older rows (no source) keep theirs.
+  const plateSource = s.fieldSources?.["transport.plate"]?.from;
+  const plateBefore = !plateSource || plateSource === "driver" || plateSource === "operator" ? s.transport.plate : null;
   const first = <T>(pick: (r: DocumentReading) => T | null, ...groups: DocumentReading[][]): T | null => {
     for (const r of groups.flat()) {
       const value = pick(r);
@@ -109,14 +129,17 @@ export function applyReadings(s: Shipment, docs: ReadDocument[], by = "AI readin
   if (rows) s.goods = rows.goods;
   s.transport = {
     // The CMR names the truck that loaded; a plate already set (the driver's, the operator's)
-    // beats the invoice's, which is written before loading.
-    plate: first((r) => r.transport.plate, cmr) ?? s.transport.plate ?? first((r) => r.transport.plate, invoice),
-    carrierName: first((r) => r.transport.carrierName, cmr, invoice) ?? s.transport.carrierName,
-    carrierCountry: upper(first((r) => r.transport.carrierCountry, cmr, invoice)) ?? s.transport.carrierCountry,
-    carrierCode: first((r) => r.transport.carrierCode, cmr, invoice) ?? s.transport.carrierCode ?? null,
-    date: isoOrNull(first((r) => r.transport.date, cmr, invoice)) ?? s.transport.date,
+    // beats the e-mail's and the invoice's, which are written before loading.
+    plate: first((r) => r.transport.plate, cmr) ?? plateBefore ?? first((r) => r.transport.plate, request, invoice) ?? s.transport.plate,
+    trailerPlate: first((r) => r.transport.trailerPlate ?? null, cmr, request, invoice) ?? s.transport.trailerPlate ?? null,
+    carrierName: first((r) => r.transport.carrierName, cmr, request, invoice) ?? s.transport.carrierName,
+    carrierCountry: upper(first((r) => r.transport.carrierCountry, cmr, request, invoice)) ?? s.transport.carrierCountry,
+    carrierCode: first((r) => r.transport.carrierCode, cmr, request, invoice) ?? s.transport.carrierCode ?? null,
+    date: isoOrNull(first((r) => isoOrNull(r.transport.date), cmr, request, invoice)) ?? s.transport.date,
   };
-  const address = first((r) => r.deliveryAddress, cmr, invoice);
+  // A plate is sent to ANAF without spaces or dashes: the e-mail's "CJ 34 XYZ" is that trailer.
+  if (s.transport.trailerPlate) s.transport.trailerPlate = s.transport.trailerPlate.toUpperCase().replace(/[\s-]/g, "");
+  const address = first((r) => r.deliveryAddress, cmr, request, invoice);
   if (address) s.route = { ...s.route, endAddress: address };
 
   // Which paper each field was read from (sources.ts), for the operator's dashboard.
@@ -129,10 +152,12 @@ export function applyReadings(s: Shipment, docs: ReadDocument[], by = "AI readin
   readFrom("partner", (r) => r.supplier.name, invoice, cmr);
   if (rows) readFrom("goods", (r) => (r.goods.length > 0 ? true : null), goodsPages);
   readFrom("transport.plate", (r) => r.transport.plate, cmr);
-  if (!plateBefore && first((r) => r.transport.plate, cmr) === null) readFrom("transport.plate", (r) => r.transport.plate, invoice);
-  readFrom("transport.carrier", (r) => r.transport.carrierName ?? r.transport.carrierCode, cmr, invoice);
-  readFrom("transport.date", (r) => isoOrNull(r.transport.date), cmr, invoice);
-  readFrom("route.endAddress", (r) => r.deliveryAddress, cmr, invoice);
+  if (!plateBefore && first((r) => r.transport.plate, cmr) === null) readFrom("transport.plate", (r) => r.transport.plate, request, invoice);
+  readFrom("transport.trailerPlate", (r) => r.transport.trailerPlate, cmr, request, invoice);
+  readFrom("transport.carrier", (r) => r.transport.carrierName ?? r.transport.carrierCode, cmr, request, invoice);
+  readFrom("transport.date", (r) => isoOrNull(r.transport.date), cmr, request, invoice);
+  readFrom("route.endAddress", (r) => r.deliveryAddress, cmr, request, invoice);
+  const border = borderFrom(s, docs, [...request, ...cmr, ...invoice], by);
   for (const d of docs) {
     const doc = s.documents.find((x) => x.id === d.documentId);
     if (doc) {
@@ -141,7 +166,7 @@ export function applyReadings(s: Shipment, docs: ReadDocument[], by = "AI readin
     }
   }
 
-  const warnings: FieldCheck[] = [...(rows?.warnings ?? [])];
+  const warnings: FieldCheck[] = [...(rows?.warnings ?? []), ...border];
   if (otherInvoices.length > 0) {
     warnings.push({
       field: "goods",
@@ -174,14 +199,51 @@ export function applyReadings(s: Shipment, docs: ReadDocument[], by = "AI readin
   if (invoicePlate && cmrPlate && invoicePlate !== cmrPlate) {
     warnings.push({ field: "transport.plate", level: "warning", message: `The invoice names truck ${invoicePlate}, the CMR ${cmrPlate}` });
   }
+  const requestPlate = plain(first((r) => r.transport.plate, request));
+  if (requestPlate && cmrPlate && requestPlate !== cmrPlate) {
+    warnings.push({ field: "transport.plate", level: "warning", message: `The transport e-mail names truck ${requestPlate}, the CMR ${cmrPlate}` });
+  }
+  const requestDate = isoOrNull(first((r) => isoOrNull(r.transport.date), request));
+  const cmrDate = isoOrNull(first((r) => isoOrNull(r.transport.date), cmr));
+  if (requestDate && cmrDate && requestDate !== cmrDate) {
+    warnings.push({ field: "transport.date", level: "warning", message: `The transport e-mail says ${requestDate}, the CMR ${cmrDate}: check the transport date` });
+  }
   return warnings;
+}
+
+/**
+ * The border crossing as written (the e-mail first, then the CMR, the invoice) → ANAF's code.
+ * One clear match is set, unless the operator picked one; a name that fits several crossings,
+ * or none, is a warning on the field, so picking one clears it.
+ */
+function borderFrom(s: Shipment, docs: ReadDocument[], order: DocumentReading[], by: string): FieldCheck[] {
+  const reading = order.find((r) => r.borderCrossing);
+  if (!reading) return [];
+  const written = reading.borderCrossing!;
+  const field = "route.borderCrossing";
+  const name = (code: number) => `${code} ${BORDER_CROSSINGS[code]}`;
+  const match = matchBorderCrossing(written);
+  if (match.kind === "none") return [{ field, level: "warning", message: `"${written}" is not a border crossing in ANAF's list: pick it` }];
+  if (match.kind === "ambiguous") {
+    return [{ field, level: "warning", message: `"${written}" may be ${match.codes.map(name).join(" or ")}: pick the crossing` }];
+  }
+  const picked = s.fieldSources?.[field]?.from === "operator" ? s.route.borderCrossing : null;
+  if (picked !== null && picked !== match.code) {
+    return [{ field, level: "warning", message: `The papers say ${name(match.code)}, the crossing picked is ${name(picked)}` }];
+  }
+  if (picked === null) {
+    s.route = { ...s.route, borderCrossing: match.code };
+    const d = docs.find((x) => x.reading === reading)!;
+    setSource(s, field, { from: d.kind, documentId: d.documentId, by });
+  }
+  return [];
 }
 
 /**
  * What the demo invoice and CMR say (mobile/assets/demo/*-fliesen-weber.png, the same values as
  * the app's mockSeed s-demo). The AI task's answer with AI_PROVIDER=mock.
  */
-export function demoReading(kind: DocumentKind, today: string): DocumentReading {
+export function demoReading(kind: ReadKind, today: string): DocumentReading {
   const empty: DocumentReading = {
     supplier: { name: null, country: null, taxId: null },
     goods: [],
@@ -195,14 +257,22 @@ export function demoReading(kind: DocumentKind, today: string): DocumentReading 
       ...empty,
       supplier: { name: "Fliesen Weber GmbH", country: "DE", taxId: "DE287451903" },
       goods: [
-        { description: "Ceramic floor tiles 60x60", ncCode: "69072100", quantity: 720, unit: "KGM", netKg: 720, grossKg: 740, value: 9800, currency: "RON" },
+        { description: "Ceramic floor tiles 60x60", ncCode: "69072100", quantity: 720, unit: "KGM", netKg: 720, grossKg: 740, value: 9800, currency: "RON", nameRo: "PLACI CERAMICE PENTRU PARDOSEALA" },
         // Planted problem: no NC code on the invoice line.
-        { description: "Tile adhesive, 25 kg bags", ncCode: null, quantity: 480, unit: "KGM", netKg: 480, grossKg: 500, value: 3100, currency: "RON" },
+        { description: "Tile adhesive, 25 kg bags", ncCode: null, quantity: 480, unit: "KGM", netKg: 480, grossKg: 500, value: 3100, currency: "RON", nameRo: "ADEZIV PENTRU PLACI CERAMICE" },
       ],
       document: { number: "RE-2026-04817", date: today },
       totalGrossKg: 1240,
       totalValue: 12900,
       ncLegend: [],
+    };
+  }
+  if (kind === "request") {
+    // The buyer's e-mail: the same truck, its trailer, and the crossing.
+    return {
+      ...empty,
+      transport: { plate: "HU ABC 123", trailerPlate: "HU XYZ 987", carrierName: "Transcarpat SRL", carrierCountry: "RO", carrierCode: "90000669", date: today },
+      borderCrossing: "Borș 2 (A3)",
     };
   }
   return {

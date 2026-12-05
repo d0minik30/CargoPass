@@ -1,0 +1,102 @@
+{
+  "_about": "Samples for npm run ai:accuracy. Each case: kind, one of image (path from this folder) / pdf / text, and the answers a person read off the paper. null = not on the paper (must stay empty). \"*\" = any value. Paths starting with @ are worked out by code. All samples are fictitious.",
+  "cases": [
+    {
+      "name": "Demo invoice photo (German, lei)",
+      "kind": "invoice",
+      "image": "../../../mobile/assets/demo/invoice-fliesen-weber.png",
+      "expected": {
+        "supplier.name": "Fliesen Weber GmbH",
+        "supplier.country": "DE",
+        "supplier.taxId": "DE287451903",
+        "document.number": "RE-2026-04417",
+        "document.date": "2026-12-05",
+        "goods.length": 2,
+        "goods.0.ncCode": "69072100",
+        "goods.0.netKg": 720,
+        "goods.0.grossKg": 740,
+        "goods.0.value": 9800,
+        "goods.0.currency": "RON",
+        "goods.0.nameRo": "*",
+        "goods.1.ncCode": null,
+        "goods.1.netKg": 480,
+        "goods.1.grossKg": 500,
+        "goods.1.value": 3100,
+        "totalGrossKg": 1240,
+        "totalValue": 12900,
+        "transport.plate": "HU ABC 123",
+        "transport.carrierName": "Transcarpat SRL",
+        "deliveryAddress": "Str. Fabricii 12, Cluj-Napoca",
+        "@rows.length": 2
+      }
+    },
+    {
+      "name": "Demo CMR photo",
+      "kind": "cmr",
+      "image": "../../../mobile/assets/demo/cmr-fliesen-weber.png",
+      "expected": {
+        "supplier.name": "Fliesen Weber GmbH",
+        "supplier.country": "DE",
+        "document.number": "CMR-26-90812",
+        "transport.plate": "HU ABC 123",
+        "transport.carrierName": "Transcarpat SRL",
+        "transport.carrierCountry": "RO",
+        "transport.carrierCode": null,
+        "transport.date": "2026-12-05",
+        "deliveryAddress": "Str. Fabricii 12, Cluj-Napoca",
+        "goods.length": 2,
+        "goods.1.grossKg": 460,
+        "totalGrossKg": 1180
+      }
+    },
+    {
+      "name": "PDF invoice (French, NC keys + legend, freight line)",
+      "kind": "invoice",
+      "pdf": "invoice-lumiere.pdf",
+      "expected": {
+        "supplier.name": "Atelier Lumière Demo SARL",
+        "supplier.country": "FR",
+        "supplier.taxId": "FR00999999999",
+        "document.number": "FA-2026-1187",
+        "document.date": "2026-12-01",
+        "goods.length": 3,
+        "goods.0.ncCode": "A",
+        "goods.0.quantity": 40,
+        "goods.0.value": 1104.32,
+        "goods.0.currency": "EUR",
+        "goods.0.netKg": null,
+        "goods.0.grossKg": null,
+        "goods.0.nameRo": "*",
+        "goods.1.value": 812.5,
+        "goods.2.ncCode": "B",
+        "goods.2.quantity": 60,
+        "goods.2.value": 540,
+        "ncLegend.0.code": "9405114090",
+        "ncLegend.1.code": "8504408300",
+        "totalGrossKg": 640,
+        "totalValue": 2456.82,
+        "transport.plate": null,
+        "@rows.length": 2,
+        "@rows.0.ncCode": "94051140",
+        "@rows.1.ncCode": "85044083"
+      }
+    },
+    {
+      "name": "Transport e-mail (Romanian)",
+      "kind": "request",
+      "text": "email-lumiere.txt",
+      "expected": {
+        "transport.plate": "CJ 12 DEM",
+        "transport.trailerPlate": "CJ 34 DEM",
+        "transport.carrierName": "Trans Demo Logistic SRL",
+        "transport.carrierCountry": "RO",
+        "transport.carrierCode": "RO 12345678",
+        "transport.date": "2026-12-03",
+        "deliveryAddress": "Str. Exemplu 1, Cluj-Napoca",
+        "borderCrossing": "*",
+        "@border": 37,
+        "goods.length": 0
+      }
+    }
+  ]
+}

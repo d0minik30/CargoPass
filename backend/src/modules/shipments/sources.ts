@@ -35,14 +35,16 @@ export function documentSource(d: ShipmentDocument): DocumentSource {
 
 /** The fields the dashboard shows a source for (PATCH replaces these parts). */
 export const FIELD_KEYS = [
-  "partner", "goods", "transport.plate", "transport.carrier", "transport.date", "route.endAddress", "route.borderCrossing", "driverId",
+  "partner", "goods", "transport.plate", "transport.trailerPlate", "transport.carrier", "transport.date", "route.endAddress",
+  "route.borderCrossing", "driverId",
 ] as const;
 export type FieldKey = (typeof FIELD_KEYS)[number];
 
 export interface FieldSource {
-  /** A document kind = read from that paper; driver / operator = typed or picked by a person. */
-  from: DocumentKind | "driver" | "operator";
-  /** The document read, when `from` is a document kind. */
+  /** A document kind = read from that paper; request = read from the transport e-mail;
+   *  driver / operator = typed or picked by a person. */
+  from: DocumentKind | "request" | "driver" | "operator";
+  /** The document read, when `from` is a document kind ("request" for the e-mail). */
   documentId: string | null;
   /** Operator e-mail or "Driver <name>". */
   by: string;
@@ -57,6 +59,7 @@ const VALUE: Record<FieldKey, (s: Shipment) => unknown> = {
   partner: (s) => s.partner,
   goods: (s) => s.goods,
   "transport.plate": (s) => s.transport.plate,
+  "transport.trailerPlate": (s) => s.transport.trailerPlate ?? null,
   "transport.carrier": (s) => [s.transport.carrierName, s.transport.carrierCountry, s.transport.carrierCode ?? null],
   "transport.date": (s) => s.transport.date,
   "route.endAddress": (s) => s.route.endAddress,

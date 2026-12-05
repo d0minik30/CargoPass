@@ -1,13 +1,15 @@
 /**
  * modules/ai/tasks/shipmentExtract.ts
  *
- * Task "shipment-extract": ONE photographed transport document (invoice, CMR or aviz) → what
- * it says, as `DocumentReading` (modules/shipments/extraction.ts). Every field is null when the
- * paper does not show it or the model is unsure: the backend merges invoice + CMR, converts
- * currencies and runs every check, so a null is safe and a guess is not.
+ * Task "shipment-extract": ONE transport document (invoice, CMR or aviz: a photo, or a PDF's text)
+ * or the buyer's transport e-mail ("request", text) → what it says, as `DocumentReading`
+ * (modules/shipments/extraction.ts). Every field is null when the paper does not show it or the
+ * model is unsure: the backend merges the readings, converts currencies, maps the border crossing
+ * and runs every check, so a null is safe and a guess is not.
  *
- * Input:  { kind: "invoice" | "cmr" | "aviz", imageBase64 }
- * Output: { supplier, goods[], transport, deliveryAddress, document, totalGrossKg, totalValue, ncLegend[] }
+ * Input:  { kind: "invoice" | "cmr" | "aviz" | "request", imageBase64 } or { kind, text }
+ * Output: { supplier, goods[] (with nameRo), transport (with trailerPlate), deliveryAddress, document,
+ *           totalGrossKg, totalValue, ncLegend[], borderCrossing }
  * What real invoices look like (lines that are not goods, NC keys + a footer legend, "1 104,32",
  * one total weight): docs/etransport/WORKFLOW.md stage 3. The model copies; code converts.
  * Used by POST /shipments/:id/extract (one call per stored photo).
@@ -15,15 +17,30 @@
 import { z } from "zod";
 import { romanianDate } from "../../shipments/declaration";
 import { demoReading, documentReadingSchema, READ_TASK_ID, type DocumentReading } from "../../shipments/extraction";
+import { MAX_PDF_TEXT } from "../../shipments/pdfText";
 import { DOCUMENT_KINDS } from "../../shipments/shipments.types";
 import { imageBase64Schema } from "../image";
 import { untrustedDataRule } from "../untrusted";
 import { defineTask } from "./types";
 
-const inputSchema = z.object({ kind: z.enum(DOCUMENT_KINDS), imageBase64: imageBase64Schema }).strict();
+const inputSchema = z
+  .object({
+    kind: z.enum([...DOCUMENT_KINDS, "request"]),
+    /** A photo of the paper... */
+    imageBase64: imageBase64Schema.optional(),
+    /** ...or its text: a PDF's text layer, or the transport e-mail. */
+    text: z.string().min(1).max(MAX_PDF_TEXT + 500).optional(),
+  })
+  .strict()
+  .refine((v) => (v.imageBase64 === undefined) !== (v.text === undefined), { message: "send either imageBase64 or text" });
 type ShipmentExtractInput = z.infer<typeof inputSchema>;
 
-const DOCUMENT_NAMES = { invoice: "commercial invoice", cmr: "CMR consignment note", aviz: "Romanian delivery note (aviz)" } as const;
+const DOCUMENT_NAMES = {
+  invoice: "commercial invoice",
+  cmr: "CMR consignment note",
+  aviz: "Romanian delivery note (aviz)",
+  request: "transport e-mail from the buyer (who carries the goods, with which truck, when, through which border crossing)",
+} as const;
 
 const text = { type: ["string", "null"] };
 const number = { type: ["number", "null"] };
@@ -42,27 +59,33 @@ const OUTPUT_JSON_SCHEMA = object({
     maxItems: 50,
     items: object({
       description: text, ncCode: text, quantity: number, unit: text,
-      netKg: number, grossKg: number, value: number, currency: text,
+      netKg: number, grossKg: number, value: number, currency: text, nameRo: text,
     }),
   },
-  transport: object({ plate: text, carrierName: text, carrierCountry: text, carrierCode: text, date: text }),
+  transport: object({ plate: text, trailerPlate: text, carrierName: text, carrierCountry: text, carrierCode: text, date: text }),
   deliveryAddress: text,
   document: object({ number: text, date: text }),
   totalGrossKg: number,
   totalValue: number,
   ncLegend: { type: "array", maxItems: 30, items: object({ key: text, code: text }) },
+  borderCrossing: text,
 });
 
 export const shipmentExtractTask = defineTask<ShipmentExtractInput, DocumentReading>({
   id: READ_TASK_ID,
-  description: "Reads one invoice, CMR or aviz photo into the shipment's fields (null when unsure).",
+  description: "Reads one invoice, CMR or aviz (photo or PDF text) or the transport e-mail into the shipment's fields (null when unsure).",
   inputSchema,
   acceptsImage: true,
+  // Up to 50 goods lines with 9 fields each: more than the default AI_MAX_TOKENS.
+  minMaxTokens: 6000,
   redactInput: false,
-  userText: (input) => `Document type: ${DOCUMENT_NAMES[input.kind]}. Read the attached photo.`,
+  userText: (input) =>
+    input.text === undefined
+      ? `Document type: ${DOCUMENT_NAMES[input.kind]}. Read the attached photo.`
+      : `Document type: ${DOCUMENT_NAMES[input.kind]}. Its text:\n${input.text}`,
   systemPrompt: (input, dataTag) =>
     [
-      `You read one photographed ${DOCUMENT_NAMES[input.kind]} and answer with JSON only, in the given schema.`,
+      `You read one ${input.text === undefined ? "photographed" : "text of a"} ${DOCUMENT_NAMES[input.kind]} and answer with JSON only, in the given schema.`,
       "Copy what is written. Use null when the document does not show a value or you are not sure. Never guess.",
       "supplier = the seller / sender (CMR box 1). country and carrierCountry = 2-letter codes (Germany DE, France FR, Greece EL).",
       "goods = one item per goods line. Leave out lines that are not goods: transport / freight (PORT, Fracht),",
@@ -70,12 +93,17 @@ export const shipmentExtractTask = defineTask<ShipmentExtractInput, DocumentRead
       "ncCode = the customs tariff code (HS, Zolltarifnummer, nomenclature douaniere, cod NC) exactly as printed on the line;",
       "if the line shows only a letter key (e.g. A), put that key and copy the footer legend into ncLegend (key -> code).",
       "value = the line total without VAT; currency = 3 letters (EUR, RON, HUF). netKg / grossKg only when written per line.",
-      "transport.plate = the truck plate (CMR box 25); carrierCode = the carrier's VAT or tax number.",
+      "nameRo = a short generic name of the goods in Romanian, capitals, no diacritics (\"Ceramic floor tiles 60x60\" -> \"PLACI CERAMICE PENTRU PARDOSEALA\").",
+      "transport.plate = the truck (tractor) plate (CMR box 25); trailerPlate = the trailer's plate (remorca, Anhanger, remorque);",
+      "carrierCode = the carrier's VAT or tax number (CUI). transport.date = the loading / transport date.",
+      "borderCrossing = the border crossing into Romania as written (vama, PTF, Grenzübergang), e.g. \"Bors 2\"; else null.",
       "deliveryAddress = place of delivery (CMR box 3, or the invoice's delivery address) as \"Street number, Town\".",
       "document = this document's own number and date. totalGrossKg = the total gross weight written on it",
-      "(also in packing notes: Poids total, Gesamtgewicht, Greutate bruta). totalValue = the invoice total without VAT.",
+      "(also in packing notes: Poids total, Gesamtgewicht, Greutate bruta).",
+      "totalValue = the total of the goods without VAT (Total marchandises HT, Warenwert netto); null if the only total includes freight.",
+      ...(input.kind === "request" ? ["An e-mail has no goods lines unless it lists them: then goods = []. document.number = the order or invoice number it names."] : []),
       "Dates as YYYY-MM-DD. Numbers as plain JSON numbers with a dot: \"1.240,50 kg\" -> 1240.5, \"1 104,32\" -> 1104.32.",
-      'Example goods line: {"description":"Ceramic floor tiles 60x60","ncCode":"69072100","quantity":720,"unit":"KGM","netKg":720,"grossKg":740,"value":9800,"currency":"EUR"}',
+      'Example goods line: {"description":"Ceramic floor tiles 60x60","ncCode":"69072100","quantity":720,"unit":"KGM","netKg":720,"grossKg":740,"value":9800,"currency":"EUR","nameRo":"PLACI CERAMICE PENTRU PARDOSEALA"}',
       untrustedDataRule(dataTag),
     ].join("\n"),
   outputSchema: () => documentReadingSchema,

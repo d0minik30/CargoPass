@@ -30,6 +30,16 @@ const invoice = (goods: Line[], extra: Partial<DocumentReading> = {}): DocumentR
 const messages = (r: ReturnType<typeof invoiceGoods>) => r.warnings.map((w) => w.message);
 
 describe("invoice lines → ANAF rows", () => {
+  it("names each row with the generic Romanian name, in capitals without diacritics; else the invoice's text", () => {
+    const r = invoiceGoods([invoice([
+      line("LED star 60 cm", "94054239", 24, 100, { nameRo: "Decorațiuni  luminoase cu LED" }),
+      line("Hook set", "73181900", 5, 10, { nameRo: null }),
+    ])]);
+    expect(r.goods.map((g) => g.description)).toEqual(["DECORATIUNI LUMINOASE CU LED", "Hook set"]);
+    expect(r.warnings).toContainEqual({ field: "goods", level: "ok", message: "Goods names in Romanian written by the AI from the invoice's text: check them" });
+    expect(messages(invoiceGoods([invoice([line("Hook set", "73181900", 5, 10)])]))).not.toContain("Goods names in Romanian written by the AI from the invoice's text: check them");
+  });
+
   it("looks NC keys up in the legend, cuts to 8 digits, groups, puts the total weight on the one row", () => {
     const r = invoiceGoods([invoice([line("LED star 60 cm", "A", 24, 10000), line("LED garland 10 m", "A", 20, 12000.5), line("LED tree", "A", 4, 6000)], { totalValue: 28000.5 })]);
     expect(r.goods).toEqual([

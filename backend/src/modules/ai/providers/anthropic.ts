@@ -31,12 +31,12 @@ function createClient(config: AiConfig): Anthropic {
 }
 
 function createAnthropicCall(config: AiConfig, client: Anthropic): ModelCall {
-  return async ({ system, user, image, jsonSchema }) => {
+  return async ({ system, user, image, jsonSchema, minMaxTokens }) => {
     let response;
     try {
       response = await client.beta.messages.create({
         model: config.model,
-        max_tokens: Math.max(config.maxTokens, MIN_MAX_TOKENS),
+        max_tokens: Math.max(config.maxTokens, MIN_MAX_TOKENS, minMaxTokens ?? 0),
         system,
         messages: [
           {

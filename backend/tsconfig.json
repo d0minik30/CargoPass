@@ -1,5 +1,5 @@
 {
-  // Type-checking config (no files are written). Covers src, tests and ../scripts.
+  // Type-checking config (no files are written). Covers src, tests, eval and ../scripts.
   "compilerOptions": {
     "target": "ES2022",
     "module": "NodeNext",
@@ -15,5 +15,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src", "tests", "../scripts/*.ts", "vitest.config.mts"]
+  "include": ["src", "tests", "eval", "../scripts/*.ts", "vitest.config.mts"]
 }

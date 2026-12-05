@@ -80,6 +80,9 @@ export function fieldChecks(s: Shipment): FieldCheck[] {
   else if (/\s/.test(plate!)) error("transport.plate", "No spaces allowed");
   else if (!PLATE.test(plate!)) error("transport.plate", "Use capitals and digits only");
   else checks.push({ field: "transport.plate", level: "ok", message: "Plate format is valid" });
+  // The trailer is optional; when given, ANAF wants the same form as the truck's plate.
+  const trailer = s.transport.trailerPlate;
+  if (!blank(trailer) && !PLATE.test(trailer!)) error("transport.trailerPlate", "Trailer plate: capitals and digits only, no spaces");
   if (blank(s.transport.carrierName)) error("transport.carrierName", "Carrier name is missing");
   if (blank(s.transport.carrierCountry)) error("transport.carrierCountry", "Carrier country is missing");
   else if (s.transport.carrierCountry === "RO") {

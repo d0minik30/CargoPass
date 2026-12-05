@@ -36,6 +36,8 @@ const transportSchema = z
     /** Optional; when left out, the stored one is kept (the app does not send it yet). */
     carrierCode: text(30).nullable().optional(),
     date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "use YYYY-MM-DD").nullable(),
+    /** Optional like carrierCode: when left out, the stored one is kept. Not trimmed, as plate. */
+    trailerPlate: z.string().max(30).nullable().optional(),
   })
   .strict();
 
@@ -64,6 +66,12 @@ export const addDocumentSchema = z
     kind: z.enum(DOCUMENT_KINDS),
     /** The photo (JPEG, PNG, WebP or GIF), base64 or a data: URL. Size capped by AI_MAX_BODY_BYTES. */
     imageBase64: imageBase64Schema.optional(),
+    /** Or a PDF (an e-mailed invoice), base64 or a data: URL. Its text layer is read. */
+    pdfBase64: z
+      .string()
+      .min(16)
+      .regex(/^(data:application\/pdf;base64,)?[A-Za-z0-9+/=\s]+$/, "must be base64 (optionally a data: URL)")
+      .optional(),
     /** Only a reference, no photo (the app's older calls). */
     uri: z.string().max(2048).optional(),
     number: text(50).nullable().optional(),
@@ -72,9 +80,18 @@ export const addDocumentSchema = z
     source: z.enum(OFFICE_SOURCES).optional(),
   })
   .strict()
-  .refine((value) => (value.imageBase64 === undefined) !== (value.uri === undefined), {
-    message: "send either imageBase64 or uri",
+  .refine((value) => [value.imageBase64, value.pdfBase64, value.uri].filter((v) => v !== undefined).length === 1, {
+    message: "send one of imageBase64, pdfBase64 or uri",
   });
+
+/** The buyer's transport e-mail, pasted by the operator. Empty text removes it. */
+export const transportRequestSchema = z
+  .object({
+    text: z.string().max(20_000),
+    /** Who sent it (default "buyer"). */
+    source: z.enum(OFFICE_SOURCES).optional(),
+  })
+  .strict();
 
 /** A plate as typed on the road ("cj 99-new") → ANAF's form ("CJ99NEW": capitals and digits, 2-20). */
 export const plateSchema = z
@@ -109,3 +126,4 @@ export const shipmentIdParamSchema = z.object({ id: z.string().regex(/^[A-Za-z0-
 
 export type UpdateShipmentInput = z.infer<typeof updateShipmentSchema>;
 export type AddDocumentInput = z.infer<typeof addDocumentSchema>;
+export type TransportRequestInput = z.infer<typeof transportRequestSchema>;

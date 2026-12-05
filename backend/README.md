@@ -11,11 +11,12 @@ First-time setup is in the [root README](../README.md).
 |---|---|
 | `npm run dev` | start the server and restart on file changes |
 | `npm test` | run all tests |
-| `npm run typecheck` | TypeScript check of `src`, `tests` and `../scripts` |
+| `npm run typecheck` | TypeScript check of `src`, `tests`, `eval` and `../scripts` |
 | `npm run build` then `npm start` | compile to `dist/` and run the compiled server |
 | `npm run secrets` | print fresh `DATA_KEY` and `JWT_SECRET` |
 | `npm run seed` | create the demo admin and user (`-- --reset` to reset their passwords) |
 | `npm run ai:smoke` | with the server running: AI valid-output rate and speed per task |
+| `npm run ai:accuracy` | document reading on the samples in `eval/extract/` with the configured model: right / empty / wrong per field (`-- --case PDF`, `-- --all`) |
 
 ## Folder map
 
@@ -53,6 +54,7 @@ backend/
 │     └─ ai/             provider switch, task registry, runner, /ai routes
 │        ├─ providers/   openai-compatible (local LFM3), anthropic, mock
 │        └─ tasks/       one file per AI task (extract, classify)
+├─ eval/extract/         reading samples with known answers + `npm run ai:accuracy` (all fictitious)
 └─ tests/                Vitest tests (in-memory DB, random keys, mock AI)
 ```
 
@@ -79,12 +81,13 @@ call service), `*.service.ts` (the rules), `*.schema.ts` (zod input shapes).
 | `POST /shipments` | operator, admin | new empty draft → `Shipment` |
 | `GET /shipments/:id` | operator, admin | one `Shipment` |
 | `PATCH /shipments/:id` | operator, admin | replace `partner`, `goods`, `transport`, `route` (until sent to ANAF; re-runs field checks; `ready` → `needs_review`) and/or `driverId` (until delivered) |
-| `POST /shipments/:id/documents` | operator, admin | `{ kind: invoice\|cmr\|aviz, imageBase64 }` (a real JPEG/PNG/WebP/GIF, up to `AI_MAX_BODY_BYTES`) or `{ kind, uri }`; optional `number`, `date` (draft, needs_review); optional `source`: buyer \| supplier \| carrier \| office (who handed it in); each document gets `source`, `addedBy`, `addedAt` |
+| `POST /shipments/:id/documents` | operator, admin | `{ kind: invoice\|cmr\|aviz, imageBase64 }` (a real JPEG/PNG/WebP/GIF, up to `AI_MAX_BODY_BYTES`), `{ kind, pdfBase64 }` (a real PDF, else 400 `UNSUPPORTED_FILE`; served back as `application/pdf`) or `{ kind, uri }`; optional `number`, `date` (draft, needs_review); optional `source`: buyer \| supplier \| carrier \| office (who handed it in); each document gets `source`, `addedBy`, `addedAt` |
 | `GET /shipments/:id/documents/:documentId/image` | operator, admin | the stored photo (the document's `uri`) |
 | `POST /shipments/:id/approve` | operator, admin | re-runs the checks (incl. the live ANAF lookup); `needs_review` → `ready`; 409 `HAS_ERRORS` if a check is an error, 409 `NO_DRIVER` if no driver is assigned |
 | `POST /shipments/:id/submit` | operator, admin | `ready` (driver assigned, else 409 `NO_DRIVER`) → ANAF (simulator) → `declared` with `uit`, `uitStartDate` (= transport date), `uitValidityDays` 15; refused → `needs_review` with ANAF's messages as `anaf` checks; 502 if ANAF is down. Waits up to 15 s; still busy → stays `submitted`, call again to re-check; 409 `NOT_NEEDED` below 500 kg and 10,000 lei (no UIT wasted) |
 | `POST /shipments/:id/confirm` | operator, admin | `{ kind: full\|partial\|rejected, note? }`: sends ANAF's `confirmare` for the UIT; `delivered` → `closed` with `confirmation`; 409 if not delivered or ANAF refuses, 502 if ANAF is down | ANAF still busy → 504; calling again only waits for that upload (sent once); no UIT needed: closes at once, nothing sent to ANAF |
-| `POST /shipments/:id/extract` | operator, admin | reads every stored photo with the AI task `shipment-extract` (`AI_PROVIDER=mock`: the demo Fliesen Weber values), merges invoice + CMR into the fields, runs the checks; `draft`/`needs_review` → `needs_review`; 409 `NO_PHOTOS` / wrong status, 502 bad AI output, AI rate limit per user |
+| `POST /shipments/:id/request` | operator, admin | `{ text (≤ 20,000), source?: buyer\|supplier\|carrier\|office }`: stores the buyer's transport e-mail as `transportRequest` (empty text removes it); draft / needs_review |
+| `POST /shipments/:id/extract` | operator, admin | reads every stored photo, each PDF's text and the transport e-mail with the AI task `shipment-extract` (`AI_PROVIDER=mock`: the demo Fliesen Weber values), merges CMR > e-mail > invoice into the fields, maps the border name to ANAF's code, runs the checks; `draft`/`needs_review` → `needs_review`; 409 `NO_PHOTOS` (nothing to read) / `NO_TEXT` (only scanned PDFs) / wrong status, 502 bad AI output, AI rate limit per user |
 | `POST /shipments/:id/vehicle` | operator, admin | `{ plate?, note? }` (plate left out = the driver's `truckChange`): sends ANAF's `modifVehicul` for the UIT; then `transport.plate` = new plate, `truckChange` = null, same UIT; 409 not declared / same plate / ANAF refused, 502 ANAF down; 504 busy: calling again only waits (sent once) |
 | `DELETE /shipments/:id/truck-change` | operator, admin | refuses the driver's truck change (nothing to ANAF); 409 if there is none |
 | `GET /exchange-rates/:currency?date=` | operator, admin | `{ currency, rate, date }`: lei per unit, BNR reference rate of that day or the latest earlier; 404 none / BNR silent |
@@ -124,7 +127,9 @@ rate of the document's date (`EXCHANGE_RATES=bnr`, the default; `off` leaves the
 | `cui.test.ts`, `companyLookup.test.ts` | CUI check digit; ANAF register answer → found / inactive / not found, ANAF down → warning, cache, unknown CUI blocks approval |
 | `sources.test.ts` | where papers and fields come from: office upload source + who/when, driver loading / road photos, the paper each field was read from, an edit marks only changed fields, older documents |
 | `noUit.test.ts` | no UIT needed: submit 409 `NOT_NEEDED`, the trip is on the driver's phone with the reason, Delivered without a UIT, confirm closes without ANAF; a load that needs a UIT cannot be delivered before it |
-| `invoiceGoods.test.ts` | phase 1 extract: NC legend key → code, 10 → 8 digits, grouping by NC code, total weight on one row, net = gross flagged, lines vs invoice total, pages of one invoice merged, a second invoice not used |
+| `extractInputs.test.ts` | PDF stored and read by its text, non-PDF / two files refused, scanned PDF warned; the transport e-mail stored and read (trailer, border → code, sources), trailer kept on edit and in the XML; CMR > e-mail > invoice, mismatch warnings, an operator's border pick kept, ambiguous names asked; border names → codes |
+| `extractScore.test.ts` | accuracy harness scoring: right / empty / wrong, plates and codes whatever the spacing, numbers to the cent, `*`, derived `@` values |
+| `invoiceGoods.test.ts` | phase 1 extract: Romanian goods name (capitals, no diacritics) else the line's text, NC legend key → code, 10 → 8 digits, grouping by NC code, total weight on one row, net = gross flagged, lines vs invoice total, pages of one invoice merged, a second invoice not used |
 | `driverPapers.test.ts` | driver starts papers with their truck, sends invoice + CMR, office reads them (CMR plate wins, warning names the driver's), declared in the XML; other driver / office draft 404; cap of 5 open papers |
 | `driverPhotos.test.ts` | driver photo onto the shipment, counted, not in the XML; own open trip only, images only |
 | `vehicle.test.ts` | modifVehicul XML passes ANAF's rules; report → send → new plate, same UIT; refuse; wrong status/plate; ANAF down |

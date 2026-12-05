@@ -9,6 +9,8 @@
  *         3. Weight: only a total on the invoice ("Poids total : 640,00 Kg") → one row takes it;
  *            no net weight → net = gross, flagged.
  *         4. Completeness: the lines must add up to the invoice total.
+ *         5. Name: the generic Romanian name the model wrote (capitals, no diacritics), as the
+ *            accountant writes it (stage 4.6); without one, the invoice's own text.
  *       Phase 1: one invoice per shipment (several photos = pages of it); extraction.ts picks it.
  * Why:  the model only reads; every change to a number is plain code with tests, and every
  *       assumption is a warning the operator sees on Review.
@@ -21,6 +23,11 @@ type ReadLine = DocumentReading["goods"][number];
 /** Value lines in lei after BNR conversion (extract.ts); the row keeps lei only. */
 const inLei = (currency: string | null): boolean => currency === null || ["RON", "LEI"].includes(currency.toUpperCase());
 const digits = (code: string): string => code.replace(/[\s.\-/]/g, "");
+/** "Plăci ceramice" → "PLACI CERAMICE" (ANAF's denumireMarfa as accountants write it). */
+const romanianName = (name: string | null | undefined): string | null => {
+  const plain = (name ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/\s+/g, " ").trim();
+  return plain === "" ? null : plain;
+};
 const sum = (values: Array<number | null>): number | null =>
   values.some((v) => v === null) ? null : Math.round(values.reduce<number>((a, v) => a + (v as number), 0) * 1000) / 1000;
 /** More than 1 unit and 0.5% apart: a missed or misread line, not rounding. */
@@ -80,8 +87,7 @@ export function invoiceGoods(pages: DocumentReading[]): InvoiceGoods {
   const goods: GoodsLine[] = [...groups.values()].map((group) => {
     const [head] = group as [ReadLine, ...ReadLine[]];
     return {
-      // shortcut: the first line's text; the accountant writes a generic Romanian name (WORKFLOW.md stage 4.6).
-      description: head.description ?? "",
+      description: romanianName(head.nameRo) ?? head.description ?? "",
       ncCode: head.ncCode,
       quantity: sum(group.map((l) => l.quantity)),
       unit: head.unit,
@@ -90,6 +96,7 @@ export function invoiceGoods(pages: DocumentReading[]): InvoiceGoods {
       valueLei: inLei(head.currency) ? sum(group.map((l) => l.value)) : null,
     };
   });
+  if (lines.some((l) => romanianName(l.nameRo))) note("Goods names in Romanian written by the AI from the invoice's text: check them", "ok");
   if (goods.length < lines.length) note(`${lines.length} invoice lines grouped into ${goods.length} row${goods.length > 1 ? "s" : ""} by NC code`, "ok");
   if (lines.some((l) => !inLei(l.currency) && l.value !== null)) note("Some values are not in lei: enter the lei value (BNR rate)");
 

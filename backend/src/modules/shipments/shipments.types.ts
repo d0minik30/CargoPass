@@ -34,7 +34,11 @@ export interface Shipment {
   partner: { name: string | null; country: string | null; taxId: string | null };
   goods: GoodsLine[];
   /** `carrierCode` (carrier CUI / VAT code) is a backend extra: ANAF needs it for a Romanian carrier (BR-043). */
-  transport: { plate: string | null; carrierName: string | null; carrierCountry: string | null; carrierCode?: string | null; date: string | null };
+  transport: {
+    plate: string | null; carrierName: string | null; carrierCountry: string | null; carrierCode?: string | null; date: string | null;
+    /** The trailer's plate (backend extra; nrRemorca1 in the XML). */
+    trailerPlate?: string | null;
+  };
   route: { borderCrossing: number | null; endAddress: string };
   documents: ShipmentDocument[];
   checks: FieldCheck[];
@@ -50,9 +54,14 @@ export interface Shipment {
   fieldSources?: Partial<Record<FieldKey, FieldSource>>;
   /** Backend extra: the driver started it by sending the papers (POST /drivers/:driverId/shipments). */
   fromDriver?: boolean;
+  /** Backend extra: the buyer's transport e-mail as pasted (POST /shipments/:id/request); Read documents reads it. */
+  transportRequest?: TransportRequest | null;
   /** Backend extra: a confirmation / vehicle change sent to ANAF and not answered yet. */
   anafPending?: AnafPending | null;
 }
+
+/** The transport e-mail: carrier, truck and trailer plates, loading date, border crossing. */
+export interface TransportRequest { text: string; source: DocumentSource; addedBy: string; addedAt: string }
 
 /** One follow-up message waiting for ANAF's verdict, with the values that were sent. */
 export interface AnafPending {

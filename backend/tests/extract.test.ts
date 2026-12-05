@@ -61,7 +61,8 @@ describe("POST /shipments/:id/extract", () => {
 
     // Reading again does not pile up the same warning.
     const again = (await post(`/shipments/${id}/extract`)).json<Shipment>();
-    expect(again.checks.filter((c) => c.field === "goods")).toHaveLength(1);
+    // (the weight warning and the "names in Romanian" note)
+    expect(again.checks.filter((c) => c.field === "goods")).toHaveLength(2);
   });
 
   it("needs a photo, a draft or review status, and a login", async () => {

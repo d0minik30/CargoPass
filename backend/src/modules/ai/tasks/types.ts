@@ -33,6 +33,8 @@ export interface AiTask<I, O> {
   outputJsonSchema: (input: I) => Record<string, unknown>;
   /** True when the input may carry `imageBase64` (needs a vision model). */
   acceptsImage: boolean;
+  /** Answers longer than AI_MAX_TOKENS allows (e.g. an invoice with many lines): at least this many. */
+  minMaxTokens?: number;
   /** Remove emails, phone numbers, keys, ... from the user text before the call. */
   redactInput: boolean;
   /** Deterministic offline answer for AI_PROVIDER=mock. Must pass outputSchema. */

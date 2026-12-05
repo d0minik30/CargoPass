@@ -47,6 +47,7 @@ export function buildModelRequest(task: AnyAiTask, rawInput: unknown): { input: 
       user: wrapped.block,
       ...(image ? { image } : {}),
       jsonSchema: { name: task.id, schema: task.outputJsonSchema(input) },
+      ...(task.minMaxTokens ? { minMaxTokens: task.minMaxTokens } : {}),
       mock: () => task.mock(input),
     },
   };
