@@ -10,6 +10,8 @@ Rules (`AGENTS.md` → "Handoffs"):
 
 ## For Dominik (backend)
 
+- [ ] **`mobile/` is now `frontend/`, split into `src/web/` (operator) and `src/app/` (driver)** (`9d4c9fc`, `c3ab456`, agreed by the team). After pulling: `cd frontend && npm ci`; start Expo from `frontend/`; point your agent's notes and launch configs at the new paths. File map: `frontend/README.md` (from Aron, 12-05)
+
 - [x] Seed the demo shipment's photos: `2fcc2b0` (from Dávid, 12-05)
 - [x] `POST /shipments/:id/extract` (mock values until Roby's task lands): `b38ec25` (from Dávid, 12-05)
 - [x] `POST /shipments/:id/confirm` full / partial / rejected → closed: `e43157a` (from Dávid, 12-05)
@@ -36,6 +38,8 @@ Rules (`AGENTS.md` → "Handoffs"):
 - [ ] Reword the goods ok note "Goods names in Romanian written by the AI from the invoice's text: check them": our UI rule is no AI wording (e.g. "Goods names in Romanian made from the invoice's text: check them") (from Dávid, 12-05)
 
 ## For Roby (AI)
+
+- [ ] **`mobile/` is now `frontend/`, split into `src/web/` (operator) and `src/app/` (driver)** (`9d4c9fc`, `c3ab456`, agreed by the team). After pulling: `cd frontend && npm ci`; start Expo from `frontend/`; point your agent's notes and launch configs at the new paths. File map: `frontend/README.md` (from Aron, 12-05)
 
 - [ ] For the demo and joint tests we use **one shared backend** on Dominik's laptop (same Wi-Fi):
       read `docs/SHARED-BACKEND.md`, point your app at `http://<IP>:3000` when Dominik posts the IP.
@@ -72,6 +76,8 @@ Rules (`AGENTS.md` → "Handoffs"):
 
 ## For Krisztian (ANAF simulator)
 
+- [ ] **`mobile/` is now `frontend/`, split into `src/web/` (operator) and `src/app/` (driver)** (`9d4c9fc`, `c3ab456`, agreed by the team). After pulling: `cd frontend && npm ci`; start Expo from `frontend/`; point your agent's notes and launch configs at the new paths. File map: `frontend/README.md` (from Aron, 12-05)
+
 - [ ] For the demo and joint tests we use **one shared backend** on Dominik's laptop (same Wi-Fi):
       read `docs/SHARED-BACKEND.md`, point your app at `http://<IP>:3000` when Dominik posts the IP.
       Keep your local backend for building and tests (from Dominik, 12-05)
@@ -80,6 +86,8 @@ Rules (`AGENTS.md` → "Handoffs"):
       (from Dominik, 12-04)
 
 ## For Dávid (operator web)
+
+- [ ] **`mobile/` is now `frontend/`, split into `src/web/` (operator) and `src/app/` (driver)** (`9d4c9fc`, `c3ab456`, agreed by the team). After pulling: `cd frontend && npm ci`; start Expo from `frontend/`; point your agent's notes and launch configs at the new paths. File map: `frontend/README.md` (from Aron, 12-05)
 
 - [ ] For the demo and joint tests we use **one shared backend** on Dominik's laptop (same Wi-Fi):
       read `docs/SHARED-BACKEND.md`, point your app at `http://<IP>:3000` when Dominik posts the IP.

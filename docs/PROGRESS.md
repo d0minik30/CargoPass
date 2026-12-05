@@ -21,7 +21,7 @@ Report template (keep it short):
 | Roby | AI: Qwen extraction (`backend/src/modules/ai`) | Setting up local model |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator, research numbers and 6 test cases done; next: simulator shortcuts in GAPS |
 | Dávid | Operator web app (Expo web) | FRONTEND-CHANGES §3 done, noUit badge in; waiting for the team |
-| Aron | Driver Android app | No-UIT loads on the phone (FRONTEND-CHANGES §1 done); next: ask Robi about the UIT expiry day |
+| Aron | Driver Android app | `frontend/` rename + web/app split done; next: ask Robi about the UIT expiry day |
 
 ---
 
@@ -583,6 +583,21 @@ _No report yet._
 - **Blocked by:** nothing.
 
 ## Aron: driver Android app
+
+### 2026-12-05 15:34 · `mobile/` → `frontend/`, split into web and app
+- **Done:** agreed by the team. `mobile/` renamed to `frontend/` (`9d4c9fc`, pure renames + every path
+  in docs, AGENTS checks, the backend's demo photo path). Then `frontend/src` split (`c3ab456`):
+  `src/web/` operator (screens, logic, its components, services: shipments, pickPdf, mockSeed),
+  `src/app/` driver (screens, services: driver, DriverContext, savedTrips, expiry reminders);
+  shared code stays at `src/` (components, services, theme, config, navigation, utils, types,
+  Login / Settings). Still one Expo app; `?pane=` and the presentation page unchanged. Files moved
+  with git (history kept); only imports and comments changed. Folder map: `frontend/README.md`.
+- **Changed:** every frontend path; shared `navigation/RootNavigator.tsx` (imports), `AGENTS.md`
+  (checks + where code lives), docs paths; `backend/src/db/demoShipments.ts` (demo photo dir).
+- **Others must do:** everyone: pull, `cd frontend && npm ci`, run Expo from `frontend/`, update
+  agent notes / launch configs (HANDOFFS line in each section).
+- **Next:** ask Robi which day a UIT expires.
+- **Blocked by:** nothing.
 
 ### 2026-12-05 15:25 · TRUCK CHANGED plate box above the keyboard
 - **Done:** on a real phone the keyboard covered the "New truck plate" box, so the driver could
