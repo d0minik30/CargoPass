@@ -6,7 +6,7 @@
  *       debug playground.
  * Why:  the first thing to check when a demo misbehaves: wrong server address.
  */
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Card } from "../components/Card";
 import { Screen } from "../components/Screen";
@@ -16,10 +16,8 @@ import type { SettingsProps } from "../navigation/types";
 import { useCurrentUser } from "../services/AuthContext";
 import { useTheme, type ThemeMode } from "../theme/ThemeContext";
 import { useWebStrings } from "../web/i18n/useWebStrings";
-import { AddDriverForm } from "../web/components/AddDriverForm";
-import { listDrivers } from "../web/services/shipments";
-import { errorMessage } from "../services/apiClient";
-import type { Driver } from "../types";
+import { DriversCard } from "../web/components/DriversCard";
+import { Toast } from "../web/components/Toast";
 import { LanguageSwitch } from "../i18n/LanguageContext";
 import { MIN_TOUCH_SIZE, fontFamily, fontSize, fontWeight, lineHeight, pressed as pressedStyle, radius, spacing } from "../theme/tokens";
 
@@ -46,28 +44,18 @@ export function SettingsScreen({ navigation }: SettingsProps) {
   const t = useWebStrings();
   const user = useCurrentUser();
   const office = user.role !== "driver";
-  const [drivers, setDrivers] = useState<Driver[] | null>(null);
-  const [driversError, setDriversError] = useState<string | null>(null);
-  const loadDrivers = () => listDrivers().then((d) => { setDrivers(d); setDriversError(null); }).catch((caught) => setDriversError(errorMessage(caught)));
-  useEffect(() => { if (office) void loadDrivers(); }, [office]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [notice, setNotice] = useState<string | null>(null); // "Kovács István added", at the bottom
+  const hideNotice = useCallback(() => setNotice(null), []);
 
   return (
+    <View style={styles.fill}>
     <Screen scroll>
       <Card title={t.settings.account}>
         <Row label={t.settings.email} value={user.email} />
         <Row label={t.settings.role} value={user.role} />
       </Card>
 
-      {office ? (
-        <Card title={t.drivers.title}>
-          {driversError ? <Banner tone="danger" message={t.drivers.couldNotLoad(driversError)} /> : null}
-          {drivers && drivers.length === 0 ? <Text style={[styles.label, { color: colors.textMuted }]}>{t.drivers.none}</Text> : null}
-          {drivers?.map((d) => (
-            <Text key={d.id} style={[styles.value, { color: colors.text }]}>{d.name}</Text>
-          ))}
-          <AddDriverForm onAdded={() => void loadDrivers()} />
-        </Card>
-      ) : null}
+      {office ? <DriversCard onNotice={setNotice} /> : null}
 
       <Card title={t.settings.server}>
         <Row label="API URL" value={API_BASE_URL} />
@@ -109,10 +97,13 @@ export function SettingsScreen({ navigation }: SettingsProps) {
         <Text style={[styles.debugText, { color: colors.textMuted }]}>{t.settings.devTools}</Text>
       </Pressable>
     </Screen>
+    <Toast message={notice} onHide={hideNotice} />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  fill: { flex: 1 },
   langRow: { alignItems: "flex-start" },
   debugLink: { minHeight: MIN_TOUCH_SIZE, alignItems: "center", justifyContent: "center" },
   debugText: { fontFamily: fontFamily.regular, fontSize: fontSize.small, lineHeight: lineHeight.small, textDecorationLine: "underline" },
