@@ -16,6 +16,12 @@ delete ticked lines after a day.
 - [ ] later · `POST /shipments/:id/vehicle` with an explicit `plate` clears `truckChange` even when the driver reported a newer plate meanwhile; that newer report is lost (the driver must report again) · `modules/shipments/vehicle.ts` (Dávid, 12-05)
 - [ ] shortcut · a terms page is found by its heading and having no amount; a terms page with a
       price example is still sent · `modules/shipments/pdfText.ts` (Dominik, 12-05)
+- [ ] shortcut · code fills empty fields from the text only when said once and plainly (labels in a fixed list of
+      languages; one foreign VAT number; one RO VAT number and one labelled date in the e-mail); a photo has
+      no text, so nothing is filled there · `modules/shipments/textFallbacks.ts` (Dominik, 12-05)
+- [ ] shortcut · a supplier read as the Romanian buyer is fixed only when the text names the company with the read
+      name's first two words and a foreign legal form (SAS, GmbH, SL…); otherwise the "supplier = buyer" warning
+      stays · `modules/shipments/textFallbacks.ts` (Dominik, 12-05)
 - [ ] shortcut · VAT numbers are checked by format only (no VIES lookup, no check digit) ·
       `modules/shipments/extraction.ts` (Dominik, 12-05)
 - [ ] later · remove `backend/eval/extract/real/` (Robi's real papers, public repo) before the demo; the
@@ -125,6 +131,7 @@ From the `// shortcut:` comments in `frontend/src` (12-05):
 - [x] (1e0a6d4) later · Truck change box: the icon is not in the warning colour, and an old error or note stays when the driver reports again · `ShipmentDetailScreen.tsx` (Dávid, 12-05)
 - [x] (f843934) later · a driver's papers draft shows in the Inbox only once its first photo arrives (`fromDriver` without photos is not a card) · `web/logic/inbox.ts` (Dávid, 12-05)
 - [x] (`9a5dceb`) missing · Review has no BNR rate lookup for a value typed by hand in EUR (`GET /exchange-rates/EUR?date=`) (Dávid, 12-05)
+- [ ] shortcut · Review's paper panel unmounts on close: it fetches the paper again and starts on the first page each time it opens (a source link still opens the right page) · `ReviewScreen.tsx` (Aron, 12-05)
 - [ ] shortcut · EUR conversion on Review uses one rate day for all goods lines (the first dated invoice); a line from a second invoice of another day converts at the wrong day · `ReviewScreen.tsx` (Aron, 12-05)
 - [x] (776c18b) later · the "From the driver" mark sits inside the document viewer's tab list; screen readers may read it as part of the tabs · `DocumentViewer.tsx` (Dávid, 12-05)
 - [x] (`2aac23f`) missing · TRUCK card opens ShipmentDetail, which has no Approve / Refuse vehicle change yet (backend has `POST /shipments/:id/vehicle`, `DELETE /shipments/:id/truck-change`) (Dávid, 12-05)

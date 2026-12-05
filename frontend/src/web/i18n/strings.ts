@@ -178,6 +178,8 @@ export const webEn = {
     couldNotApprove: "Could not approve",
     trySaving: "Try saving again",
     approve: "Approve declaration",
+    paper: "Show paper",
+    hidePaper: "Hide paper",
   },
   fields: {
     error: "Error",
@@ -461,6 +463,8 @@ export const webRo: WebStrings = {
     couldNotApprove: "Nu s-a putut aproba",
     trySaving: "Încearcă din nou să salvezi",
     approve: "Aprobă declarația",
+    paper: "Arată documentul",
+    hidePaper: "Ascunde documentul",
   },
   fields: {
     error: "Eroare",

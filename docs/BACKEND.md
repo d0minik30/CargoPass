@@ -221,6 +221,8 @@ intra-EU purchases need. Switching to real ANAF = a qualified certificate + OAut
       ≠ lei, conversions as warnings, supplier country from the VAT prefix: `ae1c76b`
 - [x] Fixes from the Qwen run on the real case: buyer field, VAT format check, terms pages not sent,
       weight from the PDF text: `e285c17`
+- [x] Code fills empty fields from the text: weight (12 languages), supplier VAT, e-mail plates,
+      carrier, date: `7dd3961`, `72910dc`
 - [x] Delivered refused while a truck change waits for the office (409 `TRUCK_CHANGE_PENDING`): `0fd4c79`
 - [x] Remove one wrong page (draft / in review) with its stored file: `b35796e`
 - [x] Team tracking files (PROGRESS, HANDOFFS, GAPS): `7ce77f9`, `a11fb76`, `d66cf64`
@@ -238,5 +240,9 @@ Not backend (SHOULD in other areas):
 
 Waiting on others (no backend work):
 - [ ] Roby runs `npm run ai:accuracy` on the local model, tunes the prompt, logs the numbers
+      (Ministral 617/636 = 97% before `72910dc`; re-run asked)
+
+Backend, next:
+- [x] A supplier read as the Romanian buyer: the one foreign VAT number and its company win: `1d7f208`
 
 Shortcuts to revisit after the hackathon: `docs/GAPS.md`, section Dominik.

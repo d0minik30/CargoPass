@@ -24,7 +24,8 @@ import { shipmentExtractTask } from "../../src/modules/ai/tasks/shipmentExtract"
 import { matchBorderCrossing } from "../../src/modules/shipments/borderCrossing";
 import { documentReadingSchema, vatCountry } from "../../src/modules/shipments/extraction";
 import { invoiceGoods } from "../../src/modules/shipments/invoiceGoods";
-import { pdfText, totalWeight } from "../../src/modules/shipments/pdfText";
+import { pdfText } from "../../src/modules/shipments/pdfText";
+import { fillFromText } from "../../src/modules/shipments/textFallbacks";
 import { scoreReading, tally, type FieldScore } from "./score";
 
 interface Case {
@@ -84,9 +85,10 @@ async function main(): Promise<void> {
       const sent = await input(c);
       const { output } = await runTask(provider, shipmentExtractTask, { kind: c.kind, ...sent }, silent);
       const reading = documentReadingSchema.parse(output);
-      // As the app does: a weight the model missed, found in a PDF's text (only in @ values).
-      const kg = reading.totalGrossKg === null && "text" in sent && c.pdf ? totalWeight(sent.text) : null;
-      const forRows = kg === null ? reading : { ...reading, totalGrossKg: kg };
+      // As the app does: code fills what the model left empty and the text says plainly
+      // (weight, VAT numbers, e-mail plates...). Scored as the app delivers it.
+      if ("text" in sent) fillFromText(reading, c.kind, sent.text, c.name);
+      const forRows = reading;
       const border = matchBorderCrossing(reading.borderCrossing);
       const derived = {
         rows: forRows.goods.length > 0 ? invoiceGoods([forRows]).goods : [],

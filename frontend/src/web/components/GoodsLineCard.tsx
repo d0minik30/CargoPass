@@ -6,7 +6,7 @@
  * Why:  the declaration lists every goods line; the operator fixes them one card at a time.
  */
 import React from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { spacing } from "../../theme/tokens";
 import type { FieldCheck, GoodsLine } from "../../types";
 import { Card } from "../../components/Card";
@@ -33,20 +33,21 @@ interface GoodsLineCardProps {
   onChange: (key: keyof GoodsLine, text: string) => void;
   /** Invoice date (YYYY-MM-DD) for the EUR rate; null = today's rate. */
   rateDate?: string | null;
+  style?: StyleProp<ViewStyle>;
 }
 
-export function GoodsLineCard({ line, index, checks, onChange, rateDate }: GoodsLineCardProps) {
+export function GoodsLineCard({ line, index, checks, onChange, rateDate, style }: GoodsLineCardProps) {
   const t = useWebStrings();
   return (
-    <Card title={t.fields.goodsLine(index + 1)}>
+    <Card title={t.fields.goodsLine(index + 1)} style={style}>
       <View style={styles.grid}>
         {GOODS_FIELDS.map(({ key, label, ro, hint }) => (
           <View key={key} style={key === "description" ? styles.full : styles.cell}>
             <FieldRow label={label} roLabel={ro} hint={hint ? t.fields.unitHint : undefined} value={line[key] === null ? "" : String(line[key])} check={checkFor(checks, `goods.${index}.${key}`)} onChange={(text) => onChange(key, text)} />
-            {key === "valueLei" ? <EurConverter date={rateDate} onLei={(text) => onChange("valueLei", text)} /> : null}
           </View>
         ))}
       </View>
+      <EurConverter date={rateDate} onLei={(text) => onChange("valueLei", text)} />
     </Card>
   );
 }
@@ -54,5 +55,5 @@ export function GoodsLineCard({ line, index, checks, onChange, rateDate }: Goods
 const styles = StyleSheet.create({
   grid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.md },
   full: { width: "100%" },
-  cell: { flexGrow: 1, flexBasis: 180 },
+  cell: { flexGrow: 1, flexBasis: 140 }, // two a row in a goods card three across the page
 });

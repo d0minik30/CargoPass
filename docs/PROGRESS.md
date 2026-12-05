@@ -17,7 +17,7 @@ Report template (keep it short):
 
 | Who | Area | Current phase |
 |---|---|---|
-| Dominik (captain) | Backend: shipments, declaration, driver routes | Real-paper test set; extractor fixes from Roby's and Qwen runs (PDF columns, NC recovery, unit price, currency, VAT country/format, buyer, terms pages, weight); next: re-run with Qwen and help with the demo |
+| Dominik (captain) | Backend: shipments, declaration, driver routes | Code fills empty fields and fixes a supplier read as the RO buyer (Qwen 98%, Ministral 97% before); next: re-run both |
 | Roby | AI extraction (`backend/src/modules/ai`) | Added ten multilingual mock invoices covering 18 quantity-unit codes. |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator, research numbers and 6 test cases done; next: simulator shortcuts in GAPS |
 | Dávid | Operator web app (Expo web) | Remove page + Romanian check done (by Aron); next: mono font polish; open: BNR lookup for typed EUR |
@@ -28,6 +28,38 @@ Report template (keep it short):
 ## Dominik: backend
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
+
+### 2026-12-05 21:30 · Supplier read as the Romanian buyer: fixed by code
+- **Qwen3.5 9B, before the text fills:** 626/636 (98%) on all 23 samples. Left: 5 total weights (now
+  filled by code), HU / PL `netKg` = the kg quantity, SE units empty, 26118447 supplier =
+  "BLACHERE ILLUMINATION ROMANIA".
+- **Done:** on an invoice whose supplier looks Romanian (name says România, RO VAT number, or = the
+  buyer) and whose text has one foreign EU VAT number, code sets that VAT number and the company
+  named like the read name with a foreign legal form ("Blachere Illumination SAS"); note on
+  `partner.name`. All 4 real invoices: right. A Romanian supplier is left alone. 1 new test.
+- **Changed:** `textFallbacks.ts`; accuracy test: a list may hold `null` (`[null, 625.5]`); HU-401 and
+  PL-405 accept the kg quantity in `netKg` (Roby's cases: the line is in kg, so it is the net weight).
+- **Others must do:** Roby: re-run Ministral and Qwen. Dávid: nothing (FRONTEND-CHANGES §7).
+- **Next:** Qwen re-run; expected about 634/636 (only the SE units by chance).
+- **Blocked by:** nothing.
+
+### 2026-12-05 21:00 · Code fills what the model leaves empty
+- **Roby's run, Ministral 3B, before this:** 617/636 (97%) on all 23 samples; the 4 real invoices all
+  right. Left: total weight empty on 7 multilingual invoices, supplier VAT empty (ES, NL, PT), real
+  e-mail carrier / trailer / date empty (4, varies run to run), 3 NC codes empty, 1 HU `netKg`.
+- **Done** (`7dd3961`, `72910dc`, 3 new tests): `shipments/textFallbacks.ts`. After the model, code
+  fills an empty field when the text says it plainly and once (each fill = ok note "… found in … text: check it"):
+  - total weight in 12 languages (`Peso bruto`, `Bruttó tömeg`, `Hrubá hmotnost`…)
+  - supplier VAT + country: the one foreign EU VAT number in the PDF, also in groups (`FR 94 343 829 784`); not an IBAN, not the RO buyer
+  - e-mail: truck + trailer plate (`Auto : CJ 87 PTP / CJ 89 PTP`, `remorcă:`), carrier VAT + name, transport date
+  - code alone, no model, on all 21 text samples: every fill right, none wrong. Expected on Roby's run: ~632/636
+- **Changed:** `extract.ts` uses it (replaces the weight-only fill); new check fields `transport.trailerPlate`,
+  `transport.carrierCode`, `transport.carrierName`. The accuracy test now scores what the app delivers
+  (model + code); older scores are the model alone.
+- **Others must do:** Roby: re-run Ministral and Qwen. Dávid: nothing to code (FRONTEND-CHANGES §7).
+- **Next:** a supplier read as the RO buyer (Qwen, Blachère) is wrong, not empty: code could take the
+  foreign VAT number and its company instead. Not built yet.
+- **Blocked by:** nothing.
 
 ### 2026-12-05 19:45 · Prompt check with Roby's lines
 - **Done:** Roby's prompt (`b1c5ca1`) and the buyer line fit together; four lines generalized so other
@@ -483,6 +515,19 @@ Ran `npm.cmd run ai:accuracy` from `backend/` with LM Studio, provider `openai-c
 - **Blocked by:** nothing.
 
 ## Dávid: operator web app
+
+### 2026-12-05 18:10 · Review in bands, paper in a side panel (done by Aron, covering until 19:40)
+- **Done:** Review is bands across the page: [summary | needs attention], [operation | partner], goods notes,
+  goods lines 3 across (2 / 1 on narrower screens), [transport | route], [documents | e-mail], approve. The
+  paper opens in a right side panel from "Show paper" in the header or any "from the CMR / invoice" link (on
+  that page); ✕, Esc or a click outside closes it. "Convert from EUR" moved under the card's fields. Checked
+  in the browser at 1440×900 and 390×844 (no sideways scroll; panel, Esc and the CMR link work).
+  Also found: a duplicate goods row comes from the same invoice photo read twice (asked Dominik, HANDOFFS).
+- **Changed:** `ReviewScreen.tsx` (layout, panel, header button), `GoodsLineCard` (`style`, two fields a row,
+  converter line), strings (`review.paper`, `review.hidePaper`, EN + RO). Design in `docs/superpowers/specs/`.
+- **Others must do:** Dávid: pull before editing Review (HANDOFFS).
+- **Next:** nothing open in Dávid's list.
+- **Blocked by:** nothing.
 
 ### 2026-12-05 17:55 · EUR conversion on Review (done by Aron, covering until 19:40)
 - **Done:** each goods line has "Convert from EUR" under the lei value: EUR amount → lei at the BNR

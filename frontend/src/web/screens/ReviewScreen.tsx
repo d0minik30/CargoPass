@@ -9,7 +9,7 @@
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { Ionicons } from "@expo/vector-icons";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type ViewStyle } from "react-native";
 import { AppButton } from "../../components/AppButton";
 import { Card } from "../../components/Card";
 import { CheckSummary } from "../components/CheckSummary";
@@ -39,7 +39,8 @@ import type { Lang } from "../../app/i18n/strings";
 type Props = NativeStackScreenProps<OperatorStackParamList, "Review">;
 type Build = (s: Shipment) => Parameters<typeof updateShipment>[1];
 
-const WIDE = 1024;
+/** Review is bands of cards across the page; the paper opens in a side panel this wide at most. */
+const PANEL_MAX = 760;
 
 /** Backend check field id → label (English, Romanian SPV term). Goods lines are named from GOODS_FIELDS. */
 const FIELDS: Record<string, [string, string]> = {
@@ -110,14 +111,13 @@ export function ReviewScreen({ navigation, route }: Props) {
   const t = useWebStrings();
   const lang = useLang();
   const { width } = useWindowDimensions();
-  const wide = width >= WIDE;
+  const [pageWidth, setPageWidth] = useState(0);
+  const [paperOpen, setPaperOpen] = useState(false);
   const { shipmentId } = route.params;
   const [shipment, setShipment] = useState<Shipment | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [drivers, setDrivers] = useState<Driver[]>([]);
   const [allCrossings, setAllCrossings] = useState(false);
-  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
-  const viewerY = useRef(0);
   const [driversError, setDriversError] = useState<string | null>(null);
   const [saveState, setSaveState] = useState<"saving" | "done" | null>(null);
   /** Field id → why its change is not saved (refused by the server, or not a number). */
@@ -224,6 +224,14 @@ export function ReviewScreen({ navigation, route }: Props) {
     }
   };
 
+  // "Show paper" in the header: the paper opens in a side panel, so the bands keep the full width.
+  const paperCount = shipment?.documents.length ?? 0;
+  useEffect(() => {
+    navigation.setOptions({
+      headerRight: () => (paperCount ? <AppButton label={t.review.paper} icon="document-text-outline" variant="ghost" onPress={() => setPaperOpen(true)} /> : null),
+    });
+  }, [navigation, paperCount, t]);
+
   if (loadError && !shipment) return <ErrorView message={loadError} onRetry={() => void load()} />;
   if (!shipment) return <LoadingView label={t.common.loadingShipment} />;
 
@@ -253,35 +261,26 @@ export function ReviewScreen({ navigation, route }: Props) {
   const crossings = BORDER_CROSSINGS.filter(([n, , side]) => allCrossings || side === "HU" || n === way.borderCrossing);
   const unknownCrossing = way.borderCrossing !== null && !BORDER_CROSSINGS.some(([n]) => n === way.borderCrossing);
 
-  const viewer = (
-    <View style={wide ? styles.left : undefined} onLayout={(e) => { viewerY.current = e.nativeEvent.layout.y; }}>
-      {removed ? <Banner tone="info" message={t.pages.removed} /> : null}
-      <DocumentViewer documents={shipment.documents} focusId={focus.id} focusNonce={focus.n}
-        onRemove={canRemovePages(shipment.status) ? async (documentId) => { await removePage(documentId); setRemoved(true); } : undefined} />
-    </View>
-  );
+  // Cards of one band sit side by side: goods up to 3 a row, the other bands 2, one column when narrow.
+  const columns = (max: number) => Math.min(max, pageWidth >= 1100 ? 3 : pageWidth >= 720 ? 2 : 1);
+  const across = (max: number): ViewStyle | undefined => {
+    const n = columns(max);
+    return pageWidth ? { width: (pageWidth - (n - 1) * spacing.lg) / n } : undefined;
+  };
+  const closePaper = () => setPaperOpen(false);
   const sources = (items: { label?: string; key: FieldSourceKey }[]) => (
     <SourceLines items={items.map(({ label, key }) => ({ label, source: shipment.fieldSources?.[key] }))} documents={shipment.documents}
       onOpen={(id) => {
         setFocus((f) => ({ id, n: f.n + 1 }));
-        // On a narrow screen the viewer sits below the form: bring it into view.
-        if (!wide) scrollRef.current?.scrollTo({ y: viewerY.current, animated: true });
+        setPaperOpen(true);
       }} />
   );
   const goodsNotes = checks.filter((c) => c.field === "goods");
 
   return (
-    <Screen scroll scrollRef={scrollRef}>
-      <View style={[styles.page, wide && styles.pageWide]}>
-        {wide ? viewer : null}
-        <View style={[styles.gap, wide && styles.right]}>
+    <Screen scroll>
+      <View style={styles.page} onLayout={(e) => setPageWidth(e.nativeEvent.layout.width)}>
           {anaf.map((c, i) => <Banner key={i} tone="danger" title={t.common.anafRefused} message={c.message} />)}
-          <CheckSummary shipment={shipment} />
-          {attention.length ? (
-            <Card title={t.review.attention}>
-              {attention.map((c, i) => <CheckLine key={i} check={c} label={labelOf(c.field, t, lang)} />)}
-            </Card>
-          ) : null}
           {loadError ? <Banner tone="warning" title={t.common.couldNotRefresh} message={loadError} /> : null}
           {saveState || unsavedCount ? (
             <Text style={[styles.status, { color: unsavedCount && saveState !== "saving" ? colors.danger : colors.textMuted }]} accessibilityLiveRegion="polite">
@@ -289,16 +288,27 @@ export function ReviewScreen({ navigation, route }: Props) {
             </Text>
           ) : null}
 
-          <Card title={t.review.cardOperation}>
-            <FieldRow label={t.review.operationType} value={t.review.operationValue} />
-          </Card>
+          <View style={styles.band}>
+            <View style={across(attention.length ? 2 : 1)}><CheckSummary shipment={shipment} /></View>
+            {attention.length ? (
+              <Card style={across(2)} title={t.review.attention}>
+                {attention.map((c, i) => <CheckLine key={i} check={c} label={labelOf(c.field, t, lang)} />)}
+              </Card>
+            ) : null}
+          </View>
 
-          <Card title={t.review.cardPartner}>
-            {sources([{ key: "partner" }])}
-            {row("partner.name", shipment.partner.name ?? "", setPartner("name"))}
-            {row("partner.country", shipment.partner.country ?? "", setPartner("country", true), t.review.hintCountry)}
-            {row("partner.taxId", shipment.partner.taxId ?? "", setPartner("taxId"))}
-          </Card>
+          <View style={styles.band}>
+            <Card style={across(2)} title={t.review.cardOperation}>
+              <FieldRow label={t.review.operationType} value={t.review.operationValue} />
+            </Card>
+
+            <Card style={across(2)} title={t.review.cardPartner}>
+              {sources([{ key: "partner" }])}
+              {row("partner.name", shipment.partner.name ?? "", setPartner("name"))}
+              {row("partner.country", shipment.partner.country ?? "", setPartner("country", true), t.review.hintCountry)}
+              {row("partner.taxId", shipment.partner.taxId ?? "", setPartner("taxId"))}
+            </Card>
+          </View>
 
           {goodsNotes.length || shipment.fieldSources?.goods ? (
             <Card title={t.review.goodsNotes}>
@@ -306,62 +316,85 @@ export function ReviewScreen({ navigation, route }: Props) {
               {goodsNotes.map((c, i) => <CheckLine key={i} check={c} />)}
             </Card>
           ) : null}
-          {shipment.goods.map((line, index) => (
-            <GoodsLineCard key={index} line={line} index={index} checks={shown} onChange={setGoods(index)} rateDate={invoiceDate} />
-          ))}
+          <View style={styles.band}>
+            {shipment.goods.map((line, index) => (
+              <GoodsLineCard key={index} line={line} index={index} checks={shown} onChange={setGoods(index)} rateDate={invoiceDate} style={across(3)} />
+            ))}
+          </View>
           <AppButton label={t.review.addGoods} icon="add" variant="secondary" style={styles.alignStart}
             onPress={() => save("goods.add", (s) => ({ goods: [...s.goods, { description: "", ncCode: null, quantity: null, unit: null, netKg: null, grossKg: null, valueLei: null }] }))} />
 
-          <Card title={t.review.cardTransport}>
-            {sources([{ label: t.review.src.plate, key: "transport.plate" }, { label: t.review.src.trailer, key: "transport.trailerPlate" }, { label: t.review.src.carrier, key: "transport.carrier" }, { label: t.review.src.date, key: "transport.date" }, { label: t.review.driver, key: "driverId" }])}
-            {row("transport.plate", transport.plate ?? "", setTransport("plate"), t.review.hintPlate)}
-            {row("transport.trailerPlate", transport.trailerPlate ?? "", setTransport("trailerPlate", true), t.review.hintTrailer)}
-            {row("transport.carrierName", transport.carrierName ?? "", setTransport("carrierName"))}
-            {row("transport.carrierCountry", transport.carrierCountry ?? "", setTransport("carrierCountry", true), "2-letter code, for example RO")}
-            {row("transport.carrierCode", transport.carrierCode ?? "", setTransport("carrierCode"), t.review.hintCarrierCode)}
-            {row("transport.date", transport.date ?? "", setTransport("date"), "YYYY-MM-DD")}
-            <FieldRow label={t.review.driver} value={shipment.driverId ?? ""} check={checkFor(shown, "driverId")} options={drivers.map((d) => ({ value: d.id, label: d.name }))}
-              onChange={(id) => save("driverId", () => ({ driverId: id }))} hint={drivers.length ? undefined : driversError ? t.review.driversError(driversError) : t.review.loadingDrivers} />
-          </Card>
+          <View style={styles.band}>
+            <Card style={across(2)} title={t.review.cardTransport}>
+              {sources([{ label: t.review.src.plate, key: "transport.plate" }, { label: t.review.src.trailer, key: "transport.trailerPlate" }, { label: t.review.src.carrier, key: "transport.carrier" }, { label: t.review.src.date, key: "transport.date" }, { label: t.review.driver, key: "driverId" }])}
+              {row("transport.plate", transport.plate ?? "", setTransport("plate"), t.review.hintPlate)}
+              {row("transport.trailerPlate", transport.trailerPlate ?? "", setTransport("trailerPlate", true), t.review.hintTrailer)}
+              {row("transport.carrierName", transport.carrierName ?? "", setTransport("carrierName"))}
+              {row("transport.carrierCountry", transport.carrierCountry ?? "", setTransport("carrierCountry", true), "2-letter code, for example RO")}
+              {row("transport.carrierCode", transport.carrierCode ?? "", setTransport("carrierCode"), t.review.hintCarrierCode)}
+              {row("transport.date", transport.date ?? "", setTransport("date"), "YYYY-MM-DD")}
+              <FieldRow label={t.review.driver} value={shipment.driverId ?? ""} check={checkFor(shown, "driverId")} options={drivers.map((d) => ({ value: d.id, label: d.name }))}
+                onChange={(id) => save("driverId", () => ({ driverId: id }))} hint={drivers.length ? undefined : driversError ? t.review.driversError(driversError) : t.review.loadingDrivers} />
+            </Card>
 
-          <Card title={t.review.cardRoute}>
-            {sources([{ label: t.review.src.delivery, key: "route.endAddress" }, { label: t.review.src.border, key: "route.borderCrossing" }])}
-            <FieldRow label={FIELDS["route.borderCrossing"][0]} roLabel={FIELDS["route.borderCrossing"][1]} value={way.borderCrossing === null ? "" : String(way.borderCrossing)}
-              check={checkFor(shown, "route.borderCrossing")} options={[...crossings.map(([n, name, side]) => ({ value: String(n), label: side ? `${n} · ${name} (${side})` : `${n} · ${name}` })), ...(unknownCrossing ? [{ value: String(way.borderCrossing), label: `Code ${way.borderCrossing}` }] : [])]}
-              onChange={(v) => save("route.borderCrossing", (s) => ({ route: { ...s.route, borderCrossing: Number(v) } }))} />
-            {allCrossings ? null : <AppButton label={t.review.showAllCrossings} icon="list-outline" variant="ghost" onPress={() => setAllCrossings(true)} style={styles.alignStart} />}
-            {row("route.endAddress", way.endAddress, (v) => save("route.endAddress", (s) => ({ route: { ...s.route, endAddress: v } })), t.review.hintAddress)}
-          </Card>
+            <Card style={across(2)} title={t.review.cardRoute}>
+              {sources([{ label: t.review.src.delivery, key: "route.endAddress" }, { label: t.review.src.border, key: "route.borderCrossing" }])}
+              <FieldRow label={FIELDS["route.borderCrossing"][0]} roLabel={FIELDS["route.borderCrossing"][1]} value={way.borderCrossing === null ? "" : String(way.borderCrossing)}
+                check={checkFor(shown, "route.borderCrossing")} options={[...crossings.map(([n, name, side]) => ({ value: String(n), label: side ? `${n} · ${name} (${side})` : `${n} · ${name}` })), ...(unknownCrossing ? [{ value: String(way.borderCrossing), label: `Code ${way.borderCrossing}` }] : [])]}
+                onChange={(v) => save("route.borderCrossing", (s) => ({ route: { ...s.route, borderCrossing: Number(v) } }))} />
+              {allCrossings ? null : <AppButton label={t.review.showAllCrossings} icon="list-outline" variant="ghost" onPress={() => setAllCrossings(true)} style={styles.alignStart} />}
+              {row("route.endAddress", way.endAddress, (v) => save("route.endAddress", (s) => ({ route: { ...s.route, endAddress: v } })), t.review.hintAddress)}
+            </Card>
+          </View>
 
-          <Card title={t.review.cardDocuments}>
-            {shipment.documents.map((d) => (
-              <Text key={d.id} style={[styles.status, { color: colors.text }]}>
-                {[t.doc[d.kind], d.number && t.review.docNo(d.number), d.date].filter(Boolean).join(" · ")}
-              </Text>
-            ))}
-            {checkFor(checks, "documents") ? <CheckLine check={checkFor(checks, "documents")!} /> : null}
-            <AppButton label={t.review.addDocuments} icon="document-attach-outline" variant="secondary" style={styles.alignStart} onPress={() => navigation.replace("Capture", { shipmentId })} />
-          </Card>
+          <View style={styles.band}>
+            <Card style={across(2)} title={t.review.cardDocuments}>
+              {shipment.documents.map((d) => (
+                <Text key={d.id} style={[styles.status, { color: colors.text }]}>
+                  {[t.doc[d.kind], d.number && t.review.docNo(d.number), d.date].filter(Boolean).join(" · ")}
+                </Text>
+              ))}
+              {checkFor(checks, "documents") ? <CheckLine check={checkFor(checks, "documents")!} /> : null}
+              <AppButton label={t.review.addDocuments} icon="document-attach-outline" variant="secondary" style={styles.alignStart} onPress={() => navigation.replace("Capture", { shipmentId })} />
+            </Card>
 
-          <TransportEmailBox shipment={shipment} onSaved={apply} />
+            <View style={across(2)}>
+              <TransportEmailBox shipment={shipment} onSaved={apply} />
+            </View>
+          </View>
 
           {approveError ? <Banner tone="danger" title={t.review.couldNotApprove} message={approveError} /> : null}
           {blockedBy ? <Text style={[styles.status, { color: unsavedCount ? colors.danger : colors.textMuted }]}>{blockedBy}</Text> : null}
           {[...failures.current.values()].some(Boolean) ? <AppButton label={t.review.trySaving} icon="refresh" variant="secondary" onPress={retryAll} style={styles.alignStart} /> : null}
           <AppButton label={t.review.approve} icon="checkmark-done" loading={approving} disabled={!!blockedBy} onPress={() => void approve()} style={styles.alignStart} />
-        </View>
-        {wide ? null : viewer}
       </View>
+
+      <Modal visible={paperOpen} transparent animationType="fade" onRequestClose={closePaper}>
+        <View style={styles.overlay}>
+          <Pressable style={styles.outside} onPress={closePaper} focusable={false} accessible={false} />
+          <View style={[styles.panel, { width: Math.min(width, PANEL_MAX), backgroundColor: colors.background, borderColor: colors.border }]} accessibilityLabel={t.review.paper}>
+            <AppButton label={t.review.hidePaper} icon="close" variant="ghost" onPress={closePaper} style={styles.alignEnd} />
+            <ScrollView contentContainerStyle={styles.panelBody}>
+              {removed ? <Banner tone="info" message={t.pages.removed} /> : null}
+              {/* shortcut: the panel unmounts on close, so the viewer fetches the paper again and starts on its first page; keep it mounted if operators flip back and forth a lot. */}
+              <DocumentViewer documents={shipment.documents} focusId={focus.id} focusNonce={focus.n}
+                onRemove={canRemovePages(shipment.status) ? async (documentId) => { await removePage(documentId); setRemoved(true); } : undefined} />
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   page: { width: "100%", maxWidth: 1280, alignSelf: "center", gap: spacing.lg },
-  pageWide: { flexDirection: "row", alignItems: "flex-start" },
-  left: { flex: 5 },
-  right: { flex: 6 },
-  gap: { gap: spacing.lg },
+  band: { flexDirection: "row", flexWrap: "wrap", gap: spacing.lg },
+  alignEnd: { alignSelf: "flex-end" },
+  overlay: { flex: 1, flexDirection: "row" },
+  outside: { flex: 1 },
+  panel: { height: "100%", borderLeftWidth: 1, padding: spacing.lg, gap: spacing.sm },
+  panelBody: { gap: spacing.lg, paddingBottom: spacing.xl },
   status: { fontFamily: fontFamily.regular, fontSize: fontSize.body, lineHeight: lineHeight.body },
   alignStart: { alignSelf: "flex-start" },
   sourceRow: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
