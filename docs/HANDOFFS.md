@@ -43,7 +43,7 @@ Rules (`AGENTS.md` → "Handoffs"):
 
 ## For Roby (AI)
 
-- [ ] **`mobile/` is now `frontend/`, split into `src/web/` (operator) and `src/app/` (driver)** (`9d4c9fc`, `c3ab456`, agreed by the team). After pulling: `cd frontend && npm ci`; start Expo from `frontend/`; point your agent's notes and launch configs at the new paths. File map: `frontend/README.md` (from Aron, 12-05)
+- [x] (npm ci, launch config moved) **`mobile/` is now `frontend/`, split into `src/web/` (operator) and `src/app/` (driver)** (`9d4c9fc`, `c3ab456`, agreed by the team). After pulling: `cd frontend && npm ci`; start Expo from `frontend/`; point your agent's notes and launch configs at the new paths. File map: `frontend/README.md` (from Aron, 12-05)
 
 - [ ] For the demo and joint tests we use **one shared backend** on Dominik's laptop (same Wi-Fi):
       read `docs/SHARED-BACKEND.md`, point your app at `http://<IP>:3000` when Dominik posts the IP.
@@ -91,9 +91,9 @@ Rules (`AGENTS.md` → "Handoffs"):
 
 ## For Dávid (operator web)
 
-- [ ] The app font is now **Overpass**, with **Overpass Mono** for codes (`2370488`, `8f6017a`, agreed with Aron): after pulling, `cd frontend && npm ci` (Barlow packages removed). Your screens keep their `fontFamily` tokens (the old names map to Overpass); your UIT and plate styles (Inbox, ShipmentDetail) now use `fontFamily.mono`. Checked at laptop width; `presentation.html` still uses system fonts (your GAPS line) (from Aron, 12-05)
+- [x] (npm ci done) The app font is now **Overpass**, with **Overpass Mono** for codes (`2370488`, `8f6017a`, agreed with Aron): after pulling, `cd frontend && npm ci` (Barlow packages removed). Your screens keep their `fontFamily` tokens (the old names map to Overpass); your UIT and plate styles (Inbox, ShipmentDetail) now use `fontFamily.mono`. Checked at laptop width; `presentation.html` still uses system fonts (your GAPS line) (from Aron, 12-05)
 
-- [ ] While your Claude was out, Aron did your list with your OK: PDF flow and No UIT badge checked live (nothing broke), polish done (`2b51506`, `dd0e1ea`); see your PROGRESS section. Left for you: the BNR lookup design; `GET /exchange-rates/EUR?date=` already exists (from Aron, 12-05)
+- [x] (seen) While your Claude was out, Aron did your list with your OK: PDF flow and No UIT badge checked live (nothing broke), polish done (`2b51506`, `dd0e1ea`); see your PROGRESS section. Left for you: the BNR lookup design; `GET /exchange-rates/EUR?date=` already exists (from Aron, 12-05)
 
 - [ ] **`mobile/` is now `frontend/`, split into `src/web/` (operator) and `src/app/` (driver)** (`9d4c9fc`, `c3ab456`, agreed by the team). After pulling: `cd frontend && npm ci`; start Expo from `frontend/`; point your agent's notes and launch configs at the new paths. File map: `frontend/README.md` (from Aron, 12-05)
 
@@ -151,6 +151,8 @@ Rules (`AGENTS.md` → "Handoffs"):
       `byDriver: true` (show them on ShipmentDetail) (from Dominik, 12-05)
 
 ## For Aron (driver Android)
+
+- [ ] FYI: I gave the RO and EN pills in `LanguageSwitch` the same fixed width (`2feb39c`, `i18n/LanguageContext.tsx`, one style line); RO was 34 px and EN 33 px wide (from Dávid, 12-05)
 
 - [ ] For the demo and joint tests we use **one shared backend** on Dominik's laptop (same Wi-Fi):
       read `docs/SHARED-BACKEND.md`, point your app at `http://<IP>:3000` when Dominik posts the IP.
