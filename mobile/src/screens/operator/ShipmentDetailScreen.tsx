@@ -12,6 +12,8 @@ import { StyleSheet, Text, View } from "react-native";
 import { AppButton } from "../../components/AppButton";
 import { AppTextField } from "../../components/AppTextField";
 import { Card } from "../../components/Card";
+import { DOCUMENT_LABEL } from "../../components/DocumentViewer";
+import { FromDriver } from "../../components/FromDriver";
 import { Screen } from "../../components/Screen";
 import { Banner, ErrorView, LoadingView } from "../../components/StateViews";
 import { StatusBadge } from "../../components/StatusBadge";
@@ -121,6 +123,18 @@ export function ShipmentDetailScreen({ route }: Props) {
           {canConfirm ? (
             <AppTextField label="Note for a partial or rejected delivery (optional)" placeholder="What was missing or refused" value={note} onChangeText={setNote} maxLength={200} showCounter multiline />
           ) : null}
+        </Card>
+
+        <Card title="Documents">
+          {shipment.documents.length ? [...shipment.documents].reverse().map((d) => (
+            <View key={d.id} style={styles.entry}>
+              <View style={styles.row}>
+                <Ionicons name="document-text-outline" size={iconSize.md} color={colors.text} />
+                <Text style={[styles.body, { color: colors.text }]}>{DOCUMENT_LABEL[d.kind]}</Text>
+              </View>
+              {d.byDriver ? <FromDriver /> : null}
+            </View>
+          )) : <Text style={[styles.body, { color: colors.textMuted }]}>No documents yet.</Text>}
         </Card>
 
         <Card title="Timeline">
