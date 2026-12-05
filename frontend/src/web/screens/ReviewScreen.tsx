@@ -325,6 +325,8 @@ export function ReviewScreen({ navigation, route }: Props) {
           </View>
           <AppButton label={t.review.addGoods} icon="add" variant="secondary" style={styles.alignStart}
             onPress={() => save("goods.add", (s) => ({ goods: [...s.goods, { description: "", ncCode: null, quantity: null, unit: null, netKg: null, grossKg: null, valueLei: null }] }))} />
+          {/* With no goods line the "add at least one" error has no field to stand under: it stands at the button. */}
+          {shipment.goods.length === 0 && checkFor(shown, "goods.0.description") ? <CheckLine check={checkFor(shown, "goods.0.description")!} /> : null}
 
           <View style={styles.band}>
             <Card style={across(2)} title={t.review.cardTransport}>
