@@ -15,7 +15,7 @@ How to use it:
 
 ---
 
-## 8. No mock data; drivers are added by the office (backend `NOMOCK`, 2026-12-05)
+## 8. No mock data; drivers are added by the office (backend `8036d65`, 2026-12-05)
 
 - The backend starts **empty**: no demo shipments, **no drivers** (`GET /drivers` → `[]` on a new database).
   Old demo rows (`s-demo`, `s-clean-1`…, drivers `d-1`, `d-2`) are deleted once on start.
