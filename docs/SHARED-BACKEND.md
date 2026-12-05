@@ -53,12 +53,13 @@ Each session:
 4. `cd backend`, `npm run dev`. Keep the laptop plugged in and set not to sleep.
 5. Check from your phone's browser: `http://<IP>:3000/health`.
 
-The shared data is the file `backend/data/hackapp.db` on Dominik's laptop. Demo shipments come back
-on every start. A fresh start: stop the server, delete that file, `npm run seed`, start again.
+The shared data is the file `backend/data/hackapp.db` on Dominik's laptop. The app starts empty (no
+demo shipments, no drivers; old demo rows are removed on start). Add drivers with
+`npm run seed -- --driver "Kovács István"` (or `POST /drivers`). A fresh start: stop the server, delete
+that file, `npm run seed`, start again.
 
 ## AI on the shared backend
 
-- `AI_PROVIDER=mock`: demo answers, nothing else needed.
 - Roby's local model: in LM Studio, turn on **"Serve on Local Network"**, then in Dominik's
   `backend/.env`: `AI_PROVIDER=openai-compatible`, `AI_BASE_URL=http://<Roby's IP>:1234/v1`,
   `AI_MODEL=<model id>`, `AI_TIMEOUT_MS=300000`. Roby's laptop must stay on too.

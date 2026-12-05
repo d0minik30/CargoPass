@@ -31,7 +31,7 @@ export interface AiTaskInfo {
   acceptsImage: boolean;
 }
 
-export type AiProviderName = "openai-compatible" | "anthropic" | "mock";
+export type AiProviderName = "openai-compatible" | "anthropic";
 
 /** GET /ai/health */
 export interface AiHealth {

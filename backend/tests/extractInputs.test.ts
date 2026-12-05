@@ -17,7 +17,8 @@ import { defineTask } from "../src/modules/ai/tasks/types";
 import type { AuthUser } from "../src/middleware/authGuard";
 import { matchBorderCrossing } from "../src/modules/shipments/borderCrossing";
 import { extractShipment } from "../src/modules/shipments/extract";
-import { READ_TASK_ID, applyReadings, demoReading, type DocumentReading } from "../src/modules/shipments/extraction";
+import { READ_TASK_ID, applyReadings, type DocumentReading } from "../src/modules/shipments/extraction";
+import { createTestAi, testReading } from "./mockAi";
 import type { Shipment } from "../src/modules/shipments/shipments.types";
 import { USER_A, createTestServer, type Session, type TestServer } from "./helpers";
 
@@ -41,7 +42,7 @@ const call = (method: "POST" | "PATCH" | "GET", url: string, payload?: object) =
   server.app.inject({ method, url, headers: operator.auth, ...(payload ? { payload } : {}) });
 const user = (): AuthUser => operator.user as AuthUser;
 
-/** A reading task that records what it was sent and answers the demo reading of that kind. */
+/** A reading task, and a context whose AI records what it was sent and answers the test reading of that kind. */
 function recordingTask() {
   const inputs: Array<{ kind: string; imageBase64?: string; text?: string }> = [];
   const task = defineTask({
@@ -49,12 +50,15 @@ function recordingTask() {
     inputSchema: z.object({ kind: z.string(), imageBase64: z.string().optional(), text: z.string().optional() }).strict(),
     userText: (input) => input.text ?? input.kind, systemPrompt: () => "read",
     outputSchema: () => z.unknown(), outputJsonSchema: () => ({}),
-    mock: (input) => {
-      inputs.push(input);
-      return demoReading(input.kind as "invoice", "2026-12-05");
-    },
   });
-  return { task, inputs };
+  const ctx = {
+    ...server.ctx,
+    ai: createTestAi((_taskId, input) => {
+      inputs.push(input);
+      return testReading(input.kind as "invoice", "2026-12-05");
+    }),
+  };
+  return { task, inputs, ctx };
 }
 
 describe("PDF invoices", () => {
@@ -66,8 +70,8 @@ describe("PDF invoices", () => {
     const file = await call("GET", doc.uri);
     expect(file.headers["content-type"]).toBe("application/pdf");
 
-    const { task, inputs } = recordingTask();
-    const read = await extractShipment(server.ctx, user(), s.id, log, task);
+    const { task, inputs, ctx } = recordingTask();
+    const read = await extractShipment(ctx, user(), s.id, log, task);
     expect(inputs).toHaveLength(1);
     expect(inputs[0]!.imageBase64).toBeUndefined();
     expect(inputs[0]!.text).toContain("Poids total : 640,00 Kg");
@@ -107,8 +111,8 @@ describe("the transport e-mail", () => {
     const stored = (await call("POST", `/shipments/${s.id}/request`, { text: "  Camion HU ABC 123, remorca HU XYZ 987, vama Borș 2.  " })).json<Shipment>();
     expect(stored.transportRequest).toMatchObject({ text: "Camion HU ABC 123, remorca HU XYZ 987, vama Borș 2.", source: "buyer", addedBy: operator.user.email });
 
-    const { task, inputs } = recordingTask();
-    const read = await extractShipment(server.ctx, user(), s.id, log, task);
+    const { task, inputs, ctx } = recordingTask();
+    const read = await extractShipment(ctx, user(), s.id, log, task);
     expect(inputs.map((i) => i.kind)).toEqual(["invoice", "cmr", "request"]);
     expect(inputs[2]!.text).toBe("Camion HU ABC 123, remorca HU XYZ 987, vama Borș 2.");
     expect(read.transport.trailerPlate).toBe("HUXYZ987");
@@ -118,7 +122,7 @@ describe("the transport e-mail", () => {
       "route.borderCrossing": { from: "request", documentId: "request" },
       "transport.plate": { from: "cmr" },
     });
-    expect(read.audit.at(-1)?.what).toBe("Fields read from 2 documents and the transport e-mail (demo values: AI_PROVIDER=mock)");
+    expect(read.audit.at(-1)?.what).toBe("Fields read from 2 documents and the transport e-mail (AI: test-model)");
 
     // A transport edit without the trailer keeps it; the XML carries it.
     const edited = (await call("PATCH", `/shipments/${s.id}`, { transport: { ...read.transport, trailerPlate: undefined, plate: "HUABC123" } })).json<Shipment>();
@@ -153,7 +157,7 @@ describe("merging the e-mail with the papers", () => {
     uit: null, uitStartDate: null, uitValidityDays: null, confirmation: null, truckChange: null, audit: [],
   });
   const request = (change: (r: DocumentReading) => void): DocumentReading => {
-    const r = demoReading("request", "2026-12-05");
+    const r = testReading("request", "2026-12-05");
     change(r);
     return r;
   };
@@ -161,7 +165,7 @@ describe("merging the e-mail with the papers", () => {
   it("the CMR beats the e-mail; a different truck or date is a warning", () => {
     const s = blank();
     const warnings = applyReadings(s, [
-      { documentId: "cmr", kind: "cmr", reading: demoReading("cmr", "2026-12-05") },
+      { documentId: "cmr", kind: "cmr", reading: testReading("cmr", "2026-12-05") },
       { documentId: "request", kind: "request", reading: request((r) => { r.transport.plate = "CJ 12 ABC"; r.transport.date = "2026-12-04"; }) },
     ]);
     expect(s.transport.plate).toBe("HU ABC 123");
@@ -174,11 +178,11 @@ describe("merging the e-mail with the papers", () => {
 
   it("without a CMR, the e-mail's truck beats the invoice's", () => {
     const s = blank();
-    const invoice = demoReading("invoice", "2026-12-05");
+    const invoice = testReading("invoice", "2026-12-05");
     invoice.transport.plate = "B 99 OLD";
     applyReadings(s, [
       { documentId: "inv", kind: "invoice", reading: invoice },
-      { documentId: "request", kind: "request", reading: demoReading("request", "2026-12-05") },
+      { documentId: "request", kind: "request", reading: testReading("request", "2026-12-05") },
     ]);
     expect(s.transport.plate).toBe("HU ABC 123");
     expect(s.fieldSources?.["transport.plate"]).toMatchObject({ from: "request" });
@@ -188,7 +192,7 @@ describe("merging the e-mail with the papers", () => {
     const s = blank();
     s.route.borderCrossing = 1;
     s.fieldSources = { "route.borderCrossing": { from: "operator", documentId: null, by: "ana@x", at: "" } };
-    const warnings = applyReadings(s, [{ documentId: "request", kind: "request", reading: demoReading("request", "2026-12-05") }]);
+    const warnings = applyReadings(s, [{ documentId: "request", kind: "request", reading: testReading("request", "2026-12-05") }]);
     expect(s.route.borderCrossing).toBe(1);
     expect(warnings).toContainEqual({ field: "route.borderCrossing", level: "warning", message: "The papers say 38 Borș 2 - A3, the crossing picked is 1 Petea" });
   });

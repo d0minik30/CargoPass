@@ -10,7 +10,7 @@
  *
  * Run:  `npm run seed`            create missing users
  *       `npm run seed -- --reset` also give existing demo users new passwords
- *       `npm run seed -- --reset-shipments` put the demo shipments back (deletes all others)
+ *       `npm run seed -- --driver "Kovács István"` add a driver (the app starts with none)
  */
 import "dotenv/config";
 import { randomBytes, randomUUID } from "node:crypto";
@@ -18,7 +18,7 @@ import { loadConfig } from "../config/env";
 import { PROJECT_NAME } from "../config/project";
 import { MIN_PASSWORD_LENGTH, hashPassword } from "../security/passwords";
 import { openDatabase, type Db } from "./database";
-import { seedDemoShipments } from "./demoShipments";
+import { insertDriver } from "./drivers.repo";
 import { findUserByEmail, insertUser, updateUserPassword, type Role } from "./users.repo";
 
 interface DemoUser {
@@ -79,8 +79,15 @@ export async function runSeedCli(): Promise<void> {
   const config = loadConfig();
   const db = openDatabase(config.dbPath);
   const results = await seedDemoUsers(db, process.env, process.argv.includes("--reset"));
-  if (process.argv.includes("--reset-shipments")) {
-    console.log(`\nDemo shipments reset: ${seedDemoShipments(db, true)} shipments.`);
+  const driverAt = process.argv.indexOf("--driver");
+  const driverName = driverAt >= 0 ? process.argv[driverAt + 1]?.trim() : undefined;
+  if (driverAt >= 0 && (!driverName || driverName.length < 2 || driverName.length > 80)) {
+    throw new Error('Give the driver\'s name: npm run seed -- --driver "Kovács István"');
+  }
+  if (driverName) {
+    const driver = { id: `d-${randomUUID().slice(0, 8)}`, name: driverName };
+    insertDriver(db, driver);
+    console.log(`\nDriver added: ${driver.name} (${driver.id})`);
   }
   db.close();
 

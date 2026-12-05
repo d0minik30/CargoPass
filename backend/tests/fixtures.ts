@@ -1,28 +1,19 @@
 /**
- * db/demoShipments.ts
+ * tests/fixtures.ts
  *
- * What: the demo shipments, the same ones as the app's frontend/src/web/services/mockSeed.ts.
- *       Dates are relative to `now`, so UIT countdowns stay meaningful.
- * Why:  the operator and driver apps show real backend data right after setup.
- *       Inserted once, when the shipments table is empty;
- *       `npm run seed -- --reset-shipments` puts them back.
- *       s-demo also gets the photos of its invoice and CMR (the app's demo images).
+ * What: the test data: two drivers and eight shipments in every state (needs review with errors,
+ *       clean, declared and expiring, on the road, closed without a UIT). Dates are relative to
+ *       `now`, so UIT countdowns stay meaningful. createTestServer() inserts them.
+ * Why:  the app itself starts empty (no demo data); tests need known shipments to work on.
  */
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { romanianDate } from "../modules/shipments/declaration";
-import { declarationNeeded } from "../modules/shipments/declarationRule";
-import type { FieldCheck, GoodsLine, Shipment } from "../modules/shipments/shipments.types";
-import type { Db } from "./database";
-import { insertDocumentImage } from "./documentImages.repo";
-import { countShipments, deleteAllShipments, findShipment, insertShipment, saveShipmentDates } from "./shipments.repo";
+import { romanianDate } from "../src/modules/shipments/declaration";
+import { declarationNeeded } from "../src/modules/shipments/declarationRule";
+import type { FieldCheck, GoodsLine, Shipment } from "../src/modules/shipments/shipments.types";
+import type { Db } from "../src/db/database";
+import { insertDriver } from "../src/db/drivers.repo";
+import { insertShipment } from "../src/db/shipments.repo";
 
-/** The app's demo documents (Fliesen Weber invoice + CMR), from src/db or dist/db alike. */
-const DEMO_PHOTO_DIR = join(__dirname, "..", "..", "..", "frontend", "assets", "demo");
-const DEMO_PHOTOS = [
-  { documentId: "s-demo-inv", file: "invoice-fliesen-weber.png" },
-  { documentId: "s-demo-cmr", file: "cmr-fliesen-weber.png" },
-];
+export const TEST_DRIVERS = [{ id: "d-1", name: "Kovács István" }, { id: "d-2", name: "Pop Andrei" }];
 
 /** The Romanian date `daysAgo` days before `now`. */
 const isoDay = (now: Date, daysAgo: number): string => {
@@ -38,7 +29,7 @@ const uit = (body14: string): string =>
 const line = (description: string, ncCode: string | null, kg: number, valueLei: number, grossKg = kg + 20): GoodsLine =>
   ({ description, ncCode, quantity: kg, unit: "KGM", netKg: kg, grossKg, valueLei });
 
-export function demoShipments(now: Date = new Date()): Shipment[] {
+export function testShipments(now: Date = new Date()): Shipment[] {
   const day = (n: number) => isoDay(now, n);
   const at = (n: number) => `${day(n)}T08:00:00.000Z`;
   const base = (id: string, status: Shipment["status"], partner: string, country: string, taxId: string, end: string, plate: string | null, goods: GoodsLine[], days: number): Shipment => ({
@@ -88,62 +79,10 @@ export function demoShipments(now: Date = new Date()): Shipment[] {
   return all.map((s) => ({ ...s, declarationNeeded: declarationNeeded(s) }));
 }
 
-/** Inserts the demo shipments when there are none (or always, with `reset`). */
-export function seedDemoShipments(db: Db, reset = false): number {
-  if (!reset && countShipments(db) > 0) return 0;
-  const shipments = demoShipments();
-  const photos = DEMO_PHOTOS.map((p) => ({ ...p, data: readDemoPhoto(p.file) })).filter((p) => p.data !== null);
-  const demo = shipments.find((s) => s.id === "s-demo")!;
-  for (const doc of demo.documents) {
-    if (photos.some((p) => p.documentId === doc.id)) doc.uri = `/shipments/s-demo/documents/${doc.id}/image`;
-  }
+/** Inserts the test drivers and shipments into an empty database. */
+export function seedTestData(db: Db): void {
   db.transaction(() => {
-    if (reset) deleteAllShipments(db); // photos go with them (ON DELETE CASCADE)
-    for (const s of shipments) insertShipment(db, s);
-    for (const p of photos) insertDocumentImage(db, p.documentId, "s-demo", { mediaType: "image/png", data: p.data! });
+    for (const d of TEST_DRIVERS) insertDriver(db, d);
+    for (const s of testShipments()) insertShipment(db, s);
   })();
-  return shipments.length;
-}
-
-/** null when the app folder is not next to the backend (e.g. a backend-only deploy): no photo then. */
-function readDemoPhoto(file: string): Buffer | null {
-  try {
-    return readFileSync(join(DEMO_PHOTO_DIR, file));
-  } catch {
-    return null;
-  }
-}
-
-const DAY_MS = 86_400_000;
-const ISO_START = /^\d{4}-\d{2}-\d{2}/;
-
-/** Every date in the shipment ("2026-12-04", "2026-12-04T08:00:00.000Z") moved by `days`. */
-function shiftDates<T>(value: T, days: number): T {
-  if (typeof value === "string" && ISO_START.test(value)) {
-    const moved = new Date(Date.parse(value) + days * DAY_MS).toISOString();
-    return (value.length === 10 ? moved.slice(0, 10) : moved) as T;
-  }
-  if (Array.isArray(value)) return value.map((v) => shiftDates(v, days)) as T;
-  if (value && typeof value === "object") {
-    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, shiftDates(v, days)])) as T;
-  }
-  return value;
-}
-
-/**
- * Keeps the demo relative to today: a demo shipment seeded N days ago has all its dates moved
- * N days on (transport date, UIT start, audit times...), so the countdowns read the same on
- * demo day as on seeding day. Runs on every server start; operators' own shipments are untouched.
- */
-export function refreshDemoDates(db: Db, now: Date = new Date()): number {
-  let moved = 0;
-  for (const fresh of demoShipments(now)) {
-    const s = findShipment(db, fresh.id);
-    if (!s) continue;
-    const days = Math.round((Date.parse(fresh.createdAt) - Date.parse(s.createdAt)) / DAY_MS);
-    if (days === 0) continue;
-    saveShipmentDates(db, shiftDates(s, days));
-    moved++;
-  }
-  return moved;
 }

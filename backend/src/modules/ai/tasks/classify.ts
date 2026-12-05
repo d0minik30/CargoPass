@@ -30,17 +30,6 @@ interface ClassifyOutput {
   reason: string;
 }
 
-/** Offline answer: the first label that appears in the text, else the first label. */
-function mockClassify(input: ClassifyInput): ClassifyOutput {
-  const text = input.text.toLowerCase();
-  const found = input.labels.find((label) => text.includes(label.toLowerCase()));
-  return {
-    label: found ?? input.labels[0]!,
-    confidence: found ? 0.9 : 0.3,
-    reason: found ? `[mock] The text mentions "${found}".` : "[mock] No label is mentioned; picked the first one.",
-  };
-}
-
 export const classifyTask = defineTask<ClassifyInput, ClassifyOutput>({
   id: "classify",
   description: "Picks one of the given labels for a text, with a confidence (0-1) and a short reason.",
@@ -75,5 +64,4 @@ export const classifyTask = defineTask<ClassifyInput, ClassifyOutput>({
     required: ["label", "confidence", "reason"],
     additionalProperties: false,
   }),
-  mock: mockClassify,
 });

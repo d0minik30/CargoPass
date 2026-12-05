@@ -7,8 +7,7 @@
  *         draft | needs_review ──extract──▶ needs_review (fields filled, errors/warnings set)
  *       Values in EUR, HUF... are converted to lei at BNR's rate of the document's date.
  * Why:  the reading is the AI task "shipment-extract" (ai/tasks/shipmentExtract.ts), one call per
- *       photo; the model only reads, this code decides. With AI_PROVIDER=mock it answers the demo
- *       Fliesen Weber values, so the demo runs offline.
+ *       photo; the model only reads, this code decides. Needs the model (AI_PROVIDER, AI_MODEL).
  */
 import type { AppContext } from "../../context";
 import { findDocumentImage } from "../../db/documentImages.repo";
@@ -100,7 +99,7 @@ export async function extractShipment(
   s.audit.push({
     at: new Date().toISOString(),
     who: user.email,
-    what: `Fields read from ${papers} document${papers === 1 ? "" : "s"}${request ? " and the transport e-mail" : ""}${ctx.ai.name === "mock" ? " (demo values: AI_PROVIDER=mock)" : ` (AI: ${ctx.ai.model})`}`,
+    what: `Fields read from ${papers} document${papers === 1 ? "" : "s"}${request ? " and the transport e-mail" : ""} (AI: ${ctx.ai.model})`,
   });
   saveShipment(ctx.db, s);
   return s;

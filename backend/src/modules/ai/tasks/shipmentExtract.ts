@@ -15,8 +15,7 @@
  * Used by POST /shipments/:id/extract (one call per stored photo).
  */
 import { z } from "zod";
-import { romanianDate } from "../../shipments/declaration";
-import { demoReading, documentReadingSchema, READ_TASK_ID, type DocumentReading } from "../../shipments/extraction";
+import { documentReadingSchema, READ_TASK_ID, type DocumentReading } from "../../shipments/extraction";
 import { MAX_PDF_TEXT, parseAmount } from "../../shipments/pdfText";
 import { DOCUMENT_KINDS } from "../../shipments/shipments.types";
 import { imageBase64Schema } from "../image";
@@ -125,8 +124,6 @@ export const shipmentExtractTask = defineTask<ShipmentExtractInput, DocumentRead
     return { ...reading, supplier, goods: reconcileInvoiceGoods(input.text, reading.goods) };
   }),
   outputJsonSchema: () => OUTPUT_JSON_SCHEMA,
-  // AI_PROVIDER=mock (offline demo): the demo invoice / CMR values, whatever the photo.
-  mock: (input) => demoReading(input.kind, romanianDate()),
 });
 
 /** Repeated invoice footers agree on one explicitly labelled French VAT ID. */

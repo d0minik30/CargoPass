@@ -5,11 +5,11 @@
  * the other EU side and non-EU borders warn, the Constanța port and unknown codes are handled.
  */
 import { describe, expect, it } from "vitest";
-import { demoShipments } from "../src/db/demoShipments";
+import { testShipments } from "./fixtures";
 import { fieldChecks } from "../src/modules/shipments/shipments.checks";
 
 const borderCheck = (crossing: number, country: string) => {
-  const s = demoShipments().find((x) => x.id === "s-clean-1")!;
+  const s = testShipments().find((x) => x.id === "s-clean-1")!;
   s.route.borderCrossing = crossing;
   s.partner.country = country;
   return fieldChecks(s).filter((c) => c.field === "route.borderCrossing");

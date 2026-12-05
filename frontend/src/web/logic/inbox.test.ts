@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { deriveInbox, isClean, needsUit } from "./inbox.ts";
-import { seedData } from "../services/mockSeed.ts";
+import { seedData } from "./inbox.fixtures.ts";
 import type { Shipment } from "../../types";
 
 const NOW = new Date(2026, 11, 5, 10, 0, 0);
@@ -9,7 +9,7 @@ const seed = () => seedData(NOW).shipments;
 const byId = (id: string): Shipment => seed().find((s) => s.id === id)!;
 const cardFor = (cards: ReturnType<typeof deriveInbox>["needsYou"], id: string) => cards.find((c) => c.shipmentIds.includes(id));
 
-test("demo shipment is a fix card with both errors in the reason", () => {
+test("s-demo is a fix card with both errors in the reason", () => {
   const card = cardFor(deriveInbox(seed(), NOW).needsYou, "s-demo")!;
   assert.equal(card.kind, "fix");
   assert.match(card.reason, /No spaces allowed/);

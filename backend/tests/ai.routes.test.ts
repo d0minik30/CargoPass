@@ -1,7 +1,7 @@
 /**
  * tests/ai.routes.test.ts
- * Proves the AI routes end to end with AI_PROVIDER=mock (no model, no
- * network): login required, unknown task rejected, valid output returned,
+ * Proves the AI routes end to end with the test AI (tests/mockAi.ts: no
+ * model, no network): login required, unknown task rejected, valid output returned,
  * big photo bodies accepted only on /ai/run, per-user rate limit.
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -46,7 +46,7 @@ describe("AI routes", () => {
 
   it("GET /ai/health returns provider, model and reachability", async () => {
     const health = (await server.app.inject({ method: "GET", url: "/ai/health", headers: user.auth })).json();
-    expect(health).toEqual({ provider: "mock", model: "mock", reachable: true });
+    expect(health).toEqual({ provider: "openai-compatible", model: "test-model", reachable: true });
   });
 
   it("rejects an unknown task with 400 UNKNOWN_TASK", async () => {
@@ -61,11 +61,11 @@ describe("AI routes", () => {
     expect(response.json().error.code).toBe("VALIDATION_ERROR");
   });
 
-  it("runs classify end to end with the mock provider", async () => {
+  it("runs classify end to end with the test AI", async () => {
     const response = await run({ task: "classify", input: { text: "This is clearly a bug", labels: ["question", "bug"] } });
     expect(response.statusCode).toBe(200);
     const body = response.json();
-    expect(body).toMatchObject({ task: "classify", provider: "mock", model: "mock", output: { label: "bug" } });
+    expect(body).toMatchObject({ task: "classify", provider: "openai-compatible", model: "test-model", output: { label: "bug" } });
     expect(body.durationMs).toEqual(expect.any(Number));
   });
 

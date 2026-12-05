@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import { isValidCui } from "../src/modules/companies/cui";
 import { buildXml } from "../src/modules/shipments/declaration";
 import { fieldChecks } from "../src/modules/shipments/shipments.checks";
-import { demoShipments } from "../src/db/demoShipments";
+import { testShipments } from "./fixtures";
 
 describe("CUI check digit", () => {
   it("accepts valid CUIs, with or without RO and spaces", () => {
@@ -20,7 +20,7 @@ describe("CUI check digit", () => {
   });
 
   it("a Romanian carrier with a wrong CUI is an error on transport.carrierCode", () => {
-    const s = demoShipments().find((x) => x.id === "s-clean-1")!;
+    const s = testShipments().find((x) => x.id === "s-clean-1")!;
     s.transport.carrierCode = "90000660";
     expect(fieldChecks(s)).toContainEqual({ field: "transport.carrierCode", level: "error", message: "Carrier CUI is not valid (check digit)" });
   });
@@ -28,7 +28,7 @@ describe("CUI check digit", () => {
 
 describe("carrier CUI in the XML", () => {
   it("is sent as digits only", () => {
-    const s = demoShipments().find((x) => x.id === "s-clean-1")!;
+    const s = testShipments().find((x) => x.id === "s-clean-1")!;
     s.transport.carrierCode = "RO 90000669";
     expect(buildXml(s)).toContain('codOrgTransport="90000669"');
   });

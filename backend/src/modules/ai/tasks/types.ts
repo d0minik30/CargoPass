@@ -37,8 +37,6 @@ export interface AiTask<I, O> {
   minMaxTokens?: number;
   /** Remove emails, phone numbers, keys, ... from the user text before the call. */
   redactInput: boolean;
-  /** Deterministic offline answer for AI_PROVIDER=mock. Must pass outputSchema. */
-  mock: (input: I) => O;
 }
 
 /** A task of any input/output type, as stored in the registry. */

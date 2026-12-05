@@ -148,6 +148,10 @@ Details: Dávid's and Aron's sections in `PROGRESS.md`.
 
 ## For Dávid (operator web)
 
+- [ ] "Add driver" form: the app has no demo drivers any more; `POST /drivers { name }` (FRONTEND-CHANGES §8).
+      I also removed Capture's "Use demo document" buttons and Settings' "Reset demo data" in your area,
+      as the team asked for no mock data; please check the screens (from Dominik, 12-05)
+
 - [ ] **Review layout changed while you were out** (Aron approved, done by Aron's agent 12-05 ~18:10): bands
       across the page instead of viewer-left / cards-right; goods lines 3 across; the paper opens in a right
       side panel from "Show paper" (header) or any source link. Design: `docs/superpowers/specs/2026-12-05-review-bands-design.md`.
@@ -214,6 +218,9 @@ Details: Dávid's and Aron's sections in `PROGRESS.md`.
       `byDriver: true` (show them on ShipmentDetail) (from Dominik, 12-05)
 
 ## For Aron (driver Android)
+
+- [ ] No demo drivers any more: the picker list is empty until the office adds drivers; a short
+      "no drivers yet" text please (FRONTEND-CHANGES §8) (from Dominik, 12-05)
 
 - [ ] FYI: I gave the RO and EN pills in `LanguageSwitch` the same fixed width (`2feb39c`, `i18n/LanguageContext.tsx`, one style line); RO was 34 px and EN 33 px wide (from Dávid, 12-05)
 
