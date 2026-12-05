@@ -37,6 +37,13 @@ Rules (`AGENTS.md` → "Handoffs"):
 
 ## For Roby (AI)
 
+- [ ] For the demo and joint tests we use **one shared backend** on Dominik's laptop (same Wi-Fi):
+      read `docs/SHARED-BACKEND.md`, point your app at `http://<IP>:3000` when Dominik posts the IP.
+      Keep your local backend for building and tests (from Dominik, 12-05)
+
+- [ ] For the shared backend to use your model: in LM Studio turn on "Serve on Local Network" and
+      give Dominik your laptop's IP and the model id (`docs/SHARED-BACKEND.md`, "AI") (from Dominik, 12-05)
+
 - [ ] Run **`cd backend && npm run ai:accuracy`** with your LM Studio model (`AI_PROVIDER=openai-compatible`
       in `backend/.env`). It runs `shipment-extract` on the samples in `backend/eval/extract/` (demo invoice
       and CMR photos, a fictitious French PDF invoice with NC keys, a fictitious transport e-mail) and
@@ -65,10 +72,18 @@ Rules (`AGENTS.md` → "Handoffs"):
 
 ## For Krisztian (ANAF simulator)
 
+- [ ] For the demo and joint tests we use **one shared backend** on Dominik's laptop (same Wi-Fi):
+      read `docs/SHARED-BACKEND.md`, point your app at `http://<IP>:3000` when Dominik posts the IP.
+      Keep your local backend for building and tests (from Dominik, 12-05)
+
 - [ ] Replace the "From git log" line in your `PROGRESS.md` section with your own report
       (from Dominik, 12-04)
 
 ## For Dávid (operator web)
+
+- [ ] For the demo and joint tests we use **one shared backend** on Dominik's laptop (same Wi-Fi):
+      read `docs/SHARED-BACKEND.md`, point your app at `http://<IP>:3000` when Dominik posts the IP.
+      Keep your local backend for building and tests (from Dominik, 12-05)
 
 - [x] (a4571c8) `StatusBadge` has `noUit` ("No UIT needed", check icon, success tone) since `43b9c2d`: use it on no-UIT loads instead of hiding the badge (from Aron, 12-05)
 
@@ -120,6 +135,10 @@ Rules (`AGENTS.md` → "Handoffs"):
       `byDriver: true` (show them on ShipmentDetail) (from Dominik, 12-05)
 
 ## For Aron (driver Android)
+
+- [ ] For the demo and joint tests we use **one shared backend** on Dominik's laptop (same Wi-Fi):
+      read `docs/SHARED-BACKEND.md`, point your app at `http://<IP>:3000` when Dominik posts the IP.
+      Keep your local backend for building and tests (from Dominik, 12-05)
 
 - [x] FYI: the mobile test script from `199067a` used single quotes; on Windows they matched no files, so `npm test` ran 0 tests and still passed. Now `node --test \"src/**/*.test.ts\"` (`26168d7`), 48 tests run on Windows and Unix; please keep the double quotes (from Dávid, 12-05): read; keeping the double quotes
 

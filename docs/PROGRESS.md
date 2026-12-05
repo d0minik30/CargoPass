@@ -29,6 +29,16 @@ Report template (keep it short):
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 
+### 2026-12-05 15:27 · Shared backend for the team
+- **Done:** `docs/SHARED-BACKEND.md`: one backend on Dominik's laptop, same Wi-Fi, so everyone sees
+  the same shipments (demo, joint tests). Steps for everyone (point the app at `http://<IP>:3000`),
+  for Dominik (firewall, IP, keep awake) and for using Roby's LM Studio from it. No code change:
+  the server already listens on all addresses.
+- **Changed:** docs only.
+- **Others must do:** everyone: read `docs/SHARED-BACKEND.md`; Roby: LM Studio "Serve on Local Network".
+- **Next:** run it on the laptop and post the IP.
+- **Blocked by:** nothing.
+
 ### 2026-12-05 14:58 · Extractor finished
 - **Done:** Read documents now also reads **PDF invoices** (their text layer; a scanned PDF → warning
   "upload a photo") and the buyer's **transport e-mail** pasted by the operator (carrier, CUI, truck +
