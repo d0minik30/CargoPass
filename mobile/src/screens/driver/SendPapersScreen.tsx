@@ -4,10 +4,11 @@
  * What: "Send papers" at loading: the truck plate (prefilled from the last trip) and photos of
  *       the CMR, invoice and aviz. Sending starts a draft for the office (POST /drivers/:id/shipments)
  *       and uploads each photo; the trip then waits in My trips until the UIT arrives.
+ *       With a `tripId` it only adds photos to that trip (a CMR / aviz from the road).
  * Why:  the papers only exist in the truck; this replaces photographing them into a chat.
  */
 import * as ImagePicker from "expo-image-picker";
-import React, { useState } from "react";
+import React, { useLayoutEffect, useState } from "react";
 import { Image, ScrollView, StyleSheet, Text, View } from "react-native";
 import { AppButton } from "../../components/AppButton";
 import { AppTextField } from "../../components/AppTextField";
@@ -21,6 +22,7 @@ import { useTheme } from "../../theme/ThemeContext";
 import { fontFamily, fontSize, lineHeight, radius, spacing } from "../../theme/tokens";
 import type { DocumentKind } from "../../types";
 import { DRIVER_MAX_WIDTH } from "./MyTripsScreen";
+import { isPlate, normalisePlate } from "./tripState";
 
 const SLOTS: { kind: DocumentKind; label: string }[] = [
   { kind: "cmr", label: "CMR" },
@@ -28,9 +30,6 @@ const SLOTS: { kind: DocumentKind; label: string }[] = [
   { kind: "aviz", label: "Aviz" },
 ];
 
-/** Same as the backend's plate rule: capitals and digits, no spaces or dashes. */
-const normalisePlate = (value: string) => value.toUpperCase().replace(/[\s-]/g, "");
-const PLATE = /^[0-9A-Z]{2,20}$/;
 /** Same limit as services/imagePicker.ts, below the backend's 6 MB photo body limit. */
 const MAX_BASE64_CHARS = 5_500_000;
 
@@ -51,14 +50,20 @@ export function SendPapersScreen({ route, navigation }: SendPapersProps) {
   const [plate, setPlate] = useState(route.params.plate ?? "");
   const [photos, setPhotos] = useState<Partial<Record<DocumentKind, PickedImage>>>({});
   // Kept across a failed send, so "Try again" resumes: the draft once, each photo once.
-  const [tripId, setTripId] = useState<string | null>(null);
+  const existingTrip = route.params.tripId ?? null;
+  const slots = existingTrip && !route.params.withInvoice ? SLOTS.filter((s) => s.kind !== "invoice") : SLOTS;
+  const [tripId, setTripId] = useState<string | null>(existingTrip);
   const [sent, setSent] = useState<DocumentKind[]>([]);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const cleanPlate = normalisePlate(plate);
-  const plateOk = PLATE.test(cleanPlate);
+  const plateOk = existingTrip !== null || isPlate(plate);
   const photoCount = Object.keys(photos).length;
+
+  useLayoutEffect(() => {
+    if (existingTrip) navigation.setOptions({ title: "Add photos" });
+  }, [navigation, existingTrip]);
 
   const addPhoto = async (kind: DocumentKind, source: () => Promise<PickedImage | null>): Promise<void> => {
     setError(null);
@@ -84,14 +89,14 @@ export function SendPapersScreen({ route, navigation }: SendPapersProps) {
       const id = tripId ?? (await startPapers(driver.id, cleanPlate)).id;
       setTripId(id);
       const done = [...sent];
-      for (const { kind } of SLOTS) {
+      for (const { kind } of slots) {
         const photo = photos[kind];
         if (!photo || done.includes(kind)) continue;
         await sendTripPhoto(driver.id, id, kind, photo.base64);
         done.push(kind);
         setSent([...done]);
       }
-      navigation.goBack(); // My trips shows the papers, waiting for the office
+      navigation.goBack(); // back to the trip or My trips, which show the new photo count
     } catch (caught) {
       setError(errorMessage(caught));
     } finally {
@@ -102,22 +107,26 @@ export function SendPapersScreen({ route, navigation }: SendPapersProps) {
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
       <Text style={[styles.hint, { color: colors.textMuted }]}>
-        Photograph the papers you got at loading. The office reads them and sends the declaration; the UIT code then appears in My trips.
+        {existingTrip
+          ? "Photograph the CMR or aviz for this trip. The office sees them with the shipment."
+          : "Photograph the papers you got at loading. The office reads them and sends the declaration; the UIT code then appears in My trips."}
       </Text>
 
-      <AppTextField
-        label="Truck plate"
-        value={plate}
-        onChangeText={setPlate}
-        autoCapitalize="characters"
-        autoCorrect={false}
-        maxLength={30}
-        editable={!tripId && !sending}
-        placeholder="CJ12ABC"
-      />
-      {plate !== "" && !plateOk ? <Text style={[styles.fieldError, { color: colors.danger }]}>Use capitals and digits, for example CJ12ABC.</Text> : null}
+      {existingTrip ? null : (
+        <AppTextField
+          label="Truck plate"
+          value={plate}
+          onChangeText={setPlate}
+          autoCapitalize="characters"
+          autoCorrect={false}
+          maxLength={30}
+          editable={!tripId && !sending}
+          placeholder="CJ12ABC"
+        />
+      )}
+      {!existingTrip && plate !== "" && !plateOk ? <Text style={[styles.fieldError, { color: colors.danger }]}>Use capitals and digits, for example CJ12ABC.</Text> : null}
 
-      {SLOTS.map(({ kind, label }) => {
+      {slots.map(({ kind, label }) => {
         const photo = photos[kind];
         const isSent = sent.includes(kind);
         return (
@@ -142,7 +151,7 @@ export function SendPapersScreen({ route, navigation }: SendPapersProps) {
       {error ? <Banner tone="danger" title="Not sent" message={error} /> : null}
 
       <AppButton
-        label={tripId ? "Try again" : photoCount > 1 ? `Send ${photoCount} photos` : "Send papers"}
+        label={error ? "Try again" : photoCount > 1 ? `Send ${photoCount} photos` : existingTrip ? "Send photo" : "Send papers"}
         icon="paper-plane"
         loading={sending}
         disabled={!plateOk || photoCount === 0}

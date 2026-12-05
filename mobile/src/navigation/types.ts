@@ -36,8 +36,11 @@ export type DriverPickerStackParamList = {
 export type DriverStackParamList = {
   MyTrips: undefined;
   TripDetail: { tripId: string };
-  /** Plate prefilled from the driver's last trip, if any. */
-  SendPapers: { plate: string | null };
+  /**
+   * New papers: `plate` prefilled from the driver's last trip. Photos for a trip that exists:
+   * `tripId`, and `withInvoice` only while the office still has the papers (from the road: CMR / aviz).
+   */
+  SendPapers: { plate: string | null; tripId?: string; withInvoice?: boolean };
 };
 
 /** The bottom tabs after login. */

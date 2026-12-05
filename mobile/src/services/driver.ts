@@ -33,3 +33,8 @@ export function sendTripPhoto(driverId: string, tripId: string, kind: DocumentKi
   // Photos are a few MB on a mobile connection: allow more than the default 15 s.
   return apiRequest<DriverTrip>("POST", `${trips(driverId)}/${encodeURIComponent(tripId)}/documents`, { auth: false, body: { kind, imageBase64 }, timeoutMs: 60_000 });
 }
+
+/** TRUCK CHANGED on a declared trip: waits as `truckChange` until the office tells ANAF. 409 SAME_PLATE. */
+export function reportTruckChange(driverId: string, tripId: string, plate: string): Promise<DriverTrip> {
+  return apiRequest<DriverTrip>("POST", `${trips(driverId)}/${encodeURIComponent(tripId)}/truck-change`, { auth: false, body: { plate } });
+}

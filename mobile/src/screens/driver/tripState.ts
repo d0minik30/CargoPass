@@ -25,5 +25,9 @@ export function tripTitle(trip: DriverTrip): string {
   return tripState(trip) === "papers" || !trip.routeTo ? "Papers for the office" : `${trip.routeFrom} → ${trip.routeTo}`;
 }
 
+/** Same as the backend's plate rule: capitals and digits, no spaces or dashes. */
+export const normalisePlate = (value: string) => value.toUpperCase().replace(/[\s-]/g, "");
+export const isPlate = (value: string) => /^[0-9A-Z]{2,20}$/.test(normalisePlate(value));
+
 /** Active trips first: what the driver needs on the road now. */
 export const TRIP_ORDER: Record<TripState, number> = { declared: 0, expired: 1, papers: 2, waiting: 2, delivered: 3, closed: 4 };
