@@ -21,7 +21,7 @@ export const DOCUMENT_LABEL: Record<DocumentKind, string> = { invoice: "Invoice 
 const KINDS: DocumentKind[] = ["invoice", "cmr", "aviz"];
 const PAGE_RATIO = 3 / 4; // portrait A4-ish frame
 
-export function DocumentViewer({ documents, focusId }: { documents: ShipmentDocument[]; focusId?: string }) {
+export function DocumentViewer({ documents, focusId, focusNonce }: { documents: ShipmentDocument[]; focusId?: string; focusNonce?: number }) {
   const { colors } = useTheme();
   const kinds = KINDS.filter((k) => documents.some((d) => d.kind === k));
   const [kind, setKind] = useState<DocumentKind | null>(null);
@@ -37,14 +37,16 @@ export function DocumentViewer({ documents, focusId }: { documents: ShipmentDocu
 
   const chooseKind = (k: DocumentKind) => { setKind(k); setPage(0); };
 
-  // Jump to the paper and page the caller points at.
+  // Jump to the paper and page the caller points at: when focusId (or focusNonce, for a repeat tap)
+  // changes, or when the paper first shows up in `documents`; not on every refresh of the list.
+  const found = documents.some((d) => d.id === focusId);
   useEffect(() => {
     const target = documents.find((d) => d.id === focusId);
     if (!target) return;
     setKind(target.kind);
     setPage(documents.filter((d) => d.kind === target.kind).indexOf(target));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [focusId]);
+  }, [focusId, focusNonce, found]);
 
   // The photos need the login header, so the shown page is fetched once and shown as a data URL.
   useEffect(() => {

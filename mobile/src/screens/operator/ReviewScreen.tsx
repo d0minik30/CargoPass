@@ -7,13 +7,15 @@
  *       Each edit is saved on blur and the backend's new checks replace the old ones.
  */
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { Ionicons } from "@expo/vector-icons";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { AppButton } from "../../components/AppButton";
 import { Card } from "../../components/Card";
 import { CheckSummary } from "../../components/CheckSummary";
 import { DOCUMENT_LABEL, DocumentViewer } from "../../components/DocumentViewer";
 import { CheckLine, FieldRow, checkFor } from "../../components/FieldRow";
+import { focusRing } from "../../components/focusRing";
 import { GOODS_FIELDS, GoodsLineCard } from "../../components/GoodsLineCard";
 import { Screen } from "../../components/Screen";
 import { Banner, ErrorView, LoadingView } from "../../components/StateViews";
@@ -21,10 +23,11 @@ import type { OperatorStackParamList } from "../../navigation/types";
 import { errorMessage } from "../../services/apiClient";
 import { approveShipment, getShipment, listDrivers, updateShipment } from "../../services/shipments";
 import { useTheme } from "../../theme/ThemeContext";
-import { fontFamily, fontSize, lineHeight, spacing } from "../../theme/tokens";
+import { MIN_TOUCH_SIZE, fontFamily, fontSize, iconSize, lineHeight, spacing } from "../../theme/tokens";
 import { needsUit } from "../../operator/inbox";
 import { parseNumber } from "../../operator/parseNumber";
-import type { Driver, FieldCheck, GoodsLine, Shipment } from "../../types";
+import { fieldSourceLine } from "../../operator/sources";
+import type { Driver, FieldCheck, FieldSource, FieldSourceKey, GoodsLine, Shipment } from "../../types";
 
 type Props = NativeStackScreenProps<OperatorStackParamList, "Review">;
 type Build = (s: Shipment) => Parameters<typeof updateShipment>[1];
@@ -65,6 +68,40 @@ const CROSSINGS: [number, string][] = [
 const orNull = (v: string): string | null => (v.trim() === "" ? null : v);
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
+/** Quiet "where this came from" lines at the top of a group; a paper that is on the shipment opens in the viewer. */
+function SourceLines({ items, documents, onOpen }: {
+  items: { label?: string; source?: FieldSource }[];
+  documents: Shipment["documents"];
+  onOpen: (documentId: string) => void;
+}) {
+  const { colors } = useTheme();
+  return (
+    <>
+      {items.map(({ label, source }, i) => {
+        const line = fieldSourceLine(source);
+        if (!source || !line) return null;
+        const text = [label, line].filter(Boolean).join(" ").replace(/^./, (c) => c.toUpperCase());
+        const documentId = source.documentId && documents.some((d) => d.id === source.documentId) ? source.documentId : null;
+        const icon = source.from === "operator" ? "create-outline" : source.from === "driver" ? "person-outline" : "document-text-outline";
+        const content = (
+          <>
+            <Ionicons name={icon} size={iconSize.sm} color={documentId ? colors.primary : colors.textMuted} />
+            <Text style={[styles.source, { color: documentId ? colors.primary : colors.textMuted }, documentId && styles.link]}>{text}</Text>
+          </>
+        );
+        return documentId ? (
+          <Pressable key={i} onPress={() => onOpen(documentId)} accessibilityRole="link" accessibilityLabel={`${text}, show the paper`}
+            style={(state) => [styles.sourceRow, styles.sourceLink, focusRing(state, colors.text)]}>
+            {content}
+          </Pressable>
+        ) : (
+          <View key={i} style={styles.sourceRow}>{content}</View>
+        );
+      })}
+    </>
+  );
+}
+
 export function ReviewScreen({ navigation, route }: Props) {
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
@@ -79,6 +116,8 @@ export function ReviewScreen({ navigation, route }: Props) {
   const [unsaved, setUnsaved] = useState<Record<string, string>>({});
   const [approving, setApproving] = useState(false);
   const [approveError, setApproveError] = useState<string | null>(null);
+  // The paper the viewer shows; n makes a second tap on the same source jump back to it.
+  const [focus, setFocus] = useState<{ id?: string; n: number }>({ n: 0 });
   // Saves run one after another, each built from the newest shipment, so two quick edits to the
   // same part (PATCH replaces whole parts) never undo each other.
   const latest = useRef<Shipment | null>(null);
@@ -195,9 +234,15 @@ export function ReviewScreen({ navigation, route }: Props) {
 
   const viewer = (
     <View style={wide ? styles.left : undefined}>
-      <DocumentViewer documents={shipment.documents} />
+      <DocumentViewer documents={shipment.documents} focusId={focus.id} focusNonce={focus.n} />
     </View>
   );
+  // shortcut: on a narrow screen the viewer sits below the form and the Screen's ScrollView is not exposed, so a source link switches the paper without scrolling to it.
+  const sources = (items: { label?: string; key: FieldSourceKey }[]) => (
+    <SourceLines items={items.map(({ label, key }) => ({ label, source: shipment.fieldSources?.[key] }))} documents={shipment.documents}
+      onOpen={(id) => setFocus((f) => ({ id, n: f.n + 1 }))} />
+  );
+  const goodsNotes = checks.filter((c) => c.field === "goods");
 
   return (
     <Screen scroll>
@@ -223,11 +268,18 @@ export function ReviewScreen({ navigation, route }: Props) {
           </Card>
 
           <Card title="Partner · Furnizor">
+            {sources([{ key: "partner" }])}
             {row("partner.name", shipment.partner.name ?? "", setPartner("name"))}
             {row("partner.country", shipment.partner.country ?? "", setPartner("country", true), "2-letter code, for example DE")}
             {row("partner.taxId", shipment.partner.taxId ?? "", setPartner("taxId"))}
           </Card>
 
+          {goodsNotes.length || shipment.fieldSources?.goods ? (
+            <Card title="Goods notes">
+              {sources([{ key: "goods" }])}
+              {goodsNotes.map((c, i) => <CheckLine key={i} check={c} />)}
+            </Card>
+          ) : null}
           {shipment.goods.map((line, index) => (
             <GoodsLineCard key={index} line={line} index={index} checks={shown} onChange={setGoods(index)} />
           ))}
@@ -235,6 +287,7 @@ export function ReviewScreen({ navigation, route }: Props) {
             onPress={() => save("goods.add", (s) => ({ goods: [...s.goods, { description: "", ncCode: null, quantity: null, unit: null, netKg: null, grossKg: null, valueLei: null }] }))} />
 
           <Card title="Transport · Transport">
+            {sources([{ label: "Plate", key: "transport.plate" }, { label: "Carrier", key: "transport.carrier" }, { label: "Date", key: "transport.date" }, { label: "Driver", key: "driverId" }])}
             {row("transport.plate", transport.plate ?? "", setTransport("plate"), "Capitals and digits, no spaces")}
             {row("transport.carrierName", transport.carrierName ?? "", setTransport("carrierName"))}
             {row("transport.carrierCountry", transport.carrierCountry ?? "", setTransport("carrierCountry", true), "2-letter code, for example RO")}
@@ -245,6 +298,7 @@ export function ReviewScreen({ navigation, route }: Props) {
           </Card>
 
           <Card title="Route · Traseu">
+            {sources([{ label: "Delivery address", key: "route.endAddress" }, { label: "Border crossing", key: "route.borderCrossing" }])}
             <FieldRow label={FIELDS["route.borderCrossing"][0]} roLabel={FIELDS["route.borderCrossing"][1]} value={way.borderCrossing === null ? "" : String(way.borderCrossing)}
               check={checkFor(shown, "route.borderCrossing")} options={crossings.map(([n, name]) => ({ value: String(n), label: `${n} · ${name}` }))}
               onChange={(v) => save("route.borderCrossing", (s) => ({ route: { ...s.route, borderCrossing: Number(v) } }))} />
@@ -280,4 +334,8 @@ const styles = StyleSheet.create({
   gap: { gap: spacing.lg },
   status: { fontFamily: fontFamily.regular, fontSize: fontSize.body, lineHeight: lineHeight.body },
   alignStart: { alignSelf: "flex-start" },
+  sourceRow: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
+  sourceLink: { minHeight: MIN_TOUCH_SIZE, alignSelf: "flex-start" },
+  source: { fontFamily: fontFamily.regular, fontSize: fontSize.small, lineHeight: lineHeight.small },
+  link: { textDecorationLine: "underline" },
 });
