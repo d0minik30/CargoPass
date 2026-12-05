@@ -87,7 +87,13 @@ export interface GoodsLine {
   netKg: number | null; grossKg: number | null; valueLei: number | null;
 }
 export type DocumentKind = "invoice" | "cmr" | "aviz";
-export interface ShipmentDocument { id: string; kind: DocumentKind; uri: string; number?: string | null; date?: string | null; byDriver?: boolean }
+export type DocumentSource = "buyer" | "supplier" | "carrier" | "office" | "driver_loading" | "driver_road";
+export interface ShipmentDocument {
+  id: string; kind: DocumentKind; uri: string; number?: string | null; date?: string | null; byDriver?: boolean;
+  source?: DocumentSource; addedBy?: string; addedAt?: string; fromRoad?: boolean;
+}
+export type FieldSourceKey = "partner" | "goods" | "transport.plate" | "transport.carrier" | "transport.date" | "route.endAddress" | "route.borderCrossing" | "driverId";
+export interface FieldSource { from: "invoice" | "cmr" | "aviz" | "driver" | "operator"; documentId?: string | null; by?: string | null; at?: string | null }
 export interface AuditEntry { at: string; who: string; what: string }
 export interface Driver { id: string; name: string }
 export interface Shipment {
@@ -104,5 +110,6 @@ export interface Shipment {
   uit: string | null; uitStartDate: string | null; uitValidityDays: number | null;
   confirmation: "full" | "partial" | "rejected" | null;
   truckChange: { plate: string } | null;
+  fieldSources?: Partial<Record<FieldSourceKey, FieldSource>>;
   audit: AuditEntry[];
 }
