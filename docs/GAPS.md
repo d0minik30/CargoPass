@@ -66,6 +66,8 @@ delete ticked lines after a day.
       trailer plate `nrRemorca1`, free-text border → code, weight split over several rows (Dominik, 12-05)
 - [ ] shortcut · an ANAF row's goods name is the first invoice line's text, not a generic Romanian
       name · `modules/shipments/invoiceGoods.ts` (Dominik, 12-05)
+- [ ] shortcut · a load below both thresholds cannot be declared voluntarily (submit answers
+      `NOT_NEEDED`) · `modules/shipments/submit.ts` (Dominik, 12-05)
 - [ ] later · real ANAF API (qualified certificate + OAuth); `ANAF_MODE=real` throws today (Dominik, 12-05)
 - [x] shortcut · "today" is the UTC date: fixed `bfd3bda` (Romanian date everywhere). Was: (`toISOString().slice(0, 10)` in `db/demoShipments.ts`): between
       00:00 and 02:00 Romanian time a new UIT starts yesterday and shows 14 days left, not 15 (Aron, 12-05)

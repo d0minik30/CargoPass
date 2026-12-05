@@ -29,6 +29,17 @@ Report template (keep it short):
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 
+### 2026-12-05 15:00 · "No UIT needed" path + frontend change list
+- **Done:** below 500 kg and 10,000 lei the backend never sends the declaration (submit 409
+  `NOT_NEEDED`); once approved the trip is on the driver's phone with the reason, Delivered works
+  without a UIT, and confirm closes it without an ANAF message. 214 tests (`b7b954e`).
+  New `docs/FRONTEND-CHANGES.md`: backend changes the apps must follow, with a checklist per person.
+- **Changed:** `DriverTrip.declarationNeeded` (mirror in shared `mobile/src/types.ts`, Aron);
+  delivered accepts `ready` when no UIT is needed; new error code `NOT_NEEDED`.
+- **Others must do:** Aron and Dávid: `docs/FRONTEND-CHANGES.md` §1.
+- **Next:** more items from the team for that file.
+- **Blocked by:** nothing.
+
 ### 2026-12-05 14:00 · Extract phase 1: real invoices, one per shipment
 - **Done:** the reading now follows Robi's real case (`docs/etransport/WORKFLOW.md`, new §7): the
   model skips non-goods lines and copies NC keys + the footer legend; code looks the key up (never

@@ -1,0 +1,74 @@
+# Frontend changes to make (backend → Aron, Dávid)
+
+What changed in the backend and what the apps must do about it. Newest first.
+
+- **Aron:** driver Android app (`mobile/src/screens/driver`, `services/driver.ts`).
+- **Dávid:** operator web (`mobile/src/screens/operator`, `services/shipments.ts`, `operator/inbox.ts`).
+
+How to use it:
+- Dominik's agent adds a section per backend change, with what changed, the error codes, and a
+  checkbox per owner.
+- When you finish yours, tick it with your commit, `- [x] ... (abc1234)`, in the same push.
+- Questions go to Dominik's section in `docs/HANDOFFS.md`.
+- `mobile/src/types.ts` is a shared file: whoever adds a field says so in the commit message;
+  the other one pulls first.
+
+---
+
+## 1. "No UIT needed" loads (backend `b7b954e`, 2026-12-05)
+
+**Why:** below **500 kg gross and 10,000 lei** no declaration is needed (`docs/PROJECT.md` §4).
+Before this, such a load could be sent to ANAF (a wasted UIT), and on the driver's phone it
+showed "Waiting for the office… the UIT appears here" forever.
+
+**The flow now:**
+```
+office: Read → Review ("No UIT needed" + reason) → Approve (driver assigned) → status `ready`
+driver: sees the trip at once, "No UIT needed" → Delivered → status `delivered`
+office: Confirm delivery (full / partial / rejected) → `closed`; nothing goes to ANAF
+```
+"No UIT needed" = `declarationNeeded?.required === false`. `null` means not worked out yet: that
+is **not** "no UIT".
+
+**Backend contract:**
+
+| Route | Change |
+|---|---|
+| `GET /drivers/:driverId/trips` | each `DriverTrip` has a new field `declarationNeeded: { required: boolean; reason: string } \| null` (reason e.g. `"420 kg, 6,200 lei: below both thresholds"`) |
+| `POST /drivers/:driverId/trips/:tripId/delivered` | also works on a `ready` trip when `declarationNeeded.required === false` |
+| `POST /shipments/:id/submit` | 409 **`NOT_NEEDED`** when no UIT is needed (message names the reason); the shipment stays `ready` |
+| `POST /shipments/:id/confirm` | on a `delivered` shipment without a UIT that needs none: closes at once, no ANAF message (audit line says so) |
+
+### Aron (driver app)
+- [ ] `mobile/src/types.ts` (shared): add `declarationNeeded: { required: boolean; reason: string } | null`
+      to `DriverTrip` (the `Shipment` type already has it).
+- [ ] `tripState.ts`: a new state, e.g. `"noUit"`, for `status === "ready" && declarationNeeded?.required === false`
+      (before the `"waiting"` fallback). Put it first in `TRIP_ORDER` with `declared`, since it is drivable.
+- [ ] TripDetail for `noUit`: a calm notice "No UIT needed for this load" with the reason, and the
+      **Delivered** button (same call as today). No UIT block, QR, countdown, TRUCK CHANGED or
+      expiry reminder.
+- [ ] MyTrips card: the badge / line "No UIT needed" instead of a countdown.
+- [ ] Offline copy (`services/savedTrips.ts`) needs nothing: it saves whatever the trips route returns.
+
+### Dávid (operator web)
+- [ ] Review / ShipmentDetail when `declarationNeeded?.required === false`:
+  - after Approve, no "Send to ANAF" button;
+  - instead the line "On the driver's phone, no UIT needed";
+  - if the button is still pressed, show the 409 `NOT_NEEDED` message.
+- [ ] After the driver's Delivered: the existing "Confirm delivery" works as is; it closes without
+      ANAF. A note like "No ANAF confirmation needed" helps.
+- [ ] Inbox: the "No UIT needed" section filters on `required === false` at any status. Consider
+      showing only open ones (not `closed`), or the stage (waiting for driver / delivered).
+- [ ] `services/mockSeed.ts`: the `notNeeded` mock shipment is `closed`; the real backend's
+      `s-not-needed` is too. Nothing to change unless you want a live example (ask Dominik for
+      a seeded `ready` one).
+
+---
+
+## Earlier backend changes the apps already follow (for reference)
+
+| Backend | What | Who | State |
+|---|---|---|---|
+| `5d88e80` | Read documents groups invoice lines into ANAF **rows** by NC code; new `goods` notes and warnings on Review (legend, 10 → 8 digits, net = gross, invoice total, "Invoice X not used") | Dávid | FYI in `HANDOFFS.md` |
+| `2c81e00` | Driver app offline: saved trips, "No internet" banner | Aron | built by Dominik, FYI |
+| `cd82ad7` | Driver papers: `POST /drivers/:driverId/shipments`, `fromDriver`, `byDriver` / `fromRoad` photos | Aron, Dávid | done (`9b2a608`, `197a34a`) |

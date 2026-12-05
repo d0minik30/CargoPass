@@ -57,6 +57,10 @@ Rules (`AGENTS.md` → "Handoffs"):
 
 ## For Dávid (operator web)
 
+- [ ] Read `docs/FRONTEND-CHANGES.md` §1 "No UIT needed" (`b7b954e`): new `DriverTrip.declarationNeeded`,
+      submit 409 `NOT_NEEDED`, Delivered / confirm without a UIT. Your checklist is there; tick it in
+      that file (from Dominik, 12-05)
+
 - [ ] FYI (`5d88e80`): after Read documents, goods are ANAF **rows** (lines with the same NC code grouped),
       and Review gets new `goods` checks: ok notes ("NC codes of 3 lines taken from the invoice's
       legend", "12 invoice lines grouped into 1 row by NC code", "10-digit NC codes cut to 8") and
@@ -94,6 +98,10 @@ Rules (`AGENTS.md` → "Handoffs"):
       `byDriver: true` (show them on ShipmentDetail) (from Dominik, 12-05)
 
 ## For Aron (driver Android)
+
+- [ ] Read `docs/FRONTEND-CHANGES.md` §1 "No UIT needed" (`b7b954e`): new `DriverTrip.declarationNeeded`,
+      submit 409 `NOT_NEEDED`, Delivered / confirm without a UIT. Your checklist is there; tick it in
+      that file (from Dominik, 12-05)
 
 - [x] FYI, Dominik changed your files (`2c81e00`): the driver app works offline. `services/savedTrips.ts`
       (new, tested) keeps the last trip list per driver; `loadMyTrips()` in `services/driver.ts` returns

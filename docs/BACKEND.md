@@ -82,7 +82,7 @@ offences confiscate 15% → 50% → 100% of the goods' value (`PROJECT.md` §4).
 
 | What | Rule | Level | Why it matters |
 |---|---|---|---|
-| Is a declaration needed? | over 500 kg gross **or** over 10,000 lei → needed, with the reason | answer | The operator does not have to know the law; below both, no declaration (no wasted UIT) |
+| Is a declaration needed? | over 500 kg gross **or** over 10,000 lei → needed, with the reason; below both → "No UIT needed": sending to ANAF is refused, the driver gets the trip with the reason and delivers it without a UIT | answer | The operator does not have to know the law; below both, no declaration (no wasted UIT) |
 | High-risk goods | NC heading on the OPANAF 802/2022 list (vegetables, fruit, drinks, sand/gravel, clothing, footwear, steel bars) | named in the reason | These are what ANAF inspects hardest |
 | Supplier | name and country present; country must be another EU state (op 10 = intra-EU purchase) | error | Wrong operation type = wrong declaration |
 | Goods lines | description, NC code (4/6/8 digits), quantity > 0, known unit (UN/ECE), net > 0, gross > 0, **gross ≥ net**, value in lei | error | Each one is an ANAF refusal (BR-020, BR-028, BR-034 ...) |
@@ -185,6 +185,8 @@ intra-EU purchases need. Switching to real ANAF = a qualified certificate + OAut
       reads and declares them; the CMR's plate wins with a warning: `cd82ad7`
 - [x] Extract phase 1 (real invoices, one per shipment): NC legend, grouping by NC code, total
       weight + net = gross flagged, lines vs invoice total, prompt for real layouts: `5d88e80`
+- [x] No UIT needed (below 500 kg and 10,000 lei): never sent to ANAF (409 `NOT_NEEDED`), the
+      approved trip goes to the driver, Delivered and confirm work without a UIT: `b7b954e`
 - [x] Team tracking files (PROGRESS, HANDOFFS, GAPS): `7ce77f9`, `a11fb76`, `d66cf64`
 
 ## 4. Left
