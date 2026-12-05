@@ -5,7 +5,7 @@ import { planReminders } from "./expiryReminders.ts";
 
 const trip = (over: Partial<DriverTrip>): DriverTrip => ({
   id: "t1", status: "declared", routeFrom: "Petea", routeTo: "Cluj-Napoca", clientName: "BuildCo SRL", plate: "CJ12ABC",
-  uit: "4P7RCN1V8H2L5E25", uitStartDate: "2026-12-05", uitValidityDays: 5, documentCount: 0, truckChange: null, ...over,
+  uit: "4P7RCN1V8H2L5E25", uitStartDate: "2026-12-05", uitValidityDays: 5, documentCount: 0, truckChange: null, declarationNeeded: null, ...over,
 });
 const at = (y: number, m: number, d: number, h = 0) => new Date(y, m - 1, d, h);
 

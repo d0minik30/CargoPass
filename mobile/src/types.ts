@@ -75,6 +75,11 @@ export interface DriverTrip {
   documentCount: number;
   /** TRUCK CHANGED reported, waiting for the office to send it to ANAF; then `plate` is the new one. */
   truckChange: { plate: string } | null;
+  /**
+   * Is a UIT needed (over 500 kg gross or 10,000 lei)? `required: false` on a `ready` trip = drive
+   * with no UIT. null = not worked out yet, which is NOT "no UIT".
+   */
+  declarationNeeded: { required: boolean; reason: string } | null;
 }
 
 // --- Operator web: shipment as the operator sees it (docs/superpowers/specs/2026-12-05-frontend-design.md) ---

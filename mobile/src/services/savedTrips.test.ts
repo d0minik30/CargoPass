@@ -18,7 +18,7 @@ function memory(): TripStorage & { data: Map<string, string>; writes: number } {
 const trip = (id: string, uit: string | null): DriverTrip => ({
   id, status: uit ? "declared" : "ready", routeFrom: "Nădlac II", routeTo: "Arad", clientName: "Client SRL",
   plate: "AR21MKT", uit, uitStartDate: uit ? "2026-12-05" : null, uitValidityDays: uit ? 15 : null,
-  documentCount: 0, truckChange: null,
+  documentCount: 0, truckChange: null, declarationNeeded: null,
 });
 
 test("a saved list comes back with its time, per driver", async () => {
