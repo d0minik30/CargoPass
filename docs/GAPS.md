@@ -92,6 +92,9 @@ From his handover (12-04):
 ## Dávid (operator web)
 
 From the `// shortcut:` comments in `mobile/src` (12-05):
+- [ ] missing · no way to remove a wrong page from a paper ("Add page" only appends; no backend delete route) · `CaptureScreen.tsx` (Dávid, 12-05)
+- [ ] shortcut · on a narrow screen a Review source link switches the viewer but does not scroll to it · `ReviewScreen.tsx` (Dávid, 12-05)
+- [ ] later · a goods warning shows twice on Review ("Needs your attention" and "Goods notes") · `ReviewScreen.tsx` (Dávid, 12-05)
 - [ ] later · Truck change box: the icon is not in the warning colour, and an old error or note stays when the driver reports again · `ShipmentDetailScreen.tsx` (Dávid, 12-05)
 - [ ] later · a driver's papers draft shows in the Inbox only once its first photo arrives (`fromDriver` without photos is not a card) · `operator/inbox.ts` (Dávid, 12-05)
 - [ ] missing · Review has no BNR rate lookup for a value typed by hand in EUR (`GET /exchange-rates/EUR?date=`) (Dávid, 12-05)

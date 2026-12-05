@@ -20,7 +20,7 @@ Report template (keep it short):
 | Dominik (captain) | Backend: shipments, declaration, driver routes | All MUST + SHOULD backend done; Driver papers route built; next: help with the demo |
 | Roby | AI: Qwen extraction (`backend/src/modules/ai`) | Setting up local model |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator done; open items listed below |
-| Dávid | Operator web app (Expo web) | No-UIT loads done; next: paper/field sources, goods notes |
+| Dávid | Operator web app (Expo web) | FRONTEND-CHANGES §1-§2 done; open items in GAPS |
 | Aron | Driver Android app | No-UIT loads on the phone (FRONTEND-CHANGES §1 done); next: ask Robi about the UIT expiry day |
 
 ---
@@ -296,6 +296,23 @@ _No report yet._
 - **Blocked by:** nothing.
 
 ## Dávid: operator web app
+
+### 2026-12-05 17:30 · Where each paper and field came from; goods notes; multi-page papers
+- **Done:** Capture asks "Who sent it?" per paper (Office / Buyer / Supplier / Carrier, sent as
+  `source`); every paper shows its label ("From the supplier · ana@… · 14:32", "From the driver at
+  loading · Kovács István", "From the road") on Capture, in the viewer and on the shipment screen.
+  A paper can have several pages: "Add page", "2 pages", and the viewer pages through them. Review
+  shows where each field group came from ("Plate from the CMR", "typed by …"), and tapping it opens
+  that paper. A "Goods notes" card shows every goods note from Read documents, the ok ones included
+  (rows grouped, 10 → 8 digits, net = gross, BNR rate), as WORKFLOW §7 asks. No-UIT loads no
+  longer claim "Ready to send" anywhere (timeline says "With the driver"). Checked live.
+- **Changed:** `services/shipments.ts` (`addDocument(…, source?)`), `components/DocumentViewer.tsx`
+  (pages, `focusId`), new `components/PaperLabel.tsx` (replaces `FromDriver.tsx`), Capture,
+  Review, ShipmentDetail, Declaration, `operator/inbox.ts`.
+- **Others must do:** nothing. Aron: thanks for the driver side of no-UIT; the badge ask in
+  `HANDOFFS.md` still stands.
+- **Next:** open items in my `GAPS.md` section.
+- **Blocked by:** nothing.
 
 ### 2026-12-05 14:20 · Loads that need no UIT (operator side)
 - **Done:** a load under 500 kg and 10,000 lei now goes Review → Approve → straight to the

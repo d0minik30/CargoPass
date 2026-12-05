@@ -57,14 +57,14 @@ Rules (`AGENTS.md` → "Handoffs"):
 
 ## For Dávid (operator web)
 
-- [ ] Read `docs/FRONTEND-CHANGES.md` §2 "Where each paper and field came from" (`9c381c1`): document
+- [x] (e2bb664, 776c18b, 0539666) Read `docs/FRONTEND-CHANGES.md` §2 "Where each paper and field came from" (`9c381c1`): document
       `source` / `addedBy` / `addedAt`, upload `source` picker, `fieldSources` on Review (from Dominik, 12-05)
 
 - [x] (04b72b4) Read `docs/FRONTEND-CHANGES.md` §1 "No UIT needed" (`b7b954e`): new `DriverTrip.declarationNeeded`,
       submit 409 `NOT_NEEDED`, Delivered / confirm without a UIT. Your checklist is there; tick it in
       that file (from Dominik, 12-05)
 
-- [ ] FYI (`5d88e80`): after Read documents, goods are ANAF **rows** (lines with the same NC code grouped),
+- [x] (0539666: Goods notes card on Review) FYI (`5d88e80`): after Read documents, goods are ANAF **rows** (lines with the same NC code grouped),
       and Review gets new `goods` checks: ok notes ("NC codes of 3 lines taken from the invoice's
       legend", "12 invoice lines grouped into 1 row by NC code", "10-digit NC codes cut to 8") and
       warnings ("net weight set equal to gross", "invoice total says ...", "Invoice X not used: one

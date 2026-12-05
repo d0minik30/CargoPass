@@ -51,12 +51,12 @@ Where each value comes from:
 ### Dávid (operator web)
 - [x] (e2bb664) `mobile/src/types.ts` (shared): add `source?`, `addedBy?`, `addedAt?` to `ShipmentDocument`
       and `fieldSources?` to `Shipment` (types above).
-- [ ] Capture / upload: a small picker "Who sent it?": Buyer / Supplier / Carrier (default: office),
+- [x] (776c18b) Capture / upload: a small picker "Who sent it?": Buyer / Supplier / Carrier (default: office),
       sent as `source`.
-- [ ] Documents list (ShipmentDetail, Review, document viewer): a label per paper, e.g. "From the
+- [x] (776c18b) Documents list (ShipmentDetail, Review, document viewer): a label per paper, e.g. "From the
       supplier · ana@... · 14:32" or "From the driver at loading · Kovács István · 14:32" /
       "From the road". This replaces the `byDriver` "From the driver" label.
-- [ ] Review: next to each field group, a quiet "from the CMR" / "from the invoice" / "typed by
+- [x] (0539666) Review: next to each field group, a quiet "from the CMR" / "from the invoice" / "typed by
       ana@..." / "from the driver" line; tapping a document source can open that photo
       (`documentId`).
 - [x] (05b5e89) Inbox papers card: can use `source === "driver_loading"` (or the old rule).
