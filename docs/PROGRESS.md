@@ -21,7 +21,7 @@ Report template (keep it short):
 | Roby | AI extraction (`backend/src/modules/ai`) | Ministral 3B baseline recorded (59/69). Next up is invoice accuracy. |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator, research numbers and 6 test cases done; next: simulator shortcuts in GAPS |
 | Dávid | Operator web app (Expo web) | PDF flow + noUit badge checked live, polish done (by Aron); open: BNR lookup for typed EUR |
-| Aron | Driver Android app | App font now Overpass + Overpass Mono (team look); next: ask Robi about the UIT expiry day |
+| Aron | Driver Android app | Driver app in Romanian + English (RO / EN switch); next: ask Robi about the UIT expiry day |
 
 ---
 
@@ -633,6 +633,23 @@ Ran `npm.cmd run ai:accuracy` from `backend/` with LM Studio, provider `openai-c
 - **Blocked by:** nothing.
 
 ## Aron: driver Android app
+
+### 2026-12-05 16:21 · Driver app in Romanian and English
+- **Done:** every driver text (picker, My trips, Trip, Send papers, screen titles, status badges,
+  countdown, error views, expiry reminders, offline banner) in English and Romanian, with
+  Romanian plurals ("1 zi rămasă", "14 zile rămase", "20 de zile rămase") and Romanian dates
+  ("Valabil până la 5 dec. 2026"). An **RO | EN** switch in the "Cine conduce?" header and at the top
+  of My trips; the choice is saved on the phone; the first default is the phone's language
+  (`4ada440`). No new package: typed word lists in `app/i18n/strings.ts` (a missing Romanian text fails
+  the build) and `useStrings()`. Shared badge / countdown / error views read it and stay English on
+  the operator side. Tests: plurals, Romanian reminders. Checked on the phone: switch, restart keeps
+  RO, all screens fit ("Fotografiază" instead of "Fă o fotografie", which wrapped).
+- **Changed:** new `app/i18n/` (strings + test, LanguageContext); shared `navigation/RootNavigator.tsx`
+  (titles, provider), `components/StateViews.tsx`, `StatusBadge.tsx`, `UitCountdown.tsx` (texts via
+  `useStrings`, English outside the driver app); driver screens and services.
+- **Others must do:** someone native: read the Romanian once (GAPS). Server texts stay English (GAPS).
+- **Next:** ask Robi which day a UIT expires.
+- **Blocked by:** nothing.
 
 ### 2026-12-05 16:10 · Font: Overpass + Overpass Mono
 - **Done:** agreed with the team after a taste-skill audit and a search of design forums (Inter /
