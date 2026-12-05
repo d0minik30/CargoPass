@@ -27,7 +27,9 @@ Route details and status codes: `backend/README.md`. Shortcuts and gaps: `docs/G
  driver (Android, Aron)
  ──────────────────────
  Pick own name ──────────────▶ GET  /drivers
- See trips + UIT ────────────▶ GET  /drivers/:driverId/trips   (no prices, no supplier)
+ Send papers at loading ─────▶ POST /drivers/:driverId/shipments {plate} → draft (fromDriver)
+   + invoice / CMR photos ───▶ POST /drivers/:driverId/trips/:tripId/documents → office: Read documents
+ See trips + UIT ────────────▶ GET  /drivers/:driverId/trips   (no prices, no supplier; own papers too)
  Photo of CMR on the road ───▶ POST /drivers/:driverId/trips/:tripId/documents → on the shipment
  "TRUCK CHANGED" ────────────▶ POST /drivers/:driverId/trips/:tripId/truck-change → truckChange
  "Delivered" ────────────────▶ POST /drivers/:driverId/trips/:tripId/delivered → delivered
@@ -175,6 +177,8 @@ intra-EU purchases need. Switching to real ANAF = a qualified certificate + OAut
 - [x] "Today" is Romania's date, not UTC (UIT start after midnight): `bfd3bda`
 - [x] AI task `shipment-extract` (real model reads the photos; mock = demo values): `a7a1099`
 - [x] Confirmation / vehicle change sent to ANAF once, even on retry: `9fed65f`
+- [x] Driver papers: driver starts a draft with their truck, sends invoice / CMR / aviz; the office
+      reads and declares them; the CMR's plate wins with a warning: `cd82ad7`
 - [x] Team tracking files (PROGRESS, HANDOFFS, GAPS): `7ce77f9`, `a11fb76`, `d66cf64`
 
 ## 4. Left

@@ -17,7 +17,7 @@ Report template (keep it short):
 
 | Who | Area | Current phase |
 |---|---|---|
-| Dominik (captain) | Backend: shipments, declaration, driver routes | All MUST + SHOULD backend done; ANAF lookup + BNR checked live; next: help with the demo |
+| Dominik (captain) | Backend: shipments, declaration, driver routes | All MUST + SHOULD backend done; Driver papers route built; next: help with the demo |
 | Roby | AI: Qwen extraction (`backend/src/modules/ai`) | Setting up local model |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator done; open items listed below |
 | Dávid | Operator web app (Expo web) | Driver-papers design approved; next: plan + operator side |
@@ -28,6 +28,20 @@ Report template (keep it short):
 ## Dominik: backend
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
+
+### 2026-12-05 09:00 · Driver papers (Dávid's design)
+- **Done:** `POST /drivers/:driverId/shipments { plate }` starts a draft with the driver and truck;
+  the photo route takes invoice / CMR / aviz on it; the driver sees it on their trips from `draft`
+  on; the office reads it as usual and the photos are declared documents in the XML. Read documents:
+  the CMR's plate wins over the one already set, with a warning naming the driver's. Max 5 papers
+  waiting per driver. 207 tests (`cd82ad7`).
+- **Changed:** new route; `GET /drivers/:id/trips` also lists the driver's own papers (`draft`,
+  `needs_review`); backend extras `Shipment.fromDriver`, `ShipmentDocument.fromRoad`; invoice photos
+  accepted on papers only.
+- **Others must do:** Aron: "Send papers" screen (route ready). Dávid: Inbox card + labels (fields
+  in `HANDOFFS.md`).
+- **Next:** demo support.
+- **Blocked by:** nothing.
 
 ### 2026-12-05 08:00 · ANAF lookup and BNR rates checked live
 - **Done:** ran both live from a laptop. ANAF company lookup works as built (RO14399840 → DANTE

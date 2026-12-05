@@ -70,9 +70,10 @@ call service), `*.service.ts` (the rules), `*.schema.ts` (zod input shapes).
 | `POST /auth/logout` | anyone with a refresh token | revoke the session |
 | `GET /me` | logged in | current user |
 | `GET /drivers` | anyone (drivers have no login) | `[{ id, name }]` |
-| `GET /drivers/:driverId/trips` | anyone | that driver's `DriverTrip[]` (status `ready` and later; no prices, no supplier) |
+| `GET /drivers/:driverId/trips` | anyone | that driver's `DriverTrip[]` (status `ready` and later, plus papers they sent: `draft` / `needs_review`; no prices, no supplier) |
+| `POST /drivers/:driverId/shipments` | anyone (AI rate limit) | `{ plate }` "Send papers" at loading: 201 + `DriverTrip` of a new `draft` with that driver and truck (`fromDriver: true`); 404 unknown driver, 409 `TOO_MANY_PAPERS` (5 waiting in the office) |
 | `POST /drivers/:driverId/trips/:tripId/delivered` | anyone | `declared` → `delivered`, returns the `DriverTrip`; 404 for another driver's trip, 409 without a UIT |
-| `POST /drivers/:driverId/trips/:tripId/documents` | anyone (AI rate limit, photo body limit) | `{ kind: cmr\|aviz, imageBase64 }`: photo from the road onto the shipment (`byDriver: true`, not in the XML); returns the `DriverTrip` (`documentCount`); 404 another driver's trip, 409 closed |
+| `POST /drivers/:driverId/trips/:tripId/documents` | anyone (AI rate limit, photo body limit) | `{ kind: invoice\|cmr\|aviz, imageBase64 }`: on the driver's own papers (draft / in review) the photo is a document the office reads and declares (`byDriver: true`); on a trip past review a CMR / aviz from the road (`fromRoad: true`, not in the XML; invoice 400); returns the `DriverTrip` (`documentCount`); 404 another driver's trip or an office draft, 409 closed |
 | `POST /drivers/:driverId/trips/:tripId/truck-change` | anyone | `{ plate }` (spaces/dashes removed, capitals): sets `truckChange` on a `declared` trip for the office; 409 other status or same plate |
 | `GET /shipments` | operator, admin | `Shipment[]` (type in `mobile/src/types.ts`), newest first |
 | `POST /shipments` | operator, admin | new empty draft → `Shipment` |
@@ -121,6 +122,7 @@ rate of the document's date (`EXCHANGE_RATES=bnr`, the default; `off` leaves the
 | `extraction.test.ts`, `extract.test.ts` | reading contract, invoice + CMR merge and warnings; extract fills a draft, needs a photo, uses the AI task when registered, refuses bad output |
 | `declarationRule.test.ts` | 500 kg / 10,000 lei thresholds with the reason, unknown goods → no answer, high-risk goods named, recomputed on edit |
 | `cui.test.ts`, `companyLookup.test.ts` | CUI check digit; ANAF register answer → found / inactive / not found, ANAF down → warning, cache, unknown CUI blocks approval |
+| `driverPapers.test.ts` | driver starts papers with their truck, sends invoice + CMR, office reads them (CMR plate wins, warning names the driver's), declared in the XML; other driver / office draft 404; cap of 5 open papers |
 | `driverPhotos.test.ts` | driver photo onto the shipment, counted, not in the XML; own open trip only, images only |
 | `vehicle.test.ts` | modifVehicul XML passes ANAF's rules; report → send → new plate, same UIT; refuse; wrong status/plate; ANAF down |
 | `bnrRates.test.ts` | BNR XML with multipliers, weekend and early-January fallback, BNR down, one fetch per year, EUR invoice → lei, `/exchange-rates` |

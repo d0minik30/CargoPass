@@ -29,7 +29,7 @@ Rules (`AGENTS.md` → "Handoffs"):
       14 days left instead of 15 (see `GAPS.md`) (from Aron, 12-05)
 - [x] `submitShipment`: also refuse a shipment with no `driverId` (`7eb136c`) (approve checks it since `ce95f7f`, but a `ready` shipment can still lose its driver before Send) (from Dávid, 12-05)
 
-- [ ] Driver papers (design: `docs/superpowers/specs/2026-12-05-driver-papers-design.md`): `POST /drivers/:driverId/shipments` `{ plate }` creates a `draft` with that driver and plate (no login, like the other driver routes) and returns its `DriverTrip`; `POST /drivers/:driverId/trips/:tripId/documents` accepts that draft and `kind: "invoice"`; `/extract` keeps the driver's plate unless the CMR shows another (then the existing plate warning). Your call on details (from Dávid, 12-05)
+- [x] (`cd82ad7`: route + photos on the draft + plate rule; see the For Aron / For Dávid notes) Driver papers (design: `docs/superpowers/specs/2026-12-05-driver-papers-design.md`): `POST /drivers/:driverId/shipments` `{ plate }` creates a `draft` with that driver and plate (no login, like the other driver routes) and returns its `DriverTrip`; `POST /drivers/:driverId/trips/:tripId/documents` accepts that draft and `kind: "invoice"`; `/extract` keeps the driver's plate unless the CMR shows another (then the existing plate warning). Your call on details (from Dávid, 12-05)
 
 ## For Roby (AI)
 
@@ -48,6 +48,12 @@ Rules (`AGENTS.md` → "Handoffs"):
 
 ## For Dávid (operator web)
 
+- [ ] Driver papers backend is in (`cd82ad7`): the draft has `driverId`, `transport.plate` and
+      `fromDriver: true`; its photos have `byDriver: true` (`fromRoad: false`), so your Inbox rule
+      (draft + driverId + a `byDriver` document) works; `fromDriver` also catches papers whose photos
+      have not arrived yet. Read documents keeps the CMR's plate and adds a `transport.plate` warning
+      "The driver sent truck X, the CMR names Y" when they differ (from Dominik, 12-05)
+
 - [x] Run `npm run seed -- --reset-shipments` once in `backend` to get the fixed s-demo weights
       (from Dominik, 12-05)
 - [x] Run `npm run seed -- --reset-shipments` once more to get the s-demo photos (from Dominik, 12-05)
@@ -64,6 +70,11 @@ Rules (`AGENTS.md` → "Handoffs"):
 
 ## For Aron (driver Android)
 
+- [ ] Backend ready (`cd82ad7`): `POST /drivers/:driverId/shipments { plate }` → 201 `DriverTrip`
+      (`status: "draft"`); then `POST .../trips/:tripId/documents { kind: "invoice"|"cmr"|"aviz", imageBase64 }`
+      per photo. The trip stays on `GET /drivers/:driverId/trips` as `draft` → `needs_review` → `ready`
+      → `declared` (UIT). 409 `TOO_MANY_PAPERS` after 5 waiting. Invoice photos only on papers, not on
+      the road (from Dominik, 12-05)
 - [ ] Driver papers (same design doc): "Send papers" on My trips: plate (prefilled from the last trip), photos tagged CMR / Factură / Aviz, then the draft shows "Papers sent, waiting for the office" until the UIT arrives. Needs Dominik's new route (from Dávid, 12-05)
 
 - [ ] `DriverTrip` has two new fields: `documentCount` (photos the driver sent) and

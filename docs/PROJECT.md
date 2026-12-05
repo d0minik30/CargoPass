@@ -266,7 +266,8 @@ As built (details and status codes: `backend/README.md`). ✓ = on main.
 ✓ POST   /drivers/:driverId/trips/:tripId/delivered   driver marks delivered
 ✓ POST   /shipments/:id/vehicle         (SHOULD) vehicle change → ANAF modifVehicul (DELETE .../truck-change refuses)
 ✓ POST   /drivers/:driverId/trips/:tripId/truck-change   driver reports a new truck
-✓ POST   /drivers/:driverId/trips/:tripId/documents      driver sends a CMR / aviz photo
+✓ POST   /drivers/:driverId/trips/:tripId/documents      driver sends a photo (papers: invoice / CMR / aviz; road: CMR / aviz)
+✓ POST   /drivers/:driverId/shipments  { plate }         driver starts papers at loading (draft for the office)
 ✓ GET    /exchange-rates/:currency      BNR rate (values from EUR invoices are converted on /extract)
 ✓ POST   /shipments/:id/confirm         (SHOULD) full / partial / rejected → ANAF confirmare → closed
 ```

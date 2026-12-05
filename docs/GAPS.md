@@ -58,6 +58,8 @@ delete ticked lines after a day.
       split into `numar` / `codPostal` · `declaration.ts` (Dominik, 12-05)
 - [ ] shortcut · `submit` waits up to 15 s on one request; if ANAF is still busy the app must call
       submit again · `modules/shipments/submit.ts` (Dominik, 12-05)
+- [ ] shortcut · "Send papers" is a public route like the other driver routes: anyone with a driver id
+      can start drafts (rate limit + at most 5 waiting per driver) · `modules/drivers/drivers.service.ts` (Dominik, 12-05)
 - [ ] later · real ANAF API (qualified certificate + OAuth); `ANAF_MODE=real` throws today (Dominik, 12-05)
 - [x] shortcut · "today" is the UTC date: fixed `bfd3bda` (Romanian date everywhere). Was: (`toISOString().slice(0, 10)` in `db/demoShipments.ts`): between
       00:00 and 02:00 Romanian time a new UIT starts yesterday and shows 14 days left, not 15 (Aron, 12-05)
