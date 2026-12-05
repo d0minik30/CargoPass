@@ -7,6 +7,7 @@
  *       weak. A server that silently starts with a bad key is far more
  *       dangerous than a server that refuses to start.
  */
+import { hkdfSync } from "node:crypto";
 import { z } from "zod";
 import { PROJECT_NAME } from "./project";
 
@@ -55,10 +56,17 @@ const envSchema = z
     JWT_SECRET: z.string().refine(isStrongTextSecret, {
       message: "must be at least 32 characters and not a placeholder (run `npm run secrets`)",
     }),
+    // Keys the CNP hash (security/cnp.ts). Optional: empty = derived from DATA_KEY.
+    CNP_PEPPER: z
+      .string()
+      .refine(isStrongTextSecret, { message: "must be at least 32 characters and not a placeholder (run `npm run secrets`)" })
+      .optional(),
 
     // --- tokens ------------------------------------------------------------
     ACCESS_TOKEN_TTL_SECONDS: z.coerce.number().int().min(60).max(3600).default(900),
     REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(7),
+    // Driver app sign-in: long, because drivers are often offline on the road.
+    DRIVER_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(30),
 
     // --- hardening ---------------------------------------------------------
     CORS_ORIGINS: z.string().default(""),
@@ -109,8 +117,11 @@ export interface AppConfig {
   /** 32-byte key for the optional field-encryption helpers (security/crypto.ts). */
   dataKey: Buffer;
   jwtSecret: string;
+  /** Key of the CNP hash. Changing it means every driver's CNP must be set again. */
+  cnpPepper: Buffer;
   accessTokenTtlSeconds: number;
   refreshTokenTtlDays: number;
+  driverTokenTtlDays: number;
   corsOrigins: string[];
   rateLimitMax: number;
   loginRateLimitMax: number;
@@ -174,8 +185,13 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): AppConfig {
     dbPath: env.DB_PATH,
     dataKey: Buffer.from(env.DATA_KEY, "base64"),
     jwtSecret: env.JWT_SECRET,
+    // No CNP_PEPPER: a separate key derived from DATA_KEY (so a pulled .env keeps working).
+    cnpPepper: env.CNP_PEPPER
+      ? Buffer.from(env.CNP_PEPPER, "utf8")
+      : Buffer.from(hkdfSync("sha256", Buffer.from(env.DATA_KEY, "base64"), "", "cnp-pepper", 32)),
     accessTokenTtlSeconds: env.ACCESS_TOKEN_TTL_SECONDS,
     refreshTokenTtlDays: env.REFRESH_TOKEN_TTL_DAYS,
+    driverTokenTtlDays: env.DRIVER_TOKEN_TTL_DAYS,
     corsOrigins: env.CORS_ORIGINS.split(",").map((origin) => origin.trim()).filter(Boolean),
     rateLimitMax: env.RATE_LIMIT_MAX,
     loginRateLimitMax: env.LOGIN_RATE_LIMIT_MAX,

@@ -156,6 +156,13 @@ Details: Dávid's and Aron's sections in `PROGRESS.md`.
 
 ## For Dávid (operator web)
 
+- [ ] **Driver CNP and PIN in Settings** (`DRIVER_LOGIN_COMMIT`): `POST /drivers { name, cnp?, pin? }` and
+      `PATCH /drivers/:id { name?, cnp?, pin? }` (`pin: null` removes it; a new CNP or PIN signs the driver out
+      of every phone). Errors: 400 `INVALID_CNP`, 409 `CNP_TAKEN`, 400 `VALIDATION_ERROR` (PIN 4-8 digits).
+      `GET /drivers` now also gives `hasCnp`, `hasPin` (never the CNP): drivers without a CNP cannot sign in, so
+      show "needs CNP". Optional: a "Sign out of all phones" button → `DELETE /drivers/:id/sessions` (204).
+      The answer is `{ id, name }` only; never keep the CNP in the app after sending it (from Dominik, 12-06)
+
 - [ ] **New office look + simpler Capture** (Dominik, 12-05): white, Inter, small corners; one "Add photo or PDF"
       button, folded "Sent by", delivery note behind a link. Run `npm install` after pulling. See
       `docs/FRONTEND-CHANGES.md` §10 (from Dominik, 12-05)
@@ -241,6 +248,15 @@ Details: Dávid's and Aron's sections in `PROGRESS.md`.
       `byDriver: true` (show them on ShipmentDetail) (from Dominik, 12-05)
 
 ## For Aron (driver Android)
+
+- [ ] **Driver login is live on the backend (your spec)** (`DRIVER_LOGIN_COMMIT`): the driver routes now answer
+      401 without a token, so the app needs the login screen before it works again.
+      `POST /drivers/login { cnp, pin? }` → `{ driver: { id, name }, token }` (30 days); send
+      `Authorization: Bearer <token>` on every `/drivers/:driverId/...` call; another driver's id → 403.
+      Errors: 400 `VALIDATION_ERROR` (not 13 digits / PIN not 4-8 digits), 401 `WRONG_CREDENTIALS`, 429
+      `TOO_MANY_ATTEMPTS`. A 401 on a trip route later = signed out (logout elsewhere, new PIN, office sign-out,
+      driver deleted): show the login again. "Not you?" → `POST /drivers/logout` with the token, then forget it.
+      Stop calling `GET /drivers` from the phone (it is office-only now) (from Dominik, 12-06)
 
 - [ ] FYI: the office can now rename and delete drivers (Settings, `15fc5a2`). A deleted driver's saved choice on a phone gets 404 on trips: your "forget a driver the server no longer knows" (571ec61) covers it (from Dávid, 12-06)
 

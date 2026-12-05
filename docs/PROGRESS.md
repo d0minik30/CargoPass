@@ -17,7 +17,7 @@ Report template (keep it short):
 
 | Who | Area | Current phase |
 |---|---|---|
-| Dominik (captain) | Backend: shipments, declaration, driver routes | Clean office look + simpler Capture, no login page; next: shared backend + LM Studio on my laptop |
+| Dominik (captain) | Backend: shipments, declaration, driver routes | Driver login (CNP + PIN, locked driver routes); next: second full run, then the declaration |
 | Roby | AI extraction (`backend/src/modules/ai`) | Shared backend and LM Studio running on Roby's laptop; ten multilingual mock invoices cover 18 quantity-unit codes. Phone check pending. |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator, research numbers, 6 test cases, pitch text and slides done (99.7% accuracy, empty-app demo); next: backup video, app name |
 | Dávid | Operator web app (Expo web) | Add drivers + Inbox columns done; next: Review notes check, shared-backend run |
@@ -28,6 +28,22 @@ Report template (keep it short):
 ## Dominik: backend
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
+
+### 2026-12-06 · Driver login (Aron's spec)
+- **Done:** the office sets a driver's CNP (checked: 13 digits, real date, check digit) and optional PIN; the
+  driver signs in with them and gets a 30-day token. Every `/drivers/:driverId/...` route needs that driver's
+  token (none → 401, another driver → 403). CNP stored only as HMAC-SHA256 with a pepper, PIN as argon2id; never
+  returned or logged. Same 401 for wrong CNP or PIN; 5 tries a minute per phone and per CNP (429). Logout per
+  phone, office sign-out of every phone; a new CNP/PIN or deleting the driver ends all sign-ins. 318 tests
+- **Changed:** routes `POST /drivers/login`, `POST /drivers/logout`, `DELETE /drivers/:id/sessions`; `POST` and
+  `PATCH /drivers` take `cnp`, `pin`; `GET /drivers` office-only, adds `hasCnp`, `hasPin`. Shared `db/schema.ts`:
+  `drivers.cnp_hash`, `drivers.pin_hash` (added to old databases at start), new table `driver_sessions`.
+  `.env`: optional `CNP_PEPPER` (`npm run secrets` prints one), `DRIVER_TOKEN_TTL_DAYS=30`
+- **Others must do:** Aron: login screen + token on the driver calls (the app stops working until then).
+  Dávid: CNP / PIN fields in Settings. Both: `HANDOFFS.md`. Whoever runs the shared backend: pull, restart, set
+  each driver's CNP
+- **Next:** second full run, then the declaration
+- **Blocked by:** nothing
 
 ### 2026-12-06 · Home button in the office header
 - **Done:** "Home" text button (house icon, RO "Acasă") top left on every office screen: on the Inbox it brings back

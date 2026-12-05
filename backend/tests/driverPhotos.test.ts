@@ -25,7 +25,7 @@ afterAll(async () => {
 });
 
 const send = (driverId: string, tripId: string, payload: object) =>
-  server.app.inject({ method: "POST", url: `/drivers/${driverId}/trips/${tripId}/documents`, payload });
+  server.app.inject({ method: "POST", url: `/drivers/${driverId}/trips/${tripId}/documents`, headers: server.driverAuth(driverId), payload });
 
 describe("driver photos from the road", () => {
   it("stores the photo on the shipment, counts it on the trip, keeps it out of the XML", async () => {
@@ -69,6 +69,7 @@ describe("driver photo validation", () => {
       const upload = () => instance.app.inject({
         method: "POST",
         url: "/drivers/d-1/trips/s-road-2/documents",
+        headers: instance.driverAuth("d-1"),
         payload: { kind: "cmr", imageBase64: PNG },
       });
       const empty = await upload();
@@ -79,7 +80,7 @@ describe("driver photo validation", () => {
       expect(failure.statusCode).toBe(503);
       expect(failure.json()).toMatchObject({ error: { code: "AI_UNAVAILABLE" } });
 
-      const trips = await instance.app.inject({ method: "GET", url: "/drivers/d-1/trips" });
+      const trips = await instance.app.inject({ method: "GET", url: "/drivers/d-1/trips", headers: instance.driverAuth("d-1") });
       expect(trips.json()).toContainEqual(expect.objectContaining({ id: "s-road-2", documentCount: 0 }));
     } finally {
       await instance.close();

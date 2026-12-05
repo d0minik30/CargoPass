@@ -24,8 +24,17 @@ export function openDatabase(path: string): Db {
   // Enforce REFERENCES between tables (off by default in SQLite).
   db.pragma("foreign_keys = ON");
   db.exec(SCHEMA_SQL);
+  addDriverLoginColumns(db);
   removeOldDemoData(db);
   return db;
+}
+
+/** Databases made before driver login get the two columns; one CNP belongs to one driver. */
+function addDriverLoginColumns(db: Db): void {
+  const columns = (db.prepare(`PRAGMA table_info(drivers)`).all() as Array<{ name: string }>).map((c) => c.name);
+  if (!columns.includes("cnp_hash")) db.exec(`ALTER TABLE drivers ADD COLUMN cnp_hash TEXT`);
+  if (!columns.includes("pin_hash")) db.exec(`ALTER TABLE drivers ADD COLUMN pin_hash TEXT`);
+  db.exec(`CREATE UNIQUE INDEX IF NOT EXISTS idx_drivers_cnp ON drivers(cnp_hash)`);
 }
 
 /** Ids of the demo data older versions inserted at start (shipments, then their two drivers). */

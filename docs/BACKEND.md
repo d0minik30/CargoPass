@@ -69,11 +69,13 @@ Every change adds an audit line (who, when, what) to the shipment.
 | Confirm delivery | `modules/shipments/confirm.ts` | `confirmare` for the UIT → closed |
 | Truck change | `modules/shipments/vehicle.ts` | driver's request → `modifVehicul` for the UIT → new plate; or refuse |
 | Exchange rates | `modules/rates/` | BNR reference rates (`EXCHANGE_RATES=bnr\|off`), `GET /exchange-rates/:currency` |
-| Driver routes | `modules/drivers/` | trip list without prices, Delivered tap, photos from the road, truck change |
+| Driver routes | `modules/drivers/` | trip list without prices, Delivered tap, photos from the road, truck change; every `/drivers/:driverId/...` route needs that driver's token (`middleware/driverGuard.ts`) |
+| Driver login | `modules/drivers/driverAuth.service.ts` | office sets CNP (+ PIN); `POST /drivers/login` → 30-day token, one `driver_sessions` row per phone; logout, office sign-out of every phone; tries limited per phone and per CNP |
+| CNP | `security/cnp.ts` | 13 digits, real date, check digit; stored only as HMAC-SHA256 with `CNP_PEPPER` (never returned or logged) |
 | ANAF simulator | `modules/anaf/` (Krisztian) | validates with ANAF's real XSD + Schematron, gives UITs |
 | AI task | `modules/ai/tasks/shipmentExtract.ts` | one photo or text → `DocumentReading` (prompt, strict JSON schema, mock = demo values); Roby tunes it |
 | Follow-up messages | `modules/shipments/anafMessage.ts` | `confirmare` / `modifVehicul` sent once; a retry while ANAF is busy only polls |
-| Database | `db/schema.ts`, `db/*.repo.ts` | SQLite: users, drivers, shipments (JSON), document_images, anaf_uploads |
+| Database | `db/schema.ts`, `db/*.repo.ts` | SQLite: users, drivers (+ `cnp_hash`, `pin_hash`), driver_sessions, shipments (JSON), document_images, anaf_uploads |
 | Demo data | `db/demoShipments.ts` | 8 shipments incl. `s-demo` with planted mistakes + photos; on every start their dates move to today |
 
 ## 2a. Where each value comes from
@@ -189,6 +191,8 @@ intra-EU purchases need. Switching to real ANAF = a qualified certificate + OAut
 - [x] ANAF XML + check of every declaration field: `6e4ade4`
 - [x] Send to ANAF and store the UIT: `a6b982b` (fake-clock test `7a118a6`)
 - [x] Driver routes, no login: `21f206a`, `4d999d3`
+- [x] Driver login (Aron's spec): CNP as a keyed hash, optional PIN, 30-day token, driver routes
+      locked to their own driver, logout + office sign-out, tries limited: `DRIVER_LOGIN_COMMIT`
 - [x] Document photos stored and served: `c6e34bc`
 - [x] Draft → review when fields are written: `82ad525`
 - [x] Demo photos for `s-demo`: `2fcc2b0`

@@ -23,7 +23,7 @@ afterAll(async () => {
 });
 
 const post = (url: string, payload?: object, auth = true) =>
-  server.app.inject({ method: "POST", url, payload, headers: auth ? operator.auth : {} });
+  server.app.inject({ method: "POST", url, payload, headers: auth ? operator.auth : server.driverAuth("d-1") });
 
 /** An approved copy of the clean demo shipment, with the given load, assigned to d-1. */
 function approved(id: string, grossKg: number, valueLei: number): void {
@@ -48,7 +48,7 @@ describe("no UIT needed", () => {
     });
     expect(findShipment(server.ctx.db, "s-small")!.status).toBe("ready");
 
-    const trips = (await server.app.inject({ method: "GET", url: "/drivers/d-1/trips" })).json<Array<{ id: string; status: string; uit: string | null; declarationNeeded: unknown }>>();
+    const trips = (await server.app.inject({ method: "GET", url: "/drivers/d-1/trips", headers: server.driverAuth("d-1") })).json<Array<{ id: string; status: string; uit: string | null; declarationNeeded: unknown }>>();
     expect(trips.find((t) => t.id === "s-small")).toMatchObject({
       status: "ready", uit: null, declarationNeeded: { required: false, reason: "420 kg, 6,200 lei: below both thresholds" },
     });

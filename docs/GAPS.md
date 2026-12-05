@@ -75,8 +75,15 @@ delete ticked lines after a day.
 - [ ] shortcut · company profile is constants: declarant CUI `90000650` (ANAF test CUI), name
       "BuildCo SRL" · `modules/shipments/declaration.ts` (Dominik, 12-05)
 - [ ] shortcut · delivery county known only for the 42 county seats · `declaration.ts` (Dominik, 12-05)
-- [ ] shortcut · drivers have no login: anyone who knows `d-1` sees that driver's trips and can
+- [x] (driver login, Aron's spec) shortcut · drivers have no login: anyone who knows `d-1` sees that driver's trips and can
       mark them delivered · `modules/drivers` (Dominik, 12-05)
+- [ ] shortcut · driver login tries (5 a minute per phone and per CNP) are counted in memory: a restart
+      resets them, several server processes would each count on their own · `modules/drivers/driverAuth.service.ts` (Dominik, 12-06)
+- [ ] shortcut · with `OFFICE_LOGIN=off` the office routes, `GET /drivers` and `PATCH /drivers/:id { cnp, pin }`
+      included, are open to anyone on the network: someone could set a driver's PIN and sign in as them.
+      The driver routes themselves always need a driver token · `middleware/authGuard.ts` (Dominik, 12-06)
+- [ ] later · no CNP_PEPPER in `.env`: the CNP key is derived from DATA_KEY; changing either later means
+      every driver's CNP must be set again · `config/env.ts` (Dominik, 12-06)
 - [ ] shortcut · all operators share all shipments (one company per installation), no owner check
       · `shipments.service.ts` (Dominik, 12-05)
 - [ ] shortcut · XML fixed choices: purpose code 101, no trailer plates (`nrRemorca`), street not

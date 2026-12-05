@@ -44,11 +44,23 @@ CREATE TABLE IF NOT EXISTS anaf_uploads (
 );
 CREATE INDEX IF NOT EXISTS idx_anaf_uploads_owner ON anaf_uploads(owner_id, cif);
 
--- Drivers have no login (demo shortcut): the driver app picks its driver by id.
+-- A driver signs in on the phone with their CNP (and a PIN, if the office set one).
+-- cnp_hash / pin_hash: added to older databases by db/database.ts (with the unique index).
 CREATE TABLE IF NOT EXISTS drivers (
-  id    TEXT PRIMARY KEY,
-  name  TEXT NOT NULL
+  id        TEXT PRIMARY KEY,
+  name      TEXT NOT NULL,
+  cnp_hash  TEXT,                                    -- HMAC-SHA256 of the CNP (security/cnp.ts), never the CNP
+  pin_hash  TEXT                                     -- argon2id hash of the PIN, never the PIN
 );
+
+-- One row per phone a driver is signed in on (the token carries the id). Logout deletes it.
+CREATE TABLE IF NOT EXISTS driver_sessions (
+  id          TEXT PRIMARY KEY,
+  driver_id   TEXT NOT NULL REFERENCES drivers(id) ON DELETE CASCADE,
+  expires_at  TEXT NOT NULL,
+  created_at  TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_driver_sessions_driver ON driver_sessions(driver_id);
 
 -- One row per import shipment (docs/PROJECT.md §2.5). Status and driver are columns
 -- (filtered on); every other field of the app's Shipment type is the JSON in data.

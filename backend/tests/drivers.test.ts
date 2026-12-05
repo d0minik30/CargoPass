@@ -1,7 +1,7 @@
 /**
  * tests/drivers.test.ts
  *
- * Proves: GET /drivers lists the drivers without a login; POST /drivers (office) adds one; a new
+ * Proves: GET /drivers lists the drivers for the office only; POST /drivers (office) adds one; a new
  * database starts empty and an old one loses its demo rows; a driver sees only their own
  * trips that left review, with no prices or supplier; Delivered works once, only on a
  * declared trip of that driver.
@@ -25,17 +25,20 @@ afterAll(async () => {
   await server.close();
 });
 
-const get = (url: string) => server.app.inject({ method: "GET", url });
+const get = (url: string, driverId = "d-1") => server.app.inject({ method: "GET", url, headers: server.driverAuth(driverId) });
 const delivered = (driverId: string, tripId: string) =>
-  server.app.inject({ method: "POST", url: `/drivers/${driverId}/trips/${tripId}/delivered` });
+  server.app.inject({ method: "POST", url: `/drivers/${driverId}/trips/${tripId}/delivered`, headers: server.driverAuth(driverId) });
 
 describe("drivers", () => {
-  it("lists the drivers without a login", async () => {
-    const response = await get("/drivers");
+  it("lists the drivers for the office only, never to a driver token", async () => {
+    expect((await server.app.inject({ method: "GET", url: "/drivers" })).statusCode).toBe(401);
+    expect((await get("/drivers")).statusCode).toBe(401);
+    const operator = await server.login(USER_A);
+    const response = await server.app.inject({ method: "GET", url: "/drivers", headers: operator.auth });
     expect(response.statusCode).toBe(200);
     expect(response.json()).toEqual([
-      { id: "d-1", name: "Kovács István" },
-      { id: "d-2", name: "Pop Andrei" },
+      { id: "d-1", name: "Kovács István", hasCnp: false, hasPin: false },
+      { id: "d-2", name: "Pop Andrei", hasCnp: false, hasPin: false },
     ]);
   });
 });
@@ -52,8 +55,10 @@ describe("driver trips", () => {
     expect(JSON.stringify(trips)).not.toMatch(/valueLei|Kraus|GmbH/);
   });
 
-  it("answers 404 for an unknown driver", async () => {
-    expect((await get("/drivers/d-9/trips")).statusCode).toBe(404);
+  it("needs that driver's token: none → 401, another driver's → 403", async () => {
+    expect((await server.app.inject({ method: "GET", url: "/drivers/d-1/trips" })).statusCode).toBe(401);
+    expect((await get("/drivers/d-1/trips", "d-2")).statusCode).toBe(403);
+    expect((await get("/drivers/d-9/trips")).statusCode).toBe(403);
   });
 
   it("marks a declared trip delivered once; the operator sees it", async () => {
@@ -88,7 +93,7 @@ describe("the app starts empty; the office adds drivers", () => {
       first.close();
       const again = openDatabase(path);
       expect(countShipments(again)).toBe(0);
-      expect(listDrivers(again)).toEqual([{ id: "d-real", name: "Real Driver" }]);
+      expect(listDrivers(again)).toEqual([{ id: "d-real", name: "Real Driver", hasCnp: false, hasPin: false }]);
       again.close();
     } finally {
       rmSync(dir, { recursive: true, force: true });
@@ -104,7 +109,7 @@ describe("the app starts empty; the office adds drivers", () => {
       const driver = added.json<{ id: string; name: string }>();
       expect(driver.name).toBe("Ionescu Mihai");
       expect(driver.id).toMatch(/^d-[0-9a-f]{8}$/);
-      expect((await own.app.inject({ method: "GET", url: "/drivers" })).json()).toContainEqual(driver);
+      expect((await own.app.inject({ method: "GET", url: "/drivers", headers: operator.auth })).json()).toContainEqual({ ...driver, hasCnp: false, hasPin: false });
       expect((await own.app.inject({ method: "POST", url: "/drivers", payload: { name: "Nobody" } })).statusCode).toBe(401);
       expect((await own.app.inject({ method: "POST", url: "/drivers", headers: operator.auth, payload: { name: "X" } })).statusCode).toBe(400);
     } finally {

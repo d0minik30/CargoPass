@@ -2,9 +2,9 @@
  * modules/drivers/drivers.service.ts
  *
  * What: the driver app's data: their trips (no prices, no supplier) and the Delivered tap.
- * Why:  the driver sees only what they need on the road. Drivers have no login (demo
- *       shortcut), so the driver id in the path decides whose trips these are; a trip of
- *       another driver answers 404, like a missing one.
+ * Why:  the driver sees only what they need on the road. The driver guard has already checked
+ *       that the signed-in driver is the one in the path; a trip of another driver answers 404,
+ *       like a missing one.
  *       Driver papers (docs/superpowers/specs/2026-12-05-driver-papers-design.md): at loading the
  *       driver starts a draft with their plate and sends the invoice / CMR / aviz photos; the
  *       office reads them (Read documents), reviews and declares; the UIT reaches the same trip.
@@ -12,7 +12,7 @@
 import { randomUUID } from "node:crypto";
 import type { AppContext } from "../../context";
 import { insertDocumentImage } from "../../db/documentImages.repo";
-import { deleteDriverRow, findDriver, renameDriverRow, type DriverRow } from "../../db/drivers.repo";
+import { deleteDriverRow, findDriver } from "../../db/drivers.repo";
 import { findShipment, insertShipment, listDriverShipments, listShipmentsOfDriver, saveShipment } from "../../db/shipments.repo";
 import type { AuthUser } from "../../middleware/authGuard";
 import { AppError, notFound } from "../../middleware/errors";
@@ -26,7 +26,7 @@ import { blankShipment } from "../shipments/shipments.service";
 import { setSource } from "../shipments/sources";
 import type { DocumentKind, Shipment, ShipmentStatus } from "../shipments/shipments.types";
 
-/** Papers a driver can have waiting in the office at once (the routes have no login). */
+/** Papers a driver can have waiting in the office at once. */
 export const MAX_OPEN_PAPERS = 5;
 const IN_OFFICE: ShipmentStatus[] = ["draft", "needs_review"];
 
@@ -75,13 +75,6 @@ function driverOr404(ctx: AppContext, driverId: string) {
   const driver = findDriver(ctx.db, driverId);
   if (!driver) throw notFound();
   return driver;
-}
-
-/** The office corrects a driver's name. */
-export function renameDriver(ctx: AppContext, driverId: string, name: string): DriverRow {
-  driverOr404(ctx, driverId);
-  renameDriverRow(ctx.db, driverId, name);
-  return { id: driverId, name };
 }
 
 /**

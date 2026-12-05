@@ -23,6 +23,7 @@ import { createTestAi } from "./mockAi";
 import { createCompanyLookup } from "../src/modules/companies/companyLookup";
 import { createExchangeRates } from "../src/modules/rates/bnrRates";
 import { createAnafClient } from "../src/modules/anaf/anafClient";
+import { issueDriverToken } from "../src/modules/drivers/driverAuth.service";
 
 /** The seeded admin and demo user, plus a second normal user created only for tests. */
 export const ADMIN = `admin@${PROJECT_NAME}.test`;
@@ -68,6 +69,8 @@ export interface TestServer {
   ctx: AppContext;
   passwords: Record<string, string>;
   login: (email: string) => Promise<Session>;
+  /** Headers of a signed-in driver app (a real driver_sessions row and token). */
+  driverAuth: (driverId: string) => { authorization: string };
   close: () => Promise<void>;
 }
 
@@ -99,11 +102,18 @@ export async function createTestServer(options: { env?: Record<string, string>; 
     return { ...body, auth: { authorization: `Bearer ${body.accessToken}` } };
   };
 
+  const driverTokens = new Map<string, string>();
+  const driverAuth = (driverId: string) => {
+    if (!driverTokens.has(driverId)) driverTokens.set(driverId, issueDriverToken(ctx, driverId));
+    return { authorization: `Bearer ${driverTokens.get(driverId)}` };
+  };
+
   return {
     app,
     ctx,
     passwords,
     login,
+    driverAuth,
     close: async () => {
       await app.close();
       db.close();

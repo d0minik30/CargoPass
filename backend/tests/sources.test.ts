@@ -57,9 +57,9 @@ describe("where papers and fields come from", () => {
   });
 
   it("driver papers and road photos are the driver's", async () => {
-    const trip = (await server.app.inject({ method: "POST", url: "/drivers/d-1/shipments", payload: { plate: "CJ99NEW" } })).json<{ id: string }>();
-    await server.app.inject({ method: "POST", url: `/drivers/d-1/trips/${trip.id}/documents`, payload: { kind: "invoice", imageBase64: PNG } });
-    await server.app.inject({ method: "POST", url: "/drivers/d-1/trips/s-road-2/documents", payload: { kind: "cmr", imageBase64: PNG } });
+    const trip = (await server.app.inject({ method: "POST", url: "/drivers/d-1/shipments", headers: server.driverAuth("d-1"), payload: { plate: "CJ99NEW" } })).json<{ id: string }>();
+    await server.app.inject({ method: "POST", url: `/drivers/d-1/trips/${trip.id}/documents`, headers: server.driverAuth("d-1"), payload: { kind: "invoice", imageBase64: PNG } });
+    await server.app.inject({ method: "POST", url: "/drivers/d-1/trips/s-road-2/documents", headers: server.driverAuth("d-1"), payload: { kind: "cmr", imageBase64: PNG } });
 
     const papers = (await call("GET", `/shipments/${trip.id}`)).json<Shipment>();
     expect(papers.documents[0]).toMatchObject({ source: "driver_loading", addedBy: "Driver Kovács István" });
