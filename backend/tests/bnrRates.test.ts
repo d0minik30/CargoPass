@@ -8,7 +8,8 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createBnrRates, parseBnrXml, type ExchangeRates } from "../src/modules/rates/bnrRates";
 import { extractShipment } from "../src/modules/shipments/extract";
-import { READ_TASK_ID, demoReading } from "../src/modules/shipments/extraction";
+import { READ_TASK_ID } from "../src/modules/shipments/extraction";
+import { createTestAi, testReading } from "./mockAi";
 import type { Shipment } from "../src/modules/shipments/shipments.types";
 import type { AuthUser } from "../src/middleware/authGuard";
 import { defineTask } from "../src/modules/ai/tasks/types";
@@ -85,16 +86,15 @@ describe("in the backend", () => {
       payload: { kind: "invoice", imageBase64: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==" },
     })).json<Shipment>();
     expect(withDoc.documents).toHaveLength(1);
-    const invoice = demoReading("invoice", "2026-12-04");
+    const invoice = testReading("invoice", "2026-12-04");
     invoice.goods = invoice.goods.map((g) => ({ ...g, value: 1000, currency: "EUR" }));
     invoice.totalValue = 2100; // EUR, like the lines: 100 EUR more than they add up to
     const task = defineTask({
       id: READ_TASK_ID, description: "test", acceptsImage: true, redactInput: false,
       inputSchema: z.object({ kind: z.string(), imageBase64: z.string() }).strict(),
       userText: () => "", systemPrompt: () => "read", outputSchema: () => z.unknown(), outputJsonSchema: () => ({}),
-      mock: () => invoice,
     });
-    const read = await extractShipment(server.ctx, operator.user as AuthUser, s.id, { info: () => {}, warn: () => {} }, task);
+    const read = await extractShipment({ ...server.ctx, ai: createTestAi(() => invoice) }, operator.user as AuthUser, s.id, { info: () => {}, warn: () => {} }, task);
     expect(read.goods.map((g) => g.valueLei)).toEqual([4975, 4975]);
     expect(read.checks).toContainEqual({ field: "goods", level: "warning", message: "Values in EUR converted to lei at the BNR rate of 2026-12-04: 4.975 (check that the invoice is in EUR)" });
     expect(read.checks.some((c) => c.message.includes("not in lei"))).toBe(false);

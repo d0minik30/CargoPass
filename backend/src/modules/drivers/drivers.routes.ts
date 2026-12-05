@@ -1,7 +1,8 @@
 /**
  * modules/drivers/drivers.routes.ts
  *
- * What: GET /drivers (the driver list) and the driver app's routes:
+ * What: GET /drivers (the driver list), POST /drivers { name } (office adds a driver), and the
+ *       driver app's routes:
  *       GET  /drivers/:driverId/trips                        (approved trips + papers they sent)
  *       POST /drivers/:driverId/shipments                    { plate } (Send papers: starts a draft)
  *       POST /drivers/:driverId/trips/:tripId/delivered
@@ -15,7 +16,8 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { RouteDeps } from "../../app";
-import { listDrivers } from "../../db/drivers.repo";
+import { randomUUID } from "node:crypto";
+import { insertDriver, listDrivers } from "../../db/drivers.repo";
 import { parseInput } from "../../middleware/errors";
 import { imageBase64Schema } from "../ai/image";
 import { plateSchema } from "../shipments/shipments.schema";
@@ -25,13 +27,22 @@ import { addTripPhoto, listTrips, markDelivered, reportTruckChange, startPapers 
 const id = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/);
 const driverParams = z.object({ driverId: id });
 const tripParams = z.object({ driverId: id, tripId: id });
+const newDriverBody = z.object({ name: z.string().trim().min(2).max(80) }).strict();
 const plateBody = z.object({ plate: plateSchema }).strict();
 const tripPhotoSchema = z.object({ kind: z.enum(DOCUMENT_KINDS), imageBase64: imageBase64Schema }).strict();
 
 export function registerDriverRoutes(app: FastifyInstance, deps: RouteDeps): void {
-  const { ctx } = deps;
+  const { ctx, requireAuth, requireRole } = deps;
 
   app.get("/drivers", async () => listDrivers(ctx.db));
+
+  // The app starts with no drivers: the office adds them (operators and admins only).
+  app.post("/drivers", { preHandler: [requireAuth, requireRole("user", "admin")] }, async (request, reply) => {
+    const { name } = parseInput(newDriverBody, request.body);
+    const driver = { id: `d-${randomUUID().slice(0, 8)}`, name };
+    insertDriver(ctx.db, driver);
+    return reply.code(201).send(driver);
+  });
 
   app.get("/drivers/:driverId/trips", async (request) => {
     const { driverId } = parseInput(driverParams, request.params);

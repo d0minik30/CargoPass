@@ -9,7 +9,6 @@
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import Database from "better-sqlite3";
-import { refreshDemoDates, seedDemoShipments } from "./demoShipments";
 import { SCHEMA_SQL } from "./schema";
 
 export type Db = Database.Database;
@@ -25,7 +24,24 @@ export function openDatabase(path: string): Db {
   // Enforce REFERENCES between tables (off by default in SQLite).
   db.pragma("foreign_keys = ON");
   db.exec(SCHEMA_SQL);
-  seedDemoShipments(db);
-  refreshDemoDates(db);
+  removeOldDemoData(db);
   return db;
+}
+
+/** Ids of the demo data older versions inserted at start (shipments, then their two drivers). */
+const OLD_DEMO_SHIPMENTS = ["s-demo", "s-clean-1", "s-clean-2", "s-clean-3", "s-expiring", "s-road-1", "s-road-2", "s-not-needed"];
+const OLD_DEMO_DRIVERS = ["d-1", "d-2"];
+
+/**
+ * The app starts empty now: a database made by an older version loses its demo shipments (photos
+ * go with them, ON DELETE CASCADE) and the two demo drivers, unless a real shipment uses them.
+ */
+function removeOldDemoData(db: Db): void {
+  const marks = (n: number) => Array(n).fill("?").join(", ");
+  db.transaction(() => {
+    db.prepare(`DELETE FROM shipments WHERE id IN (${marks(OLD_DEMO_SHIPMENTS.length)})`).run(...OLD_DEMO_SHIPMENTS);
+    db.prepare(
+      `DELETE FROM drivers WHERE id IN (${marks(OLD_DEMO_DRIVERS.length)}) AND id NOT IN (SELECT driver_id FROM shipments WHERE driver_id IS NOT NULL)`,
+    ).run(...OLD_DEMO_DRIVERS);
+  })();
 }

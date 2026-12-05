@@ -17,13 +17,14 @@ describe("configuration fails fast", () => {
   it("accepts a complete, strong configuration", () => {
     const config = loadConfig(testEnvVars());
     expect(config.accessTokenTtlSeconds).toBe(900);
-    expect(config.ai.provider).toBe("mock");
-    expect(config.ai.model).toBe("mock");
+    expect(config.ai.provider).toBe("openai-compatible");
+    expect(config.ai.model).toBe("test-model");
   });
 
   it("defaults to the local openai-compatible provider and requires AI_MODEL for it", () => {
     const env = testEnvVars();
     delete env["AI_PROVIDER"];
+    delete env["AI_MODEL"];
     expect(() => loadConfig(env)).toThrow(/AI_MODEL/);
     const config = loadConfig({ ...env, AI_MODEL: "lfm3-1.7b", AI_BASE_URL: "http://localhost:11434/v1/" });
     expect(config.ai).toMatchObject({ provider: "openai-compatible", model: "lfm3-1.7b", baseUrl: "http://localhost:11434/v1" });
@@ -33,8 +34,10 @@ describe("configuration fails fast", () => {
   it("refuses a misconfigured AI provider", () => {
     expect(() => loadConfig(testEnvVars({ AI_PROVIDER: "anthropic" }))).toThrow(/ANTHROPIC_API_KEY/);
     expect(() => loadConfig(testEnvVars({ AI_PROVIDER: "skynet" }))).toThrow(/AI_PROVIDER/);
+    // There is no offline mock in the app: the model is required.
+    expect(() => loadConfig(testEnvVars({ AI_PROVIDER: "mock" }))).toThrow(/AI_PROVIDER/);
     expect(() => loadConfig(testEnvVars({ AI_BASE_URL: "file:///etc/passwd" }))).toThrow(/AI_BASE_URL/);
-    const claude = loadConfig(testEnvVars({ AI_PROVIDER: "anthropic", ANTHROPIC_API_KEY: "sk-ant-test-0000000000" }));
+    const claude = loadConfig({ ...testEnvVars({ AI_PROVIDER: "anthropic", ANTHROPIC_API_KEY: "sk-ant-test-0000000000" }), AI_MODEL: "" });
     expect(claude.ai.model).toBe("claude-sonnet-5-5");
   });
 
@@ -76,7 +79,7 @@ describe("HTTP hardening", () => {
     const response = await server.app.inject({ method: "GET", url: "/health" });
     expect(response.statusCode).toBe(200);
     expect(Object.keys(response.json()).sort()).toEqual(["ai", "status", "time"]);
-    expect(response.json().ai).toEqual({ provider: "mock", model: "mock" });
+    expect(response.json().ai).toEqual({ provider: "openai-compatible", model: "test-model" });
   });
 
   it("sends security headers and forbids caching", async () => {

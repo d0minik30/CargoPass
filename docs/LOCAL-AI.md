@@ -86,7 +86,7 @@ AI_PROVIDER=anthropic
 ANTHROPIC_API_KEY=<your key>
 ```
 
-`AI_PROVIDER=mock` needs no model at all (demos without a GPU, tests).
+There is no offline mock: Read documents needs one of the two (tests use their own, `backend/tests/mockAi.ts`).
 
 ## 4. Test the model server directly
 
@@ -130,7 +130,7 @@ List the model ids: `Invoke-RestMethod http://localhost:1234/v1/models`.
 
 | Symptom | Cause and fix |
 |---|---|
-| Backend refuses to start: `AI_MODEL is required` | Set `AI_MODEL`, or use `AI_PROVIDER=mock`. |
+| Backend refuses to start: `AI_MODEL is required` | Set `AI_MODEL` to the model id LM Studio shows. |
 | `AI_UNAVAILABLE` / `reachable: false` | Model server not started, wrong port in `AI_BASE_URL`, or the URL does not end in `/v1`. |
 | HTTP 400/404 mentioning the model | **Model id mismatch.** Copy the id exactly from `GET /v1/models`. |
 | Server does not support `response_format` / `json_schema` | Nothing to do: the backend retries once **without** it automatically and still checks the JSON. |

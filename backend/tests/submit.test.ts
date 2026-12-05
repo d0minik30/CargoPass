@@ -10,7 +10,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { AnafClient } from "../src/modules/anaf/anafClient";
 import { createSimulatedAnafClient } from "../src/modules/anaf/simulatedAnafClient";
 import { isValidUit } from "../src/modules/anaf/uit";
-import { demoShipments } from "../src/db/demoShipments";
+import { testShipments } from "./fixtures";
 import { insertShipment } from "../src/db/shipments.repo";
 import type { Shipment } from "../src/modules/shipments/shipments.types";
 import { submitShipment } from "../src/modules/shipments/submit";
@@ -101,7 +101,7 @@ describe("POST /shipments/:id/submit", () => {
   });
 
   it("a ready shipment whose driver was removed is not sent", async () => {
-    insertShipment(server.ctx.db, { ...demoShipments().find((s) => s.id === "s-clean-1")!, id: "s-no-driver" });
+    insertShipment(server.ctx.db, { ...testShipments().find((s) => s.id === "s-clean-1")!, id: "s-no-driver" });
     await approve("s-no-driver");
     await call("PATCH", "/shipments/s-no-driver", { driverId: null });
     const response = await call("POST", "/shipments/s-no-driver/submit");

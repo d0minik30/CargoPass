@@ -1,12 +1,11 @@
 /**
  * tests/shipments.test.ts
  *
- * Proves: the demo shipments are there on start; operators list, read, create,
+ * Proves: the test shipments (fixtures.ts) are listed; operators list, read, create,
  * edit, add documents and approve; edits re-run the field checks; status rules
  * block wrong moves; clients cannot set status or checks.
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { seedDemoShipments } from "../src/db/demoShipments";
 import { USER_A, createTestServer, type Session, type TestServer } from "./helpers";
 
 let server: TestServer;
@@ -39,7 +38,7 @@ describe("shipments", () => {
     expect((await server.app.inject({ method: "GET", url: "/shipments" })).statusCode).toBe(401);
   });
 
-  it("lists the demo shipments and reads one", async () => {
+  it("lists the test shipments and reads one", async () => {
     const list = (await call("GET", "/shipments")).json<ShipmentJson[]>();
     expect(list).toHaveLength(8);
     const demo = (await call("GET", "/shipments/s-demo")).json<ShipmentJson>();
@@ -109,10 +108,5 @@ describe("shipments", () => {
     const s = (await call("POST", "/shipments/s-clean-3/documents", { kind: "aviz", uri: "photo-1" })).json<ShipmentJson>();
     expect(s.documents).toHaveLength(3);
     expect(s.audit.at(-1)?.what).toBe("Document added (aviz)");
-  });
-
-  it("seeds only an empty table; reset puts the demo back", () => {
-    expect(seedDemoShipments(server.ctx.db)).toBe(0);
-    expect(seedDemoShipments(server.ctx.db, true)).toBe(8);
   });
 });

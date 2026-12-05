@@ -4,7 +4,7 @@
     {
       "name": "Demo invoice photo (German, lei)",
       "kind": "invoice",
-      "image": "../../../frontend/assets/demo/invoice-fliesen-weber.png",
+      "image": "invoice-fliesen-weber.png",
       "expected": {
         "supplier.name": "Fliesen Weber GmbH",
         "supplier.country": "DE",
@@ -34,7 +34,7 @@
     {
       "name": "Demo CMR photo",
       "kind": "cmr",
-      "image": "../../../frontend/assets/demo/cmr-fliesen-weber.png",
+      "image": "cmr-fliesen-weber.png",
       "expected": {
         "supplier.name": "Fliesen Weber GmbH",
         "supplier.country": "DE",

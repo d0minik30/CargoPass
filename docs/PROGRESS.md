@@ -17,7 +17,7 @@ Report template (keep it short):
 
 | Who | Area | Current phase |
 |---|---|---|
-| Dominik (captain) | Backend: shipments, declaration, driver routes | Code fills empty fields and fixes a supplier read as the RO buyer (Qwen 98%, Ministral 97% before); next: re-run both |
+| Dominik (captain) | Backend: shipments, declaration, driver routes | No mock data: app starts empty, real model required, `POST /drivers`; next: Roby's LM Studio on the shared backend |
 | Roby | AI extraction (`backend/src/modules/ai`) | Added ten multilingual mock invoices covering 18 quantity-unit codes. |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator, research numbers and 6 test cases done; next: simulator shortcuts in GAPS |
 | Dávid | Operator web app (Expo web) | Remove page + Romanian check done (by Aron); next: mono font polish; open: BNR lookup for typed EUR |
@@ -28,6 +28,25 @@ Report template (keep it short):
 ## Dominik: backend
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
+
+### 2026-12-05 22:00 · No mock data in the app
+- **Done** (`dc95833`, team decision: backend + Roby's LM Studio + frontend tied together for real):
+  - the backend no longer inserts the 8 demo shipments or the 2 demo drivers; it starts empty. A
+    database from before loses those demo rows once on start (a driver with a real shipment is kept)
+  - `AI_PROVIDER=mock` is gone: Read documents needs the model. Tests have their own test AI
+    (`tests/mockAi.ts`) and test data (`tests/fixtures.ts`); AI tasks no longer carry a `mock`
+  - new `POST /drivers { name }` (operator, admin) and `npm run seed -- --driver "Name"`
+  - frontend: "Use demo document" buttons and their pictures removed (the pictures moved to the
+    accuracy samples), Settings "Reset demo data" removed, `mockSeed.ts` → `web/logic/inbox.fixtures.ts` (tests only)
+- **Changed:** routes (+`POST /drivers`); shared files: `frontend/src/types.ts` (`AiProviderName` without
+  `mock`), `AGENTS.md` (AI task rule: no `mock`), `CaptureScreen`, `SettingsScreen`, `strings.ts`;
+  `AiTask.mock` and `ModelRequest.mock` removed (`ModelRequest` has `taskId`, `input`).
+- **Others must do:** everyone: after pulling, `backend/.env` must have a real model
+  (`AI_PROVIDER=openai-compatible`, `AI_MODEL`), or the backend refuses to start; add drivers with the
+  seed command. Dávid: a small "Add driver" form (`POST /drivers`, FRONTEND-CHANGES §8). Roby: an AI
+  task's offline answer now goes in `tests/mockAi.ts`.
+- **Next:** Roby's LM Studio on the shared backend.
+- **Blocked by:** nothing.
 
 ### 2026-12-05 21:30 · Supplier read as the Romanian buyer: fixed by code
 - **Qwen3.5 9B, before the text fills:** 626/636 (98%) on all 23 samples. Left: 5 total weights (now

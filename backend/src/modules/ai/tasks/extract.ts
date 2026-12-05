@@ -34,16 +34,6 @@ const inputSchema = z
 type ExtractInput = z.infer<typeof inputSchema>;
 type ExtractOutput = Record<string, string | null>;
 
-/** Offline answer: picks up "field: value" lines, everything else is null. */
-function mockExtract(input: ExtractInput): ExtractOutput {
-  const output: ExtractOutput = {};
-  for (const field of input.fields) {
-    const match = new RegExp(`\\b${field}\\s*[:=]\\s*([^\\n,;]+)`, "i").exec(input.text);
-    output[field] = match ? match[1]!.trim().slice(0, 500) : null;
-  }
-  return output;
-}
-
 export const extractTask = defineTask<ExtractInput, ExtractOutput>({
   id: "extract",
   description: "Pulls the requested fields out of free text (and an optional photo) as JSON.",
@@ -70,5 +60,4 @@ export const extractTask = defineTask<ExtractInput, ExtractOutput>({
     required: [...input.fields],
     additionalProperties: false,
   }),
-  mock: mockExtract,
 });

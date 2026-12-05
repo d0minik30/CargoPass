@@ -51,7 +51,7 @@ frontend/
    │  ├─ logic/            inbox cards, number parsing, field sources, border crossings (+ tests)
    │  ├─ components/       CheckSummary, DocumentViewer, FieldRow, GoodsLineCard, PaperLabel,
    │  │                    SourcePicker, TransportEmailBox
-   │  └─ services/         shipments (API), pickPdf, mockSeed
+   │  └─ services/         shipments (API), pickPdf
    ├─ app/                 DRIVER Android app (Aron)
    │  ├─ screens/          DriverPicker, MyTrips, TripDetail, SendPapers, tripState (+ test)
    │  └─ services/         driver (API), DriverContext, savedTrips (offline), expiry reminders (+ tests)

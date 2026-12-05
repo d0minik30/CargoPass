@@ -2,7 +2,7 @@
  * screens/SettingsScreen.tsx
  *
  * What: who is logged in, which server the app uses, the light/dark choice,
- *       reset of the demo data, logout, and a low-key link to the team's
+ *       logout, and a low-key link to the team's
  *       debug playground.
  * Why:  the first thing to check when a demo misbehaves: wrong server address.
  */
@@ -85,10 +85,6 @@ export function SettingsScreen({ navigation }: SettingsProps) {
             );
           })}
         </View>
-      </Card>
-
-      <Card title={t.settings.reset}>
-        <Text selectable style={[styles.value, { color: colors.text }]}>{t.settings.resetHow}</Text>
       </Card>
 
       <AppButton
