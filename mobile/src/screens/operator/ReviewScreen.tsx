@@ -42,6 +42,7 @@ const FIELDS: Record<string, [string, string]> = {
   "partner.country": ["Supplier country", "Țara furnizorului"],
   "partner.taxId": ["Supplier tax ID", "CIF furnizor"],
   "transport.plate": ["Truck plate", "Număr de înmatriculare"],
+  "transport.trailerPlate": ["Trailer plate", "Număr remorcă"],
   "transport.carrierName": ["Carrier", "Transportator"],
   "transport.carrierCountry": ["Carrier country", "Țara transportatorului"],
   "transport.carrierCode": ["Carrier CUI", "CUI transportator"],
@@ -293,8 +294,9 @@ export function ReviewScreen({ navigation, route }: Props) {
             onPress={() => save("goods.add", (s) => ({ goods: [...s.goods, { description: "", ncCode: null, quantity: null, unit: null, netKg: null, grossKg: null, valueLei: null }] }))} />
 
           <Card title="Transport · Transport">
-            {sources([{ label: "Plate", key: "transport.plate" }, { label: "Carrier", key: "transport.carrier" }, { label: "Date", key: "transport.date" }, { label: "Driver", key: "driverId" }])}
+            {sources([{ label: "Plate", key: "transport.plate" }, { label: "Trailer plate", key: "transport.trailerPlate" }, { label: "Carrier", key: "transport.carrier" }, { label: "Date", key: "transport.date" }, { label: "Driver", key: "driverId" }])}
             {row("transport.plate", transport.plate ?? "", setTransport("plate"), "Capitals and digits, no spaces")}
+            {row("transport.trailerPlate", transport.trailerPlate ?? "", setTransport("trailerPlate", true), "Optional. Capitals and digits, no spaces")}
             {row("transport.carrierName", transport.carrierName ?? "", setTransport("carrierName"))}
             {row("transport.carrierCountry", transport.carrierCountry ?? "", setTransport("carrierCountry", true), "2-letter code, for example RO")}
             {row("transport.carrierCode", transport.carrierCode ?? "", setTransport("carrierCode"), "Needed when the carrier is Romanian")}
