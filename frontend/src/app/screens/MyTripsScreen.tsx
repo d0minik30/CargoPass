@@ -15,7 +15,7 @@ import { StatusBadge } from "../../components/StatusBadge";
 import { UitCountdown } from "../../components/UitCountdown";
 import type { MyTripsProps } from "../../navigation/types";
 import { useCurrentDriver, useDriver } from "../services/DriverContext";
-import { errorMessage } from "../../services/apiClient";
+import { ApiError, errorMessage } from "../../services/apiClient";
 import { loadMyTrips, offlineMessage } from "../services/driver";
 import { syncExpiryReminders } from "../services/expiryNotifications";
 import { LanguageSwitch, useStrings } from "../../i18n/LanguageContext";
@@ -48,9 +48,11 @@ export function MyTripsScreen({ navigation }: MyTripsProps) {
       setOfflineSince(since);
       setError(null);
     } catch (caught) {
+      // The server no longer knows this driver (removed, or a new database): back to "Who's driving?".
+      if (caught instanceof ApiError && caught.status === 404) return void forget();
       setError(errorMessage(caught));
     }
-  }, [driver.id, s]);
+  }, [driver.id, s, forget]);
 
   // On focus and every 3 s: the office's changes (new UIT, closed) show up with no pull to refresh.
   usePoll(load);
@@ -68,7 +70,6 @@ export function MyTripsScreen({ navigation }: MyTripsProps) {
     setRefreshing(false);
   };
 
-  // shortcut: a saved driver the server no longer knows (DB reset) shows the error until "Not you?"; auto-forget on 404 if it bites in the demo.
   if (error && !trips) return <ErrorView message={error} onRetry={() => void load()} />;
   if (!trips) return <LoadingView label={s.trips.loading} />;
 

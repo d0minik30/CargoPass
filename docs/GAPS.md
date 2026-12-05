@@ -171,11 +171,11 @@ From the `// shortcut:` comments in `frontend/src` (12-05):
 - [x] missing · UIT visible without internet: saved trip list on the phone (Dominik, `2c81e00`)
 - [ ] later · offline taps (Delivered, Truck changed, Send papers) fail with "Not saved"; a queue
       that sends them when back online would help · `app/services/driver.ts` (Dominik, 12-05)
-- [ ] shortcut · a saved driver the server no longer knows shows "Not found" until the driver taps "Not you?" · `MyTripsScreen.tsx` (Aron, 12-05)
+- [x] (auto-forget on 404, next push) shortcut · a saved driver the server no longer knows shows "Not found" until the driver taps "Not you?" · `MyTripsScreen.tsx` (Aron, 12-05)
 - [ ] shortcut · `fontFamily.bold`, `condensed`, `condensedBold` are kept as names but are all Overpass 600 now (not bold, not condensed); rename when the screens are next touched · `theme/tokens.ts` (Aron, 12-05)
 - [ ] shortcut · in Romanian, texts that come from the server stay English: error messages and the no-UIT reason ("420 kg, 6,200 lei: below both thresholds"); the backend would need a language or codes · `app/i18n/strings.ts` (Aron, 12-05)
 - [x] (`78619c0`) later · the operator web app is English only; it can reuse `app/i18n` the same way (Aron, 12-05)
-- [ ] later · the RO | EN switch is 36 px high, under the 48 dp minimum (seen at 360 px on My trips) · `LanguageSwitch` (Aron, 12-05)
+- [x] (48 dp now, next push) later · the RO | EN switch is 36 px high, under the 48 dp minimum (seen at 360 px on My trips) · `LanguageSwitch` (Aron, 12-05)
 - [ ] later · the Romanian texts were written by Aron's agent; a native speaker should read `app/i18n/strings.ts` (`ro`) once (Aron, 12-05)
 
 ## Nobody yet

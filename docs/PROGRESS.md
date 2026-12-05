@@ -938,6 +938,15 @@ Ran `npm.cmd run ai:accuracy` from `backend/` with LM Studio, provider `openai-c
 
 ## Aron: driver Android app
 
+### 2026-12-05 18:50 · No drivers yet, removed driver, taller RO|EN switch
+- **Done:** "Who's driving?" with no drivers says "Ask the office to add you" (EN + RO); My trips goes back to
+  the picker by itself when the server answers 404 for the saved driver (e.g. d-1 / d-2 after dc95833); the
+  RO | EN switch is 48 dp high. Typecheck + tests; not yet tried on the phone.
+- **Changed:** `app/i18n/strings.ts`, `MyTripsScreen.tsx`, shared `i18n/LanguageContext.tsx` (switch height).
+- **Others must do:** nothing.
+- **Next:** test on the shared backend (office adds a driver → pick → Send papers → Delivered); My trips tidy.
+- **Blocked by:** Dominik's IP, Dávid's "Add driver".
+
 ### 2026-12-05 17:55 · 76 dp main buttons for the driver
 - **Done:** the driver's main actions are 76 dp high for gloved hands: Delivered, Yes delivered, Send to
   office (truck change), Send papers (My trips + Send papers), Take photo / Choose, and the "Who's
