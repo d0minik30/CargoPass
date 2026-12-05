@@ -32,8 +32,8 @@ import { DRIVER_MAX_WIDTH, photosSent } from "./MyTripsScreen";
 import { isPlate, normalisePlate, tripState, tripTitle } from "./tripState";
 
 const QR_SIZE = 200;
-/** "8K3MXT6W2Q9D4F12" -> "8K3M XT6W 2Q9D 4F12": easier to read out to a police officer. */
-const groupUit = (uit: string): string => uit.replace(/(.{4})(?=.)/g, "$1 ");
+/** "8K3MXT6W2Q9D4F12" -> "8K3M-XT6W-2Q9D-4F12", as ANAF shows it; the QR keeps the plain 16 characters. */
+const groupUit = (uit: string): string => uit.replace(/(.{4})(?=.)/g, "$1-");
 
 export function TripDetailScreen({ route, navigation }: TripDetailProps) {
   const { tripId } = route.params;
@@ -221,7 +221,8 @@ const styles = StyleSheet.create({
   plate: { alignSelf: "flex-start", fontFamily: fontFamily.condensedBold, fontSize: fontSize.title, letterSpacing: 1.5, borderWidth: 2, borderRadius: 4, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
   uitBlock: { borderRadius: radius.md, padding: spacing.lg, gap: spacing.md, alignItems: "stretch" },
   uitLabel: { fontFamily: fontFamily.condensedBold, fontSize: fontSize.body, letterSpacing: 1.2, textTransform: "uppercase" },
-  uitCode: { fontFamily: fontFamily.condensedBold, fontSize: 34, lineHeight: 40, letterSpacing: 2 },
+  // 30 px keeps "XXXX-XXXX-XXXX-XXXX" on one line down to 360 dp phones (34 px wrapped at 375).
+  uitCode: { fontFamily: fontFamily.condensedBold, fontSize: 30, lineHeight: 36, letterSpacing: 1 },
   qr: { alignSelf: "center", backgroundColor: qrColors.background, borderRadius: radius.sm, overflow: "hidden" },
   bigButton: { minHeight: 64 },
   confirm: { borderWidth: 1, borderRadius: radius.md, padding: spacing.lg, gap: spacing.md },
