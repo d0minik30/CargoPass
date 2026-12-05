@@ -554,6 +554,13 @@ Ran `npm.cmd run ai:accuracy` from `backend/` with LM Studio, provider `openai-c
 
 ## Dávid: operator web app
 
+### 2026-12-05 20:30 · Needs you columns drop down
+- **Done:** the four columns are buttons (name + count + chevron); a tap drops that column's cards down, another tap folds them (`c044a4d`). All start folded.
+- **Changed:** `web/screens/InboxScreen.tsx` only.
+- **Others must do:** nothing.
+- **Next:** Review notes check; end-to-end on the shared backend.
+- **Blocked by:** nothing.
+
 ### 2026-12-05 20:15 · Add drivers; Needs you in four columns
 - **Done:** the office adds drivers: a "Drivers" card in Settings (list + name field) and "Add driver"
   under Review's driver picker, which also picks the new driver. Empty list says "No drivers yet: add one."
