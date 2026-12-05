@@ -82,6 +82,9 @@ From his handover (12-04):
 ## Dávid (operator web)
 
 From the `// shortcut:` comments in `mobile/src` (12-05):
+- [ ] later · a driver's papers draft shows in the Inbox only once its first photo arrives (`fromDriver` without photos is not a card) · `operator/inbox.ts` (Dávid, 12-05)
+- [ ] missing · Review has no BNR rate lookup for a value typed by hand in EUR (`GET /exchange-rates/EUR?date=`) (Dávid, 12-05)
+- [ ] later · the "From the driver" mark sits inside the document viewer's tab list; screen readers may read it as part of the tabs · `DocumentViewer.tsx` (Dávid, 12-05)
 - [ ] missing · TRUCK card opens ShipmentDetail, which has no Approve / Refuse vehicle change yet (backend has `POST /shipments/:id/vehicle`, `DELETE /shipments/:id/truck-change`) (Dávid, 12-05)
 - [x] missing · Declaration, ShipmentDetail (`6cb9497`), presentation page (`5d1f395`)
 - [x] missing · end-to-end check on `/presentation.html`: passes, run by Aron 12-05 01:40 (`PROGRESS.md`, Aron)

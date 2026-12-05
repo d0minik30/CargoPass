@@ -48,14 +48,14 @@ Rules (`AGENTS.md` → "Handoffs"):
 
 ## For Dávid (operator web)
 
-- [ ] **Your driver-papers ask to Dominik is DONE** (`cd82ad7`, ticked in Dominik's section):
+- [x] **Your driver-papers ask to Dominik is DONE** (operator side built: `e0c9607`, `197a34a`) (`cd82ad7`, ticked in Dominik's section):
       `POST /drivers/:driverId/shipments { plate }` + invoice / CMR / aviz photos on that draft +
       the plate rule in Read documents. You can build the Inbox card and the "From the driver" labels
       now. Two choices Dominik made: (1) a driver's own papers are visible on every driver route, so
       Delivered / Truck changed on them answer 409 (no UIT yet), not 404; (2) at most 5 papers wait
       per driver (409 `TOO_MANY_PAPERS`). Road photos (sent after review) carry `fromRoad: true` and
       stay out of the XML; papers photos are declared like yours (from Dominik, 12-05)
-- [ ] Fields for the card: the draft has `driverId`, `transport.plate` and
+- [x] Fields for the card (used: draft + `byDriver` photo; `e0c9607`): the draft has `driverId`, `transport.plate` and
       `fromDriver: true`; its photos have `byDriver: true` (`fromRoad: false`), so your Inbox rule
       (draft + driverId + a `byDriver` document) works; `fromDriver` also catches papers whose photos
       have not arrived yet. Read documents keeps the CMR's plate and adds a `transport.plate` warning
@@ -71,7 +71,7 @@ Rules (`AGENTS.md` → "Handoffs"):
 
 - [ ] Inbox "Truck changed" card: Approve = `POST /shipments/:id/vehicle` (no body, or `{ plate, note }`),
       sends ANAF's `modifVehicul`; Refuse = `DELETE /shipments/:id/truck-change`. Both return the `Shipment` (from Dominik, 12-05)
-- [ ] Review: values from EUR invoices now arrive in lei (note on `goods`); for a value typed by hand,
+- [x] (ShipmentDetail part: `080c7ee`; hand-typed EUR value helper not built, see GAPS) Review: values from EUR invoices now arrive in lei (note on `goods`); for a value typed by hand,
       `GET /exchange-rates/EUR?date=YYYY-MM-DD` → `{ rate, date }`. Driver photos are documents with
       `byDriver: true` (show them on ShipmentDetail) (from Dominik, 12-05)
 

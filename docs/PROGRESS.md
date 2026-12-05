@@ -20,7 +20,7 @@ Report template (keep it short):
 | Dominik (captain) | Backend: shipments, declaration, driver routes | All MUST + SHOULD backend done; Driver papers route built; next: help with the demo |
 | Roby | AI: Qwen extraction (`backend/src/modules/ai`) | Setting up local model |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator done; open items listed below |
-| Dávid | Operator web app (Expo web) | Driver-papers design approved; next: plan + operator side |
+| Dávid | Operator web app (Expo web) | Driver papers done on the operator side; next: truck change |
 | Aron | Driver Android app | Papers, photos from the road and TRUCK CHANGED on the phone; next: expiry notification |
 
 ---
@@ -258,6 +258,20 @@ _No report yet._
 - **Blocked by:** nothing.
 
 ## Dávid: operator web app
+
+### 2026-12-05 10:50 · Driver papers on the operator side
+- **Done:** when a driver sends papers, the Inbox shows "New papers from <driver> · <plate>" first;
+  Open papers goes to Capture with the photos in place, each marked "From the driver"; the operator
+  can replace a slot or add the emailed invoice, then Read documents → Review (the viewer marks the
+  driver's photos) → Send as usual. Once read, the papers card gives way to the usual card. Shipment
+  detail now lists every document, newest first, with the same mark. Checked live on the local
+  backend with Dominik's `POST /drivers/:driverId/shipments` and two photos from Kovács István.
+- **Changed:** `operator/inbox.ts` (new `papers` card, tested), `types.ts` (shared:
+  `ShipmentDocument.byDriver`), new `components/FromDriver.tsx`, Inbox, Capture, DocumentViewer,
+  ShipmentDetail.
+- **Others must do:** nothing.
+- **Next:** operator side of the truck change (Approve / Refuse on the TRUCK card).
+- **Blocked by:** nothing.
 
 ### 2026-12-05 05:45 · Design: driver sends the papers (operator side)
 - **Done:** brainstormed and approved the operator side of Aron's idea, grounded in how Romanian
