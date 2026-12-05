@@ -36,8 +36,8 @@ describe("invoice lines → ANAF rows", () => {
       line("Hook set", "73181900", 5, 10, { nameRo: null }),
     ])]);
     expect(r.goods.map((g) => g.description)).toEqual(["DECORATIUNI LUMINOASE CU LED", "Hook set"]);
-    expect(r.warnings).toContainEqual({ field: "goods", level: "ok", message: "Goods names in Romanian written by the AI from the invoice's text: check them" });
-    expect(messages(invoiceGoods([invoice([line("Hook set", "73181900", 5, 10)])]))).not.toContain("Goods names in Romanian written by the AI from the invoice's text: check them");
+    expect(r.warnings).toContainEqual({ field: "goods", level: "ok", message: "Goods names in Romanian made from the invoice's text: check them" });
+    expect(messages(invoiceGoods([invoice([line("Hook set", "73181900", 5, 10)])]))).not.toContain("Goods names in Romanian made from the invoice's text: check them");
   });
 
   it("looks NC keys up in the legend, cuts to 8 digits, groups, puts the total weight on the one row", () => {

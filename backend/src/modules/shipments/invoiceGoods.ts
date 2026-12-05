@@ -96,7 +96,7 @@ export function invoiceGoods(pages: DocumentReading[]): InvoiceGoods {
       valueLei: inLei(head.currency) ? sum(group.map((l) => l.value)) : null,
     };
   });
-  if (lines.some((l) => romanianName(l.nameRo))) note("Goods names in Romanian written by the AI from the invoice's text: check them", "ok");
+  if (lines.some((l) => romanianName(l.nameRo))) note("Goods names in Romanian made from the invoice's text: check them", "ok");
   if (goods.length < lines.length) note(`${lines.length} invoice lines grouped into ${goods.length} row${goods.length > 1 ? "s" : ""} by NC code`, "ok");
   if (lines.some((l) => !inLei(l.currency) && l.value !== null)) note("Some values are not in lei: enter the lei value (BNR rate)");
 

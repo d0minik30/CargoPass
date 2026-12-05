@@ -35,7 +35,7 @@ Details: `docs/etransport/WORKFLOW.md` §7.
 | `Shipment.transport.trailerPlate` | **new** `string \| null` (optional). `PATCH` may send it; **left out = kept** (like `carrierCode`). Goes to ANAF as `nrRemorca1`. Bad format → error check on `transport.trailerPlate` |
 | `Shipment.fieldSources` | new key `"transport.trailerPlate"`; `from` can now be **`"request"`** (read from the e-mail, `documentId: "request"`) |
 | `route.borderCrossing` | filled from the written name when it is clear (`"Borș 2 (A3)"` → 38). New **warnings** on `route.borderCrossing`: `"Bors" may be 2 Borș or 38 Borș 2 - A3: pick the crossing`, `"…" is not a border crossing in ANAF's list: pick it`, `The papers say 38 …, the crossing picked is 1 Petea` (a crossing the operator picked is never overwritten) |
-| other new checks | `transport.date` warning (e-mail vs CMR date), `transport.plate` warning (e-mail vs CMR truck), `documents` warning (scanned or very long PDF), `goods` ok note "Goods names in Romanian written by the AI from the invoice's text: check them" |
+| other new checks | `transport.date` warning (e-mail vs CMR date), `transport.plate` warning (e-mail vs CMR truck), `documents` warning (scanned or very long PDF), `goods` ok note "Goods names in Romanian made from the invoice's text: check them" |
 | `goods[].description` | now the **generic Romanian name in capitals** (e.g. `PLACI CERAMICE PENTRU PARDOSEALA`) when the model gave one; else the invoice's text |
 
 ### Dávid (operator web)
