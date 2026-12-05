@@ -47,6 +47,28 @@ export function foreignVat(text: string): string | null {
   return found.size === 1 ? [...found][0]! : null;
 }
 
+/** Legal forms of foreign suppliers ("Blachere Illumination SAS", "Fliesen Weber GmbH"). */
+const FOREIGN_FORM = "S\\.?A\\.?S|SARL|GmbH|AG|KG|SL|S\\.?L\\.?U|BV|NV|Kft\\.?|Zrt\\.?|sp\\. z o\\.o\\.|s\\.r\\.o\\.|AB|Oy|ApS|A/S|Ltd|Lda\\.?|S\\.?p\\.?A";
+const RO_WORDS = /^(?:rom[aâ]nia|romania|s\.?r\.?l\.?|s\.?a\.?)$/i;
+
+/**
+ * The supplier's foreign name in the text, from the start of the name the model read:
+ * "BLACHERE ILLUMINATION ROMANIA" → "Blachere Illumination SAS". Written in mixed case wins.
+ */
+export function foreignSupplierName(text: string, readName: string): string | null {
+  const words = readName.split(/[\s,]+/).filter((w) => w !== "" && !RO_WORDS.test(w)).slice(0, 2);
+  if (words.length === 0) return null;
+  const esc = words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s+");
+  const found = [...text.matchAll(new RegExp(`(?<!\\p{L})${esc}\\s+(?:${FOREIGN_FORM})(?![\\p{L}.])`, "giu"))].map((m) => m[0]);
+  return found.find((n) => n !== n.toUpperCase() && n !== n.toLowerCase()) ?? found[0] ?? null;
+}
+
+/** The model took the Romanian buyer (or its RO branch) for the supplier. */
+const looksRomanian = (r: DocumentReading): boolean =>
+  /rom[aâ]nia/i.test(r.supplier.name ?? "") ||
+  /^RO/i.test(r.supplier.taxId ?? "") ||
+  (!!r.buyer?.name && !!r.supplier.name && r.buyer.name.trim().toLowerCase() === r.supplier.name.trim().toLowerCase());
+
 /** A plate as e-mails write it: "CJ 87 PTP", "B 123 ABC", "HU ABC 123", "ABC-123". */
 const PLATE = /\b[A-Z]{1,3}[ -]?(?:\d{2,4}[ -]?[A-Z]{0,3}|[A-Z]{3}[ -]?\d{3})\b/g;
 // (?<!\p{L}) / (?!\p{L}): word edges that also know "ă", "î" (\b does not).
@@ -129,6 +151,14 @@ export function fillFromText(reading: DocumentReading, kind: ReadKind, text: str
         reading.supplier.country ??= vatCountry(vat);
         fill("partner.taxId", "Supplier VAT number", vat);
       }
+    }
+    // An import invoice read with the Romanian buyer as supplier: the one foreign VAT number and
+    // the company named like it win (wrong, not empty: the operator sees a note).
+    const vat = kind === "invoice" && looksRomanian(reading) ? foreignVat(text) : null;
+    const name = vat && reading.supplier.name ? foreignSupplierName(text, reading.supplier.name) : null;
+    if (vat && name) {
+      fills.push({ field: "partner.name", message: `Supplier set to ${name} (${vat}), the foreign company on the invoice, not "${reading.supplier.name}": check it` });
+      reading.supplier = { name, country: vatCountry(vat), taxId: vat };
     }
     return fills;
   }

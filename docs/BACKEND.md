@@ -243,6 +243,6 @@ Waiting on others (no backend work):
       (Ministral 617/636 = 97% before `72910dc`; re-run asked)
 
 Backend, next:
-- [ ] A supplier read as the Romanian buyer (wrong, not empty): take the one foreign VAT number and its company
+- [x] A supplier read as the Romanian buyer: the one foreign VAT number and its company win: `SUPPLIERFIX`
 
 Shortcuts to revisit after the hackathon: `docs/GAPS.md`, section Dominik.

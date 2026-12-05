@@ -17,7 +17,7 @@ Report template (keep it short):
 
 | Who | Area | Current phase |
 |---|---|---|
-| Dominik (captain) | Backend: shipments, declaration, driver routes | Code fills empty weight / supplier VAT / e-mail fields from the text (Ministral 97% before it); next: supplier read as the RO buyer, Qwen re-run |
+| Dominik (captain) | Backend: shipments, declaration, driver routes | Code fills empty fields and fixes a supplier read as the RO buyer (Qwen 98%, Ministral 97% before); next: re-run both |
 | Roby | AI extraction (`backend/src/modules/ai`) | Added ten multilingual mock invoices covering 18 quantity-unit codes. |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator, research numbers and 6 test cases done; next: simulator shortcuts in GAPS |
 | Dávid | Operator web app (Expo web) | Remove page + Romanian check done (by Aron); next: mono font polish; open: BNR lookup for typed EUR |
@@ -28,6 +28,20 @@ Report template (keep it short):
 ## Dominik: backend
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
+
+### 2026-12-05 21:30 · Supplier read as the Romanian buyer: fixed by code
+- **Qwen3.5 9B, before the text fills:** 626/636 (98%) on all 23 samples. Left: 5 total weights (now
+  filled by code), HU / PL `netKg` = the kg quantity, SE units empty, 26118447 supplier =
+  "BLACHERE ILLUMINATION ROMANIA".
+- **Done:** on an invoice whose supplier looks Romanian (name says România, RO VAT number, or = the
+  buyer) and whose text has one foreign EU VAT number, code sets that VAT number and the company
+  named like the read name with a foreign legal form ("Blachere Illumination SAS"); note on
+  `partner.name`. All 4 real invoices: right. A Romanian supplier is left alone. 1 new test.
+- **Changed:** `textFallbacks.ts`; accuracy test: a list may hold `null` (`[null, 625.5]`); HU-401 and
+  PL-405 accept the kg quantity in `netKg` (Roby's cases: the line is in kg, so it is the net weight).
+- **Others must do:** Roby: re-run Ministral and Qwen. Dávid: nothing (FRONTEND-CHANGES §7).
+- **Next:** Qwen re-run; expected about 634/636 (only the SE units by chance).
+- **Blocked by:** nothing.
 
 ### 2026-12-05 21:00 · Code fills what the model leaves empty
 - **Roby's run, Ministral 3B, before this:** 617/636 (97%) on all 23 samples; the 4 real invoices all

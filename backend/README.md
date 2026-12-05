@@ -136,7 +136,7 @@ rate of the document's date (`EXCHANGE_RATES=bnr`, the default; `off` leaves the
 | `driverPhotos.test.ts` | driver photo onto the shipment, counted, not in the XML; own open trip only, images only |
 | `vehicle.test.ts` | modifVehicul XML passes ANAF's rules; report → send → new plate, same UIT; refuse; Delivered waits for the office's answer; wrong status/plate; ANAF down |
 | `bnrRates.test.ts` | BNR XML with multipliers, weekend and early-January fallback, BNR down, one fetch per year, EUR invoice → lei, `/exchange-rates` |
-| `textFallbacks.test.ts` | code fills only empty fields: one foreign VAT (grouped digits; not an IBAN, not RO), e-mail plates (`/`, `remorcă`), carrier VAT + name, labelled date, weight in other languages |
+| `textFallbacks.test.ts` | code fills only empty fields: one foreign VAT (grouped digits; not an IBAN, not RO), e-mail plates (`/`, `remorcă`), carrier VAT + name, labelled date, weight in other languages; a supplier read as the RO buyer → the foreign company (a Romanian supplier left alone) |
 | `shipmentExtract.test.ts` | AI task: strict output schema, photo + document type sent, fenced answer read, retry then refuse, `/extract` with a real-shaped model |
 | `anafMessage.test.ts` | busy ANAF: confirmation / vehicle change sent once, the retry applies what was sent, a refusal frees a new send |
 | `demoDates.test.ts` | demo shipments' dates move with the server start; operators' own shipments untouched |

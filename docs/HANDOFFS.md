@@ -71,6 +71,10 @@ Details: Dávid's and Aron's sections in `PROGRESS.md`.
 
 ## For Roby (AI)
 
+- [ ] FYI, I changed your cases: ML-HU-401 and ML-PL-405 `goods.0.netKg` now accept the kg quantity
+      (`[null, 625.5]`, `[null, 780.25]`): the line is sold in kg, so it is the net weight. Revert if you disagree.
+      Code now also fixes a supplier read as the Romanian buyer (from Dominik, 12-05)
+
 - [ ] Your Ministral run: 617/636 (97%), thanks. Code now fills empty weight (12 languages), supplier VAT
       and the e-mail's plates / carrier / date from the text (`72910dc`). Please re-run Ministral and Qwen
       (`npm run ai:accuracy -- --all`); the score is now model + code, as the app delivers it (from Dominik, 12-05)

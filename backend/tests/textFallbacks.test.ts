@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { DocumentReading } from "../src/modules/shipments/extraction";
-import { emailCarrierCode, emailCarrierName, emailDate, emailPlates, fillFromText, foreignVat } from "../src/modules/shipments/textFallbacks";
+import { emailCarrierCode, emailCarrierName, emailDate, emailPlates, fillFromText, foreignSupplierName, foreignVat } from "../src/modules/shipments/textFallbacks";
 
 const REAL_EMAIL = "PATRISTRANS VT LOGISTIC SRL\nRO15272984\nAuto : CJ 87 PTP / CJ 89 PTP\nVama intrare RO : BORS 2\nData emitere UIT : 27.11.2026";
 const DEMO_EMAIL =
@@ -51,5 +51,25 @@ describe("code fills what the model left empty", () => {
     fillFromText(inv, "invoice", "Peso bruto: 404,00 kg\nNIF-IVA: PT000000888 | VAT: RO00000099", "the invoice PDF");
     expect(inv.totalGrossKg).toBe(404);
     expect(inv.supplier).toEqual({ name: null, country: "PT", taxId: "PT000000888" });
+  });
+
+  it("an import invoice read with the Romanian buyer as supplier: the foreign company wins", () => {
+    const text =
+      "Blachere Illumination România SRL\n- TVA RO27304389XX | Suatu\nblachere illumination s.a.s | Blachere Illumination SAS de 2 010 000€\n" +
+      "IBAN : FR76 1130 6000 8492 7093 3805 050\nSiret 343 829 784 00010 - Intracom FR 94 343 829 784\nPoids total : 54,00 Kg";
+    expect(foreignSupplierName(text, "BLACHERE ILLUMINATION ROMANIA")).toBe("Blachere Illumination SAS");
+    const r = empty();
+    r.supplier = { name: "BLACHERE ILLUMINATION ROMANIA", country: "RO", taxId: "RO27304389" };
+    const fills = fillFromText(r, "invoice", text, "the invoice PDF");
+    expect(r.supplier).toEqual({ name: "Blachere Illumination SAS", country: "FR", taxId: "FR94343829784" });
+    expect(fills.map((f) => f.field)).toContain("partner.name");
+
+    // A Romanian supplier (no foreign VAT number in the text) is left alone.
+    const ro = empty();
+    ro.supplier = { name: "Atelier de Mostre SRL", country: "RO", taxId: "RO00000022" };
+    fillFromText(ro, "invoice", "Atelier de Mostre SRL | Receptie Test SRL\nCIF: RO00000022 | VAT: RO00000099", "the invoice PDF");
+    expect(ro.supplier.name).toBe("Atelier de Mostre SRL");
+    // No foreign company named like it: nothing changes.
+    expect(foreignSupplierName("Receptie Test SRL | Intracom FR 94 343 829 784", "Receptie Test SRL")).toBeNull();
   });
 });

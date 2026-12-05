@@ -21,6 +21,7 @@ No route, type or status changes. After Read documents, new ok `checks[]` entrie
 field the AI left empty (the value is in the field as usual):
 - `goods`: "Total weight (kg) 404 found in the invoice PDF's text: check it" (replaces "Total weight 126 kg found …")
 - `partner.taxId`: "Supplier VAT number PT000000888 found in …'s text: check it"
+- `partner.name`: 'Supplier set to Blachere Illumination SAS (FR94343829784), the foreign company on the invoice, not "BLACHERE ILLUMINATION ROMANIA": check it'
 - `transport.plate`, `transport.trailerPlate`, `transport.carrierCode`, `transport.carrierName`,
   `transport.date`: "… found in the transport e-mail's text: check it"
 

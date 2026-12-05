@@ -19,6 +19,9 @@ delete ticked lines after a day.
 - [ ] shortcut · code fills empty fields from the text only when said once and plainly (labels in a fixed list of
       languages; one foreign VAT number; one RO VAT number and one labelled date in the e-mail); a photo has
       no text, so nothing is filled there · `modules/shipments/textFallbacks.ts` (Dominik, 12-05)
+- [ ] shortcut · a supplier read as the Romanian buyer is fixed only when the text names the company with the read
+      name's first two words and a foreign legal form (SAS, GmbH, SL…); otherwise the "supplier = buyer" warning
+      stays · `modules/shipments/textFallbacks.ts` (Dominik, 12-05)
 - [ ] shortcut · VAT numbers are checked by format only (no VIES lookup, no check digit) ·
       `modules/shipments/extraction.ts` (Dominik, 12-05)
 - [ ] later · remove `backend/eval/extract/real/` (Robi's real papers, public repo) before the demo; the
