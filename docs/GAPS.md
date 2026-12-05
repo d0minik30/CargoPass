@@ -145,6 +145,7 @@ From the `// shortcut:` comments in `frontend/src` (12-05):
 - [ ] later · offline taps (Delivered, Truck changed, Send papers) fail with "Not saved"; a queue
       that sends them when back online would help · `app/services/driver.ts` (Dominik, 12-05)
 - [ ] shortcut · a saved driver the server no longer knows shows "Not found" until the driver taps "Not you?" · `MyTripsScreen.tsx` (Aron, 12-05)
+- [ ] shortcut · `fontFamily.bold`, `condensed`, `condensedBold` are kept as names but are all Overpass 600 now (not bold, not condensed); rename when the screens are next touched · `theme/tokens.ts` (Aron, 12-05)
 
 ## Nobody yet
 

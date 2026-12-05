@@ -21,7 +21,7 @@ Report template (keep it short):
 | Roby | AI extraction (`backend/src/modules/ai`) | Ministral 3B baseline recorded (59/69). Next up is invoice accuracy. |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator, research numbers and 6 test cases done; next: simulator shortcuts in GAPS |
 | Dávid | Operator web app (Expo web) | PDF flow + noUit badge checked live, polish done (by Aron); open: BNR lookup for typed EUR |
-| Aron | Driver Android app | Delivered waits for a pending truck change; asked Dominik for the server rule |
+| Aron | Driver Android app | App font now Overpass + Overpass Mono (team look); next: ask Robi about the UIT expiry day |
 
 ---
 
@@ -633,6 +633,20 @@ Ran `npm.cmd run ai:accuracy` from `backend/` with LM Studio, provider `openai-c
 - **Blocked by:** nothing.
 
 ## Aron: driver Android app
+
+### 2026-12-05 16:10 · Font: Overpass + Overpass Mono
+- **Done:** agreed with the team after a taste-skill audit and a search of design forums (Inter /
+  Instrument Sans read as "AI look"; Overpass is the open take on the US highway-sign alphabet, so
+  it keeps the road-sign look). Text, headings, labels and buttons in Overpass (400 / 500 / 600, no
+  700), UIT codes and plates in Overpass Mono (clear 0 / O and 1 / l / I). Four font files instead
+  of six (`2370488`). UIT 24 px mono on one line down to 360 dp; route titles in normal case so the
+  wider letters fit (`8f6017a`). Checked on the phone (USB) and in the web at 360 px and laptop width.
+- **Changed:** shared `theme/tokens.ts` (old names map to Overpass, new `mono`), `App.tsx`,
+  `frontend/package.json` (Overpass packages in, Barlow out); `PROJECT.md` §2.7 look; driver
+  screens; Dávid's Inbox and ShipmentDetail plate / UIT styles (mono only).
+- **Others must do:** everyone on the frontend: `cd frontend && npm ci` after pulling (HANDOFFS).
+- **Next:** maybe the rest of the taste audit: a steeper type scale, 76 dp tap targets for the driver.
+- **Blocked by:** nothing.
 
 ### 2026-12-05 16:00 · Delivered waits for a pending truck change
 - **Done:** found while testing the vehicle change from the web: a driver could tap Delivered while

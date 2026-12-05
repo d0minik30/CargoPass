@@ -290,8 +290,9 @@ As built (details and status codes: `backend/README.md`). ✓ = on main.
   (`USE_MOCK` flag in the services), switch to the routes in §2.6 when they land.
 
 **Look "C · Road sign"** for both sides: EU road-sign blue `#0B4EA2`, sign yellow `#FFCE00`,
-ink `#0A0A0A`, surface `#ECEEF1`, white cards, error `#D7261E`, success `#1C7C3C`; Barlow for
-text, Barlow Condensed for headings, labels, buttons and codes (uppercase only for short labels
+ink `#0A0A0A`, surface `#ECEEF1`, white cards, error `#D7261E`, success `#1C7C3C`; Overpass (the open highway-sign
+alphabet) for text, headings, labels and buttons, Overpass Mono for codes read out loud (UIT,
+plates); changed from Barlow on 2026-12-05 (`2370488`) (uppercase only for short labels
 and buttons). Colours and fonts only from `frontend/src/theme/tokens.ts`. No violet, gradients,
 glass or invented stats. Status always icon + word; tap targets ≥ 48 dp.
 

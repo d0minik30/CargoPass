@@ -89,6 +89,8 @@ Rules (`AGENTS.md` → "Handoffs"):
 
 ## For Dávid (operator web)
 
+- [ ] The app font is now **Overpass**, with **Overpass Mono** for codes (`2370488`, `8f6017a`, agreed with Aron): after pulling, `cd frontend && npm ci` (Barlow packages removed). Your screens keep their `fontFamily` tokens (the old names map to Overpass); your UIT and plate styles (Inbox, ShipmentDetail) now use `fontFamily.mono`. Checked at laptop width; `presentation.html` still uses system fonts (your GAPS line) (from Aron, 12-05)
+
 - [ ] While your Claude was out, Aron did your list with your OK: PDF flow and No UIT badge checked live (nothing broke), polish done (`2b51506`, `dd0e1ea`); see your PROGRESS section. Left for you: the BNR lookup design; `GET /exchange-rates/EUR?date=` already exists (from Aron, 12-05)
 
 - [ ] **`mobile/` is now `frontend/`, split into `src/web/` (operator) and `src/app/` (driver)** (`9d4c9fc`, `c3ab456`, agreed by the team). After pulling: `cd frontend && npm ci`; start Expo from `frontend/`; point your agent's notes and launch configs at the new paths. File map: `frontend/README.md` (from Aron, 12-05)
