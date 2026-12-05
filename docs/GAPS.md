@@ -12,6 +12,8 @@ delete ticked lines after a day.
 
 ## Dominik (backend)
 
+- [ ] shortcut · an invoice with no unit and whole-number quantities gets "H87" (pieces), with a "check it" note; a line counted in kg or m with no unit printed would be wrong · `modules/shipments/invoiceGoods.ts` (Dominik, 12-06)
+- [ ] shortcut · only a total weight on an invoice with several rows: split by each row's value (net = gross), with a "check each row's weight" note; heavy cheap goods get too little · `modules/shipments/invoiceGoods.ts` (Dominik, 12-06)
 - [ ] shortcut · no login page (`OFFICE_LOGIN=off`, the default): anyone who can reach the backend acts as the office (admin). Fine on our own Wi-Fi/hotspot for the demo; set `OFFICE_LOGIN=on` (and bring a login back) before any public use · `middleware/authGuard.ts` (Dominik, 12-05)
 - [ ] later · a trip delivered before `0fd4c79` with a pending truck change keeps a TRUCK card that cannot be approved (`/vehicle` needs `declared`); we do not send `modifVehicul` after delivery because ANAF accepting it is unknown. Refusing it (`DELETE …/truck-change`) works · `modules/shipments/vehicle.ts` (Dominik, 12-05)
 - [ ] later · `POST /shipments/:id/vehicle` with an explicit `plate` clears `truckChange` even when the driver reported a newer plate meanwhile; that newer report is lost (the driver must report again) · `modules/shipments/vehicle.ts` (Dávid, 12-05)

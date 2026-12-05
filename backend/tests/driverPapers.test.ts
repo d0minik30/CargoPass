@@ -60,7 +60,7 @@ describe("driver sends the papers", () => {
     // The demo CMR names truck "HU ABC 123": it wins, with a warning naming the driver's plate.
     const read = (await server.app.inject({ method: "POST", url: `/shipments/${id}/extract`, headers: operator.auth })).json<Shipment>();
     expect(read.status).toBe("needs_review");
-    expect(read.transport.plate).toBe("HU ABC 123");
+    expect(read.transport.plate).toBe("HUABC123"); // sent to ANAF without spaces
     expect(read.checks).toContainEqual({ field: "transport.plate", level: "warning", message: "The driver sent truck CJ99NEW, the CMR names HUABC123" });
     expect(buildXml(read).match(/<documenteTransport/g)).toHaveLength(2);
     expect((await trips("d-1")).find((t) => t.id === id)?.status).toBe("needs_review");

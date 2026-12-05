@@ -143,7 +143,7 @@ describe("the transport e-mail", () => {
     const s = (await call("POST", "/shipments")).json<Shipment>();
     await call("POST", `/shipments/${s.id}/request`, { text: "Truck HU ABC 123", source: "carrier" });
     const read = (await call("POST", `/shipments/${s.id}/extract`)).json<Shipment>();
-    expect(read.transport.plate).toBe("HU ABC 123");
+    expect(read.transport.plate).toBe("HUABC123");
     expect(read.transportRequest?.source).toBe("carrier");
   });
 });
@@ -168,7 +168,7 @@ describe("merging the e-mail with the papers", () => {
       { documentId: "cmr", kind: "cmr", reading: testReading("cmr", "2026-12-05") },
       { documentId: "request", kind: "request", reading: request((r) => { r.transport.plate = "CJ 12 ABC"; r.transport.date = "2026-12-04"; }) },
     ]);
-    expect(s.transport.plate).toBe("HU ABC 123");
+    expect(s.transport.plate).toBe("HUABC123");
     expect(s.transport.date).toBe("2026-12-05");
     expect(warnings).toEqual(expect.arrayContaining([
       { field: "transport.plate", level: "warning", message: "The transport e-mail names truck CJ12ABC, the CMR HUABC123" },
@@ -184,7 +184,7 @@ describe("merging the e-mail with the papers", () => {
       { documentId: "inv", kind: "invoice", reading: invoice },
       { documentId: "request", kind: "request", reading: testReading("request", "2026-12-05") },
     ]);
-    expect(s.transport.plate).toBe("HU ABC 123");
+    expect(s.transport.plate).toBe("HUABC123");
     expect(s.fieldSources?.["transport.plate"]).toMatchObject({ from: "request" });
   });
 
