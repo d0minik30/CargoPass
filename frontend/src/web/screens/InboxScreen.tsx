@@ -89,7 +89,7 @@ export function InboxScreen({ navigation }: Props) {
   const [shipments, setShipments] = useState<Shipment[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("needs");
-  const [openColumns, setOpenColumns] = useState<ColumnId[]>([]); // each column is a button that drops its list down
+  const [openColumns, setOpenColumns] = useState<ColumnId[]>(COLUMNS.map((c) => c.id)); // open by default; each header folds its list
   const toggleColumn = (id: ColumnId) => setOpenColumns((all) => (all.includes(id) ? all.filter((c) => c !== id) : [...all, id]));
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<{ ids: string[]; message: string } | null>(null);
@@ -173,6 +173,14 @@ export function InboxScreen({ navigation }: Props) {
           <AppButton label={t.inbox.newShipment} icon="add" loading={creating} onPress={() => void newShipment()} />
         </View>
 
+        <View style={[styles.stats, !wide && styles.statsNarrow]}>
+          <StatTile icon="alert-circle-outline" label={t.inbox.stat.needs} value={needsYou.length} onPress={() => setTab("needs")} />
+          <StatTile icon="navigate-outline" label={t.inbox.stat.road} value={running.onTheRoad.length} onPress={() => setTab("running")} />
+          <StatTile icon="car-outline" label={t.inbox.stat.noUit} value={running.notNeeded.length} onPress={() => setTab("running")} />
+          <StatTile icon="checkmark-done-outline" label={t.inbox.stat.closed} value={running.closed.length} onPress={() => setTab("running")} />
+          <StatTile icon="document-outline" label={t.inbox.stat.drafts} value={running.drafts.length} onPress={() => setTab("running")} />
+        </View>
+
         {createError ? <Banner tone="danger" title={t.inbox.couldNotStart} message={createError} /> : null}
         {loadError ? <Banner tone="warning" title={t.common.couldNotRefresh} message={loadError} /> : null}
 
@@ -197,7 +205,13 @@ export function InboxScreen({ navigation }: Props) {
                       <Text style={[styles.tabLabel, { color: fg }]}>{t.inbox.column[id]} {columns[id].length}</Text>
                       <Ionicons name={openColumns.includes(id) ? "chevron-up" : "chevron-down"} size={iconSize.sm} color={fg} />
                     </Pressable>
-                    {openColumns.includes(id) && columns[id].length === 0 ? <Text style={[styles.reason, { color: colors.textMuted }]}>{t.inbox.nothingHere}</Text> : null}
+                    <Text style={[styles.hint, { color: colors.textMuted }]}>{t.inbox.columnHint[id]}</Text>
+                    {openColumns.includes(id) && columns[id].length === 0 ? (
+                      <View style={[styles.emptyColumn, { borderColor: colors.border }]}>
+                        <Ionicons name="checkmark-circle-outline" size={iconSize.md} color={colors.textMuted} />
+                        <Text style={[styles.reason, { color: colors.textMuted }]}>{t.inbox.nothingHere}</Text>
+                      </View>
+                    ) : null}
                     {(openColumns.includes(id) ? columns[id] : []).map((card) => (
                       <InboxCardView key={card.kind + card.shipmentIds.join()} card={card} shipments={card.shipmentIds.map((sid) => byId.get(sid)).filter((s): s is Shipment => !!s)} busy={card.kind === "clean" && sending} onPress={() => open(card)} />
                     ))}
@@ -244,6 +258,20 @@ function TabButton({ label, active, onPress }: { label: string; active: boolean;
       style={(state) => [styles.tab, active ? { backgroundColor: colors.accent, borderColor: colors.accent } : { backgroundColor: colors.surface, borderColor: colors.border }, focusRing(state, colors.text)]}
     >
       <Text style={[styles.tabLabel, { color: active ? colors.onAccent : colors.text }]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+function StatTile({ icon, label, value, onPress }: { icon: keyof typeof Ionicons.glyphMap; label: string; value: number; onPress: () => void }) {
+  const { colors } = useTheme();
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${label} ${value}`}
+      style={(state) => [styles.stat, { backgroundColor: state.pressed ? colors.primarySoft : colors.surface, borderColor: colors.border }, focusRing(state, colors.text)]}>
+      <View style={styles.inline}>
+        <Ionicons name={icon} size={iconSize.sm} color={colors.textMuted} />
+        <Text style={[styles.sectionTitle, { color: colors.textMuted }]}>{label}</Text>
+      </View>
+      <Text style={[styles.statValue, { color: colors.text }]}>{value}</Text>
     </Pressable>
   );
 }
@@ -316,6 +344,12 @@ const styles = StyleSheet.create({
   cell: { flex: 1 },
   column: { gap: spacing.md },
   columnButton: { minHeight: MIN_TOUCH_SIZE, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.sm, paddingHorizontal: spacing.lg, borderRadius: radius.md, borderWidth: 1 },
+  stats: { flexDirection: "row", gap: spacing.lg },
+  statsNarrow: { flexWrap: "wrap" },
+  stat: { flex: 1, minWidth: 150, minHeight: MIN_TOUCH_SIZE, borderWidth: 1, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.sm },
+  statValue: { fontFamily: fontFamily.semibold, fontSize: fontSize.title * 1.6, lineHeight: lineHeight.title * 1.6 },
+  hint: { fontFamily: fontFamily.regular, fontSize: fontSize.small, lineHeight: lineHeight.body },
+  emptyColumn: { minHeight: 160, borderWidth: 1, borderStyle: "dashed", borderRadius: radius.lg, alignItems: "center", justifyContent: "center", gap: spacing.sm, padding: spacing.lg },
   time: { fontFamily: fontFamily.mono, fontSize: fontSize.small },
   tag: { flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: spacing.xs, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, borderRadius: radius.sm },
   tagLabel: { fontFamily: fontFamily.condensedBold, fontSize: fontSize.small + 1, letterSpacing: 0.6, textTransform: "uppercase" },
