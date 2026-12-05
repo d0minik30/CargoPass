@@ -70,7 +70,7 @@ Rules (`AGENTS.md` → "Handoffs"):
 
 ## For Dávid (operator web)
 
-- [ ] `StatusBadge` has `noUit` ("No UIT needed", check icon, success tone) since `43b9c2d`: use it on no-UIT loads instead of hiding the badge (from Aron, 12-05)
+- [x] (a4571c8) `StatusBadge` has `noUit` ("No UIT needed", check icon, success tone) since `43b9c2d`: use it on no-UIT loads instead of hiding the badge (from Aron, 12-05)
 
 - [x] (1169cd5, 3176a37, ec285cc, f84ff61, 967a50c) Read `docs/FRONTEND-CHANGES.md` §3 "Extractor" (`0cec0b1`): PDF upload (`pdfBase64`) and viewer,
       the transport e-mail box (`POST /shipments/:id/request`), the trailer plate field, `from: "request"`,

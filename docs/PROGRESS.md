@@ -20,7 +20,7 @@ Report template (keep it short):
 | Dominik (captain) | Backend: shipments, declaration, driver routes | All MUST + SHOULD backend done; extractor finished (PDF, e-mail, trailer, border, Romanian names, accuracy harness); next: help with the demo |
 | Roby | AI: Qwen extraction (`backend/src/modules/ai`) | Setting up local model |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator, research numbers and 6 test cases done; next: simulator shortcuts in GAPS |
-| Dávid | Operator web app (Expo web) | FRONTEND-CHANGES §3 done (PDF, transport e-mail, trailer); next: noUit badge |
+| Dávid | Operator web app (Expo web) | FRONTEND-CHANGES §3 done, noUit badge in; waiting for the team |
 | Aron | Driver Android app | No-UIT loads on the phone (FRONTEND-CHANGES §1 done); next: ask Robi about the UIT expiry day |
 
 ---
@@ -335,6 +335,13 @@ _No report yet._
 - **Blocked by:** nothing.
 
 ## Dávid: operator web app
+
+### 2026-12-05 21:00 · No UIT needed badge
+- **Done:** a ready load that needs no UIT shows Aron's "No UIT needed" badge in the Inbox (No UIT needed section) and on the shipment, instead of no badge.
+- **Changed:** `InboxScreen.tsx`, `ShipmentDetailScreen.tsx` (mine only).
+- **Others must do:** nothing.
+- **Next:** waiting for the team.
+- **Blocked by:** nothing.
 
 ### 2026-12-05 20:30 · PDF invoices, the transport e-mail, trailer plate (FRONTEND-CHANGES §3)
 - **Done:** Capture has "Add PDF" (web) next to photos, sent as `pdfBase64`; a PDF shows as a "PDF"
