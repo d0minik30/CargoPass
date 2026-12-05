@@ -9,7 +9,7 @@
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { Ionicons } from "@expo/vector-icons";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { AppButton } from "../../components/AppButton";
 import { Card } from "../../components/Card";
 import { CheckSummary } from "../../components/CheckSummary";
@@ -24,6 +24,7 @@ import { errorMessage } from "../../services/apiClient";
 import { approveShipment, getShipment, listDrivers, updateShipment } from "../../services/shipments";
 import { useTheme } from "../../theme/ThemeContext";
 import { MIN_TOUCH_SIZE, fontFamily, fontSize, iconSize, lineHeight, spacing } from "../../theme/tokens";
+import { BORDER_CROSSINGS } from "../../operator/borderCrossings";
 import { needsUit } from "../../operator/inbox";
 import { parseNumber } from "../../operator/parseNumber";
 import { fieldSourceLine } from "../../operator/sources";
@@ -58,12 +59,6 @@ function labelOf(field: string): string | null {
   return FIELDS[field]?.[0] ?? null;
 }
 
-// codPtf names from the ANAF XSD annotation: the HU crossings (the seed uses 1) and the main BG ones.
-// shortcut: not all 38; a stored code outside this list still shows as its own option.
-const CROSSINGS: [number, string][] = [
-  [1, "Petea (HU)"], [2, "Borș (HU)"], [3, "Vărșand (HU)"], [4, "Nădlac (HU)"], [16, "Carei (HU)"],
-  [18, "Episcopia Bihor (HU)"], [37, "Nădlac 2 - A1 (HU)"], [38, "Borș 2 - A3 (HU)"], [5, "Calafat (BG)"], [9, "Giurgiu (BG)"],
-];
 
 const orNull = (v: string): string | null => (v.trim() === "" ? null : v);
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
@@ -110,6 +105,9 @@ export function ReviewScreen({ navigation, route }: Props) {
   const [shipment, setShipment] = useState<Shipment | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [drivers, setDrivers] = useState<Driver[]>([]);
+  const [allCrossings, setAllCrossings] = useState(false);
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const viewerY = useRef(0);
   const [driversError, setDriversError] = useState<string | null>(null);
   const [saveState, setSaveState] = useState<"saving" | "done" | null>(null);
   /** Field id → why its change is not saved (refused by the server, or not a number). */
@@ -219,9 +217,11 @@ export function ReviewScreen({ navigation, route }: Props) {
   );
 
   const anaf = checks.filter((c) => c.field === "anaf");
-  const attention = checks.filter((c) => c.level !== "ok" && c.field !== "anaf");
+  // Goods notes have their own card, so they are not listed here a second time.
+  const attention = checks.filter((c) => c.level !== "ok" && c.field !== "anaf" && c.field !== "goods");
   // shortcut: ANAF refusal messages do not block Approve; the backend clears them on the next edit or approve and re-checks.
-  const errors = attention.filter((c) => c.level === "error").length;
+  // Counted from every check (goods ones included), not from the shorter attention list.
+  const errors = checks.filter((c) => c.level === "error" && c.field !== "anaf").length;
   const blockedBy =
     shipment.status !== "needs_review" ? `Only a shipment waiting for review can be approved. This one is: ${shipment.status.replace("_", " ")}.`
     : unsavedCount ? `${plural(unsavedCount, "change")} not saved. Fix the field marked "Not saved" or try saving again.`
@@ -230,22 +230,27 @@ export function ReviewScreen({ navigation, route }: Props) {
     : !shipment.driverId ? "Pick a driver first."
     : null;
 
-  const crossings = CROSSINGS.some(([n]) => n === way.borderCrossing) || way.borderCrossing === null ? CROSSINGS : [...CROSSINGS, [way.borderCrossing, `Code ${way.borderCrossing}`] as [number, string]];
+  // All 38 of ANAF's crossings; by default the Hungarian ones (where EU road imports arrive) plus the current pick.
+  const crossings = BORDER_CROSSINGS.filter(([n, , side]) => allCrossings || side === "HU" || n === way.borderCrossing);
+  const unknownCrossing = way.borderCrossing !== null && !BORDER_CROSSINGS.some(([n]) => n === way.borderCrossing);
 
   const viewer = (
-    <View style={wide ? styles.left : undefined}>
+    <View style={wide ? styles.left : undefined} onLayout={(e) => { viewerY.current = e.nativeEvent.layout.y; }}>
       <DocumentViewer documents={shipment.documents} focusId={focus.id} focusNonce={focus.n} />
     </View>
   );
-  // shortcut: on a narrow screen the viewer sits below the form and the Screen's ScrollView is not exposed, so a source link switches the paper without scrolling to it.
   const sources = (items: { label?: string; key: FieldSourceKey }[]) => (
     <SourceLines items={items.map(({ label, key }) => ({ label, source: shipment.fieldSources?.[key] }))} documents={shipment.documents}
-      onOpen={(id) => setFocus((f) => ({ id, n: f.n + 1 }))} />
+      onOpen={(id) => {
+        setFocus((f) => ({ id, n: f.n + 1 }));
+        // On a narrow screen the viewer sits below the form: bring it into view.
+        if (!wide) scrollRef.current?.scrollTo({ y: viewerY.current, animated: true });
+      }} />
   );
   const goodsNotes = checks.filter((c) => c.field === "goods");
 
   return (
-    <Screen scroll>
+    <Screen scroll scrollRef={scrollRef}>
       <View style={[styles.page, wide && styles.pageWide]}>
         {wide ? viewer : null}
         <View style={[styles.gap, wide && styles.right]}>
@@ -300,8 +305,9 @@ export function ReviewScreen({ navigation, route }: Props) {
           <Card title="Route · Traseu">
             {sources([{ label: "Delivery address", key: "route.endAddress" }, { label: "Border crossing", key: "route.borderCrossing" }])}
             <FieldRow label={FIELDS["route.borderCrossing"][0]} roLabel={FIELDS["route.borderCrossing"][1]} value={way.borderCrossing === null ? "" : String(way.borderCrossing)}
-              check={checkFor(shown, "route.borderCrossing")} options={crossings.map(([n, name]) => ({ value: String(n), label: `${n} · ${name}` }))}
+              check={checkFor(shown, "route.borderCrossing")} options={[...crossings.map(([n, name, side]) => ({ value: String(n), label: side ? `${n} · ${name} (${side})` : `${n} · ${name}` })), ...(unknownCrossing ? [{ value: String(way.borderCrossing), label: `Code ${way.borderCrossing}` }] : [])]}
               onChange={(v) => save("route.borderCrossing", (s) => ({ route: { ...s.route, borderCrossing: Number(v) } }))} />
+            {allCrossings ? null : <AppButton label="Show all 38 crossings" icon="list-outline" variant="ghost" onPress={() => setAllCrossings(true)} style={styles.alignStart} />}
             {row("route.endAddress", way.endAddress, (v) => save("route.endAddress", (s) => ({ route: { ...s.route, endAddress: v } })), "Street, Town, for example Str. Fabricii 12, Cluj-Napoca. Only county seats are recognised for now.")}
           </Card>
 

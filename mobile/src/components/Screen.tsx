@@ -18,9 +18,11 @@ interface ScreenProps {
   /** Screens under a navigation header should not add top padding again. */
   edges?: Edge[];
   refreshControl?: React.ReactElement<RefreshControlProps>;
+  /** Lets a scrolling screen move to one of its parts (e.g. Review jumps to the document viewer). */
+  scrollRef?: React.Ref<React.ComponentRef<typeof ScrollView>>;
 }
 
-export function Screen({ children, scroll = false, edges = ["left", "right", "bottom"], refreshControl }: ScreenProps) {
+export function Screen({ children, scroll = false, edges = ["left", "right", "bottom"], refreshControl, scrollRef }: ScreenProps) {
   const { colors } = useTheme();
 
   return (
@@ -28,6 +30,7 @@ export function Screen({ children, scroll = false, edges = ["left", "right", "bo
       <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         {scroll ? (
           <ScrollView
+            ref={scrollRef}
             contentContainerStyle={styles.scrollContent}
             keyboardShouldPersistTaps="handled"
             refreshControl={refreshControl}
