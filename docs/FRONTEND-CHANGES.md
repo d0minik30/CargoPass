@@ -18,7 +18,7 @@ How to use it:
 ## 10. Clean look on the office web + simpler Capture (2026-12-05, Dominik)
 
 - Office web only (`theme/look.ts` decides; the driver app keeps the road-sign look): white page,
-  black buttons, thin grey lines, small corners (`radius` 4/6/8), font **Inter** (new package
+  blue buttons and soft blue highlights, thin grey lines, small corners (`radius` 4/6/8), font **Inter** (new package
   `@expo-google-fonts/inter`: run `npm install` after pulling), button and tab labels in plain case
   (`buttonText` token). It starts in light mode; Settings can still pick dark.
 - Capture: one "Add photo or PDF" button per paper (`web/services/pickFile.ts`, `pickPdf.ts` deleted);

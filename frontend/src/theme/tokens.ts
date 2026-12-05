@@ -74,17 +74,17 @@ export const darkPalette: Palette = {
 };
 
 /** A QR code stays black on white in both themes: scanners need the contrast. */
-// Look "Clean" (operator web only): white page, ink-black actions, thin grey lines, small corners,
-// soft-tinted status colours. The driver app keeps the road-sign look.
+// Look "Clean" (operator web only): white page, one blue for actions and soft blue highlights,
+// thin grey lines, small corners, soft-tinted status colours. The driver app keeps the road-sign look.
 export const calmLightPalette: Palette = {
   background: "#FFFFFF",
   surface: "#FFFFFF",
   text: "#111111",
   textMuted: "#62625E",
   border: "#E4E4E1",
-  primary: "#111111",
+  primary: "#2563EB",
   onPrimary: "#FFFFFF",
-  primarySoft: "#F1F1EF",
+  primarySoft: "#EAF1FE",
   success: "#15803D",
   successSoft: "#ECFDF3",
   warning: "#B45309",
@@ -92,8 +92,8 @@ export const calmLightPalette: Palette = {
   danger: "#B91C1C",
   onDanger: "#FFFFFF",
   dangerSoft: "#FEF2F2",
-  accent: "#F1F1EF",
-  onAccent: "#111111",
+  accent: "#EAF1FE",
+  onAccent: "#1D4ED8",
 };
 
 export const calmDarkPalette: Palette = {
