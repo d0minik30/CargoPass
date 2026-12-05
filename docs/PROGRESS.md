@@ -21,7 +21,7 @@ Report template (keep it short):
 | Roby | AI: Qwen extraction (`backend/src/modules/ai`) | Setting up local model |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator done; open items listed below |
 | Dávid | Operator web app (Expo web) | Driver-papers design approved; next: plan + operator side |
-| Aron | Driver Android app | Full demo loop checked on presentation.html; next: `usePoll`, CMR upload (waits on Dominik's route) |
+| Aron | Driver Android app | Send papers on the phone, loop checked on Android; next: photo from the road, TRUCK CHANGED |
 
 ---
 
@@ -372,6 +372,21 @@ _No report yet._
 - **Blocked by:** nothing.
 
 ## Aron: driver Android app
+
+### 2026-12-05 11:25 · Send papers on the driver app
+- **Done:** My trips has **Send papers**: truck plate (prefilled from the last trip), CMR /
+  Invoice · Factură / Aviz by camera or gallery, then a "Papers sent" card ("2 photos sent")
+  that turns into the trip with its UIT once the office declares it. A failed send resumes (the
+  draft once, each photo once); the backend's `TOO_MANY_PAPERS` shows as its message. Checked on
+  the Android emulator: papers → office read, fixed, approved, sent → UIT on the phone in ≤ 3 s.
+  Driver screens now use `usePoll`.
+- **Changed:** shared `types.ts` (`DriverTrip.documentCount`, `truckChange`), shared
+  `navigation/*` (new `SendPapers` screen). `StatusBadge` gained `papers`. Deleted
+  `services/useMockSync.ts` (its shortcut comment asked for it once the driver screens moved).
+- **Others must do:** Dávid: nothing; driver papers arrive as before (a `draft` with `byDriver`
+  photos). Nobody imports `useMockSync` any more.
+- **Next:** CMR / aviz photo from the road on Trip, then TRUCK CHANGED.
+- **Blocked by:** nothing.
 
 ### 2026-12-05 01:40 · Full demo run on /presentation.html: passes
 - **Done:** ran the whole loop on `presentation.html` (local backend, mock AI, simulated ANAF), driver

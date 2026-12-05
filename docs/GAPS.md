@@ -97,7 +97,7 @@ From the `// shortcut:` comments in `mobile/src` (12-05):
 - [x] missing · demo invoice PNG still showed line 2 net 520 kg · `mobile/assets/demo/` (`0e4dad0`)
 - [ ] shortcut · Approve all sends the card's `ready` ids without re-checking plate + driver on the fresh list (3 s window); server approve checks the driver (`ce95f7f`); a submit check asked of Dominik closes the rest · `InboxScreen.tsx` (Dávid, 12-05)
 - [ ] later · a shipment left in `draft` (capture abandoned) is not shown in the Inbox (Dávid, 12-05)
-- [ ] shortcut · `services/useMockSync.ts` is an alias of `usePoll` for the driver screens; delete it once they import `usePoll` (Dávid, 12-05)
+- [x] shortcut · `services/useMockSync.ts` is an alias of `usePoll` for the driver screens; delete it once they import `usePoll` (Dávid, 12-05) (`8c09cb1`)
 
 ## Aron (driver Android)
 
@@ -105,7 +105,8 @@ From the `// shortcut:` comments in `mobile/src` (12-05):
 - [x] missing · driver picks their name (no login) and the app uses the backend routes; still mock · `services/driver.ts` (`9d4ee89`, `63fdbe9`)
 - [ ] missing · TRUCK CHANGED button (SHOULD), expiry push notification (SHOULD)
 - [ ] shortcut · trip detail filters the list (no single-trip route) · `TripDetailScreen.tsx`
-- [ ] missing · CMR / papers photo upload from the driver app (decided 12-05; route asked of Dominik in `HANDOFFS.md`) (Aron, 12-05)
+- [x] missing · CMR / papers photo upload from the driver app (decided 12-05; route asked of Dominik in `HANDOFFS.md`) (Aron, 12-05) (`9b2a608`)
+- [ ] missing · CMR / aviz photo from the road on an existing trip (route is live, no button on Trip yet) (Aron, 12-05)
 - [ ] shortcut · a saved driver the server no longer knows shows "Not found" until the driver taps "Not you?" · `MyTripsScreen.tsx` (Aron, 12-05)
 
 ## Nobody yet

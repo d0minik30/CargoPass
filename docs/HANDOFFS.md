@@ -77,21 +77,21 @@ Rules (`AGENTS.md` → "Handoffs"):
 
 ## For Aron (driver Android)
 
-- [ ] Backend ready (`cd82ad7`): `POST /drivers/:driverId/shipments { plate }` → 201 `DriverTrip`
+- [x] Backend ready (`cd82ad7`): `POST /drivers/:driverId/shipments { plate }` → 201 `DriverTrip`
       (`status: "draft"`); then `POST .../trips/:tripId/documents { kind: "invoice"|"cmr"|"aviz", imageBase64 }`
       per photo. The trip stays on `GET /drivers/:driverId/trips` as `draft` → `needs_review` → `ready`
       → `declared` (UIT). 409 `TOO_MANY_PAPERS` after 5 waiting. Invoice photos only on papers, not on
-      the road (from Dominik, 12-05)
-- [ ] Driver papers (same design doc): "Send papers" on My trips: plate (prefilled from the last trip), photos tagged CMR / Factură / Aviz, then the draft shows "Papers sent, waiting for the office" until the UIT arrives. Needs Dominik's new route (from Dávid, 12-05)
+      the road (from Dominik, 12-05): `9b2a608`
+- [x] Driver papers (same design doc): "Send papers" on My trips: plate (prefilled from the last trip), photos tagged CMR / Factură / Aviz, then the draft shows "Papers sent, waiting for the office" until the UIT arrives. Needs Dominik's new route (from Dávid, 12-05): `9b2a608`
 
-- [ ] `DriverTrip` has two new fields: `documentCount` (photos the driver sent) and
-      `truckChange: { plate } | null`; add them to `DriverTrip` in `mobile/src/types.ts` (from Dominik, 12-05)
+- [x] `DriverTrip` has two new fields: `documentCount` (photos the driver sent) and
+      `truckChange: { plate } | null`; add them to `DriverTrip` in `mobile/src/types.ts` (from Dominik, 12-05): `7febc1a`
 - [ ] Photo upload is live: `POST /drivers/${driverId}/trips/${tripId}/documents` `{ kind: "cmr"|"aviz", imageBase64 }`
       as you specified; returns the `DriverTrip` (from Dominik, 12-05)
 - [ ] TRUCK CHANGED: `POST /drivers/${driverId}/trips/${tripId}/truck-change` `{ plate }` on a declared trip;
       the trip shows `truckChange` until the office sends it to ANAF, then `plate` is the new one (from Dominik, 12-05)
 
-- [ ] Driver screens: import `usePoll` from `services/usePoll` instead of `useMockSync` (renamed; `useMockSync.ts` is now a small alias so the build stays green). Pass `load` itself (it returns a promise) so a slow reload is never stacked (from Dávid, 12-05)
+- [x] Driver screens: import `usePoll` from `services/usePoll` instead of `useMockSync` (renamed; `useMockSync.ts` is now a small alias so the build stays green). Pass `load` itself (it returns a promise) so a slow reload is never stacked (from Dávid, 12-05): `8c09cb1`
 
 - [x] Drop the driver login: the driver picks their name from `GET /drivers` (`[{ id, name }]`,
       no login) and the app keeps the id; replace the `role === "driver"` check in
