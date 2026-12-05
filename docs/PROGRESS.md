@@ -18,7 +18,7 @@ Report template (keep it short):
 | Who | Area | Current phase |
 |---|---|---|
 | Dominik (captain) | Backend: shipments, declaration, driver routes | Extractor fixes from Roby's run (PDF columns, NC recovery, unit price, currency, VAT country); next: help with the demo |
-| Roby | AI extraction (`backend/src/modules/ai`) | Real-document extraction improved from 117/156 to 148/156 on Ministral 3B. |
+| Roby | AI extraction (`backend/src/modules/ai`) | Real-document extraction improved from 117/156 to 149/156 on Ministral 3B. |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator, research numbers and 6 test cases done; next: simulator shortcuts in GAPS |
 | Dávid | Operator web app (Expo web) | Remove page + Romanian check done (by Aron); next: mono font polish; open: BNR lookup for typed EUR |
 | Aron | Driver Android app | Driver app in Romanian + English (RO / EN switch); next: ask Robi about the UIT expiry day |
@@ -347,6 +347,13 @@ Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 - **Done:** driver role, two seeded driver accounts, `GET /drivers` for operators.
 
 ## Roby: AI
+
+### 2026-12-05 - Compare extraction with filed ANAF notifications
+
+- Read both filed notifications against the four source invoices and the transport request. Craiova groups invoices 26118460 and 26118459 into 48 pieces, 676 kg and 45,375.16 lei. Targoviste groups invoices 26118448 and 26118447 into 5 pieces, 180 kg and 34,149.14 lei. Both show the Romanian buyer as Declarant and French seller as Partner.
+- Added the role distinction to the invoice prompt. Ministral 3B scored 149/156 on the five real source documents (2 empty, 5 wrong), versus 148/156 for the previous prompt. The notifications are reference outcomes, not inputs to the extraction task.
+- Remaining errors: supplier VAT text includes labels or Siret, one service line enters goods and disrupts grouping and weight, and the request date is empty.
+
 
 ### 2026-12-05 - Tune extraction against the original invoice layout and request
 
