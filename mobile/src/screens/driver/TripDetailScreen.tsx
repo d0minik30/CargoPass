@@ -13,8 +13,8 @@
  * Why:  the driver shows the UIT at a roadside check; one task per screen.
  */
 import { Ionicons } from "@expo/vector-icons";
-import React, { useCallback, useState } from "react";
-import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { Keyboard, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import QRCode from "react-native-qrcode-svg";
 import { AppButton } from "../../components/AppButton";
@@ -42,6 +42,18 @@ export function TripDetailScreen({ route, navigation }: TripDetailProps) {
   const { colors } = useTheme();
   // Android draws under the button bar: keep the last item (e.g. "Add CMR / aviz photo") above it.
   const { bottom } = useSafeAreaInsets();
+  // Android (edge to edge) lays the keyboard over the screen: pad by its height and scroll the
+  // TRUCK CHANGED plate box above it, so the driver sees what they type.
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const [keyboard, setKeyboard] = useState(0);
+  useEffect(() => {
+    const show = Keyboard.addListener("keyboardDidShow", (e) => setKeyboard(e.endCoordinates.height));
+    const hide = Keyboard.addListener("keyboardDidHide", () => setKeyboard(0));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
   const driver = useCurrentDriver();
   const [trip, setTrip] = useState<DriverTrip | null | undefined>(undefined); // undefined = loading, null = not found
   const [error, setError] = useState<string | null>(null); // loading the trip
@@ -107,8 +119,13 @@ export function TripDetailScreen({ route, navigation }: TripDetailProps) {
 
   return (
     <ScrollView
+      ref={scrollRef}
       style={{ backgroundColor: colors.background }}
-      contentContainerStyle={[styles.page, { paddingBottom: spacing.lg + bottom }]}
+      contentContainerStyle={[styles.page, { paddingBottom: spacing.lg + (keyboard || bottom) }]}
+      keyboardShouldPersistTaps="handled"
+      onContentSizeChange={() => {
+        if (keyboard > 0 && newPlate !== null) scrollRef.current?.scrollToEnd({ animated: true });
+      }}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} tintColor={colors.primary} />}
     >
       <View style={styles.head}>
@@ -176,7 +193,7 @@ export function TripDetailScreen({ route, navigation }: TripDetailProps) {
 
       {state === "declared" && newPlate !== null ? (
         <View style={[styles.confirm, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-          <AppTextField label="New truck plate" value={newPlate} onChangeText={setNewPlate} autoCapitalize="characters" autoCorrect={false} maxLength={30} placeholder="CJ34XYZ" editable={!saving} />
+          <AppTextField label="New truck plate" autoFocus value={newPlate} onChangeText={setNewPlate} autoCapitalize="characters" autoCorrect={false} maxLength={30} placeholder="CJ34XYZ" editable={!saving} />
           <AppButton label="Send to the office" icon="paper-plane" loading={saving} disabled={!isPlate(newPlate)} onPress={() => void sendTruckChange(newPlate)} style={styles.bigButton} />
           <AppButton label="Cancel" variant="secondary" disabled={saving} onPress={() => setNewPlate(null)} />
         </View>
