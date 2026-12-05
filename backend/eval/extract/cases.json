@@ -61,7 +61,10 @@
         "document.number": "FA-2026-1187",
         "document.date": "2026-12-01",
         "goods.length": 3,
-        "goods.0.ncCode": "A",
+        "goods.0.ncCode": [
+          "A",
+          "9405114090"
+        ],
         "goods.0.quantity": 40,
         "goods.0.unitPrice": 27.608,
         "goods.0.value": 1104.32,
@@ -70,7 +73,10 @@
         "goods.0.grossKg": null,
         "goods.0.nameRo": "*",
         "goods.1.value": 812.5,
-        "goods.2.ncCode": "B",
+        "goods.2.ncCode": [
+          "B",
+          "8504408300"
+        ],
         "goods.2.quantity": 60,
         "goods.2.unitPrice": 9,
         "goods.2.value": 540,

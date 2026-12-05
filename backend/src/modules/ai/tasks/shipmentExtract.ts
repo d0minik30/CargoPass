@@ -54,6 +54,7 @@ const object = (properties: Record<string, unknown>) => ({
 
 const OUTPUT_JSON_SCHEMA = object({
   supplier: object({ name: text, country: text, taxId: text }),
+  buyer: object({ name: text, taxId: text }),
   goods: {
     type: "array",
     maxItems: 50,
@@ -88,6 +89,7 @@ export const shipmentExtractTask = defineTask<ShipmentExtractInput, DocumentRead
       `You read one ${input.text === undefined ? "photographed" : "text of a"} ${DOCUMENT_NAMES[input.kind]} and answer with JSON only, in the given schema.`,
       "Copy what is written. Use null when the document does not show a value or you are not sure. Never guess.",
       "supplier = the seller / sender (CMR box 1). country and carrierCountry = 2-letter codes (Germany DE, France FR, Greece EL).",
+      "buyer = the customer billed (Client, Kunde, Cumparator; CMR box 2), often the address at the top. Supplier and buyer are two different companies.",
       "goods = one item per goods line. Leave out lines that are not goods: transport / freight (PORT, Fracht),",
       "payment terms, discounts, bank details, and pages of general terms.",
       "ncCode = the customs tariff code (HS, Zolltarifnummer, nomenclature douaniere, cod NC) exactly as printed on the line;",

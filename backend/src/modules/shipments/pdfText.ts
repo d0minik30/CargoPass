@@ -5,6 +5,8 @@
  *       PDF; Read documents takes its text layer and sends that text to the model instead of a photo.
  *       The text keeps the page's layout: one line per printed line, " | " between table columns
  *       ("A | 40 | 27,608 | 1 104,32"), so the model can tell the quantity from the price.
+ *       Pages of general terms (a terms heading and no amount) are left out: shorter input, less
+ *       to get lost in. totalWeight() finds "Poids total : 640,00 Kg" when the model missed it.
  * Why:  most e-mailed invoices are made by a program, so their text is exact: no photo, no
  *       misread digits. A scanned PDF has no text layer: the operator uploads a photo instead.
  */
@@ -62,6 +64,32 @@ export function layoutLines(items: TextItem[]): string[] {
   });
 }
 
+/** "General terms", "Conditions générales", "AGB", "Termeni și condiții"... */
+const TERMS = /general terms|terms and conditions|conditions g[ée]n[ée]rales|allgemeine gesch[äa]ftsbedingungen|\bAGB\b|termeni (si|și) conditii|condizioni generali|algemene voorwaarden/i;
+/** An amount with two decimals: "1 104,32", "7.388,45", "552.16". */
+const AMOUNT = /\b\d{1,3}(?:[ .\u00a0]\d{3})*,\d{2}\b|\b\d+\.\d{2}\b/;
+/** A page of general terms: a terms heading and no amount at all. */
+export const isTermsPage = (text: string): boolean => TERMS.test(text) && !AMOUNT.test(text);
+
+/** "1 240,50" / "1.240,50" / "1,240.50" / "640" → a number; null when it is not one. */
+export function parseAmount(raw: string): number | null {
+  let t = raw.replace(/[\s\u00a0]/g, "");
+  const comma = t.lastIndexOf(",");
+  const dot = t.lastIndexOf(".");
+  if (comma > dot) t = t.replace(/\./g, "").replace(",", ".");
+  else if (dot > comma && comma >= 0) t = t.replace(/,/g, "");
+  else if (dot >= 0 && /^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, "");
+  const n = Number(t);
+  return t !== "" && Number.isFinite(n) ? n : null;
+}
+
+const WEIGHT = /(?:poids (?:brut )?total|poids brut|gesamtgewicht|bruttogewicht|total gross weight|gross weight|greutate (?:bruta|brută|totala|totală))\s*[:=]?\s*(\d[\d .,\u00a0]*?)\s*kg\b/gi;
+/** The total gross weight printed in the text; null when there is none or two different ones. */
+export function totalWeight(text: string): number | null {
+  const found = new Set([...text.matchAll(WEIGHT)].map((m) => parseAmount(m[1]!)).filter((n): n is number => n !== null && n > 0));
+  return found.size === 1 ? [...found][0]! : null;
+}
+
 /** The text of the first pages, "" when there is none (a scan) or the file cannot be read. */
 export async function pdfText(data: Buffer): Promise<{ text: string; pages: number; cut: boolean }> {
   try {
@@ -73,7 +101,10 @@ export async function pdfText(data: Buffer): Promise<{ text: string; pages: numb
       const content = await (await pdf.getPage(n)).getTextContent();
       pages.push(layoutLines(content.items.flatMap((i) => ("str" in i ? [i] : []))).join("\n"));
     }
-    const all = pages.map((t, i) => `--- page ${i + 1} ---\n${t}`).join("\n\n");
+    // Terms pages are left out, unless that leaves nothing.
+    const kept = pages.map((t, i) => ({ t, n: i + 1 })).filter((p) => !isTermsPage(p.t));
+    const sent = kept.length > 0 ? kept : pages.map((t, i) => ({ t, n: i + 1 }));
+    const all = sent.map((p) => `--- page ${p.n} ---\n${p.t}`).join("\n\n");
     return {
       text: pages.every((t) => t === "") ? "" : all.slice(0, MAX_PDF_TEXT),
       pages: pdf.numPages,

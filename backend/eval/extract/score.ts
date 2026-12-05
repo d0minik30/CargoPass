@@ -37,6 +37,8 @@ const isEmpty = (v: unknown): boolean => v === null || v === undefined || (typeo
 export function scoreField(expected: unknown, actual: unknown): Verdict {
   if (expected === null) return isEmpty(actual) ? "right" : "wrong";
   if (isEmpty(actual)) return "empty";
+  // ["A", "9405114090"]: any of these is right (a key, or the code it stands for).
+  if (Array.isArray(expected)) return expected.some((e) => scoreField(e, actual) === "right") ? "right" : "wrong";
   if (expected === "*") return "right";
   if (typeof expected === "number") return typeof actual === "number" && Math.abs(actual - expected) < 0.005 ? "right" : "wrong";
   return plain(String(actual)) === plain(String(expected)) ? "right" : "wrong";
