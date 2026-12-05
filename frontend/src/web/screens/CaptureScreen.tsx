@@ -12,6 +12,8 @@ import React, { useEffect, useRef, useState } from "react";
 import { Image, Platform, StyleSheet, Text, View } from "react-native";
 import { AppButton } from "../../components/AppButton";
 import { Card } from "../../components/Card";
+import { RemovePageButton } from "../components/RemovePageButton";
+import { canRemovePages } from "../logic/pages";
 import { SourcePicker } from "../components/SourcePicker";
 import { TransportEmailBox } from "../components/TransportEmailBox";
 import { PaperLabel } from "../components/PaperLabel";
@@ -20,7 +22,7 @@ import { Banner, LoadingView } from "../../components/StateViews";
 import type { OperatorStackParamList } from "../../navigation/types";
 import { errorMessage } from "../../services/apiClient";
 import { pickImageBase64 } from "../../services/imagePicker";
-import { addDocument, fetchDocument, getShipment, readDocuments, releasePapers, urlToDataUrl, type LoadedPaper, type PaperFile } from "../services/shipments";
+import { addDocument, fetchDocument, getShipment, readDocuments, releasePapers, removeDocument, urlToDataUrl, type LoadedPaper, type PaperFile } from "../services/shipments";
 import { canPickPdf, pickPdfBase64 } from "../services/pickPdf";
 import { useWebStrings } from "../i18n/useWebStrings";
 import { useTheme } from "../../theme/ThemeContext";
@@ -52,6 +54,7 @@ export function CaptureScreen({ navigation, route }: Props) {
   const [emailDirty, setEmailDirty] = useState(false);
   const [addError, setAddError] = useState<string | null>(null);
   const [readError, setReadError] = useState<string | null>(null);
+  const [removed, setRemoved] = useState(false); // a page was removed: say so once, until the next add
   const [thumbs, setThumbs] = useState<Record<string, LoadedPaper>>({});
   const [sources, setSources] = useState<Partial<Record<Kind, Source>>>({}); // who sent the slot's next upload
   const requested = useRef(new Set<string>());
@@ -86,6 +89,7 @@ export function CaptureScreen({ navigation, route }: Props) {
     setBusyKind(kind);
     setBusyWhat(what);
     setAddError(null);
+    setRemoved(false);
     try {
       const file = await getFile();
       if (file) setShipment(await addDocument(shipmentId, kind, file, sources[kind] ?? "office"));
@@ -158,6 +162,16 @@ export function CaptureScreen({ navigation, route }: Props) {
                     {canPickPdf ? <AppButton label={t.capture.addPdf} icon="document-attach-outline" variant="secondary" loading={busy && busyWhat === "pdf"} disabled={!!busyKind && !(busy && busyWhat === "pdf")} onPress={() => void add(kind, pickPdf(), "pdf")} /> : null}
                     {asset ? <AppButton label={t.capture.useDemo} icon="document-text-outline" variant="ghost" loading={busy && busyWhat === "demo"} disabled={!!busyKind && !(busy && busyWhat === "demo")} onPress={() => void add(kind, demo(asset), "demo")} /> : null}
                   </View>
+                  {newest && shipment && canRemovePages(shipment.status) ? (
+                    <RemovePageButton
+                      key={newest.id}
+                      label={t.pages.removeLastPage}
+                      onRemove={async () => {
+                        setShipment(await removeDocument(shipmentId, newest.id));
+                        setRemoved(true);
+                      }}
+                    />
+                  ) : null}
                 </View>
               </View>
             </Card>
@@ -166,6 +180,7 @@ export function CaptureScreen({ navigation, route }: Props) {
 
         {shipment ? <TransportEmailBox shipment={shipment} onSaved={setShipment} onDirty={setEmailDirty} /> : null}
 
+        {removed ? <Banner tone="info" message={t.pages.removed} /> : null}
         {addError ? <Banner tone="danger" title={t.capture.couldNotAdd} message={addError} /> : null}
         {readError ? (
           <View style={styles.gap}>
