@@ -15,7 +15,7 @@ import { AppButton } from "../../components/AppButton";
 import { AppTextField } from "../../components/AppTextField";
 import { Banner } from "../../components/StateViews";
 import type { SendPapersProps } from "../../navigation/types";
-import { errorMessage } from "../../services/apiClient";
+import { ApiError, errorMessage } from "../../services/apiClient";
 import { useCurrentDriver } from "../services/DriverContext";
 import { sendTripPhoto, startPapers } from "../services/driver";
 import { ImageTooLargeError, pickImageBase64, type PickedImage } from "../../services/imagePicker";
@@ -57,6 +57,8 @@ export function SendPapersScreen({ route, navigation }: SendPapersProps) {
   const [sent, setSent] = useState<DocumentKind[]>([]);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Slots whose photo the server refused as blurry or empty (422 PHOTO_UNREADABLE): the driver takes it again.
+  const [unreadable, setUnreadable] = useState<DocumentKind[]>([]);
 
   const cleanPlate = normalisePlate(plate);
   const plateOk = existingTrip !== null || isPlate(plate);
@@ -70,7 +72,10 @@ export function SendPapersScreen({ route, navigation }: SendPapersProps) {
     setError(null);
     try {
       const picked = await source();
-      if (picked) setPhotos((current) => ({ ...current, [kind]: picked }));
+      if (picked) {
+        setPhotos((current) => ({ ...current, [kind]: picked }));
+        setUnreadable((all) => all.filter((k) => k !== kind));
+      }
     } catch (caught) {
       setError(caught instanceof ImageTooLargeError ? caught.message : errorMessage(caught));
     }
@@ -93,7 +98,15 @@ export function SendPapersScreen({ route, navigation }: SendPapersProps) {
       for (const { kind } of slots) {
         const photo = photos[kind];
         if (!photo || done.includes(kind)) continue;
-        await sendTripPhoto(driver.id, id, kind, photo.base64);
+        try {
+          await sendTripPhoto(driver.id, id, kind, photo.base64);
+        } catch (caught) {
+          if (!(caught instanceof ApiError && caught.code === "PHOTO_UNREADABLE")) throw caught;
+          // The server decides what a bad photo is; the driver only sees which one to take again.
+          removePhoto(kind);
+          setUnreadable((all) => [...all.filter((k) => k !== kind), kind]);
+          return;
+        }
         done.push(kind);
         setSent([...done]);
       }
@@ -134,6 +147,7 @@ export function SendPapersScreen({ route, navigation }: SendPapersProps) {
         return (
           <View key={kind} style={[styles.slot, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <Text style={[styles.slotLabel, { color: colors.text }]}>{label}</Text>
+            {unreadable.includes(kind) ? <Text style={[styles.fieldError, styles.noLift, { color: colors.danger }]} accessibilityLiveRegion="polite">{t.papers.unreadable}</Text> : null}
             {photo ? (
               <View style={styles.slotRow}>
                 <Image source={{ uri: photo.uri }} style={[styles.thumb, { borderColor: colors.border }]} accessibilityLabel={t.papers.photoOf(label)} />
@@ -175,4 +189,5 @@ const styles = StyleSheet.create({
   slotState: { flex: 1, fontFamily: fontFamily.medium, fontSize: fontSize.body },
   thumb: { width: 64, height: 64, borderRadius: radius.sm, borderWidth: 1 },
   flex: { flex: 1 },
+  noLift: { marginTop: 0 },
 });
