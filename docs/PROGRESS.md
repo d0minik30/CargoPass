@@ -484,7 +484,7 @@ Ran `npm.cmd run ai:accuracy` from `backend/` with LM Studio, provider `openai-c
 
 ## Dávid: operator web app
 
-### 2026-12-05 18:35 · Review in bands, paper in a side panel (done by Aron, covering until 19:40)
+### 2026-12-05 18:10 · Review in bands, paper in a side panel (done by Aron, covering until 19:40)
 - **Done:** Review is bands across the page: [summary | needs attention], [operation | partner], goods notes,
   goods lines 3 across (2 / 1 on narrower screens), [transport | route], [documents | e-mail], approve. The
   paper opens in a right side panel from "Show paper" in the header or any "from the CMR / invoice" link (on
