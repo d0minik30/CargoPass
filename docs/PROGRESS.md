@@ -35,7 +35,7 @@ Pipeline, built and left as a checklist: `docs/BACKEND.md`.
   guesses), cuts 10 digits to 8, groups lines by NC code into ANAF rows, puts an invoice-only total
   weight on the single row, sets net = gross with a warning, and checks the lines against the
   invoice total (converted at the same BNR rate). Several photos of one invoice are its pages; a
-  second invoice number is not used (warning). 212 tests (`bf829a9`).
+  second invoice number is not used (warning). 212 tests (`5d88e80`).
 - **Changed:** new `modules/shipments/invoiceGoods.ts`; AI output gains `totalValue` and `ncLegend`
   (shared: `ai/tasks/shipmentExtract.ts`); WORKFLOW.md / WORKFLOW.hu.md say what phase 1 covers.
 - **Others must do:** Roby: test the task on his model with the real invoice (`HANDOFFS.md`).

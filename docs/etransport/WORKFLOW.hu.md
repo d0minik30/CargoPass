@@ -158,7 +158,7 @@ olvasnia, át kell váltania, össze kell vonnia, és kézzel be kell gépelnie*
 ## 6b. Mit csinál ma az app (1. fázis: egy számla = egy szállítmány)
 
 Döntés 2026-12-05 (Dominik): először az **egy számla → egy szállítmány → egy bejelentés → egy UIT**
-út működjön végig, utána jön a többi. Kód: `bf829a9`.
+út működjön végig, utána jön a többi. Kód: `5d88e80`.
 
 - **Bemenet:** **egy** számla fotói (több oldal is lehet), plusz CMR / aviz. Ha egy fotón **másik
   számlaszám** van, azt nem használjuk, és figyelmeztetünk: „indíts neki külön szállítmányt".

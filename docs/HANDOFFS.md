@@ -33,7 +33,7 @@ Rules (`AGENTS.md` → "Handoffs"):
 
 ## For Roby (AI)
 
-- [ ] `shipment-extract` changed for real invoices (`bf829a9`, read `docs/etransport/WORKFLOW.md` §7): the
+- [ ] `shipment-extract` changed for real invoices (`5d88e80`, read `docs/etransport/WORKFLOW.md` §7): the
       output has two new fields, `totalValue` (invoice total excl. VAT) and `ncLegend` (footer
       key → code), and the prompt leaves out non-goods lines and copies NC keys as printed. Code does
       the legend lookup, grouping and checks. Please test it with your LM Studio model (vision
@@ -57,7 +57,7 @@ Rules (`AGENTS.md` → "Handoffs"):
 
 ## For Dávid (operator web)
 
-- [ ] FYI (`bf829a9`): after Read documents, goods are ANAF **rows** (lines with the same NC code grouped),
+- [ ] FYI (`5d88e80`): after Read documents, goods are ANAF **rows** (lines with the same NC code grouped),
       and Review gets new `goods` checks: ok notes ("NC codes of 3 lines taken from the invoice's
       legend", "12 invoice lines grouped into 1 row by NC code", "10-digit NC codes cut to 8") and
       warnings ("net weight set equal to gross", "invoice total says ...", "Invoice X not used: one

@@ -171,7 +171,7 @@ present it as an average.
 ## 7. What our app does today (phase 1: one invoice per shipment)
 
 Decided 2026-12-05 (Dominik): first make **one invoice → one shipment → one notification → one
-UIT** work end to end, then add the rest. Built in `bf829a9`.
+UIT** work end to end, then add the rest. Built in `5d88e80`.
 
 | Stage | Phase 1 (built) | Later |
 |---|---|---|

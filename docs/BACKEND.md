@@ -184,7 +184,7 @@ intra-EU purchases need. Switching to real ANAF = a qualified certificate + OAut
 - [x] Driver papers: driver starts a draft with their truck, sends invoice / CMR / aviz; the office
       reads and declares them; the CMR's plate wins with a warning: `cd82ad7`
 - [x] Extract phase 1 (real invoices, one per shipment): NC legend, grouping by NC code, total
-      weight + net = gross flagged, lines vs invoice total, prompt for real layouts: `bf829a9`
+      weight + net = gross flagged, lines vs invoice total, prompt for real layouts: `5d88e80`
 - [x] Team tracking files (PROGRESS, HANDOFFS, GAPS): `7ce77f9`, `a11fb76`, `d66cf64`
 
 ## 4. Left
