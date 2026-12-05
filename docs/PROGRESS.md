@@ -20,7 +20,7 @@ Report template (keep it short):
 | Dominik (captain) | Backend: shipments, declaration, driver routes | All MUST + SHOULD backend done; Driver papers route built; next: help with the demo |
 | Roby | AI: Qwen extraction (`backend/src/modules/ai`) | Setting up local model |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator done; open items listed below |
-| Dávid | Operator web app (Expo web) | Driver papers + truck change done; open items in GAPS |
+| Dávid | Operator web app (Expo web) | No-UIT loads done; next: paper/field sources, goods notes |
 | Aron | Driver Android app | All driver MUST + SHOULD built (papers, road photos, TRUCK CHANGED, expiry reminders) |
 
 ---
@@ -296,6 +296,22 @@ _No report yet._
 - **Blocked by:** nothing.
 
 ## Dávid: operator web app
+
+### 2026-12-05 14:20 · Loads that need no UIT (operator side)
+- **Done:** a load under 500 kg and 10,000 lei now goes Review → Approve → straight to the
+  driver: no Declaration, no "Send to ANAF". The shipment screen says "No UIT needed" with the
+  reason and "On the driver's phone, no UIT needed"; after the driver's Delivered, Confirm closes
+  it with "No ANAF confirmation needed". "Approve all" never sends such a load (no 409). Running
+  lists open no-UIT loads with their stage; closed ones go to Closed. The timeline and badges no
+  longer claim an ANAF step for them. UIT shown as `XXXX-XXXX-XXXX-XXXX` (WORKFLOW Stage 6).
+  Checked live on the local backend, mixed with two loads that need a UIT.
+- **Changed:** `mobile/src/types.ts` (shared: document `source`/`addedBy`/`addedAt`/`fromRoad`,
+  `Shipment.fieldSources`), new `operator/sources.ts` (tested), `operator/inbox.ts` (`needsUit`,
+  tested), Review, ShipmentDetail, Declaration, Inbox.
+- **Others must do:** Aron: a "No UIT needed" variant in `StatusBadge` (see `HANDOFFS.md`); until
+  then the operator screens hide the "Ready to send" badge on those loads.
+- **Next:** paper sources and pages on Capture and in the viewer; field sources and goods notes on Review.
+- **Blocked by:** nothing.
 
 ### 2026-12-05 13:20 · e-Transport workflow docs (from Roby's real case)
 - **Done:** `docs/etransport/WORKFLOW.md` (for AI agents) and `WORKFLOW.hu.md` (team, Hungarian)

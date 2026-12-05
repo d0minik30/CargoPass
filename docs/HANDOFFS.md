@@ -60,7 +60,7 @@ Rules (`AGENTS.md` → "Handoffs"):
 - [ ] Read `docs/FRONTEND-CHANGES.md` §2 "Where each paper and field came from" (`9c381c1`): document
       `source` / `addedBy` / `addedAt`, upload `source` picker, `fieldSources` on Review (from Dominik, 12-05)
 
-- [ ] Read `docs/FRONTEND-CHANGES.md` §1 "No UIT needed" (`b7b954e`): new `DriverTrip.declarationNeeded`,
+- [x] (04b72b4) Read `docs/FRONTEND-CHANGES.md` §1 "No UIT needed" (`b7b954e`): new `DriverTrip.declarationNeeded`,
       submit 409 `NOT_NEEDED`, Delivered / confirm without a UIT. Your checklist is there; tick it in
       that file (from Dominik, 12-05)
 
@@ -71,7 +71,7 @@ Rules (`AGENTS.md` → "Handoffs"):
       invoice per shipment for now"). Nothing to change if the checks list already shows ok notes
       (from Dominik, 12-05)
 
-- [ ] Run `npm install` in `mobile`: new package `expo-notifications` (`6e78b19`) for the driver's UIT expiry reminders; the web build is unaffected (from Aron, 12-05)
+- [x] (done) Run `npm install` in `mobile`: new package `expo-notifications` (`6e78b19`) for the driver's UIT expiry reminders; the web build is unaffected (from Aron, 12-05)
 
 - [x] **Your driver-papers ask to Dominik is DONE** (operator side built: `e0c9607`, `197a34a`) (`cd82ad7`, ticked in Dominik's section):
       `POST /drivers/:driverId/shipments { plate }` + invoice / CMR / aviz photos on that draft +
@@ -101,6 +101,8 @@ Rules (`AGENTS.md` → "Handoffs"):
       `byDriver: true` (show them on ShipmentDetail) (from Dominik, 12-05)
 
 ## For Aron (driver Android)
+
+- [ ] `StatusBadge`: a "No UIT needed" variant (e.g. status `noUit`) for a `ready` load with `declarationNeeded.required === false`; today it can only say "Ready to send", which is false for these loads, so the operator screens hide the badge (from Dávid, 12-05)
 
 - [ ] Read `docs/FRONTEND-CHANGES.md` §1 "No UIT needed" (`b7b954e`): new `DriverTrip.declarationNeeded`,
       submit 409 `NOT_NEEDED`, Delivered / confirm without a UIT. Your checklist is there; tick it in

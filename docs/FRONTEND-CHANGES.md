@@ -49,7 +49,7 @@ Where each value comes from:
 | UIT, start date, validity | ANAF (simulator) on submit | `uit`, `uitStartDate`, `uitValidityDays` |
 
 ### Dávid (operator web)
-- [ ] `mobile/src/types.ts` (shared): add `source?`, `addedBy?`, `addedAt?` to `ShipmentDocument`
+- [x] (e2bb664) `mobile/src/types.ts` (shared): add `source?`, `addedBy?`, `addedAt?` to `ShipmentDocument`
       and `fieldSources?` to `Shipment` (types above).
 - [ ] Capture / upload: a small picker "Who sent it?": Buyer / Supplier / Carrier (default: office),
       sent as `source`.
@@ -59,7 +59,7 @@ Where each value comes from:
 - [ ] Review: next to each field group, a quiet "from the CMR" / "from the invoice" / "typed by
       ana@..." / "from the driver" line; tapping a document source can open that photo
       (`documentId`).
-- [ ] Inbox papers card: can use `source === "driver_loading"` (or the old rule).
+- [x] (05b5e89) Inbox papers card: can use `source === "driver_loading"` (or the old rule).
 
 ### Aron (driver app)
 - [ ] Nothing to change: the driver routes fill `source` and `addedBy` themselves.
@@ -102,15 +102,15 @@ is **not** "no UIT".
 - [ ] Offline copy (`services/savedTrips.ts`) needs nothing: it saves whatever the trips route returns.
 
 ### Dávid (operator web)
-- [ ] Review / ShipmentDetail when `declarationNeeded?.required === false`:
+- [x] (04b72b4, f44c9f3, 871d9f3) Review / ShipmentDetail when `declarationNeeded?.required === false`:
   - after Approve, no "Send to ANAF" button;
   - instead the line "On the driver's phone, no UIT needed";
   - if the button is still pressed, show the 409 `NOT_NEEDED` message.
-- [ ] After the driver's Delivered: the existing "Confirm delivery" works as is; it closes without
+- [x] (04b72b4) After the driver's Delivered: the existing "Confirm delivery" works as is; it closes without
       ANAF. A note like "No ANAF confirmation needed" helps.
-- [ ] Inbox: the "No UIT needed" section filters on `required === false` at any status. Consider
+- [x] (05b5e89, a6bb987, 04b72b4) Inbox: the "No UIT needed" section filters on `required === false` at any status. Consider
       showing only open ones (not `closed`), or the stage (waiting for driver / delivered).
-- [ ] `services/mockSeed.ts`: the `notNeeded` mock shipment is `closed`; the real backend's
+- [x] (nothing to change) `services/mockSeed.ts`: the `notNeeded` mock shipment is `closed`; the real backend's
       `s-not-needed` is too. Nothing to change unless you want a live example (ask Dominik for
       a seeded `ready` one).
 
