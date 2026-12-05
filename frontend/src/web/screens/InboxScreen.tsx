@@ -7,7 +7,7 @@
  */
 import { Ionicons } from "@expo/vector-icons";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { AppButton } from "../../components/AppButton";
 import { Card } from "../../components/Card";
@@ -76,6 +76,10 @@ function tagLabel(card: InboxCard, first: Shipment | undefined, t: WebStrings["i
 export function InboxScreen({ navigation }: Props) {
   const { colors } = useTheme();
   const t = useWebStrings();
+  // RO | EN in the header, on the right, in line with the "Inbox" title.
+  useLayoutEffect(() => {
+    navigation.setOptions({ headerRight: () => <LanguageSwitch /> });
+  }, [navigation]);
   const { width } = useWindowDimensions();
   const wide = width >= WIDE;
   const [shipments, setShipments] = useState<Shipment[] | null>(null);
@@ -161,9 +165,6 @@ export function InboxScreen({ navigation }: Props) {
           <View style={styles.tabs} accessibilityRole="tablist">
             <TabButton label={t.inbox.needsYou(needsYou.length)} active={tab === "needs"} onPress={() => setTab("needs")} />
             <TabButton label={t.inbox.running(runningCount)} active={tab === "running"} onPress={() => setTab("running")} />
-          </View>
-          <View style={!wide && styles.langNarrow}>
-            <LanguageSwitch />
           </View>
           <AppButton label={t.inbox.newShipment} icon="add" loading={creating} onPress={() => void newShipment()} />
         </View>
@@ -285,7 +286,6 @@ function Section({ title, items, wide, onOpen, extra, noUitBadge }: { title: str
 }
 
 const styles = StyleSheet.create({
-  langNarrow: { alignSelf: "flex-start" },
   page: { width: "100%", maxWidth: 1280, alignSelf: "center", gap: spacing.lg },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.md },
   headerNarrow: { flexDirection: "column", alignItems: "stretch" },
