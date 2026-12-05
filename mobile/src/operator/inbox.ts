@@ -33,15 +33,20 @@ function uitState(s: Shipment, now: Date) {
   return uitValidity(s.uitStartDate, s.uitValidityDays, now);
 }
 
+/** A draft the driver started ("Send papers"), with or without photos yet. */
+const isDriverDraft = (s: Shipment) =>
+  s.status === "draft" && (!!s.fromDriver || s.documents.some((d) => ["driver_loading", "driver_road"].includes(paperSource(d))));
+
 function cardsFor(s: Shipment, now: Date, driverName?: DriverName): InboxCard[] {
   const cards: InboxCard[] = [];
   const card = (kind: InboxKind, reason: string) => cards.push({ kind, shipmentIds: [s.id], title: title(s), reason });
   const fromDriver = s.documents.filter((d) => ["driver_loading", "driver_road"].includes(paperSource(d))).length;
-  if (s.status === "draft" && fromDriver > 0) {
+  if (isDriverDraft(s)) {
     const who = s.driverId ? driverName?.(s.driverId) : undefined;
-    const head = who ? `New papers from ${who}` : "New papers";
+    // Before the first photo the office already knows a truck is loading: say so, quietly.
+    const head = fromDriver ? (who ? `New papers from ${who}` : "New papers") : who ? `Papers coming from ${who}` : "Papers coming";
     const heading = s.transport.plate ? `${head} · ${s.transport.plate}` : head;
-    cards.push({ kind: "papers", shipmentIds: [s.id], title: heading, reason: `${plural(fromDriver, "photo")} from the driver` });
+    cards.push({ kind: "papers", shipmentIds: [s.id], title: heading, reason: fromDriver ? `${plural(fromDriver, "photo")} from the driver` : "Waiting for the photos" });
   }
   if (s.status === "needs_review" || s.status === "ready") {
     const errors = s.checks.filter((c) => c.level === "error").map((c) => c.message);
@@ -71,6 +76,8 @@ export function deriveInbox(shipments: Shipment[], now: Date = new Date(), drive
       onTheRoad: shipments.filter((s) => s.status === "declared" && (uitState(s, now)?.daysLeft ?? 2) > 1),
       notNeeded: shipments.filter((s) => !needsUit(s) && (s.status === "ready" || s.status === "delivered")),
       closed: shipments.filter((s) => s.status === "closed"),
+      // Drafts the office started and left in Capture: findable, not a decision.
+      drafts: shipments.filter((s) => s.status === "draft" && !isDriverDraft(s)),
     },
   };
 }

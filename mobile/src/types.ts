@@ -117,4 +117,6 @@ export interface Shipment {
   truckChange: { plate: string } | null;
   fieldSources?: Partial<Record<FieldSourceKey, FieldSource>>;
   audit: AuditEntry[];
+  /** The driver started this draft with "Send papers" (set by the backend). */
+  fromDriver?: boolean;
 }

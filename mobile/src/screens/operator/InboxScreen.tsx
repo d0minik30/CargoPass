@@ -52,7 +52,7 @@ const toneColours = (c: Palette, tone: "danger" | "sign" | "success") =>
 // shortcut: there is no delivery company field yet; "whom" is the town of the end address (real seed data).
 const town = (s: Shipment) => s.route.endAddress.split(",").pop()!.trim();
 const whoToWhom = (s: Shipment) => {
-  const who = s.partner.name ?? s.id;
+  const who = s.partner.name ?? "New shipment";
   return town(s) ? `${who} → ${town(s)}` : who;
 };
 
@@ -145,7 +145,7 @@ export function InboxScreen({ navigation }: Props) {
   if (!inbox) return <LoadingView label="Loading shipments..." />;
 
   const { needsYou, running } = inbox;
-  const runningCount = running.onTheRoad.length + running.notNeeded.length + running.closed.length;
+  const runningCount = running.onTheRoad.length + running.notNeeded.length + running.closed.length + running.drafts.length;
   const columns = wide ? 2 : 1;
   const rows: InboxCard[][] = [];
   for (let i = 0; i < needsYou.length; i += columns) rows.push(needsYou.slice(i, i + columns));
@@ -201,6 +201,8 @@ export function InboxScreen({ navigation }: Props) {
                 </View>
               )} />
             <Section title={`Closed ${running.closed.length}`} items={running.closed} wide={wide} onOpen={(id) => navigation.navigate("ShipmentDetail", { shipmentId: id })} />
+            {/* Drafts the office started and left: open Capture to finish them. */}
+            <Section title={`Drafts ${running.drafts.length}`} items={running.drafts} wide={wide} onOpen={(id) => navigation.navigate("Capture", { shipmentId: id })} />
           </>
         )}
       </View>

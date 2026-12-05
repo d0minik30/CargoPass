@@ -162,3 +162,23 @@ test("papers count uses one rule: a driver_road source counts", () => {
   const card = deriveInbox([driverDraft([road])], NOW).needsYou[0];
   assert.equal(card.reason, "1 photo from the driver");
 });
+
+test("a driver's papers draft with no photo yet shows a waiting papers card", () => {
+  const s = { ...driverDraft([]), fromDriver: true };
+  const cards = deriveInbox([s], NOW, () => "Kovács István").needsYou;
+  assert.equal(cards[0].kind, "papers");
+  assert.equal(cards[0].title, "Papers coming from Kovács István · AR21MKT");
+  assert.equal(cards[0].reason, "Waiting for the photos");
+});
+
+test("an office draft left in Capture is listed under running.drafts", () => {
+  const s = { ...driverDraft([photo("a", "invoice")]), driverId: null };
+  const inbox = deriveInbox([s], NOW);
+  assert.equal(inbox.needsYou.length, 0);
+  assert.deepEqual(inbox.running.drafts.map((d) => d.id), [s.id]);
+});
+
+test("a driver's papers draft is not listed under running.drafts", () => {
+  const s = driverDraft([photo("a", "cmr", true)]);
+  assert.equal(deriveInbox([s], NOW).running.drafts.length, 0);
+});
