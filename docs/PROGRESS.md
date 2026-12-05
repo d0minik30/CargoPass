@@ -574,6 +574,17 @@ _No report yet._
 
 ## Aron: driver Android app
 
+### 2026-12-05 15:25 · TRUCK CHANGED plate box above the keyboard
+- **Done:** on a real phone the keyboard covered the "New truck plate" box, so the driver could
+  not see what they typed. Trip now pads its bottom by the keyboard's height, scrolls the box and
+  "Send to the office" above the keyboard, and focuses the box when TRUCK CHANGED opens (`803fbe7`).
+  No new package (Android edge-to-edge no longer resizes the screen for the keyboard). Checked on
+  the phone.
+- **Changed:** `screens/driver/TripDetailScreen.tsx` only.
+- **Others must do:** nothing. (Operator screens with inputs near the bottom may meet the same on Android.)
+- **Next:** ask Robi which day a UIT expires; trailer plate on the phone is my call.
+- **Blocked by:** nothing.
+
 ### 2026-12-05 15:05 · Driver screens clear Android's button bar
 - **Done:** on a real phone (Samsung, 3-button navigation) the last item of a driver screen sat
   under the back / home / recents bar, e.g. "Add CMR / aviz photo" on Trip could not be tapped.
