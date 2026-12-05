@@ -36,7 +36,7 @@ function uitState(s: Shipment, now: Date) {
 function cardsFor(s: Shipment, now: Date, driverName?: DriverName): InboxCard[] {
   const cards: InboxCard[] = [];
   const card = (kind: InboxKind, reason: string) => cards.push({ kind, shipmentIds: [s.id], title: title(s), reason });
-  const fromDriver = s.documents.filter((d) => d.byDriver || paperSource(d) === "driver_loading").length;
+  const fromDriver = s.documents.filter((d) => ["driver_loading", "driver_road"].includes(paperSource(d))).length;
   if (s.status === "draft" && fromDriver > 0) {
     const who = s.driverId ? driverName?.(s.driverId) : undefined;
     const head = who ? `New papers from ${who}` : "New papers";
@@ -69,7 +69,7 @@ export function deriveInbox(shipments: Shipment[], now: Date = new Date(), drive
     needsYou: cards,
     running: {
       onTheRoad: shipments.filter((s) => s.status === "declared" && (uitState(s, now)?.daysLeft ?? 2) > 1),
-      notNeeded: shipments.filter((s) => !needsUit(s) && s.status !== "closed"),
+      notNeeded: shipments.filter((s) => !needsUit(s) && (s.status === "ready" || s.status === "delivered")),
       closed: shipments.filter((s) => s.status === "closed"),
     },
   };

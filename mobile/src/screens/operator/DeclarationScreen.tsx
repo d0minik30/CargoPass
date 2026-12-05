@@ -101,7 +101,7 @@ export function DeclarationScreen({ navigation, route }: Props) {
   return (
     <Screen scroll>
       <View style={styles.page}>
-        <StatusBadge status={sending ? "submitted" : shipment.status} />
+        {notNeeded ? null : <StatusBadge status={sending ? "submitted" : shipment.status} />}
         {showXml ? (
           <>
             <View style={styles.row} accessibilityRole="text">

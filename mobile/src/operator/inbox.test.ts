@@ -150,3 +150,15 @@ test("needs_review no-UIT shipment with all checks ok is in the clean card", () 
   const s = noUit(byId("s-clean-1"));
   assert.deepEqual(deriveInbox([s], NOW).needsYou.filter((c) => c.kind === "clean").map((c) => c.shipmentIds), [["s-clean-1"]]);
 });
+
+test("a needs_review no-UIT shipment is not listed in running.notNeeded", () => {
+  const s = noUit(byId("s-clean-1"));
+  assert.equal(s.status, "needs_review");
+  assert.deepEqual(deriveInbox([s], NOW).running.notNeeded, []);
+});
+
+test("papers count uses one rule: a driver_road source counts", () => {
+  const road = { ...photo("a", "cmr"), source: "driver_road" as const };
+  const card = deriveInbox([driverDraft([road])], NOW).needsYou[0];
+  assert.equal(card.reason, "1 photo from the driver");
+});

@@ -100,7 +100,7 @@ export function ShipmentDetailScreen({ route }: Props) {
   const driver = drivers.find((d) => d.id === shipment.driverId);
   const canConfirm = shipment.status === "delivered";
   const noUit = !needsUit(shipment);
-  const timeline = noUit ? TIMELINE.filter(([s]) => s !== "submitted" && s !== "declared") : TIMELINE; // nothing is sent to ANAF
+  const timeline = noUit ? TIMELINE.filter(([s]) => s !== "submitted" && s !== "declared").map(([s, l]): [ShipmentStatus, string] => [s, s === "ready" ? "With the driver" : l]) : TIMELINE; // nothing is sent to ANAF
   const reached = timeline.findIndex(([s]) => s === shipment.status);
   const audit = [...shipment.audit].sort((a, b) => b.at.localeCompare(a.at));
   const buttons: [string, "full" | "partial" | "rejected", "primary" | "secondary" | "danger"][] = [
