@@ -8,7 +8,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import React, { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Image, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { fetchDocument, type LoadedPaper } from "../services/shipments";
+import { fetchDocument, releasePapers, type LoadedPaper } from "../services/shipments";
 import { useTheme } from "../../theme/ThemeContext";
 import { MIN_TOUCH_SIZE, fontFamily, fontSize, iconSize, lineHeight, radius, spacing } from "../../theme/tokens";
 import type { DocumentKind, ShipmentDocument } from "../../types";
@@ -57,6 +57,11 @@ export function DocumentViewer({ documents, focusId, focusNonce }: { documents: 
       .then((paper) => setPapers((all) => ({ ...all, [uri]: paper })))
       .catch(() => setPapers((all) => ({ ...all, [uri]: "error" })));
   });
+
+  // Free the PDFs' memory when the viewer closes (a tab opened with "Open PDF" keeps its own copy).
+  const shown = useRef(papers);
+  shown.current = papers;
+  useEffect(() => () => releasePapers(Object.values(shown.current)), []);
 
   const retry = (uri: string) => {
     requested.current.delete(uri);

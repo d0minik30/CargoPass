@@ -82,6 +82,11 @@ export async function fetchDocument(uri: string): Promise<LoadedPaper> {
   }
 }
 
+/** Frees the memory of PDFs loaded by fetchDocument; call when the screen that showed them closes. */
+export function releasePapers(papers: Iterable<LoadedPaper | "error">): void {
+  for (const paper of papers) if (paper !== "error" && paper.type === "pdf") URL.revokeObjectURL(paper.blobUrl);
+}
+
 const failedOnce = new Set<string>();
 
 /** Reads the stored photos into the shipment (needs_review). Slow, so the timeout is long; `failOnce` is a dev switch. */
