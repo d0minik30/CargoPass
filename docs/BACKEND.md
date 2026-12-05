@@ -179,10 +179,10 @@ intra-EU purchases need. Switching to real ANAF = a qualified certificate + OAut
 
 ## 4. Left
 
-Backend MUST and SHOULD: **all built**. To try once on a laptop with internet (this container
-cannot reach ANAF or BNR):
-- [ ] The live ANAF company lookup with a real CUI (`COMPANY_LOOKUP=anaf`)
-- [ ] BNR rates (`EXCHANGE_RATES=bnr`): `GET /exchange-rates/EUR` should answer today's rate
+Backend MUST and SHOULD: **all built**. Checked live from a laptop (this container cannot reach
+ANAF or BNR), 2026-12-05:
+- [x] ANAF company lookup: RO14399840 → DANTE INTERNATIONAL SA, active
+- [x] BNR rates: the XML moved to `curs.bnr.ro` (www.bnr.ro answers with its home page); host fixed
 
 Not backend (SHOULD in other areas):
 - [ ] Expiry push notification to the driver: Aron (Expo push); the trip already has the UIT dates

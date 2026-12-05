@@ -56,6 +56,14 @@ describe("BNR rates", () => {
     await rates("HUF", "2026-12-04");
     expect(bnr.urls.filter((u) => u.endsWith("2026.xml"))).toHaveLength(1);
   });
+
+  it("asks BNR's rates host; an HTML page instead of the XML means no rate", async () => {
+    const bnr = fakeBnr();
+    await createBnrRates(bnr.fetchFn)("EUR", "2026-12-04");
+    expect(bnr.urls[0]).toBe("https://curs.bnr.ro/files/xml/years/nbrfxrates2026.xml");
+    const home = (async () => new Response("<!doctype html><html lang=\"ro\"><title>BNR</title></html>", { status: 200 })) as unknown as typeof fetch;
+    expect(await createBnrRates(home)("EUR", "2026-12-04")).toBeNull();
+  });
 });
 
 describe("in the backend", () => {

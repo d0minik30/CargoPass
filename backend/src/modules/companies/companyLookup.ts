@@ -28,8 +28,8 @@ const ANAF_URL = "https://webservicesp.anaf.ro/api/PlatitorTvaRest/v9/tva";
 const TIMEOUT_MS = 4000;
 const CACHE_MS = 24 * 60 * 60 * 1000;
 
-// shortcut: shape taken from ANAF's v8/v9 documentation; not yet called live from the team's
-// network. Anything else is treated as "unavailable" (a warning), never as a refusal.
+// Shape from ANAF's v9 documentation, checked live 2026-12-05 (RO14399840 → found, active).
+// Anything else is treated as "unavailable" (a warning), never as a refusal.
 const anafAnswer = z.object({
   found: z
     .array(

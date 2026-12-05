@@ -2,8 +2,10 @@
  * modules/rates/bnrRates.ts
  *
  * What: BNR (National Bank of Romania) reference exchange rates, lei per 1 unit of a currency,
- *       for a given day. BNR publishes one XML per year:
- *         https://www.bnr.ro/files/xml/years/nbrfxrates2026.xml
+ *       for a given day. BNR publishes one XML per year on its rates host:
+ *         https://curs.bnr.ro/files/xml/years/nbrfxrates2026.xml
+ *       (since BNR's new website, www.bnr.ro answers its old XML paths with the home page;
+ *       checked live 2026-12-05)
  *         <Cube date="2026-12-04"><Rate currency="EUR">4.9750</Rate><Rate currency="HUF" multiplier="100">1.2650</Rate>...
  *       A day without rates (weekend, holiday) uses the latest earlier day. Each year's file is
  *       kept for 6 hours.
@@ -23,7 +25,7 @@ export interface BnrRate {
 /** null when BNR does not answer, has no such currency, or rates are off. */
 export type ExchangeRates = (currency: string, date: string) => Promise<BnrRate | null>;
 
-const yearUrl = (year: number) => `https://www.bnr.ro/files/xml/years/nbrfxrates${year}.xml`;
+export const yearUrl = (year: number) => `https://curs.bnr.ro/files/xml/years/nbrfxrates${year}.xml`;
 const TIMEOUT_MS = 5000;
 const CACHE_MS = 6 * 60 * 60 * 1000;
 

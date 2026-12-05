@@ -22,8 +22,7 @@ delete ticked lines after a day.
 - [x] missing · `POST /shipments/:id/vehicle` truck change (SHOULD): `0a539fd`
 - [x] missing · "Is a declaration needed?" rule: `4c2a6bd`
 - [x] missing · validators: CUI check digit, live ANAF lookup, sums, border side: `8dd678e`, `f6b0622`, `ccd89f2`, `6afb6a8`
-- [ ] shortcut · ANAF register answer shape taken from ANAF's docs, never called live (ANAF is
-      blocked from the dev container); anything unexpected → warning · `modules/companies/companyLookup.ts` (Dominik, 12-05)
+- [x] shortcut · ANAF register answer never called live: checked live from a laptop 12-05 (found, active)
 - [ ] shortcut · ANAF's test CUIs (90000669, 90000650) are not looked up: the demo carrier uses one
       · `modules/shipments/runChecks.ts` (Dominik, 12-05)
 - [ ] shortcut · the live lookup awaits between load and save of an edit: a second edit in that
@@ -37,8 +36,8 @@ delete ticked lines after a day.
 - [ ] shortcut · sums checked for gross weight only (lines vs the document's total); no value total
       is read · `extraction.ts` (Dominik, 12-05)
 - [x] missing · BNR exchange rate: `0f84694`
-- [ ] shortcut · BNR's XML format taken from BNR's published files, never fetched live (blocked from
-      the dev container); no rate → the value stays empty with a warning · `modules/rates/bnrRates.ts` (Dominik, 12-05)
+- [x] shortcut · BNR never fetched live: checked 12-05; www.bnr.ro now answers the old XML path
+      with its home page, so rates come from `curs.bnr.ro` (fixed in this push)
 - [ ] shortcut · the rate of the invoice date (weekend → the day before); VAT rules can ask for
       another day in some cases · `modules/shipments/extract.ts` (Dominik, 12-05)
 - [ ] shortcut · truck change and road photos are public driver routes like Delivered: anyone with a
