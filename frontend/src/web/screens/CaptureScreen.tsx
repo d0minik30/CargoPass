@@ -96,6 +96,15 @@ export function CaptureScreen({ navigation, route }: Props) {
   };
   const [busyKind, setBusyKind] = useState<Kind | null>(null);
   const [reading, setReading] = useState(false);
+  // Seconds since Read documents: a local model takes minutes, the count shows it is still working.
+  const [readSeconds, setReadSeconds] = useState(0);
+  useEffect(() => {
+    if (!reading) return;
+    setReadSeconds(0);
+    const started = Date.now();
+    const timer = setInterval(() => setReadSeconds(Math.round((Date.now() - started) / 1000)), 1000);
+    return () => clearInterval(timer);
+  }, [reading]);
   // Pasted e-mail text not saved yet: Read documents waits for it, so the text is not lost on the way to Review.
   const [emailDirty, setEmailDirty] = useState(false);
   const [addError, setAddError] = useState<string | null>(null);
@@ -163,7 +172,7 @@ export function CaptureScreen({ navigation, route }: Props) {
     }
   };
 
-  if (reading) return <LoadingView label={t.capture.reading} />;
+  if (reading) return <LoadingView label={t.capture.readingFor(readSeconds)} />;
 
   return (
     <Screen scroll>
