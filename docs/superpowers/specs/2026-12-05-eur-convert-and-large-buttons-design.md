@@ -7,7 +7,7 @@ Why: values read from an EUR invoice are converted by the backend; a value typed
 - Under each goods line's "Value excl. VAT, lei": a "Convert from EUR" link → one row: EUR amount + Convert.
 - Rate: `GET /exchange-rates/EUR?date=` with the invoice document's date (YYYY-MM-DD), else none (server: today).
 - Fills `valueLei` through the existing save (rounded to 2 decimals); shows
-  "1240.5 EUR × 4.9762 (BNR, 2026-12-05) = 6172.94 lei".
+  "1240.5 EUR × 4.9762 (BNR, 2026-12-05) = 6172.98 lei".
 - 404 → "No BNR rate for that day. Type the value in lei."; other errors → their message. EN + RO.
 - Not built: other currencies, a typed rate. Approaches: a full currency picker was skipped (EUR is the case).
 

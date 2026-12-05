@@ -143,7 +143,7 @@ export function SendPapersScreen({ route, navigation }: SendPapersProps) {
             ) : (
               <View style={styles.slotRow}>
                 <AppButton label={t.papers.takePhoto} icon="camera" variant="secondary" disabled={sending} onPress={() => void addPhoto(kind, takePhoto)} style={styles.flex} size="large" />
-                <AppButton label={t.papers.choose} icon="images-outline" variant="ghost" disabled={sending} onPress={() => void addPhoto(kind, pickImageBase64)} />
+                <AppButton label={t.papers.choose} icon="images-outline" variant="ghost" disabled={sending} onPress={() => void addPhoto(kind, pickImageBase64)} size="large" />
               </View>
             )}
           </View>

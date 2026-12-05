@@ -49,7 +49,7 @@ export function EurConverter({ date, onLei }: { date?: string | null; onLei: (te
   if (!open) return <AppButton label={t.fields.convertEur} icon="swap-horizontal" variant="ghost" onPress={() => setOpen(true)} style={styles.start} />;
   return (
     <View style={styles.box}>
-      <AppTextField label={t.fields.eurAmount} value={eur} onChangeText={setEur} keyboardType="decimal-pad" />
+      <AppTextField label={t.fields.eurAmount} value={eur} onChangeText={(v) => { setEur(v); setDone(null); }} keyboardType="decimal-pad" />
       {amount === undefined ? <Text style={[styles.note, { color: colors.danger }]}>{t.review.noThousands}</Text> : null}
       <View style={styles.row}>
         <AppButton label={t.fields.convert} icon="swap-horizontal" variant="secondary" loading={busy} disabled={typeof amount !== "number"} onPress={() => void convert()} />
