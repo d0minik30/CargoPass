@@ -12,15 +12,16 @@ import { useTheme } from "../../theme/ThemeContext";
 import { fontFamily, fontSize, iconSize, lineHeight, radius, spacing } from "../../theme/tokens";
 import type { Shipment } from "../../types";
 import { Card } from "../../components/Card";
+import { useWebStrings } from "../i18n/useWebStrings";
 
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 export function CheckSummary({ shipment }: { shipment: Shipment }) {
   const { colors } = useTheme();
+  const t = useWebStrings();
   const errors = shipment.checks.filter((c) => c.level === "error").length;
   const warnings = shipment.checks.filter((c) => c.level === "warning").length;
   const need = shipment.declarationNeeded;
-  const tag = need === null ? "UIT not worked out yet" : need.required ? "UIT required" : "No UIT needed";
+  const tag = need === null ? t.summary.notWorkedOut : need.required ? t.summary.required : t.common.noUitNeeded;
 
   return (
     <Card>
@@ -33,11 +34,11 @@ export function CheckSummary({ shipment }: { shipment: Shipment }) {
       {need ? <Text style={[styles.reason, { color: colors.textMuted }]}>{need.reason}</Text> : null}
       <View style={styles.inline}>
         {errors + warnings === 0 ? (
-          <Count icon="checkmark-circle" tint={colors.success} label="No problems found" />
+          <Count icon="checkmark-circle" tint={colors.success} label={t.summary.noProblems} />
         ) : (
           <>
-            {errors ? <Count icon="close-circle" tint={colors.danger} label={plural(errors, "error")} /> : null}
-            {warnings ? <Count icon="warning" tint={colors.warning} label={plural(warnings, "warning")} /> : null}
+            {errors ? <Count icon="close-circle" tint={colors.danger} label={t.summary.errors(errors)} /> : null}
+            {warnings ? <Count icon="warning" tint={colors.warning} label={t.summary.warnings(warnings)} /> : null}
           </>
         )}
       </View>

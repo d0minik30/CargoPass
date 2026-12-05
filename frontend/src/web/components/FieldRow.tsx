@@ -14,6 +14,8 @@ import { MIN_TOUCH_SIZE, fontFamily, fontSize, iconSize, lineHeight, radius, spa
 import type { CheckLevel, FieldCheck } from "../../types";
 import { AppTextField } from "../../components/AppTextField";
 import { focusRing } from "../../components/focusRing";
+import { useWebStrings } from "../i18n/useWebStrings";
+import { useLang } from "../../i18n/LanguageContext";
 
 const LOOK: Record<CheckLevel, { icon: keyof typeof Ionicons.glyphMap; word: string }> = {
   error: { icon: "close-circle", word: "Error" },
@@ -28,7 +30,9 @@ export const checkFor = (checks: FieldCheck[], field: string): FieldCheck | unde
 /** One check as icon + words; `label` names the field when the line stands away from it. */
 export function CheckLine({ check, label }: { check: FieldCheck; label?: string | null }) {
   const { colors } = useTheme();
-  const { icon, word } = LOOK[check.level];
+  const t = useWebStrings();
+  const { icon } = LOOK[check.level];
+  const word = check.level === "ok" ? "OK" : t.fields[check.level];
   const tint = { error: colors.danger, warning: colors.warning, ok: colors.success }[check.level];
   const text = label ? `${label}: ${check.message}` : check.message;
   return (
@@ -53,6 +57,8 @@ interface FieldRowProps {
 
 export function FieldRow({ label, roLabel, value, check, onChange, hint, options }: FieldRowProps) {
   const { colors } = useTheme();
+  const t = useWebStrings();
+  const lang = useLang();
   const [draft, setDraft] = useState(value);
   // Last text handed back: typing the old value again after a refused save still sends it.
   const sent = useRef(value);
@@ -67,7 +73,8 @@ export function FieldRow({ label, roLabel, value, check, onChange, hint, options
     onChange?.(draft);
   };
 
-  const fullLabel = roLabel ? `${label} · ${roLabel}` : label;
+  // In Romanian the ANAF form term alone; in English both, so the operator can match the SPV form.
+  const fullLabel = roLabel ? (lang === "ro" ? roLabel : `${label} · ${roLabel}`) : label;
   const tint = check?.level === "error" ? colors.danger : check?.level === "warning" ? colors.warning : undefined;
   const labelText = <Text style={[styles.label, { color: colors.textMuted }]}>{fullLabel}</Text>;
 
@@ -101,7 +108,7 @@ export function FieldRow({ label, roLabel, value, check, onChange, hint, options
       ) : (
         <View style={styles.gapXs}>
           {labelText}
-          <Text style={[styles.value, { color: colors.text }]}>{value || "Not set"}</Text>
+          <Text style={[styles.value, { color: colors.text }]}>{value || t.fields.notSet}</Text>
         </View>
       )}
       {hint ? <Text style={[styles.hint, { color: colors.textMuted }]}>{hint}</Text> : null}

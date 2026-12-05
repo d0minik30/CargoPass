@@ -30,6 +30,10 @@ import { needsUit } from "../logic/inbox";
 import { parseNumber } from "../logic/parseNumber";
 import { fieldSourceLine } from "../logic/sources";
 import type { Driver, FieldCheck, FieldSource, FieldSourceKey, GoodsLine, Shipment } from "../../types";
+import { useWebStrings } from "../i18n/useWebStrings";
+import type { WebStrings } from "../i18n/strings";
+import { useLang } from "../../i18n/LanguageContext";
+import type { Lang } from "../../app/i18n/strings";
 
 type Props = NativeStackScreenProps<OperatorStackParamList, "Review">;
 type Build = (s: Shipment) => Parameters<typeof updateShipment>[1];
@@ -52,18 +56,18 @@ const FIELDS: Record<string, [string, string]> = {
   documents: ["Documents", "Documente"],
 };
 
-function labelOf(field: string): string | null {
+/** In Romanian a field is named by its ANAF form term alone. */
+function labelOf(field: string, t: WebStrings, lang: Lang): string | null {
   const goods = /^goods\.(\d+)\.(\w+)$/.exec(field);
   if (goods) {
     const f = GOODS_FIELDS.find((x) => x.key === goods[2]);
-    return f ? `Goods line ${Number(goods[1]) + 1}, ${f.label}` : null;
+    return f ? t.review.goodsLine(Number(goods[1]) + 1, lang === "ro" ? f.ro : f.label) : null;
   }
-  return FIELDS[field]?.[0] ?? null;
+  return FIELDS[field]?.[lang === "ro" ? 1 : 0] ?? null;
 }
 
 
 const orNull = (v: string): string | null => (v.trim() === "" ? null : v);
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 /** Quiet "where this came from" lines at the top of a group; a paper that is on the shipment opens in the viewer. */
 function SourceLines({ items, documents, onOpen }: {
@@ -72,10 +76,11 @@ function SourceLines({ items, documents, onOpen }: {
   onOpen: (documentId: string) => void;
 }) {
   const { colors } = useTheme();
+  const t = useWebStrings();
   return (
     <>
       {items.map(({ label, source }, i) => {
-        const line = fieldSourceLine(source);
+        const line = fieldSourceLine(source, t.sources);
         if (!source || !line) return null;
         const text = [label, line].filter(Boolean).join(" ").replace(/^./, (c) => c.toUpperCase());
         const documentId = source.documentId && documents.some((d) => d.id === source.documentId) ? source.documentId : null;
@@ -87,7 +92,7 @@ function SourceLines({ items, documents, onOpen }: {
           </>
         );
         return documentId ? (
-          <Pressable key={i} onPress={() => onOpen(documentId)} accessibilityRole="link" accessibilityLabel={`${text}, show the paper`}
+          <Pressable key={i} onPress={() => onOpen(documentId)} accessibilityRole="link" accessibilityLabel={t.review.showPaper(text)}
             style={(state) => [styles.sourceRow, styles.sourceLink, focusRing(state, colors.text)]}>
             {content}
           </Pressable>
@@ -101,6 +106,8 @@ function SourceLines({ items, documents, onOpen }: {
 
 export function ReviewScreen({ navigation, route }: Props) {
   const { colors } = useTheme();
+  const t = useWebStrings();
+  const lang = useLang();
   const { width } = useWindowDimensions();
   const wide = width >= WIDE;
   const { shipmentId } = route.params;
@@ -163,7 +170,7 @@ export function ReviewScreen({ navigation, route }: Props) {
         apply(await updateShipment(shipmentId, build(latest.current!)));
         clear(field);
       } catch (caught) {
-        fail(field, `Not saved: ${errorMessage(caught)}`, build);
+        fail(field, t.review.notSaved(errorMessage(caught)), build);
       } finally {
         pending.current -= 1;
         if (pending.current === 0) setSaveState("done");
@@ -181,7 +188,7 @@ export function ReviewScreen({ navigation, route }: Props) {
     let value: string | number | null = key === "description" ? text : orNull(text);
     if (GOODS_FIELDS.find((f) => f.key === key)?.numeric) {
       const n = parseNumber(text);
-      if (n === undefined) return fail(field, "Write the number without thousands separators, for example 1240.5", null);
+      if (n === undefined) return fail(field, t.review.noThousands, null);
       value = n;
     }
     save(field, (s) => ({ goods: s.goods.map((g, i) => (i === index ? { ...g, [key]: value } : g)) }));
@@ -194,7 +201,7 @@ export function ReviewScreen({ navigation, route }: Props) {
     try {
       await queue.current; // edits still saving land first
       if (failures.current.size) {
-        setApproveError("A change is not saved, so the declaration would use the old value. Fix the marked field first.");
+        setApproveError(t.review.unsavedApprove);
         return;
       }
       const approved = await approveShipment(shipmentId);
@@ -208,7 +215,7 @@ export function ReviewScreen({ navigation, route }: Props) {
   };
 
   if (loadError && !shipment) return <ErrorView message={loadError} onRetry={() => void load()} />;
-  if (!shipment) return <LoadingView label="Loading shipment..." />;
+  if (!shipment) return <LoadingView label={t.common.loadingShipment} />;
 
   const { checks, transport, route: way } = shipment;
   // Unsaved changes show on their field like an error check, ahead of the server's checks.
@@ -225,11 +232,11 @@ export function ReviewScreen({ navigation, route }: Props) {
   // Counted from every check (goods ones included), not from the shorter attention list.
   const errors = checks.filter((c) => c.level === "error" && c.field !== "anaf").length;
   const blockedBy =
-    shipment.status !== "needs_review" ? `Only a shipment waiting for review can be approved. This one is: ${shipment.status.replace("_", " ")}.`
-    : unsavedCount ? `${plural(unsavedCount, "change")} not saved. Fix the field marked "Not saved" or try saving again.`
-    : errors ? `Fix ${plural(errors, "error")} first.`
-    : !transport.plate?.trim() ? "Add the truck plate first."
-    : !shipment.driverId ? "Pick a driver first."
+    shipment.status !== "needs_review" ? t.review.onlyReview(t.status[shipment.status])
+    : unsavedCount ? t.review.unsaved(unsavedCount)
+    : errors ? t.review.fixErrors(errors)
+    : !transport.plate?.trim() ? t.review.addPlate
+    : !shipment.driverId ? t.review.pickDriver
     : null;
 
   // All 38 of ANAF's crossings; by default the Hungarian ones (where EU road imports arrive) plus the current pick.
@@ -256,33 +263,33 @@ export function ReviewScreen({ navigation, route }: Props) {
       <View style={[styles.page, wide && styles.pageWide]}>
         {wide ? viewer : null}
         <View style={[styles.gap, wide && styles.right]}>
-          {anaf.map((c, i) => <Banner key={i} tone="danger" title="ANAF refused the declaration" message={c.message} />)}
+          {anaf.map((c, i) => <Banner key={i} tone="danger" title={t.common.anafRefused} message={c.message} />)}
           <CheckSummary shipment={shipment} />
           {attention.length ? (
-            <Card title="Needs your attention">
-              {attention.map((c, i) => <CheckLine key={i} check={c} label={labelOf(c.field)} />)}
+            <Card title={t.review.attention}>
+              {attention.map((c, i) => <CheckLine key={i} check={c} label={labelOf(c.field, t, lang)} />)}
             </Card>
           ) : null}
-          {loadError ? <Banner tone="warning" title="Could not refresh" message={loadError} /> : null}
+          {loadError ? <Banner tone="warning" title={t.common.couldNotRefresh} message={loadError} /> : null}
           {saveState || unsavedCount ? (
             <Text style={[styles.status, { color: unsavedCount && saveState !== "saving" ? colors.danger : colors.textMuted }]} accessibilityLiveRegion="polite">
-              {saveState === "saving" ? "Saving…" : unsavedCount ? `${plural(unsavedCount, "change")} not saved, marked below` : "All changes saved"}
+              {saveState === "saving" ? t.review.saving : unsavedCount ? t.review.unsavedBelow(unsavedCount) : t.review.allSaved}
             </Text>
           ) : null}
 
-          <Card title="Operation · Tip operațiune">
-            <FieldRow label="Operation type" roLabel="Tip operațiune" value="10 · Intra-EU acquisition (AIC, achiziție intracomunitară)" />
+          <Card title={t.review.cardOperation}>
+            <FieldRow label={t.review.operationType} value={t.review.operationValue} />
           </Card>
 
-          <Card title="Partner · Furnizor">
+          <Card title={t.review.cardPartner}>
             {sources([{ key: "partner" }])}
             {row("partner.name", shipment.partner.name ?? "", setPartner("name"))}
-            {row("partner.country", shipment.partner.country ?? "", setPartner("country", true), "2-letter code, for example DE")}
+            {row("partner.country", shipment.partner.country ?? "", setPartner("country", true), t.review.hintCountry)}
             {row("partner.taxId", shipment.partner.taxId ?? "", setPartner("taxId"))}
           </Card>
 
           {goodsNotes.length || shipment.fieldSources?.goods ? (
-            <Card title="Goods notes">
+            <Card title={t.review.goodsNotes}>
               {sources([{ key: "goods" }])}
               {goodsNotes.map((c, i) => <CheckLine key={i} check={c} />)}
             </Card>
@@ -290,34 +297,34 @@ export function ReviewScreen({ navigation, route }: Props) {
           {shipment.goods.map((line, index) => (
             <GoodsLineCard key={index} line={line} index={index} checks={shown} onChange={setGoods(index)} />
           ))}
-          <AppButton label="Add goods line" icon="add" variant="secondary" style={styles.alignStart}
+          <AppButton label={t.review.addGoods} icon="add" variant="secondary" style={styles.alignStart}
             onPress={() => save("goods.add", (s) => ({ goods: [...s.goods, { description: "", ncCode: null, quantity: null, unit: null, netKg: null, grossKg: null, valueLei: null }] }))} />
 
-          <Card title="Transport · Transport">
-            {sources([{ label: "Plate", key: "transport.plate" }, { label: "Trailer plate", key: "transport.trailerPlate" }, { label: "Carrier", key: "transport.carrier" }, { label: "Date", key: "transport.date" }, { label: "Driver", key: "driverId" }])}
-            {row("transport.plate", transport.plate ?? "", setTransport("plate"), "Capitals and digits, no spaces")}
-            {row("transport.trailerPlate", transport.trailerPlate ?? "", setTransport("trailerPlate", true), "Optional. Capitals and digits, no spaces")}
+          <Card title={t.review.cardTransport}>
+            {sources([{ label: t.review.src.plate, key: "transport.plate" }, { label: t.review.src.trailer, key: "transport.trailerPlate" }, { label: t.review.src.carrier, key: "transport.carrier" }, { label: t.review.src.date, key: "transport.date" }, { label: t.review.driver, key: "driverId" }])}
+            {row("transport.plate", transport.plate ?? "", setTransport("plate"), t.review.hintPlate)}
+            {row("transport.trailerPlate", transport.trailerPlate ?? "", setTransport("trailerPlate", true), t.review.hintTrailer)}
             {row("transport.carrierName", transport.carrierName ?? "", setTransport("carrierName"))}
             {row("transport.carrierCountry", transport.carrierCountry ?? "", setTransport("carrierCountry", true), "2-letter code, for example RO")}
-            {row("transport.carrierCode", transport.carrierCode ?? "", setTransport("carrierCode"), "Needed when the carrier is Romanian")}
+            {row("transport.carrierCode", transport.carrierCode ?? "", setTransport("carrierCode"), t.review.hintCarrierCode)}
             {row("transport.date", transport.date ?? "", setTransport("date"), "YYYY-MM-DD")}
-            <FieldRow label="Driver" roLabel="Șofer" value={shipment.driverId ?? ""} check={checkFor(shown, "driverId")} options={drivers.map((d) => ({ value: d.id, label: d.name }))}
-              onChange={(id) => save("driverId", () => ({ driverId: id }))} hint={drivers.length ? undefined : driversError ? `Could not load the drivers: ${driversError}` : "Loading drivers…"} />
+            <FieldRow label={t.review.driver} value={shipment.driverId ?? ""} check={checkFor(shown, "driverId")} options={drivers.map((d) => ({ value: d.id, label: d.name }))}
+              onChange={(id) => save("driverId", () => ({ driverId: id }))} hint={drivers.length ? undefined : driversError ? t.review.driversError(driversError) : t.review.loadingDrivers} />
           </Card>
 
-          <Card title="Route · Traseu">
-            {sources([{ label: "Delivery address", key: "route.endAddress" }, { label: "Border crossing", key: "route.borderCrossing" }])}
+          <Card title={t.review.cardRoute}>
+            {sources([{ label: t.review.src.delivery, key: "route.endAddress" }, { label: t.review.src.border, key: "route.borderCrossing" }])}
             <FieldRow label={FIELDS["route.borderCrossing"][0]} roLabel={FIELDS["route.borderCrossing"][1]} value={way.borderCrossing === null ? "" : String(way.borderCrossing)}
               check={checkFor(shown, "route.borderCrossing")} options={[...crossings.map(([n, name, side]) => ({ value: String(n), label: side ? `${n} · ${name} (${side})` : `${n} · ${name}` })), ...(unknownCrossing ? [{ value: String(way.borderCrossing), label: `Code ${way.borderCrossing}` }] : [])]}
               onChange={(v) => save("route.borderCrossing", (s) => ({ route: { ...s.route, borderCrossing: Number(v) } }))} />
-            {allCrossings ? null : <AppButton label="Show all 38 crossings" icon="list-outline" variant="ghost" onPress={() => setAllCrossings(true)} style={styles.alignStart} />}
-            {row("route.endAddress", way.endAddress, (v) => save("route.endAddress", (s) => ({ route: { ...s.route, endAddress: v } })), "Street, Town, for example Str. Fabricii 12, Cluj-Napoca. Only county seats are recognised for now.")}
+            {allCrossings ? null : <AppButton label={t.review.showAllCrossings} icon="list-outline" variant="ghost" onPress={() => setAllCrossings(true)} style={styles.alignStart} />}
+            {row("route.endAddress", way.endAddress, (v) => save("route.endAddress", (s) => ({ route: { ...s.route, endAddress: v } })), t.review.hintAddress)}
           </Card>
 
-          <Card title="Documents · Documente">
+          <Card title={t.review.cardDocuments}>
             {shipment.documents.map((d) => (
               <Text key={d.id} style={[styles.status, { color: colors.text }]}>
-                {[DOCUMENT_LABEL[d.kind], d.number && `no. ${d.number}`, d.date].filter(Boolean).join(" · ")}
+                {[t.doc[d.kind], d.number && t.review.docNo(d.number), d.date].filter(Boolean).join(" · ")}
               </Text>
             ))}
             {checkFor(checks, "documents") ? <CheckLine check={checkFor(checks, "documents")!} /> : null}
@@ -326,10 +333,10 @@ export function ReviewScreen({ navigation, route }: Props) {
 
           <TransportEmailBox shipment={shipment} onSaved={apply} />
 
-          {approveError ? <Banner tone="danger" title="Could not approve" message={approveError} /> : null}
+          {approveError ? <Banner tone="danger" title={t.review.couldNotApprove} message={approveError} /> : null}
           {blockedBy ? <Text style={[styles.status, { color: unsavedCount ? colors.danger : colors.textMuted }]}>{blockedBy}</Text> : null}
-          {[...failures.current.values()].some(Boolean) ? <AppButton label="Try saving again" icon="refresh" variant="secondary" onPress={retryAll} style={styles.alignStart} /> : null}
-          <AppButton label="Approve declaration" icon="checkmark-done" loading={approving} disabled={!!blockedBy} onPress={() => void approve()} style={styles.alignStart} />
+          {[...failures.current.values()].some(Boolean) ? <AppButton label={t.review.trySaving} icon="refresh" variant="secondary" onPress={retryAll} style={styles.alignStart} /> : null}
+          <AppButton label={t.review.approve} icon="checkmark-done" loading={approving} disabled={!!blockedBy} onPress={() => void approve()} style={styles.alignStart} />
         </View>
         {wide ? null : viewer}
       </View>

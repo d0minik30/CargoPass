@@ -11,6 +11,7 @@ import { spacing } from "../../theme/tokens";
 import type { FieldCheck, GoodsLine } from "../../types";
 import { Card } from "../../components/Card";
 import { FieldRow, checkFor } from "./FieldRow";
+import { useWebStrings } from "../i18n/useWebStrings";
 
 /** Labels per goods field (English · Romanian SPV term); also used to name goods checks elsewhere. */
 export const GOODS_FIELDS: { key: keyof GoodsLine; label: string; ro: string; numeric?: boolean; hint?: string }[] = [
@@ -32,12 +33,13 @@ interface GoodsLineCardProps {
 }
 
 export function GoodsLineCard({ line, index, checks, onChange }: GoodsLineCardProps) {
+  const t = useWebStrings();
   return (
-    <Card title={`Goods line ${index + 1}`}>
+    <Card title={t.fields.goodsLine(index + 1)}>
       <View style={styles.grid}>
         {GOODS_FIELDS.map(({ key, label, ro, hint }) => (
           <View key={key} style={key === "description" ? styles.full : styles.cell}>
-            <FieldRow label={label} roLabel={ro} hint={hint} value={line[key] === null ? "" : String(line[key])} check={checkFor(checks, `goods.${index}.${key}`)} onChange={(text) => onChange(key, text)} />
+            <FieldRow label={label} roLabel={ro} hint={hint ? t.fields.unitHint : undefined} value={line[key] === null ? "" : String(line[key])} check={checkFor(checks, `goods.${index}.${key}`)} onChange={(text) => onChange(key, text)} />
           </View>
         ))}
       </View>
