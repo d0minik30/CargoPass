@@ -1,0 +1,72 @@
+/**
+ * tests/driverManage.test.ts
+ *
+ * Proves: the office renames a driver and removes one; removing is refused while the driver is on
+ * a shipment that is not closed; a closed shipment loses the link and its history names the
+ * driver; both routes need an office login.
+ */
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { findShipment, saveShipment } from "../src/db/shipments.repo";
+import type { Shipment } from "../src/modules/shipments/shipments.types";
+import { USER_A, createTestServer, type Session, type TestServer } from "./helpers";
+
+let server: TestServer;
+let operator: Session;
+beforeAll(async () => {
+  server = await createTestServer();
+  operator = await server.login(USER_A);
+});
+afterAll(async () => {
+  await server.close();
+});
+
+const add = async (name: string) =>
+  (await server.app.inject({ method: "POST", url: "/drivers", headers: operator.auth, payload: { name } })).json<{ id: string; name: string }>();
+const names = async () => (await server.app.inject({ method: "GET", url: "/drivers" })).json<{ id: string; name: string }[]>().map((d) => d.name);
+
+describe("PATCH /drivers/:driverId", () => {
+  it("renames a driver", async () => {
+    const d = await add("Szabo Bela");
+    const response = await server.app.inject({ method: "PATCH", url: `/drivers/${d.id}`, headers: operator.auth, payload: { name: "Szabó Béla" } });
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toEqual({ id: d.id, name: "Szabó Béla" });
+    expect(await names()).toContain("Szabó Béla");
+  });
+
+  it("refuses a bad name, an unknown driver and a request without a login", async () => {
+    expect((await server.app.inject({ method: "PATCH", url: "/drivers/d-1", headers: operator.auth, payload: { name: "X" } })).statusCode).toBe(400);
+    expect((await server.app.inject({ method: "PATCH", url: "/drivers/d-nope", headers: operator.auth, payload: { name: "Nobody Here" } })).statusCode).toBe(404);
+    expect((await server.app.inject({ method: "PATCH", url: "/drivers/d-1", payload: { name: "Nobody Here" } })).statusCode).toBe(401);
+  });
+});
+
+describe("DELETE /drivers/:driverId", () => {
+  it("removes a driver with no shipments", async () => {
+    const d = await add("Temp Driver");
+    expect((await server.app.inject({ method: "DELETE", url: `/drivers/${d.id}`, headers: operator.auth })).statusCode).toBe(204);
+    expect(await names()).not.toContain("Temp Driver");
+  });
+
+  it("is refused while the driver is on an open shipment", async () => {
+    const response = await server.app.inject({ method: "DELETE", url: "/drivers/d-1", headers: operator.auth });
+    expect(response.statusCode).toBe(409);
+    expect(response.json().error.code).toBe("DRIVER_BUSY");
+    expect(await names()).toContain("Kovács István");
+  });
+
+  it("unlinks closed shipments and keeps the name in their history", async () => {
+    const d = await add("Closed Only");
+    const draft = (await server.app.inject({ method: "POST", url: "/shipments", headers: operator.auth })).json<Shipment>();
+    const closed = { ...findShipment(server.ctx.db, draft.id)!, status: "closed" as const, driverId: d.id };
+    saveShipment(server.ctx.db, closed);
+
+    expect((await server.app.inject({ method: "DELETE", url: `/drivers/${d.id}`, headers: operator.auth })).statusCode).toBe(204);
+    const after = findShipment(server.ctx.db, draft.id)!;
+    expect(after.driverId).toBeNull();
+    expect(after.audit.at(-1)?.what).toBe("Driver Closed Only deleted");
+  });
+
+  it("needs a login", async () => {
+    expect((await server.app.inject({ method: "DELETE", url: "/drivers/d-2" })).statusCode).toBe(401);
+  });
+});

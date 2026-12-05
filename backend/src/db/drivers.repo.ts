@@ -25,3 +25,11 @@ export function driverExists(db: Db, id: string): boolean {
 export function findDriver(db: Db, id: string): DriverRow | undefined {
   return db.prepare(`SELECT id, name FROM drivers WHERE id = ?`).get(id) as DriverRow | undefined;
 }
+
+export function renameDriverRow(db: Db, id: string, name: string): void {
+  db.prepare(`UPDATE drivers SET name = ? WHERE id = ?`).run(name, id);
+}
+
+export function deleteDriverRow(db: Db, id: string): void {
+  db.prepare(`DELETE FROM drivers WHERE id = ?`).run(id);
+}

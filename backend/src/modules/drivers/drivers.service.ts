@@ -12,8 +12,9 @@
 import { randomUUID } from "node:crypto";
 import type { AppContext } from "../../context";
 import { insertDocumentImage } from "../../db/documentImages.repo";
-import { findDriver } from "../../db/drivers.repo";
-import { findShipment, insertShipment, listDriverShipments, saveShipment } from "../../db/shipments.repo";
+import { deleteDriverRow, findDriver, renameDriverRow, type DriverRow } from "../../db/drivers.repo";
+import { findShipment, insertShipment, listDriverShipments, listShipmentsOfDriver, saveShipment } from "../../db/shipments.repo";
+import type { AuthUser } from "../../middleware/authGuard";
 import { AppError, notFound } from "../../middleware/errors";
 import { runTask, type RunnerLog } from "../ai/runner";
 import { getTask } from "../ai/tasks";
@@ -74,6 +75,35 @@ function driverOr404(ctx: AppContext, driverId: string) {
   const driver = findDriver(ctx.db, driverId);
   if (!driver) throw notFound();
   return driver;
+}
+
+/** The office corrects a driver's name. */
+export function renameDriver(ctx: AppContext, driverId: string, name: string): DriverRow {
+  driverOr404(ctx, driverId);
+  renameDriverRow(ctx.db, driverId, name);
+  return { id: driverId, name };
+}
+
+/**
+ * The office removes a driver. Refused while the driver is on a shipment that is not closed (a
+ * UIT on the road must keep its driver). Closed ones lose the link; their history says who it was.
+ */
+export function deleteDriver(ctx: AppContext, user: AuthUser, driverId: string): void {
+  const driver = driverOr404(ctx, driverId);
+  const theirs = listShipmentsOfDriver(ctx.db, driverId);
+  const open = theirs.filter((s) => s.status !== "closed").length;
+  if (open > 0) {
+    throw new AppError(409, "DRIVER_BUSY", `${driver.name} is on ${open} open shipment${open > 1 ? "s" : ""}: pick another driver there first`);
+  }
+  const at = new Date().toISOString();
+  ctx.db.transaction(() => {
+    for (const s of theirs) {
+      s.driverId = null;
+      s.audit.push({ at, who: user.email, what: `Driver ${driver.name} deleted` });
+      saveShipment(ctx.db, s);
+    }
+    deleteDriverRow(ctx.db, driverId);
+  })();
 }
 
 export function listTrips(ctx: AppContext, driverId: string): DriverTrip[] {

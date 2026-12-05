@@ -49,6 +49,12 @@ export function listDriverShipments(db: Db, driverId: string): Shipment[] {
   return rows.map(toShipment);
 }
 
+/** Every shipment of a driver, closed ones too (deleting a driver). */
+export function listShipmentsOfDriver(db: Db, driverId: string): Shipment[] {
+  const rows = db.prepare(`${SELECT_SHIPMENT} WHERE driver_id = ?`).all(driverId) as ShipmentRow[];
+  return rows.map(toShipment);
+}
+
 export function findShipment(db: Db, id: string): Shipment | undefined {
   const row = db.prepare(`${SELECT_SHIPMENT} WHERE id = ?`).get(id) as ShipmentRow | undefined;
   return row ? toShipment(row) : undefined;
