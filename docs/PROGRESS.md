@@ -613,6 +613,17 @@ Ran `npm.cmd run ai:accuracy` from `backend/` with LM Studio, provider `openai-c
 
 ## Dávid: operator web app
 
+### 2026-12-06 01:00 · Manage drivers in Settings
+- **Done:** Settings → Drivers lists every driver with "Edit name" (in place) and "Delete driver" (asks
+  first; refused while the driver is on an open shipment, the server says which); adding, renaming and
+  deleting show a short note at the bottom ("Kovács István added"). Checked live on the local backend.
+- **Changed:** backend `PATCH` / `DELETE /drivers/:driverId` (`4d88c4b`, Dominik told); frontend `2811347`: new
+  `web/components/DriversCard.tsx`, `web/components/Toast.tsx`, `screens/SettingsScreen.tsx` (shared), word list.
+- **Others must do:** Dominik: pull and restart the shared backend (both new routes). Roby: main is red
+  since 7f72534 (6 tests), see HANDOFFS; my pushes wait for it.
+- **Next:** push once main is green.
+- **Blocked by:** the 6 failing backend tests on main.
+
 ### 2026-12-06 00:40 · Save draft; discard what was not saved
 - **Done:** New shipment is kept only when the operator taps "Save draft" or reads it. Leaving an empty new
   one discards it quietly; with papers or an e-mail a dialog asks Discard / Save draft / Keep editing.
