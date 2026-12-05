@@ -195,7 +195,7 @@ export function TripDetailScreen({ route, navigation }: TripDetailProps) {
 
       {(state === "declared" || state === "noUit") && !confirming && newPlate === null ? (
         <>
-          {canDeliver(trip) ? <AppButton label={t.trip.delivered} icon="checkmark-done" onPress={() => setConfirming(true)} style={styles.bigButton} /> : null}
+          {canDeliver(trip) ? <AppButton label={t.trip.delivered} icon="checkmark-done" onPress={() => setConfirming(true)} size="large" /> : null}
           {state !== "declared" || trip.truckChange ? null : (
             <AppButton label={t.trip.truckChanged} icon="swap-horizontal" variant="secondary" accessibilityHint={t.trip.truckChangedHint} onPress={() => setNewPlate("")} />
           )}
@@ -205,7 +205,7 @@ export function TripDetailScreen({ route, navigation }: TripDetailProps) {
       {state === "declared" && newPlate !== null ? (
         <View style={[styles.confirm, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <AppTextField label={t.trip.newPlate} autoFocus value={newPlate} onChangeText={setNewPlate} autoCapitalize="characters" autoCorrect={false} maxLength={30} placeholder="CJ34XYZ" editable={!saving} />
-          <AppButton label={t.trip.sendToOffice} icon="paper-plane" loading={saving} disabled={!isPlate(newPlate)} onPress={() => void sendTruckChange(newPlate)} style={styles.bigButton} />
+          <AppButton label={t.trip.sendToOffice} icon="paper-plane" loading={saving} disabled={!isPlate(newPlate)} onPress={() => void sendTruckChange(newPlate)} size="large" />
           <AppButton label={t.common.cancel} variant="secondary" disabled={saving} onPress={() => setNewPlate(null)} />
         </View>
       ) : null}
@@ -213,7 +213,7 @@ export function TripDetailScreen({ route, navigation }: TripDetailProps) {
       {canDeliver(trip) && confirming ? (
         <View style={[styles.confirm, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <Text style={[styles.confirmText, { color: colors.text }]}>{t.trip.handedOver(trip.clientName)}</Text>
-          <AppButton label={t.trip.yesDelivered} icon="checkmark-done" loading={saving} onPress={() => void deliver()} style={styles.bigButton} />
+          <AppButton label={t.trip.yesDelivered} icon="checkmark-done" loading={saving} onPress={() => void deliver()} size="large" />
           <AppButton label={t.common.cancel} variant="secondary" disabled={saving} onPress={() => setConfirming(false)} />
         </View>
       ) : null}
@@ -265,7 +265,6 @@ const styles = StyleSheet.create({
   // Overpass Mono at 24 px keeps "XXXX-XXXX-XXXX-XXXX" on one line down to 360 dp phones (checked).
   uitCode: { fontFamily: fontFamily.mono, fontSize: 24, lineHeight: 30, letterSpacing: 0 },
   qr: { alignSelf: "center", backgroundColor: qrColors.background, borderRadius: radius.sm, overflow: "hidden" },
-  bigButton: { minHeight: 64 },
   confirm: { borderWidth: 1, borderRadius: radius.md, padding: spacing.lg, gap: spacing.md },
   confirmText: { fontFamily: fontFamily.semibold, fontSize: fontSize.title, lineHeight: lineHeight.title },
   notice: { flexDirection: "row", gap: spacing.md, padding: spacing.lg, borderRadius: radius.md, borderWidth: 1, alignItems: "flex-start" },

@@ -431,6 +431,18 @@ Ran `npm.cmd run ai:accuracy` from `backend/` with LM Studio, provider `openai-c
 
 ## Dávid: operator web app
 
+### 2026-12-05 17:55 · EUR conversion on Review (done by Aron, covering until 19:40)
+- **Done:** each goods line has "Convert from EUR" under the lei value: EUR amount → lei at the BNR
+  rate of the invoice date (today when none was read), rounded to bani, saved like a typed value; it
+  shows "1240.5 EUR × 5.3489 (BNR, 2026-12-04) = 6635.31 lei". No rate → "No BNR rate for that day.
+  Type the value in lei." EN + RO. Checked in the browser with the live BNR rate (`9a5dceb`).
+  Frontend only; uses Dominik's existing `GET /exchange-rates/:currency`.
+- **Changed:** new `web/components/EurConverter.tsx`, `web/logic/eurToLei.ts` (+ test), `getRate` in
+  `web/services/shipments.ts`, `GoodsLineCard` (`rateDate`), `ReviewScreen`, strings.
+- **Others must do:** nothing. Needs internet on the backend (BNR); typing lei still works offline.
+- **Next:** Dávid's list is empty apart from shortcuts.
+- **Blocked by:** nothing.
+
 ### 2026-12-05 17:40 · Font polish, Capture add/remove guard (done by Aron, covering until 19:40)
 - **Done:** Declaration XML in Overpass Mono (`fontFamily.mono`, platform font shortcut removed);
   `presentation.html` headings in Overpass 600 (font file copied to `public/fonts/`, weight 700 → 600
@@ -741,6 +753,16 @@ Ran `npm.cmd run ai:accuracy` from `backend/` with LM Studio, provider `openai-c
 - **Blocked by:** nothing.
 
 ## Aron: driver Android app
+
+### 2026-12-05 17:55 · 76 dp main buttons for the driver
+- **Done:** the driver's main actions are 76 dp high for gloved hands: Delivered, Yes delivered, Send to
+  office (truck change), Send papers (My trips + Send papers), Take photo / Choose, and the "Who's
+  driving?" rows. Checked at 360 px in the web (Send papers 76, Delivered 76) (`6113c99`).
+- **Changed:** shared `components/AppButton.tsx` (new optional `size="large"`, default unchanged),
+  shared `theme/tokens.ts` (new `LARGE_TOUCH_SIZE = 76`), driver screens.
+- **Others must do:** nothing; existing buttons look the same.
+- **Next:** shared backend + demo APK once Dominik posts his IP.
+- **Blocked by:** Dominik's IP.
 
 ### 2026-12-05 16:21 · Driver app in Romanian and English
 - **Done:** every driver text (picker, My trips, Trip, Send papers, screen titles, status badges,

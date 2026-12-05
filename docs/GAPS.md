@@ -120,7 +120,8 @@ From the `// shortcut:` comments in `frontend/src` (12-05):
 - [x] (71a63fd) later · a goods warning shows twice on Review ("Needs your attention" and "Goods notes") · `ReviewScreen.tsx` (Dávid, 12-05)
 - [x] (1e0a6d4) later · Truck change box: the icon is not in the warning colour, and an old error or note stays when the driver reports again · `ShipmentDetailScreen.tsx` (Dávid, 12-05)
 - [x] (f843934) later · a driver's papers draft shows in the Inbox only once its first photo arrives (`fromDriver` without photos is not a card) · `web/logic/inbox.ts` (Dávid, 12-05)
-- [ ] missing · Review has no BNR rate lookup for a value typed by hand in EUR (`GET /exchange-rates/EUR?date=`) (Dávid, 12-05)
+- [x] (`9a5dceb`) missing · Review has no BNR rate lookup for a value typed by hand in EUR (`GET /exchange-rates/EUR?date=`) (Dávid, 12-05)
+- [ ] shortcut · EUR conversion on Review uses one rate day for all goods lines (the first dated invoice); a line from a second invoice of another day converts at the wrong day · `ReviewScreen.tsx` (Aron, 12-05)
 - [x] (776c18b) later · the "From the driver" mark sits inside the document viewer's tab list; screen readers may read it as part of the tabs · `DocumentViewer.tsx` (Dávid, 12-05)
 - [x] (`2aac23f`) missing · TRUCK card opens ShipmentDetail, which has no Approve / Refuse vehicle change yet (backend has `POST /shipments/:id/vehicle`, `DELETE /shipments/:id/truck-change`) (Dávid, 12-05)
 - [x] missing · Declaration, ShipmentDetail (`6cb9497`), presentation page (`5d1f395`)
@@ -157,6 +158,7 @@ From the `// shortcut:` comments in `frontend/src` (12-05):
 - [ ] shortcut · `fontFamily.bold`, `condensed`, `condensedBold` are kept as names but are all Overpass 600 now (not bold, not condensed); rename when the screens are next touched · `theme/tokens.ts` (Aron, 12-05)
 - [ ] shortcut · in Romanian, texts that come from the server stay English: error messages and the no-UIT reason ("420 kg, 6,200 lei: below both thresholds"); the backend would need a language or codes · `app/i18n/strings.ts` (Aron, 12-05)
 - [x] (`78619c0`) later · the operator web app is English only; it can reuse `app/i18n` the same way (Aron, 12-05)
+- [ ] later · the RO | EN switch is 36 px high, under the 48 dp minimum (seen at 360 px on My trips) · `LanguageSwitch` (Aron, 12-05)
 - [ ] later · the Romanian texts were written by Aron's agent; a native speaker should read `app/i18n/strings.ts` (`ro`) once (Aron, 12-05)
 
 ## Nobody yet

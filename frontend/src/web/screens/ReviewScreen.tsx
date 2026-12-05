@@ -191,6 +191,8 @@ export function ReviewScreen({ navigation, route }: Props) {
     save(`partner.${key}`, (s) => ({ partner: { ...s.partner, [key]: orNull(upper ? v.toUpperCase() : v) } }));
   const setTransport = (key: keyof Shipment["transport"], upper = false) => (v: string) =>
     save(`transport.${key}`, (s) => ({ transport: { ...s.transport, [key]: orNull(upper ? v.toUpperCase() : v) } }));
+  // shortcut: one rate day for all goods lines (the first dated invoice); a line from a second invoice of another day would need its own date, add it if that case shows up.
+  const invoiceDate = shipment?.documents.find((d) => d.kind === "invoice" && d.date)?.date;
   const setGoods = (index: number) => (key: keyof GoodsLine, text: string) => {
     const field = `goods.${index}.${key}`;
     let value: string | number | null = key === "description" ? text : orNull(text);
@@ -305,7 +307,7 @@ export function ReviewScreen({ navigation, route }: Props) {
             </Card>
           ) : null}
           {shipment.goods.map((line, index) => (
-            <GoodsLineCard key={index} line={line} index={index} checks={shown} onChange={setGoods(index)} />
+            <GoodsLineCard key={index} line={line} index={index} checks={shown} onChange={setGoods(index)} rateDate={invoiceDate} />
           ))}
           <AppButton label={t.review.addGoods} icon="add" variant="secondary" style={styles.alignStart}
             onPress={() => save("goods.add", (s) => ({ goods: [...s.goods, { description: "", ncCode: null, quantity: null, unit: null, netKg: null, grossKg: null, valueLei: null }] }))} />

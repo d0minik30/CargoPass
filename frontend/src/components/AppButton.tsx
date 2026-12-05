@@ -8,7 +8,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import React from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, type StyleProp, type ViewStyle } from "react-native";
-import { MIN_TOUCH_SIZE, disabledOpacity, fontFamily, fontSize, iconSize, pressed as pressedStyle, radius, spacing } from "../theme/tokens";
+import { LARGE_TOUCH_SIZE, MIN_TOUCH_SIZE, disabledOpacity, fontFamily, fontSize, iconSize, pressed as pressedStyle, radius, spacing } from "../theme/tokens";
 import { useTheme } from "../theme/ThemeContext";
 
 type Variant = "primary" | "secondary" | "danger" | "ghost";
@@ -23,9 +23,11 @@ interface AppButtonProps {
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
   accessibilityHint?: string;
+  /** "large": 76 dp high, for the driver's main action. */
+  size?: "normal" | "large";
 }
 
-export function AppButton({ label, onPress, variant = "primary", icon, loading = false, disabled = false, style, accessibilityHint }: AppButtonProps) {
+export function AppButton({ label, onPress, variant = "primary", icon, loading = false, disabled = false, style, accessibilityHint, size = "normal" }: AppButtonProps) {
   const { colors } = useTheme();
   const inactive = disabled || loading;
 
@@ -42,6 +44,7 @@ export function AppButton({ label, onPress, variant = "primary", icon, loading =
       accessibilityState={{ disabled: inactive, busy: loading }}
       style={({ pressed }) => [
         styles.button,
+        size === "large" && { minHeight: LARGE_TOUCH_SIZE },
         { backgroundColor: background, opacity: inactive ? disabledOpacity : pressed ? pressedStyle.opacity : 1 },
         pressed && !inactive && { transform: [{ scale: pressedStyle.scale }] },
         variant === "ghost" && pressed && { backgroundColor: colors.primarySoft },

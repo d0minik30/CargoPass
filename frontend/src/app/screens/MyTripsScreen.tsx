@@ -90,6 +90,7 @@ export function MyTripsScreen({ navigation }: MyTripsProps) {
             label={s.papers.title}
             icon="camera"
             accessibilityHint={s.trips.sendPapersHint}
+            size="large"
             onPress={() => navigation.navigate("SendPapers", { plate: trips.find((t) => t.plate)?.plate ?? null })}
           />
         </View>
