@@ -54,7 +54,7 @@ export function CaptureScreen({ navigation, route }: Props) {
   const [emailDirty, setEmailDirty] = useState(false);
   const [addError, setAddError] = useState<string | null>(null);
   const [readError, setReadError] = useState<string | null>(null);
-  const [removed, setRemoved] = useState(false); // a page was removed: say so once, until the next add
+  const [removedKind, setRemovedKind] = useState<Kind | null>(null); // paper where a page was removed: say so there, until the next add
   const [thumbs, setThumbs] = useState<Record<string, LoadedPaper>>({});
   const [sources, setSources] = useState<Partial<Record<Kind, Source>>>({}); // who sent the slot's next upload
   const requested = useRef(new Set<string>());
@@ -89,7 +89,7 @@ export function CaptureScreen({ navigation, route }: Props) {
     setBusyKind(kind);
     setBusyWhat(what);
     setAddError(null);
-    setRemoved(false);
+    setRemovedKind(null);
     try {
       const file = await getFile();
       if (file) setShipment(await addDocument(shipmentId, kind, file, sources[kind] ?? "office"));
@@ -168,10 +168,11 @@ export function CaptureScreen({ navigation, route }: Props) {
                       label={t.pages.removeLastPage}
                       onRemove={async () => {
                         setShipment(await removeDocument(shipmentId, newest.id));
-                        setRemoved(true);
+                        setRemovedKind(kind);
                       }}
                     />
                   ) : null}
+                  {removedKind === kind ? <Banner tone="info" message={t.pages.removed} /> : null}
                 </View>
               </View>
             </Card>
@@ -180,7 +181,6 @@ export function CaptureScreen({ navigation, route }: Props) {
 
         {shipment ? <TransportEmailBox shipment={shipment} onSaved={setShipment} onDirty={setEmailDirty} /> : null}
 
-        {removed ? <Banner tone="info" message={t.pages.removed} /> : null}
         {addError ? <Banner tone="danger" title={t.capture.couldNotAdd} message={addError} /> : null}
         {readError ? (
           <View style={styles.gap}>

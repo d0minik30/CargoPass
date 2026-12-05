@@ -124,8 +124,8 @@ export function ReviewScreen({ navigation, route }: Props) {
   const [unsaved, setUnsaved] = useState<Record<string, string>>({});
   const [approving, setApproving] = useState(false);
   const [approveError, setApproveError] = useState<string | null>(null);
-  // The paper the viewer shows; n makes a second tap on the same source jump back to it.
   const [removed, setRemoved] = useState(false);
+  // The paper the viewer shows; n makes a second tap on the same source jump back to it.
   const [focus, setFocus] = useState<{ id?: string; n: number }>({ n: 0 });
   // Saves run one after another, each built from the newest shipment, so two quick edits to the
   // same part (PATCH replaces whole parts) never undo each other.
@@ -178,6 +178,12 @@ export function ReviewScreen({ navigation, route }: Props) {
         if (pending.current === 0) setSaveState("done");
       }
     });
+  };
+  /** Runs after the saves already queued, so a late PATCH answer cannot bring the removed page back. */
+  const removePage = (documentId: string) => {
+    const run = queue.current.then(async () => { apply(await removeDocument(shipmentId, documentId)); });
+    queue.current = run.catch(() => {}); // a failed remove must not stop later saves
+    return run; // the caller still sees the failure
   };
   const retryAll = () => failures.current.forEach((build, field) => build && save(field, build));
 
@@ -249,7 +255,7 @@ export function ReviewScreen({ navigation, route }: Props) {
     <View style={wide ? styles.left : undefined} onLayout={(e) => { viewerY.current = e.nativeEvent.layout.y; }}>
       {removed ? <Banner tone="info" message={t.pages.removed} /> : null}
       <DocumentViewer documents={shipment.documents} focusId={focus.id} focusNonce={focus.n}
-        onRemove={canRemovePages(shipment.status) ? async (documentId) => { apply(await removeDocument(shipmentId, documentId)); setRemoved(true); } : undefined} />
+        onRemove={canRemovePages(shipment.status) ? async (documentId) => { await removePage(documentId); setRemoved(true); } : undefined} />
     </View>
   );
   const sources = (items: { label?: string; key: FieldSourceKey }[]) => (
