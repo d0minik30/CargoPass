@@ -103,6 +103,8 @@ From the test cases (12-05):
 ## Dávid (operator web)
 
 From the `// shortcut:` comments in `mobile/src` (12-05):
+- [ ] shortcut · PDF upload and "Open PDF" are web only (the operator app runs in the browser); on Android the office adds photos and sees "Open the PDF in the web app" · `services/pickPdf.ts`, `DocumentViewer.tsx` (Dávid, 12-05)
+- [ ] shortcut · PDF blob URLs are never revoked; each PDF shown stays in memory until the tab closes · `services/shipments.ts` (Dávid, 12-05)
 - [ ] missing · no way to remove a wrong page from a paper ("Add page" only appends; no backend delete route) · `CaptureScreen.tsx` (Dávid, 12-05)
 - [x] (71a63fd) shortcut · on a narrow screen a Review source link switches the viewer but does not scroll to it · `ReviewScreen.tsx` (Dávid, 12-05)
 - [x] (71a63fd) later · a goods warning shows twice on Review ("Needs your attention" and "Goods notes") · `ReviewScreen.tsx` (Dávid, 12-05)

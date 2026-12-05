@@ -33,6 +33,8 @@ Rules (`AGENTS.md` → "Handoffs"):
 
 - [ ] A route to remove one wrong page (document) from a shipment before it is sent, e.g. `DELETE /shipments/:id/documents/:documentId` (draft / needs_review only); the operator app can then offer "Remove page" (from Dávid, 12-05)
 
+- [ ] Reword the goods ok note "Goods names in Romanian written by the AI from the invoice's text: check them": our UI rule is no AI wording (e.g. "Goods names in Romanian made from the invoice's text: check them") (from Dávid, 12-05)
+
 ## For Roby (AI)
 
 - [ ] Run **`cd backend && npm run ai:accuracy`** with your LM Studio model (`AI_PROVIDER=openai-compatible`
@@ -70,7 +72,7 @@ Rules (`AGENTS.md` → "Handoffs"):
 
 - [ ] `StatusBadge` has `noUit` ("No UIT needed", check icon, success tone) since `43b9c2d`: use it on no-UIT loads instead of hiding the badge (from Aron, 12-05)
 
-- [ ] Read `docs/FRONTEND-CHANGES.md` §3 "Extractor" (`0cec0b1`): PDF upload (`pdfBase64`) and viewer,
+- [x] (1169cd5, 3176a37, ec285cc, f84ff61, 967a50c) Read `docs/FRONTEND-CHANGES.md` §3 "Extractor" (`0cec0b1`): PDF upload (`pdfBase64`) and viewer,
       the transport e-mail box (`POST /shipments/:id/request`), the trailer plate field, `from: "request"`,
       the new border warnings, 409 `NO_TEXT`. Your checklist is there (from Dominik, 12-05)
 

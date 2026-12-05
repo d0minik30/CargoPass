@@ -39,20 +39,20 @@ Details: `docs/etransport/WORKFLOW.md` §7.
 | `goods[].description` | now the **generic Romanian name in capitals** (e.g. `PLACI CERAMICE PENTRU PARDOSEALA`) when the model gave one; else the invoice's text |
 
 ### Dávid (operator web)
-- [ ] `mobile/src/types.ts` (shared): `transport.trailerPlate?: string | null`, `transportRequest?: {…} | null`
+- [x] (1169cd5) `mobile/src/types.ts` (shared): `transport.trailerPlate?: string | null`, `transportRequest?: {…} | null`
       on `Shipment`; `"request"` in `FieldSource.from`; `"transport.trailerPlate"` in the field keys.
-- [ ] Upload (Capture / ShipmentDetail): accept **PDF** next to photos (web file picker
+- [x] (3176a37; web only, see GAPS) Upload (Capture / ShipmentDetail): accept **PDF** next to photos (web file picker
       `accept="image/*,application/pdf"`), sent as `pdfBase64`; show the 400 `UNSUPPORTED_FILE` message.
-- [ ] Document viewer / thumbnails: a PDF opens in the browser (new tab or `<iframe>` on web) with a
+- [x] (3176a37, 967a50c) Document viewer / thumbnails: a PDF opens in the browser (new tab or `<iframe>` on web) with a
       "PDF" tile instead of an image thumbnail. The file comes from the same `uri` (needs the auth header:
       fetch it as a blob, then open the blob URL).
-- [ ] "Transport e-mail" box (draft / review): a multi-line paste field + the "Who sent it?" picker
+- [x] (ec285cc, 967a50c) "Transport e-mail" box (draft / review): a multi-line paste field + the "Who sent it?" picker
       → `POST /shipments/:id/request`; show the stored text (collapsed) with its source / who / when, and
       a "Remove" (empty text). Then Read documents as today.
-- [ ] Review: a **Trailer plate** field next to the truck plate (optional; send it in the `transport` PATCH).
-- [ ] Review sources: show `from: "request"` as "from the transport e-mail".
-- [ ] Review: the border picker shows the new `route.borderCrossing` warnings (picking a crossing clears them).
-- [ ] Handle 409 `NO_TEXT` on Read documents (show its message).
+- [x] (f84ff61) Review: a **Trailer plate** field next to the truck plate (optional; send it in the `transport` PATCH).
+- [x] (1169cd5, f84ff61) Review sources: show `from: "request"` as "from the transport e-mail".
+- [x] (f84ff61) Review: the border picker shows the new `route.borderCrossing` warnings (picking a crossing clears them).
+- [x] (ec285cc) Handle 409 `NO_TEXT` on Read documents (show its message).
 
 ### Aron (driver app)
 - [x] Nothing to change. (`DriverTrip` does not carry the trailer plate; ask Dominik if the driver should see it.) (checked; trailer plate on the phone is open: Aron decides)

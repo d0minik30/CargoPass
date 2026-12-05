@@ -20,7 +20,7 @@ Report template (keep it short):
 | Dominik (captain) | Backend: shipments, declaration, driver routes | All MUST + SHOULD backend done; extractor finished (PDF, e-mail, trailer, border, Romanian names, accuracy harness); next: help with the demo |
 | Roby | AI: Qwen extraction (`backend/src/modules/ai`) | Setting up local model |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator, research numbers and 6 test cases done; next: simulator shortcuts in GAPS |
-| Dávid | Operator web app (Expo web) | Gaps closed; open: BNR lookup for a hand-typed EUR value |
+| Dávid | Operator web app (Expo web) | FRONTEND-CHANGES §3 done (PDF, transport e-mail, trailer); next: noUit badge |
 | Aron | Driver Android app | No-UIT loads on the phone (FRONTEND-CHANGES §1 done); next: ask Robi about the UIT expiry day |
 
 ---
@@ -335,6 +335,24 @@ _No report yet._
 - **Blocked by:** nothing.
 
 ## Dávid: operator web app
+
+### 2026-12-05 20:30 · PDF invoices, the transport e-mail, trailer plate (FRONTEND-CHANGES §3)
+- **Done:** Capture has "Add PDF" (web) next to photos, sent as `pdfBase64`; a PDF shows as a "PDF"
+  tile and opens with "Open PDF" (web). A "Transport e-mail" box on Capture and Review: paste,
+  "Who sent it?" (Buyer default), Save; stored e-mail shown with its sender, who and when,
+  Replace / Remove. Read documents works with only the e-mail, and waits while pasted text is
+  unsaved. Review has an optional Trailer plate; fields read from the e-mail say "from the
+  transport e-mail"; the new border, plate and date warnings show at their fields; a scanned PDF
+  gives "upload a photo". Checked live with `invoice-lumiere.pdf` + `email-lumiere.txt`: trailer
+  HUXYZ987 and border 38 from the e-mail.
+- **Changed:** `mobile/src/types.ts` (shared: `transport.trailerPlate`, `transportRequest`,
+  `"request"` source, `"transport.trailerPlate"` key), `services/shipments.ts`
+  (`addDocument(…, { imageBase64 } | { pdfBase64 })`, `setTransportRequest`, `fetchDocument`),
+  new `services/pickPdf.ts`, `components/SourcePicker.tsx`, `components/TransportEmailBox.tsx`.
+- **Others must do:** Dominik: the goods note "…written by the AI…" breaks our no-AI-wording rule;
+  please reword it (`HANDOFFS.md`).
+- **Next:** use Aron's `noUit` badge on no-UIT loads.
+- **Blocked by:** nothing.
 
 ### 2026-12-05 19:10 · Open gaps closed (operator web)
 - **Done:** ten of my `GAPS.md` lines ticked. New: a driver's papers draft shows "Papers coming
