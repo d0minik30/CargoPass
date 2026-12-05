@@ -148,6 +148,38 @@ describe("the transport e-mail", () => {
   });
 });
 
+describe("reading speed", () => {
+  it("sends the PDF and the e-mail to the model at the same time, and keeps their order", async () => {
+    const s = (await call("POST", "/shipments")).json<Shipment>();
+    await call("POST", `/shipments/${s.id}/documents`, { kind: "invoice", pdfBase64: `data:application/pdf;base64,${INVOICE_PDF}` });
+    await call("POST", `/shipments/${s.id}/request`, { text: "Camion HU ABC 123, vama Borș 2." });
+    const { task } = recordingTask();
+    let running = 0;
+    let most = 0;
+    const kinds: string[] = [];
+    const ctx = {
+      ...server.ctx,
+      ai: {
+        ...createTestAi(),
+        call: async (request: { input: unknown }) => {
+          const kind = (request.input as { kind: string }).kind;
+          running++;
+          most = Math.max(most, running);
+          // The e-mail answers first: the merge must still put the invoice first.
+          await new Promise((r) => setTimeout(r, kind === "request" ? 10 : 40));
+          running--;
+          kinds.push(kind);
+          return JSON.stringify(testReading(kind as "invoice", "2026-12-05"));
+        },
+      },
+    };
+    const read = await extractShipment(ctx, user(), s.id, log, task);
+    expect(most).toBe(2);
+    expect(kinds).toEqual(["request", "invoice"]);
+    expect(read.status).toBe("needs_review");
+  });
+});
+
 describe("merging the e-mail with the papers", () => {
   const blank = (): Shipment => ({
     id: "x", status: "draft", createdAt: "", operationType: 10,

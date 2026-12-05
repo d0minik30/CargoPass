@@ -67,6 +67,8 @@ export const documentReadingSchema = z
     document: z.object({ number: str, date: str }).strict(),
     /** Total gross weight written on the document, kg. */
     totalGrossKg: num,
+    /** Separate box transcriptions for checking a photographed CMR. */
+    cmrWeight: z.object({ grossTotalKg: num, grossRowsKg: z.array(num).max(50), volumeTotalM3: num }).strict().optional(),
     /** Invoice total excl. VAT, in the lines' currency (completeness check). Optional for older readings. */
     totalValue: num.optional(),
     /** Footer legend of NC codes ("A -> 94 05 42 39 90") when lines carry only a key. */

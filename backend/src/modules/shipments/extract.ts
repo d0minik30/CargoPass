@@ -53,35 +53,50 @@ export async function extractShipment(
   if (files.length === 0 && !request) throw new AppError(409, "NO_PHOTOS", "Add a photo or PDF of the invoice or the CMR first");
 
   const today = romanianDate();
-  const docs: ReadDocument[] = [];
-  const notes: FieldCheck[] = [];
-  const read = async (documentId: string, kind: ReadKind, input: { imageBase64: string } | { text: string }) => {
+  const read = async (documentId: string, kind: ReadKind, input: { imageBase64: string } | { text: string }): Promise<ReadDocument> => {
     const { output } = await runTask(ctx.ai, task, { kind, ...input }, log);
     const parsed = documentReadingSchema.safeParse(output);
     if (!parsed.success) throw new AppError(502, "AI_OUTPUT_INVALID", "The AI did not return a valid result. Please try again.");
-    docs.push({ documentId, kind, reading: parsed.data });
+    return { documentId, kind, reading: parsed.data };
   };
-  for (const { doc, file } of files) {
+  type Result = { doc: ReadDocument | null; notes: FieldCheck[] };
+
+  // All papers and the e-mail are sent to the model at once: a local server that serves requests in
+  // parallel (LM Studio: "Max Concurrent Predictions") answers in about the time of the slowest one,
+  // instead of their sum. Results are kept in paper order, so the merge is the same as before.
+  const jobs: Promise<Result>[] = files.map(async ({ doc, file }): Promise<Result> => {
+    const notes: FieldCheck[] = [];
     if (file!.mediaType !== PDF_MEDIA_TYPE) {
-      await read(doc.id, doc.kind, { imageBase64: file!.data.toString("base64") });
-      continue;
+      const read1 = await read(doc.id, doc.kind, { imageBase64: file!.data.toString("base64") });
+      if (doc.kind === "cmr" && read1.reading.totalGrossKg === null) {
+        notes.push({ field: "goods", level: "warning", message: "Verify gross weight in box 11 of the CMR photo" });
+      }
+      return { doc: read1, notes };
     }
     const pdf = await pdfText(file!.data);
     const name = `The ${doc.kind === "cmr" ? "CMR" : doc.kind} PDF${doc.number ? ` ${doc.number}` : ""}`;
     if (pdf.text === "") {
       notes.push({ field: "documents", level: "warning", message: `${name} has no text (a scan?): upload a photo of it instead` });
-      continue;
+      return { doc: null, notes };
     }
     if (pdf.cut) notes.push({ field: "documents", level: "warning", message: `${name} is long (${pdf.pages} pages): only the first pages were read` });
-    await read(doc.id, doc.kind, { text: pdf.text });
+    const read1 = await read(doc.id, doc.kind, { text: pdf.text });
     // What the model left empty and the text says plainly (weight, supplier VAT): code fills it.
-    for (const f of fillFromText(docs[docs.length - 1]!.reading, doc.kind, pdf.text, name.replace(/^The /, "the "))) {
-      notes.push({ ...f, level: "ok" });
-    }
-  }
+    for (const f of fillFromText(read1.reading, doc.kind, pdf.text, name.replace(/^The /, "the "))) notes.push({ ...f, level: "ok" });
+    return { doc: read1, notes };
+  });
   if (request) {
-    await read("request", "request", { text: request });
-    for (const f of fillFromText(docs[docs.length - 1]!.reading, "request", request, "the transport e-mail")) notes.push({ ...f, level: "ok" });
+    jobs.push((async (): Promise<Result> => {
+      const read1 = await read("request", "request", { text: request });
+      const notes = fillFromText(read1.reading, "request", request, "the transport e-mail").map((f): FieldCheck => ({ ...f, level: "ok" }));
+      return { doc: read1, notes };
+    })());
+  }
+  const docs: ReadDocument[] = [];
+  const notes: FieldCheck[] = [];
+  for (const r of await Promise.all(jobs)) {
+    notes.push(...r.notes);
+    if (r.doc) docs.push(r.doc);
   }
   if (docs.length === 0) throw new AppError(409, "NO_TEXT", notes[0]?.message ?? "Nothing to read");
 

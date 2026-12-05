@@ -126,6 +126,16 @@ List the model ids: `Invoke-RestMethod http://localhost:1234/v1/models`.
   start llama-server with `--host 127.0.0.1`. The backend is the only client.
 - Model files are big and are ignored by git (`*.gguf`, `*.safetensors`).
 
+## 6b. Speed (Read documents takes minutes)
+
+Read documents sends every paper and the e-mail to the model at the same time. In LM Studio (model settings
+when loading it):
+- **GPU Offload: all layers** (slider to max). Layers left on the CPU make it many times slower.
+- **Max Concurrent Predictions: 3 or more** (needs a recent LM Studio), so the papers are read together.
+- **Context length 30000**, **thinking off** for Qwen. Close games and other GPU apps.
+- Check the speed in the Developer log: under ~20 tokens/s the model is partly on the CPU.
+- Still too slow on the demo laptop: Ministral 3B is about 3x faster, but less accurate (617/636 vs Qwen's 634/636).
+
 ## 7. Troubleshooting
 
 | Symptom | Cause and fix |

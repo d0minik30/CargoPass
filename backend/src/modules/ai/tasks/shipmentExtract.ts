@@ -51,7 +51,7 @@ const object = (properties: Record<string, unknown>) => ({
   additionalProperties: false,
 });
 
-const OUTPUT_JSON_SCHEMA = object({
+const OUTPUT_FIELDS = {
   supplier: object({ name: text, country: text, taxId: text }),
   buyer: object({ name: text, taxId: text }),
   goods: {
@@ -69,6 +69,12 @@ const OUTPUT_JSON_SCHEMA = object({
   totalValue: number,
   ncLegend: { type: "array", maxItems: 30, items: object({ key: text, code: text }) },
   borderCrossing: text,
+};
+
+const CMR_WEIGHT_SCHEMA = object({
+  grossTotalKg: number,
+  grossRowsKg: { type: "array", items: number, maxItems: 50 },
+  volumeTotalM3: number,
 });
 
 export const shipmentExtractTask = defineTask<ShipmentExtractInput, DocumentReading>({
@@ -110,6 +116,9 @@ export const shipmentExtractTask = defineTask<ShipmentExtractInput, DocumentRead
       "(also in packing notes: Poids total, Gesamtgewicht, Greutate bruta).",
       "totalValue = the total of the goods without VAT (Total marchandises HT, Warenwert netto); null if the only total includes freight.",
       ...(input.kind === "cmr" ? ["Use CMR box 11 (Brutto kg / Gross weight kg) for totalGrossKg, never box 12 (volume, m3). On a Summe / Total row, copy the total from the kg column, not the adjacent volume. Use box 16 (carrier) for carrierName and carrier VAT/CUI; for a printed Romanian RO-prefixed CUI, put the digits alone in carrierCode and RO in carrierCountry. Do not use the sender's or consignee's tax ID. transport.date = the taking-over/loading date in box 4, not the issue date."] : []),
+      ...(input.kind === "cmr" && input.imageBase64 !== undefined ? [
+        "Transcribe the two neighbouring CMR columns separately. In cmrWeight.grossTotalKg copy only the printed box 11 total. In grossRowsKg copy each box 11 detail cell in goods row order (null for a blank or unreadable cell); omit the total row. In volumeTotalM3 copy only the printed box 12 volume total. Do not copy a box 12 number into box 11 or calculate missing entries.",
+      ] : []),
       ...(input.kind === "request" ? ["Use goods = [] unless the e-mail lists goods. In the transport details, the company and VAT ID just above the vehicle line (Auto, Camion, LKW, Truck) are carrierName and carrierCode even without labels. In that line, tractor / trailer split the two full plates in that order. Copy the crossing name after phrases such as intrare prin, vama or PTF, including its number or motorway suffix; do not map it to a code. transport.date = the requested loading / transport day in the body (Incarcare, data transport), never the Date: header or forwarding timestamp. For a day.month without a year, use the body year or the header year when it makes the requested date unambiguous; otherwise null. document.number = an explicitly referenced order or invoice number."] : []),
       ...(input.text !== undefined && input.kind !== "request" ? ["In this text \" | \" separates the columns of a printed line."] : []),
       "Copy a plate in full, with its country letters (\"HU ABC 123\").",
@@ -117,6 +126,7 @@ export const shipmentExtractTask = defineTask<ShipmentExtractInput, DocumentRead
       untrustedDataRule(dataTag),
     ].join("\n"),
   outputSchema: (input) => documentReadingSchema.transform((reading) => {
+    if (input.kind === "cmr" && input.imageBase64 !== undefined) return checkCmrPhotoWeight(reading);
     if (input.kind !== "invoice" || input.text === undefined) return reading;
     const taxId = frenchInvoiceVat(input.text);
     const supplier = taxId !== null && (reading.supplier.country === null || reading.supplier.country === "FR")
@@ -124,8 +134,28 @@ export const shipmentExtractTask = defineTask<ShipmentExtractInput, DocumentRead
       : reading.supplier;
     return { ...reading, supplier, goods: reconcileInvoiceGoods(input.text, reading.goods) };
   }),
-  outputJsonSchema: () => OUTPUT_JSON_SCHEMA,
+  outputJsonSchema: (input) => object({
+    ...OUTPUT_FIELDS,
+    ...(input.kind === "cmr" && input.imageBase64 !== undefined ? { cmrWeight: CMR_WEIGHT_SCHEMA } : {}),
+  }),
 });
+
+/** Keep a CMR photo total only when the distinct box readings support it. */
+function checkCmrPhotoWeight(reading: DocumentReading): DocumentReading {
+  const boxes = reading.cmrWeight;
+  const gross = boxes?.grossTotalKg ?? null;
+  const rows = boxes?.grossRowsKg ?? [];
+  const rowSum = rows.length > 0 && rows.every((kg) => kg !== null && kg > 0)
+    ? rows.reduce<number>((sum, kg) => sum + (kg ?? 0), 0)
+    : null;
+  const valid = gross !== null && gross > 0 && boxes?.volumeTotalM3 !== gross &&
+    rowSum !== null && Math.abs(rowSum - gross) <= 0.01;
+  const goods = reading.goods.map((line, index) => ({
+    ...line,
+    grossKg: valid && rows.length === reading.goods.length && rows[index] === line.grossKg ? line.grossKg : null,
+  }));
+  return { ...reading, totalGrossKg: valid ? gross : null, goods };
+}
 
 /** Repeated invoice footers agree on one explicitly labelled French VAT ID. */
 function frenchInvoiceVat(text: string): string | null {
