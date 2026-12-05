@@ -5,6 +5,10 @@
  *       accountant does it (docs/etransport/WORKFLOW.md, stage 3-4):
  *         1. NC code: a key printed on the line ("A") is looked up in the invoice's footer
  *            legend ("A -> 94 05 42 39 90"); dots and spaces go; 10 digits are cut to 8.
+ *            A legend entry copied onto the line ("A -> 9405114090") is kept only when the
+ *            legend says the same; otherwise the operator enters the code.
+ *         1b. Quantity × unit price must give the line value (a misread number, e.g. 1 for 40).
+ *            A line without a currency is not taken as lei: its value stays empty.
  *         2. Lines with the same NC code, unit and currency become one row (sums).
  *         3. Weight: only a total on the invoice ("Poids total : 640,00 Kg") → one row takes it;
  *            no net weight → net = gross, flagged.
@@ -20,8 +24,10 @@ import type { FieldCheck, GoodsLine } from "./shipments.types";
 
 type ReadLine = DocumentReading["goods"][number];
 
-/** Value lines in lei after BNR conversion (extract.ts); the row keeps lei only. */
-const inLei = (currency: string | null): boolean => currency === null || ["RON", "LEI"].includes(currency.toUpperCase());
+/** Value lines in lei after BNR conversion (extract.ts); the row keeps lei only. No currency read: not lei. */
+const inLei = (currency: string | null): boolean => currency !== null && ["RON", "LEI"].includes(currency.toUpperCase());
+/** "A -> 9405 11 40 90", "A: 94051140", "A = 9405.11.40" → key and code. */
+const LEGEND_ENTRY = /^([A-Z0-9]{1,3})\s*(?:->|→|=>|=|:)\s*([\d\s.]{4,})$/i;
 const digits = (code: string): string => code.replace(/[\s.\-/]/g, "");
 /** "Plăci ceramice" → "PLACI CERAMICE" (ANAF's denumireMarfa as accountants write it). */
 const romanianName = (name: string | null | undefined): string | null => {
@@ -48,13 +54,25 @@ export function invoiceGoods(pages: DocumentReading[]): InvoiceGoods {
 
   // 1. NC codes.
   const unknownKeys = new Set<string>();
+  const copied = new Set<string>();
   let fromLegend = 0;
   let cut = 0;
   const lines = pages.flatMap((p) => p.goods).map((line): ReadLine => {
     const raw = line.ncCode?.trim() ?? "";
     let code: string | null = raw === "" ? null : digits(raw);
+    const entry = LEGEND_ENTRY.exec(raw);
     const key = legend.get(raw.toUpperCase());
-    if (key) {
+    if (entry) {
+      // The model copied the legend line: trust it only when the legend agrees.
+      const listed = legend.get(entry[1]!.toUpperCase());
+      if (listed && listed === digits(entry[2]!)) {
+        code = listed;
+        fromLegend++;
+      } else {
+        copied.add(raw);
+        code = null;
+      }
+    } else if (key) {
       code = key;
       fromLegend++;
     } else if (code !== null && !/^\d+$/.test(code)) {
@@ -69,6 +87,18 @@ export function invoiceGoods(pages: DocumentReading[]): InvoiceGoods {
   });
   if (fromLegend > 0) note(`NC codes of ${fromLegend} line${fromLegend > 1 ? "s" : ""} taken from the invoice's legend`, "ok");
   if (unknownKeys.size > 0) note(`NC key ${[...unknownKeys].join(", ")} is not in the invoice's legend: enter the NC code`);
+  if (copied.size > 0) note(`NC code "${[...copied].join('", "')}" does not match the invoice's legend: enter the NC code`);
+
+  // 1b. Quantity × unit price = line value (1% or 1 unit of rounding).
+  // shortcut: a discount column is not read, so a discounted line is flagged too (the operator checks it).
+  const offPrice = lines.filter((l) => {
+    const price = l.unitPrice ?? null;
+    if (l.quantity === null || price === null || l.value === null) return false;
+    return Math.abs(l.quantity * price - l.value) > Math.max(1, l.value * 0.01);
+  });
+  if (offPrice.length > 0) {
+    note(`Quantity × unit price is not the line value on ${offPrice.map((l) => `"${l.description ?? l.ncCode ?? "?"}"`).join(", ")}: check the quantity, the price or a discount`);
+  }
   if (cut > 0) note("10-digit NC codes cut to 8 digits (ANAF takes 4, 6 or 8)", "ok");
 
   // 4. Completeness, on the lines as printed (before grouping).
@@ -98,7 +128,8 @@ export function invoiceGoods(pages: DocumentReading[]): InvoiceGoods {
   });
   if (lines.some((l) => romanianName(l.nameRo))) note("Goods names in Romanian made from the invoice's text: check them", "ok");
   if (goods.length < lines.length) note(`${lines.length} invoice lines grouped into ${goods.length} row${goods.length > 1 ? "s" : ""} by NC code`, "ok");
-  if (lines.some((l) => !inLei(l.currency) && l.value !== null)) note("Some values are not in lei: enter the lei value (BNR rate)");
+  if (lines.some((l) => l.currency === null && l.value !== null)) note("No currency read for some lines: check the invoice's currency and enter the lei value");
+  else if (lines.some((l) => !inLei(l.currency) && l.value !== null)) note("Some values are not in lei: enter the lei value (BNR rate)");
 
   // 3. Weights.
   const totalKg = pages.map((p) => p.totalGrossKg).find((v) => v !== null) ?? null;

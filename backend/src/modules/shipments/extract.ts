@@ -102,7 +102,8 @@ const IN_LEI = ["RON", "LEI"];
 
 /**
  * Values in another currency → lei at BNR's rate of the document's date (or the latest earlier
- * day), in place. Returns one note per currency and day. Without a rate the value stays as
+ * day), in place (the unit price too). Returns one warning per currency and day: the operator
+ * checks that the currency was read right, since a wrong one changes every amount. Without a rate the value stays as
  * read, and applyReadings leaves it empty with a warning.
  */
 async function convertToLei(rates: ExchangeRates, docs: ReadDocument[], today: string): Promise<FieldCheck[]> {
@@ -121,11 +122,12 @@ async function convertToLei(rates: ExchangeRates, docs: ReadDocument[], today: s
       const bnr = await rates(g.currency, day);
       if (!bnr) continue;
       g.value = Math.round(g.value * bnr.rate * 100) / 100;
+      if (g.unitPrice != null) g.unitPrice = Math.round(g.unitPrice * bnr.rate * 10000) / 10000;
       g.currency = "RON";
       notes.set(`${bnr.currency} ${bnr.date}`, {
         field: "goods",
-        level: "ok",
-        message: `Values in ${bnr.currency} converted to lei at the BNR rate of ${bnr.date}: ${bnr.rate}`,
+        level: "warning",
+        message: `Values in ${bnr.currency} converted to lei at the BNR rate of ${bnr.date}: ${bnr.rate} (check that the invoice is in ${bnr.currency})`,
       });
     }
   }

@@ -96,7 +96,7 @@ describe("in the backend", () => {
     });
     const read = await extractShipment(server.ctx, operator.user as AuthUser, s.id, { info: () => {}, warn: () => {} }, task);
     expect(read.goods.map((g) => g.valueLei)).toEqual([4975, 4975]);
-    expect(read.checks).toContainEqual({ field: "goods", level: "ok", message: "Values in EUR converted to lei at the BNR rate of 2026-12-04: 4.975" });
+    expect(read.checks).toContainEqual({ field: "goods", level: "warning", message: "Values in EUR converted to lei at the BNR rate of 2026-12-04: 4.975 (check that the invoice is in EUR)" });
     expect(read.checks.some((c) => c.message.includes("not in lei"))).toBe(false);
     // The invoice total is converted at the same rate before the completeness check.
     expect(read.checks.map((c) => c.message)).toContain("Lines add up to 9950, the invoice total says 10447.5: a line may be missing or misread");

@@ -39,6 +39,8 @@ export const documentReadingSchema = z
             unit: str,
             netKg: num,
             grossKg: num,
+            /** Price per unit as printed, in `currency` (optional for older readings). */
+            unitPrice: num.optional(),
             /** Line value excl. VAT, in `currency`. */
             value: num,
             currency: z.string().max(3).nullable(),
@@ -88,6 +90,14 @@ const upper = (code: string | null): string | null => (code ? code.trim().toUppe
 /** "RE 2026/04817" and "RE-2026-04817" are the same invoice. */
 const sameNumber = (a: string, b: string): boolean => a.replace(/[\s\-/.]/g, "").toUpperCase() === b.replace(/[\s\-/.]/g, "").toUpperCase();
 
+/** EU VAT number prefixes (Greece = EL, as ANAF writes it). */
+const VAT_PREFIXES = new Set("AT BE BG CY CZ DE DK EE EL ES FI FR HR HU IE IT LT LU LV MT NL PL PT RO SE SI SK".split(" "));
+/** "DE 123456789", "FR00999999999", "ATU12345678" → "DE", "FR", "AT"; no EU prefix → null. */
+export const vatCountry = (taxId: string | null): string | null => {
+  const m = /^([A-Z]{2})[\s.-]?[0-9A-Z]{2,}/.exec(taxId?.trim().toUpperCase() ?? "");
+  return m && VAT_PREFIXES.has(m[1]!) ? m[1]! : null;
+};
+
 /** More than 1 kg and 1% apart (rounding on paper is fine). */
 const differ = (a: number, b: number): boolean => Math.abs(a - b) > Math.max(1, b * 0.01);
 
@@ -123,6 +133,15 @@ export function applyReadings(s: Shipment, docs: ReadDocument[], by = "AI readin
     country: upper(first((r) => r.supplier.country, invoice, cmr)) ?? s.partner.country,
     taxId: first((r) => r.supplier.taxId, invoice, cmr) ?? s.partner.taxId,
   };
+  // No country read: the VAT number's prefix says it. A different one is the operator's to check.
+  const vat = vatCountry(s.partner.taxId);
+  const countryWarnings: FieldCheck[] = [];
+  if (vat && !s.partner.country) {
+    s.partner.country = vat;
+    countryWarnings.push({ field: "partner.country", level: "ok", message: `Supplier country ${vat} taken from the VAT number` });
+  } else if (vat && s.partner.country && s.partner.country !== vat) {
+    countryWarnings.push({ field: "partner.country", level: "warning", message: `Supplier country ${s.partner.country}, but the VAT number starts with ${vat}: check it` });
+  }
   // The invoice's lines; only when it has none, the first CMR / aviz that lists goods.
   const goodsPages = invoice.some((r) => r.goods.length > 0) ? invoice : cmr.filter((r) => r.goods.length > 0).slice(0, 1);
   const rows = goodsPages.length > 0 ? invoiceGoods(goodsPages) : null;
@@ -166,7 +185,7 @@ export function applyReadings(s: Shipment, docs: ReadDocument[], by = "AI readin
     }
   }
 
-  const warnings: FieldCheck[] = [...(rows?.warnings ?? []), ...border];
+  const warnings: FieldCheck[] = [...countryWarnings, ...(rows?.warnings ?? []), ...border];
   if (otherInvoices.length > 0) {
     warnings.push({
       field: "goods",

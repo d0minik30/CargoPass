@@ -18,7 +18,7 @@ import { createAiProvider } from "../../src/modules/ai/providers";
 import { runTask } from "../../src/modules/ai/runner";
 import { shipmentExtractTask } from "../../src/modules/ai/tasks/shipmentExtract";
 import { matchBorderCrossing } from "../../src/modules/shipments/borderCrossing";
-import { documentReadingSchema } from "../../src/modules/shipments/extraction";
+import { documentReadingSchema, vatCountry } from "../../src/modules/shipments/extraction";
 import { invoiceGoods } from "../../src/modules/shipments/invoiceGoods";
 import { pdfText } from "../../src/modules/shipments/pdfText";
 import { scoreReading, tally, type FieldScore } from "./score";
@@ -69,6 +69,8 @@ async function main(): Promise<void> {
       const derived = {
         rows: reading.goods.length > 0 ? invoiceGoods([reading]).goods : [],
         border: border.kind === "found" ? border.code : border.kind === "ambiguous" ? `one of ${border.codes.join(", ")}` : null,
+        // The supplier's country as the merge sets it: read, else from the VAT number.
+        supplierCountry: reading.supplier.country ?? vatCountry(reading.supplier.taxId),
       };
       scores = scoreReading(c.expected, reading, derived);
     } catch (error) {
