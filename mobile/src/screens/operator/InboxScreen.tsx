@@ -32,6 +32,7 @@ type Tab = "needs" | "running";
 const WIDE = 1024;
 
 const KIND: Record<InboxKind, { icon: keyof typeof Ionicons.glyphMap; tone: "danger" | "sign" | "success"; action: string }> = {
+  papers: { icon: "camera", tone: "sign", action: "Open papers" },
   fix: { icon: "close-circle", tone: "danger", action: "Review shipment" },
   check: { icon: "warning", tone: "sign", action: "Review shipment" },
   clean: { icon: "checkmark-done-circle", tone: "success", action: "Approve all" },
@@ -57,6 +58,7 @@ const whoToWhom = (s: Shipment) => {
 
 function tagLabel(card: InboxCard, first: Shipment | undefined): string {
   switch (card.kind) {
+    case "papers": return "Papers";
     // shortcut: the number of problems is counted from the reason line, which joins them with " · ".
     case "fix": return `Fix ${card.reason.split(" · ").length}`;
     case "check": return "Check";

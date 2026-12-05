@@ -7,10 +7,12 @@
 import type { Shipment } from "../types";
 import { uitValidity } from "../utils/uitValidity.ts";
 
-export type InboxKind = "fix" | "check" | "clean" | "expiring" | "delivered" | "truck";
+export type InboxKind = "papers" | "fix" | "check" | "clean" | "expiring" | "delivered" | "truck";
 export interface InboxCard { kind: InboxKind; shipmentIds: string[]; title: string; reason: string }
+type DriverName = (id: string) => string | undefined;
 
-const ORDER: InboxKind[] = ["fix", "expiring", "delivered", "truck", "check", "clean"];
+// papers first: a truck may be waiting at loading for its UIT.
+const ORDER: InboxKind[] = ["papers", "fix", "expiring", "delivered", "truck", "check", "clean"];
 const title = (s: Shipment) => s.partner.name ?? s.id;
 
 /** Ready to approve and send with one tap: nothing to look at. Approved (`ready`) ones only wait to be sent. */
@@ -26,9 +28,16 @@ function uitState(s: Shipment, now: Date) {
   return uitValidity(s.uitStartDate, s.uitValidityDays, now);
 }
 
-function cardsFor(s: Shipment, now: Date): InboxCard[] {
+function cardsFor(s: Shipment, now: Date, driverName?: DriverName): InboxCard[] {
   const cards: InboxCard[] = [];
   const card = (kind: InboxKind, reason: string) => cards.push({ kind, shipmentIds: [s.id], title: title(s), reason });
+  const fromDriver = s.documents.filter((d) => d.byDriver).length;
+  if (s.status === "draft" && fromDriver > 0) {
+    const who = s.driverId ? driverName?.(s.driverId) : undefined;
+    const head = who ? `New papers from ${who}` : "New papers";
+    const heading = s.transport.plate ? `${head} · ${s.transport.plate}` : head;
+    cards.push({ kind: "papers", shipmentIds: [s.id], title: heading, reason: `${plural(fromDriver, "photo")} from the road` });
+  }
   if (s.status === "needs_review" || s.status === "ready") {
     const errors = s.checks.filter((c) => c.level === "error").map((c) => c.message);
     if (!s.transport.plate) errors.push("Truck plate is missing");
@@ -43,8 +52,9 @@ function cardsFor(s: Shipment, now: Date): InboxCard[] {
   return cards;
 }
 
-export function deriveInbox(shipments: Shipment[], now: Date = new Date()) {
-  const cards = shipments.flatMap((s) => cardsFor(s, now));
+/** `driverName` turns a driver id into a name for the papers card; without it the card shows the plate only. */
+export function deriveInbox(shipments: Shipment[], now: Date = new Date(), driverName?: DriverName) {
+  const cards = shipments.flatMap((s) => cardsFor(s, now, driverName));
   const cleanOnes = shipments.filter(isClean);
   if (cleanOnes.length) {
     cards.push({ kind: "clean", shipmentIds: cleanOnes.map((s) => s.id), title: `${plural(cleanOnes.length, "shipment")} ready`, reason: "All checks passed" });

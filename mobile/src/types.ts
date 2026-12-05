@@ -87,7 +87,7 @@ export interface GoodsLine {
   netKg: number | null; grossKg: number | null; valueLei: number | null;
 }
 export type DocumentKind = "invoice" | "cmr" | "aviz";
-export interface ShipmentDocument { id: string; kind: DocumentKind; uri: string; number?: string | null; date?: string | null }
+export interface ShipmentDocument { id: string; kind: DocumentKind; uri: string; number?: string | null; date?: string | null; byDriver?: boolean }
 export interface AuditEntry { at: string; who: string; what: string }
 export interface Driver { id: string; name: string }
 export interface Shipment {

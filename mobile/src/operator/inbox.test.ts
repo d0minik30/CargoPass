@@ -75,3 +75,37 @@ test("approved (ready) shipment without a driver is a fix card, not clean", () =
   assert.deepEqual(cards.map((c) => c.kind), ["fix"]);
   assert.match(cards[0].reason, /Driver is not assigned/);
 });
+
+const photo = (id: string, kind: "cmr" | "aviz" | "invoice", byDriver?: boolean) => ({ id, kind, uri: `/${id}`, ...(byDriver ? { byDriver } : {}) });
+const driverDraft = (documents: Shipment["documents"]): Shipment => {
+  const s = byId("s-demo");
+  return { ...s, status: "draft", driverId: "d-1", checks: [], transport: { ...s.transport, plate: "AR21MKT" }, documents };
+};
+
+test("driver photos on a draft make a papers card first", () => {
+  const s = driverDraft([photo("a", "cmr", true), photo("b", "aviz", true)]);
+  const cards = deriveInbox([...seed(), s], NOW, () => "Kovács István").needsYou;
+  assert.equal(cards[0].kind, "papers");
+  assert.equal(cards[0].title, "New papers from Kovács István · AR21MKT");
+  assert.equal(cards[0].reason, "2 photos from the road");
+});
+
+test("one driver photo reads singular", () => {
+  const s = driverDraft([photo("a", "cmr", true), photo("b", "invoice")]);
+  assert.equal(deriveInbox([s], NOW).needsYou[0].reason, "1 photo from the road");
+});
+
+test("unknown driver name falls back to the plate", () => {
+  const s = driverDraft([photo("a", "cmr", true)]);
+  assert.equal(deriveInbox([s], NOW).needsYou[0].title, "New papers · AR21MKT");
+});
+
+test("a draft without driver photos has no card", () => {
+  const s = driverDraft([photo("a", "cmr"), photo("b", "invoice")]);
+  assert.equal(deriveInbox([s], NOW).needsYou.length, 0);
+});
+
+test("once read, the papers card gives way to the usual card", () => {
+  const s = { ...driverDraft([photo("a", "cmr", true)]), status: "needs_review" as const, checks: byId("s-demo").checks };
+  assert.deepEqual(deriveInbox([s], NOW).needsYou.map((c) => c.kind), ["fix"]);
+});
