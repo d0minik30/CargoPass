@@ -74,6 +74,15 @@ Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 - **Next:** second full run, then the declaration
 - **Blocked by:** nothing
 
+### 2026-12-06 01:20 · Faster Read documents
+- **Done:** the papers and the e-mail are sent to the model at the same time (`Promise.all`, results kept in paper
+  order): with LM Studio's parallel predictions the wait is about the slowest paper, not the sum. The reading
+  screen counts the seconds. LM Studio speed settings in `docs/LOCAL-AI.md` §6b. Test: `extractInputs.test.ts` "reading speed"
+- **Changed:** `modules/shipments/extract.ts`; Dávid's `CaptureScreen` + string `readingFor`
+- **Others must do:** whoever runs the shared model: GPU offload all layers, Max Concurrent Predictions ≥ 3
+- **Next:** time a full read on the demo laptop
+- **Blocked by:** nothing
+
 ### 2026-12-06 01:00 · No empty drafts
 - **Done:** "New shipment" stores nothing. The draft is created at the first save (a paper chosen, the e-mail
   saved); opening Capture and leaving, refreshing, or cancelling the file picker leaves no draft. Checked in the
