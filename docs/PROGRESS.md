@@ -429,7 +429,7 @@ Ran `npm.cmd run ai:accuracy` from `backend/` with LM Studio, provider `openai-c
 - **Done:** each goods line has "Convert from EUR" under the lei value: EUR amount → lei at the BNR
   rate of the invoice date (today when none was read), rounded to bani, saved like a typed value; it
   shows "1240.5 EUR × 5.3489 (BNR, 2026-12-04) = 6635.31 lei". No rate → "No BNR rate for that day.
-  Type the value in lei." EN + RO. Checked in the browser with the live BNR rate (`ede14d7`).
+  Type the value in lei." EN + RO. Checked in the browser with the live BNR rate (`9a5dceb`).
   Frontend only; uses Dominik's existing `GET /exchange-rates/:currency`.
 - **Changed:** new `web/components/EurConverter.tsx`, `web/logic/eurToLei.ts` (+ test), `getRate` in
   `web/services/shipments.ts`, `GoodsLineCard` (`rateDate`), `ReviewScreen`, strings.
@@ -751,7 +751,7 @@ Ran `npm.cmd run ai:accuracy` from `backend/` with LM Studio, provider `openai-c
 ### 2026-12-05 17:55 · 76 dp main buttons for the driver
 - **Done:** the driver's main actions are 76 dp high for gloved hands: Delivered, Yes delivered, Send to
   office (truck change), Send papers (My trips + Send papers), Take photo / Choose, and the "Who's
-  driving?" rows. Checked at 360 px in the web (Send papers 76, Delivered 76) (`bd498ed`).
+  driving?" rows. Checked at 360 px in the web (Send papers 76, Delivered 76) (`6113c99`).
 - **Changed:** shared `components/AppButton.tsx` (new optional `size="large"`, default unchanged),
   shared `theme/tokens.ts` (new `LARGE_TOUCH_SIZE = 76`), driver screens.
 - **Others must do:** nothing; existing buttons look the same.
