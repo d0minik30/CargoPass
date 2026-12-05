@@ -17,7 +17,7 @@ import { Banner, EmptyView, ErrorView, LoadingView } from "../../components/Stat
 import { StatusBadge } from "../../components/StatusBadge";
 import { UitCountdown } from "../../components/UitCountdown";
 import type { OperatorStackParamList } from "../../navigation/types";
-import { COLUMNS, deriveInbox, inboxColumns, needsUit, timeTag, type InboxCard, type InboxKind } from "../logic/inbox";
+import { COLUMNS, deriveInbox, type ColumnId, inboxColumns, needsUit, timeTag, type InboxCard, type InboxKind } from "../logic/inbox";
 import { errorMessage } from "../../services/apiClient";
 import { approveAll, createShipment, listDrivers, listShipments, submitShipment } from "../services/shipments";
 import { usePoll } from "../../services/usePoll";
@@ -85,6 +85,8 @@ export function InboxScreen({ navigation }: Props) {
   const [shipments, setShipments] = useState<Shipment[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("needs");
+  const [openColumns, setOpenColumns] = useState<ColumnId[]>([]); // each column is a button that drops its list down
+  const toggleColumn = (id: ColumnId) => setOpenColumns((all) => (all.includes(id) ? all.filter((c) => c !== id) : [...all, id]));
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<{ ids: string[]; message: string } | null>(null);
   const [creating, setCreating] = useState(false);
@@ -183,10 +185,14 @@ export function InboxScreen({ navigation }: Props) {
             ) : (
               <View style={[styles.row, wide && styles.rowWide]}>
                 {COLUMNS.map(({ id }) => (
-                  <View key={id} style={[styles.column, wide && styles.cell]} accessibilityRole="list" accessibilityLabel={`${t.inbox.column[id]} ${columns[id].length}`}>
-                    <Text style={[styles.sectionTitle, { color: colors.text }]}>{t.inbox.column[id]} {columns[id].length}</Text>
-                    {columns[id].length === 0 ? <Text style={[styles.reason, { color: colors.textMuted }]}>{t.inbox.nothingHere}</Text> : null}
-                    {columns[id].map((card) => (
+                  <View key={id} style={[styles.column, wide && styles.cell]}>
+                    <Pressable onPress={() => toggleColumn(id)} accessibilityRole="button" accessibilityState={{ expanded: openColumns.includes(id) }} accessibilityLabel={`${t.inbox.column[id]} ${columns[id].length}`}
+                      style={(state) => [styles.columnButton, openColumns.includes(id) ? { backgroundColor: colors.accent, borderColor: colors.accent } : { backgroundColor: colors.surface, borderColor: colors.border }, focusRing(state, colors.text)]}>
+                      <Text style={[styles.tabLabel, { color: openColumns.includes(id) ? colors.onAccent : colors.text }]}>{t.inbox.column[id]} {columns[id].length}</Text>
+                      <Ionicons name={openColumns.includes(id) ? "chevron-up" : "chevron-down"} size={iconSize.sm} color={openColumns.includes(id) ? colors.onAccent : colors.text} />
+                    </Pressable>
+                    {openColumns.includes(id) && columns[id].length === 0 ? <Text style={[styles.reason, { color: colors.textMuted }]}>{t.inbox.nothingHere}</Text> : null}
+                    {(openColumns.includes(id) ? columns[id] : []).map((card) => (
                       <InboxCardView key={card.kind + card.shipmentIds.join()} card={card} shipments={card.shipmentIds.map((sid) => byId.get(sid)).filter((s): s is Shipment => !!s)} busy={card.kind === "clean" && sending} onPress={() => open(card)} />
                     ))}
                   </View>
@@ -301,6 +307,7 @@ const styles = StyleSheet.create({
   rowWide: { flexDirection: "row" },
   cell: { flex: 1 },
   column: { gap: spacing.md },
+  columnButton: { minHeight: MIN_TOUCH_SIZE, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.sm, paddingHorizontal: spacing.lg, borderRadius: radius.md, borderWidth: 1 },
   time: { fontFamily: fontFamily.mono, fontSize: fontSize.small },
   tag: { flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: spacing.xs, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, borderRadius: radius.sm },
   tagLabel: { fontFamily: fontFamily.condensedBold, fontSize: fontSize.small + 1, letterSpacing: 0.6, textTransform: "uppercase" },
