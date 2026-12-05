@@ -941,7 +941,8 @@ Ran `npm.cmd run ai:accuracy` from `backend/` with LM Studio, provider `openai-c
 ### 2026-12-05 18:50 · No drivers yet, removed driver, taller RO|EN switch
 - **Done:** "Who's driving?" with no drivers says "Ask the office to add you" (EN + RO); My trips goes back to
   the picker by itself when the server answers 404 for the saved driver (e.g. d-1 / d-2 after dc95833); the
-  RO | EN switch is 48 dp high. Typecheck + tests; not yet tried on the phone.
+  RO | EN switch is 48 dp high (`571ec61`). Checked in the browser driver view at 390 px: switch 48 px; a saved
+  unknown driver (d-2) is cleared and "Who's driving?" shows. Not tried on the phone (not connected).
 - **Changed:** `app/i18n/strings.ts`, `MyTripsScreen.tsx`, shared `i18n/LanguageContext.tsx` (switch height).
 - **Others must do:** nothing.
 - **Next:** test on the shared backend (office adds a driver → pick → Send papers → Delivered); My trips tidy.
