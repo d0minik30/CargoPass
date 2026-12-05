@@ -33,6 +33,7 @@ import { TripDetailScreen } from "../app/screens/TripDetailScreen";
 import { useAuth } from "../services/AuthContext";
 import { DriverProvider, useDriver } from "../app/services/DriverContext";
 import { LanguageSwitch, useStrings } from "../i18n/LanguageContext";
+import { useWebStrings } from "../web/i18n/useWebStrings";
 import { isDriverMode } from "../services/pane";
 import { useTheme } from "../theme/ThemeContext";
 import { fontFamily, fontSize } from "../theme/tokens";
@@ -75,21 +76,23 @@ function DriverSide() {
 }
 
 function OperatorNavigator() {
+  const t = useWebStrings();
   return (
     <OperatorStack.Navigator screenOptions={{ headerTitleStyle: { fontFamily: fontFamily.condensedBold, fontSize: fontSize.title + 2 } }}>
-      <OperatorStack.Screen name="Inbox" component={InboxScreen} options={{ title: "Inbox" }} />
-      <OperatorStack.Screen name="Capture" component={CaptureScreen} options={{ title: "Capture documents" }} />
-      <OperatorStack.Screen name="Review" component={ReviewScreen} options={{ title: "Review" }} />
-      <OperatorStack.Screen name="Declaration" component={DeclarationScreen} options={{ title: "Declaration" }} />
-      <OperatorStack.Screen name="ShipmentDetail" component={ShipmentDetailScreen} options={{ title: "Shipment" }} />
+      <OperatorStack.Screen name="Inbox" component={InboxScreen} options={{ title: t.inbox.title }} />
+      <OperatorStack.Screen name="Capture" component={CaptureScreen} options={{ title: t.capture.title }} />
+      <OperatorStack.Screen name="Review" component={ReviewScreen} options={{ title: t.review.title }} />
+      <OperatorStack.Screen name="Declaration" component={DeclarationScreen} options={{ title: t.declaration.title }} />
+      <OperatorStack.Screen name="ShipmentDetail" component={ShipmentDetailScreen} options={{ title: t.detail.title }} />
     </OperatorStack.Navigator>
   );
 }
 
 function SettingsNavigator() {
+  const t = useWebStrings();
   return (
     <SettingsStack.Navigator>
-      <SettingsStack.Screen name="SettingsHome" component={SettingsScreen} options={{ title: "Settings" }} />
+      <SettingsStack.Screen name="SettingsHome" component={SettingsScreen} options={{ title: t.settings.title }} />
       <SettingsStack.Screen name="AiPlayground" component={AiPlaygroundScreen} options={{ title: "AI Playground" }} />
     </SettingsStack.Navigator>
   );
@@ -101,6 +104,7 @@ const TAB_ICONS: Record<keyof MainTabParamList, keyof typeof Ionicons.glyphMap> 
 };
 
 function MainTabs() {
+  const t = useWebStrings();
   return (
     <Tabs.Navigator
       screenOptions={({ route }) => ({
@@ -108,8 +112,8 @@ function MainTabs() {
         tabBarIcon: ({ color, size }) => <Ionicons name={TAB_ICONS[route.name]} size={size} color={color} />,
       })}
     >
-      <Tabs.Screen name="Shipments" component={OperatorNavigator} />
-      <Tabs.Screen name="Settings" component={SettingsNavigator} />
+      <Tabs.Screen name="Shipments" component={OperatorNavigator} options={{ tabBarLabel: t.tabs.shipments }} />
+      <Tabs.Screen name="Settings" component={SettingsNavigator} options={{ tabBarLabel: t.tabs.settings }} />
     </Tabs.Navigator>
   );
 }

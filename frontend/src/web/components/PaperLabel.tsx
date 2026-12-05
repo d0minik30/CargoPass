@@ -8,13 +8,15 @@ import { Ionicons } from "@expo/vector-icons";
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { paperLabel } from "../logic/sources";
+import { useWebStrings } from "../i18n/useWebStrings";
 import { useTheme } from "../../theme/ThemeContext";
 import { fontFamily, fontSize, iconSize, lineHeight, spacing } from "../../theme/tokens";
 import type { ShipmentDocument } from "../../types";
 
 export function PaperLabel({ document }: { document: ShipmentDocument }) {
   const { colors } = useTheme();
-  const label = paperLabel(document);
+  const t = useWebStrings();
+  const label = paperLabel(document, t.sources);
   return (
     <View style={styles.row} accessibilityRole="text" accessibilityLabel={label}>
       <Ionicons name="paper-plane-outline" size={iconSize.sm} color={colors.textMuted} />

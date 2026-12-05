@@ -8,29 +8,31 @@
 import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { OfficeSource } from "../services/shipments";
+import { useWebStrings } from "../i18n/useWebStrings";
 import { useTheme } from "../../theme/ThemeContext";
 import { MIN_TOUCH_SIZE, fontFamily, fontSize, radius, spacing } from "../../theme/tokens";
 import { focusRing } from "../../components/focusRing";
 
-const OPTIONS: { value: OfficeSource; label: string }[] = [
-  { value: "office", label: "Office" },
-  { value: "buyer", label: "Buyer" },
-  { value: "supplier", label: "Supplier" },
-  { value: "carrier", label: "Carrier" },
+const OPTIONS: { value: OfficeSource }[] = [
+  { value: "office" },
+  { value: "buyer" },
+  { value: "supplier" },
+  { value: "carrier" },
 ];
 
 export function SourcePicker({ value, onChange, about }: { value: OfficeSource; onChange: (v: OfficeSource) => void; about: string }) {
   const { colors } = useTheme();
+  const t = useWebStrings();
   return (
     <View style={styles.chips}>
-      <Text style={[styles.label, { color: colors.text }]}>Who sent it?</Text>
-      <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel={`Who sent the ${about}?`}>
+      <Text style={[styles.label, { color: colors.text }]}>{t.sources.whoSent}</Text>
+      <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel={t.sources.whoSentThe(about)}>
         {OPTIONS.map((o) => {
           const on = o.value === value;
           return (
-            <Pressable key={o.value} onPress={() => onChange(o.value)} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={o.label}
+            <Pressable key={o.value} onPress={() => onChange(o.value)} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={t.sources.option[o.value]}
               style={(state) => [styles.chip, on ? { backgroundColor: colors.primary, borderColor: colors.primary } : { backgroundColor: colors.surface, borderColor: colors.border }, focusRing(state, colors.text)]}>
-              <Text style={[styles.chipLabel, { color: on ? colors.onPrimary : colors.text }]}>{o.label}</Text>
+              <Text style={[styles.chipLabel, { color: on ? colors.onPrimary : colors.text }]}>{t.sources.option[o.value]}</Text>
             </Pressable>
           );
         })}

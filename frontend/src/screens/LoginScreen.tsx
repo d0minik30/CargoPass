@@ -16,6 +16,7 @@ import { API_BASE_URL, API_USES_HTTPS } from "../config/api";
 import { PROJECT } from "../config/project";
 import { useAuth } from "../services/AuthContext";
 import { ApiError, errorMessage } from "../services/apiClient";
+import { useWebStrings } from "../web/i18n/useWebStrings";
 import { useTheme } from "../theme/ThemeContext";
 import { fontSize, fontWeight, iconSize, lineHeight, radius, spacing } from "../theme/tokens";
 
@@ -24,6 +25,7 @@ const MIN_PASSWORD_LENGTH = 12;
 
 export function LoginScreen() {
   const { colors } = useTheme();
+  const t = useWebStrings();
   const { signIn, signUp } = useAuth();
 
   const [mode, setMode] = useState<"login" | "register">("login");
@@ -45,7 +47,7 @@ export function LoginScreen() {
       setPassword("");
     } catch (caught) {
       const tooMany = caught instanceof ApiError && caught.status === 429;
-      setError(tooMany ? "Too many attempts. Wait a minute and try again." : errorMessage(caught));
+      setError(tooMany ? t.login.tooMany : errorMessage(caught));
     } finally {
       setLoading(false);
     }
@@ -69,11 +71,11 @@ export function LoginScreen() {
         <Text style={[styles.subtitle, { color: colors.textMuted }]}>{PROJECT.tagline}</Text>
       </View>
 
-      <Text style={[styles.formTitle, { color: colors.text }]}>{registering ? "Create your account" : "Log in to continue"}</Text>
+      <Text style={[styles.formTitle, { color: colors.text }]}>{registering ? t.login.createTitle : t.login.loginTitle}</Text>
 
       <View style={styles.form}>
         <AppTextField
-          label="Email"
+          label={t.login.email}
           value={email}
           onChangeText={setEmail}
           autoCapitalize="none"
@@ -84,7 +86,7 @@ export function LoginScreen() {
           placeholder="you@example.com"
         />
         <AppTextField
-          label={registering ? `Password (min. ${MIN_PASSWORD_LENGTH} characters)` : "Password"}
+          label={registering ? t.login.passwordMin(MIN_PASSWORD_LENGTH) : t.login.password}
           value={password}
           onChangeText={setPassword}
           secureTextEntry
@@ -97,7 +99,7 @@ export function LoginScreen() {
         />
         {error ? <Banner tone="danger" message={error} /> : null}
         <AppButton
-          label={registering ? "Create account" : "Log in"}
+          label={registering ? t.login.createAccount : t.login.logIn}
           icon={registering ? "person-add-outline" : "log-in-outline"}
           loading={loading}
           disabled={!canSubmit}
@@ -105,14 +107,14 @@ export function LoginScreen() {
         />
         <AppButton
           variant="ghost"
-          label={registering ? "I already have an account" : "Create an account"}
+          label={registering ? t.login.haveAccount : t.login.newAccount}
           onPress={toggleMode}
         />
       </View>
 
       <View style={styles.footer}>
         {!API_USES_HTTPS ? (
-          <Banner tone="warning" message="Development connection over plain HTTP. Use only on a trusted network." />
+          <Banner tone="warning" message={t.login.plainHttp} />
         ) : null}
         <Text style={[styles.server, { color: colors.textMuted }]}>Server: {API_BASE_URL}</Text>
       </View>

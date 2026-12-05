@@ -16,6 +16,8 @@ import { API_BASE_URL, API_USES_HTTPS } from "../config/api";
 import type { SettingsProps } from "../navigation/types";
 import { useAuth, useCurrentUser } from "../services/AuthContext";
 import { useTheme, type ThemeMode } from "../theme/ThemeContext";
+import { useWebStrings } from "../web/i18n/useWebStrings";
+import { LanguageSwitch } from "../i18n/LanguageContext";
 import { MIN_TOUCH_SIZE, fontFamily, fontSize, fontWeight, lineHeight, pressed as pressedStyle, radius, spacing } from "../theme/tokens";
 
 const THEME_OPTIONS: Array<{ mode: ThemeMode; label: string }> = [
@@ -38,23 +40,30 @@ function Row({ label, value }: { label: string; value: string }) {
 
 export function SettingsScreen({ navigation }: SettingsProps) {
   const { colors, mode, setMode } = useTheme();
+  const t = useWebStrings();
   const { signOut } = useAuth();
   const user = useCurrentUser();
   const [signingOut, setSigningOut] = useState(false);
 
   return (
     <Screen scroll>
-      <Card title="Account">
-        <Row label="Email" value={user.email} />
-        <Row label="Role" value={user.role} />
+      <Card title={t.settings.account}>
+        <Row label={t.settings.email} value={user.email} />
+        <Row label={t.settings.role} value={user.role} />
       </Card>
 
-      <Card title="Server">
+      <Card title={t.settings.server}>
         <Row label="API URL" value={API_BASE_URL} />
-        {!API_USES_HTTPS ? <Banner tone="warning" message="Plain HTTP: development only, on a trusted network." /> : null}
+        {!API_USES_HTTPS ? <Banner tone="warning" message={t.settings.plainHttp} /> : null}
       </Card>
 
-      <Card title="Appearance">
+      <Card title={t.settings.language}>
+        <View style={styles.langRow}>
+          <LanguageSwitch />
+        </View>
+      </Card>
+
+      <Card title={t.settings.appearance}>
         <View style={styles.segments} accessibilityRole="radiogroup">
           {THEME_OPTIONS.map((option) => {
             const selected = option.mode === mode;
@@ -62,7 +71,7 @@ export function SettingsScreen({ navigation }: SettingsProps) {
               <Pressable
                 key={option.mode}
                 accessibilityRole="radio"
-                accessibilityLabel={`${option.label} theme`}
+                accessibilityLabel={t.settings.themeLabel(t.settings.theme[option.mode])}
                 accessibilityState={{ checked: selected }}
                 onPress={() => setMode(option.mode)}
                 style={({ pressed }) => [
@@ -71,19 +80,19 @@ export function SettingsScreen({ navigation }: SettingsProps) {
                   pressed && { opacity: pressedStyle.opacity, transform: [{ scale: pressedStyle.scale }] },
                 ]}
               >
-                <Text style={[styles.segmentText, { color: selected ? colors.primary : colors.text }]}>{option.label}</Text>
+                <Text style={[styles.segmentText, { color: selected ? colors.primary : colors.text }]}>{t.settings.theme[option.mode]}</Text>
               </Pressable>
             );
           })}
         </View>
       </Card>
 
-      <Card title="Reset demo data">
-        <Text selectable style={[styles.value, { color: colors.text }]}>Reset from the backend: npm run seed -- --reset-shipments</Text>
+      <Card title={t.settings.reset}>
+        <Text selectable style={[styles.value, { color: colors.text }]}>{t.settings.resetHow}</Text>
       </Card>
 
       <AppButton
-        label="Log out"
+        label={t.settings.logOut}
         icon="log-out-outline"
         variant="danger"
         loading={signingOut}
@@ -95,13 +104,14 @@ export function SettingsScreen({ navigation }: SettingsProps) {
 
       {/* Team debug tool, kept low-key and out of the demo. */}
       <Pressable accessibilityRole="link" onPress={() => navigation.navigate("AiPlayground")} style={styles.debugLink}>
-        <Text style={[styles.debugText, { color: colors.textMuted }]}>Developer tools: AI Playground</Text>
+        <Text style={[styles.debugText, { color: colors.textMuted }]}>{t.settings.devTools}</Text>
       </Pressable>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  langRow: { alignItems: "flex-start" },
   debugLink: { minHeight: MIN_TOUCH_SIZE, alignItems: "center", justifyContent: "center" },
   debugText: { fontFamily: fontFamily.regular, fontSize: fontSize.small, lineHeight: lineHeight.small, textDecorationLine: "underline" },
   row: { gap: 2 },

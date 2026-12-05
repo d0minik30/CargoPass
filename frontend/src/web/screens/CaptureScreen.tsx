@@ -22,6 +22,7 @@ import { errorMessage } from "../../services/apiClient";
 import { pickImageBase64 } from "../../services/imagePicker";
 import { addDocument, fetchDocument, getShipment, readDocuments, releasePapers, urlToDataUrl, type LoadedPaper, type PaperFile } from "../services/shipments";
 import { canPickPdf, pickPdfBase64 } from "../services/pickPdf";
+import { useWebStrings } from "../i18n/useWebStrings";
 import { useTheme } from "../../theme/ThemeContext";
 import { MIN_TOUCH_SIZE, fontFamily, fontSize, iconSize, lineHeight, radius, spacing } from "../../theme/tokens";
 import type { Shipment } from "../../types";
@@ -30,10 +31,10 @@ type Props = NativeStackScreenProps<OperatorStackParamList, "Capture">;
 type Kind = "invoice" | "cmr" | "aviz";
 type Source = "office" | "buyer" | "supplier" | "carrier";
 
-const SLOTS: { kind: Kind; label: string; demo?: number }[] = [
-  { kind: "invoice", label: "Invoice · Factură", demo: require("../../../assets/demo/invoice-fliesen-weber.png") },
-  { kind: "cmr", label: "CMR", demo: require("../../../assets/demo/cmr-fliesen-weber.png") },
-  { kind: "aviz", label: "Delivery note · Aviz (optional)" },
+const SLOTS: { kind: Kind; demo?: number }[] = [
+  { kind: "invoice", demo: require("../../../assets/demo/invoice-fliesen-weber.png") },
+  { kind: "cmr", demo: require("../../../assets/demo/cmr-fliesen-weber.png") },
+  { kind: "aviz" },
 ];
 
 // shortcut: dev-only way to see the error state on web without a code change: open the app with ?failRead=1.
@@ -41,6 +42,7 @@ const failRead = Platform.OS === "web" && typeof window !== "undefined" && windo
 
 export function CaptureScreen({ navigation, route }: Props) {
   const { colors } = useTheme();
+  const t = useWebStrings();
   const { shipmentId } = route.params;
   const [shipment, setShipment] = useState<Shipment | null>(null);
   const [busyKind, setBusyKind] = useState<Kind | null>(null);
@@ -122,12 +124,13 @@ export function CaptureScreen({ navigation, route }: Props) {
     }
   };
 
-  if (reading) return <LoadingView label="Reading the documents…" />;
+  if (reading) return <LoadingView label={t.capture.reading} />;
 
   return (
     <Screen scroll>
       <View style={styles.page}>
-        {SLOTS.map(({ kind, label, demo: asset }) => {
+        {SLOTS.map(({ kind, demo: asset }) => {
+          const label = t.capture.slot[kind];
           const uri = uriOf(kind);
           const newest = newestOf(kind);
           const pages = pagesOf(kind).length;
@@ -137,7 +140,7 @@ export function CaptureScreen({ navigation, route }: Props) {
             <Card key={kind}>
               <View style={styles.slot}>
                 <View style={[styles.thumb, { backgroundColor: colors.primarySoft, borderColor: colors.border }]}>
-                  {uri && thumbs[uri]?.type === "image" ? <Image source={{ uri: thumbs[uri].dataUrl }} style={styles.image} resizeMode="cover" accessibilityLabel={`${label} added`} />
+                  {uri && thumbs[uri]?.type === "image" ? <Image source={{ uri: thumbs[uri].dataUrl }} style={styles.image} resizeMode="cover" accessibilityLabel={t.capture.added(label)} />
                     : uri && thumbs[uri]?.type === "pdf" ? (
                       <View style={styles.pdfTile} accessibilityRole="text" accessibilityLabel={`${label}: PDF`}>
                         <Ionicons name="document-text" size={iconSize.lg} color={colors.text} />
@@ -147,13 +150,13 @@ export function CaptureScreen({ navigation, route }: Props) {
                 </View>
                 <View style={styles.slotMain}>
                   <Text style={[styles.label, { color: colors.text }]}>{label}</Text>
-                  <Text style={[styles.hint, { color: colors.textMuted }]}>{pages ? `${pages} ${pages === 1 ? "page" : "pages"}` : "Not added yet"}</Text>
+                  <Text style={[styles.hint, { color: colors.textMuted }]}>{pages ? t.capture.pages(pages) : t.capture.notAdded}</Text>
                   {newest ? <PaperLabel document={newest} /> : null}
                   <SourcePicker value={source} onChange={(v) => setSources((all) => ({ ...all, [kind]: v }))} about={label} />
                   <View style={styles.actions}>
-                    <AppButton label={uri ? "Add page" : "Add photo or file"} icon="image-outline" variant="secondary" loading={busy && busyWhat === "photo"} disabled={!!busyKind && !(busy && busyWhat === "photo")} onPress={() => void add(kind, pick(), "photo")} />
-                    {canPickPdf ? <AppButton label="Add PDF" icon="document-attach-outline" variant="secondary" loading={busy && busyWhat === "pdf"} disabled={!!busyKind && !(busy && busyWhat === "pdf")} onPress={() => void add(kind, pickPdf(), "pdf")} /> : null}
-                    {asset ? <AppButton label="Use demo document" icon="document-text-outline" variant="ghost" loading={busy && busyWhat === "demo"} disabled={!!busyKind && !(busy && busyWhat === "demo")} onPress={() => void add(kind, demo(asset), "demo")} /> : null}
+                    <AppButton label={uri ? t.capture.addPage : t.capture.addPhotoOrFile} icon="image-outline" variant="secondary" loading={busy && busyWhat === "photo"} disabled={!!busyKind && !(busy && busyWhat === "photo")} onPress={() => void add(kind, pick(), "photo")} />
+                    {canPickPdf ? <AppButton label={t.capture.addPdf} icon="document-attach-outline" variant="secondary" loading={busy && busyWhat === "pdf"} disabled={!!busyKind && !(busy && busyWhat === "pdf")} onPress={() => void add(kind, pickPdf(), "pdf")} /> : null}
+                    {asset ? <AppButton label={t.capture.useDemo} icon="document-text-outline" variant="ghost" loading={busy && busyWhat === "demo"} disabled={!!busyKind && !(busy && busyWhat === "demo")} onPress={() => void add(kind, demo(asset), "demo")} /> : null}
                   </View>
                 </View>
               </View>
@@ -163,16 +166,16 @@ export function CaptureScreen({ navigation, route }: Props) {
 
         {shipment ? <TransportEmailBox shipment={shipment} onSaved={setShipment} onDirty={setEmailDirty} /> : null}
 
-        {addError ? <Banner tone="danger" title="Could not add the document" message={addError} /> : null}
+        {addError ? <Banner tone="danger" title={t.capture.couldNotAdd} message={addError} /> : null}
         {readError ? (
           <View style={styles.gap}>
-            <Banner tone="danger" title="Could not read the documents" message={readError} />
-            <AppButton label="Try again" icon="refresh" variant="secondary" onPress={() => void read()} style={styles.alignStart} />
+            <Banner tone="danger" title={t.capture.couldNotRead} message={readError} />
+            <AppButton label={t.common.tryAgain} icon="refresh" variant="secondary" onPress={() => void read()} style={styles.alignStart} />
           </View>
         ) : null}
 
-        {emailDirty ? <Text style={[styles.hint, { color: colors.textMuted }]}>Finish the e-mail first (save it, or wait for the save or remove), then read the documents.</Text> : null}
-        <AppButton label="Read documents" icon="scan-outline" disabled={!hasDocument || !!busyKind || emailDirty} onPress={() => void read()} style={styles.alignStart} accessibilityHint={emailDirty ? "Finish the e-mail first" : hasDocument ? undefined : "Add at least one document first"} />
+        {emailDirty ? <Text style={[styles.hint, { color: colors.textMuted }]}>{t.capture.finishEmail}</Text> : null}
+        <AppButton label={t.capture.read} icon="scan-outline" disabled={!hasDocument || !!busyKind || emailDirty} onPress={() => void read()} style={styles.alignStart} accessibilityHint={emailDirty ? t.capture.finishEmailHint : hasDocument ? undefined : t.capture.addDocFirst} />
       </View>
     </Screen>
   );

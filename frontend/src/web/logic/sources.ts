@@ -1,13 +1,5 @@
 import type { DocumentSource, FieldSource, ShipmentDocument } from "../../types";
-
-const SOURCE_WORDS: Record<DocumentSource, string> = {
-  buyer: "From the buyer",
-  supplier: "From the supplier",
-  carrier: "From the carrier",
-  office: "From the office",
-  driver_loading: "From the driver at loading",
-  driver_road: "From the road",
-};
+import { webEn, type WebStrings } from "../i18n/strings.ts";
 
 // Older rows have no `source`: derive it the way the backend contract says.
 export function paperSource(d: ShipmentDocument): DocumentSource {
@@ -22,21 +14,21 @@ const hhmm = (iso: string): string | null => {
   return `${String(t.getHours()).padStart(2, "0")}:${String(t.getMinutes()).padStart(2, "0")}`;
 };
 
-export function paperLabel(d: ShipmentDocument): string {
+export function paperLabel(d: ShipmentDocument, t: WebStrings["sources"] = webEn.sources): string {
   const who = d.addedBy?.replace(/^Driver /, "");
   const time = d.addedAt ? hhmm(d.addedAt) : null;
-  return [SOURCE_WORDS[paperSource(d)], who, time].filter(Boolean).join(" · ");
+  return [t.paper[paperSource(d)], who, time].filter(Boolean).join(" · ");
 }
 
-export function fieldSourceLine(s: FieldSource | undefined): string | null {
+export function fieldSourceLine(s: FieldSource | undefined, t: WebStrings["sources"] = webEn.sources): string | null {
   if (!s) return null;
   switch (s.from) {
-    case "invoice": return "from the invoice";
-    case "cmr": return "from the CMR";
-    case "aviz": return "from the delivery note";
-    case "driver": return "from the driver";
-    case "request": return "from the transport e-mail";
-    case "operator": return s.by ? `typed by ${s.by}` : "typed by the office";
+    case "invoice": return t.field.invoice;
+    case "cmr": return t.field.cmr;
+    case "aviz": return t.field.aviz;
+    case "driver": return t.field.driver;
+    case "request": return t.field.request;
+    case "operator": return s.by ? t.field.typedBy(s.by) : t.field.typedByOffice;
   }
 }
 
