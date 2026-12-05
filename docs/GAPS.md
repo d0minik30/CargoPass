@@ -62,10 +62,16 @@ delete ticked lines after a day.
 - [ ] shortcut · "Send papers" is a public route like the other driver routes: anyone with a driver id
       can start drafts (rate limit + at most 5 waiting per driver) · `modules/drivers/drivers.service.ts` (Dominik, 12-05)
 - [ ] later · extract phase 2 (`WORKFLOW.md` §7): several invoices per shipment, one notification per
-      delivery address, PDF input, the request e-mail's text (carrier, plates, border, date),
-      trailer plate `nrRemorca1`, free-text border → code, weight split over several rows (Dominik, 12-05)
-- [ ] shortcut · an ANAF row's goods name is the first invoice line's text, not a generic Romanian
-      name · `modules/shipments/invoiceGoods.ts` (Dominik, 12-05)
+      delivery address, weight split over several rows. PDF input, the request e-mail, trailer plate
+      and free-text border: done `0cec0b1` (Dominik, 12-05)
+- [x] shortcut · an ANAF row's goods name was the first invoice line's text: generic Romanian name from the
+      model, `0cec0b1` · `modules/shipments/invoiceGoods.ts`
+- [ ] later · a scanned PDF (no text layer) is not read: warning "upload a photo"; no OCR, no
+      PDF-page-to-image · `modules/shipments/pdfText.ts` (Dominik, 12-05)
+- [ ] later · only the first trailer (`nrRemorca1`); `DriverTrip` does not show the trailer plate (Dominik, 12-05)
+- [ ] shortcut · the demo invoice / CMR images print `RE-2026-04417` / `CMR-26-90812`, but the mock reading,
+      `docs/etransport/demo-shipment/expected.json` and the ANAF docs say `RE-2026-04817` / `0047731`;
+      `npm run ai:accuracy` scores the images as printed · `shipments/extraction.ts` demoReading (Dominik, 12-05)
 - [ ] shortcut · a load below both thresholds cannot be declared voluntarily (submit answers
       `NOT_NEEDED`) · `modules/shipments/submit.ts` (Dominik, 12-05)
 - [ ] later · papers forwarded by e-mail straight into the app (an inbox per company) would set
@@ -77,7 +83,9 @@ delete ticked lines after a day.
 ## Roby (AI)
 
 - [x] missing · extraction task: written by Dominik, `a7a1099` (`ai/tasks/shipmentExtract.ts`); tuning it is Roby's
-- [ ] missing · model test on Romanian + German documents, measured accuracy (MUST: "measure, never invent") (Dominik, 12-05)
+- [ ] missing · model test on Romanian + German documents, measured accuracy (MUST: "measure, never invent"):
+      the tool exists (`npm run ai:accuracy`, `0cec0b1`); the run on the local model and the numbers in
+      `PROGRESS.md` are missing (Dominik, 12-05)
 - [ ] missing · Claude fallback when the small model leaves required fields empty (SHOULD) (Dominik, 12-05)
 
 ## Krisztian (ANAF simulator)

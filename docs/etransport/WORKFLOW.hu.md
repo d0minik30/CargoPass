@@ -158,10 +158,22 @@ olvasnia, át kell váltania, össze kell vonnia, és kézzel be kell gépelnie*
 ## 6b. Mit csinál ma az app (1. fázis: egy számla = egy szállítmány)
 
 Döntés 2026-12-05 (Dominik): először az **egy számla → egy szállítmány → egy bejelentés → egy UIT**
-út működjön végig, utána jön a többi. Kód: `5d88e80`.
+út működjön végig, utána jön a többi. Kód: `5d88e80`, és a kiolvasó befejezése (2026-12-05).
 
-- **Bemenet:** **egy** számla fotói (több oldal is lehet), plusz CMR / aviz. Ha egy fotón **másik
-  számlaszám** van, azt nem használjuk, és figyelmeztetünk: „indíts neki külön szállítmányt".
+- **Bemenet:** **egy** számla fotói **vagy PDF-je** (több oldal is lehet), plusz CMR / aviz. A PDF-ből
+  a **szövegét** olvassuk (pontos, nincs fotó); a szkennelt PDF-nek nincs szövege → figyelmeztetés:
+  „tölts fel róla fotót". Ha egy fotón **másik számlaszám** van, azt nem használjuk, és
+  figyelmeztetünk: „indíts neki külön szállítmányt".
+- **A vevő fuvar e-mailje:** a kezelő bemásolja; a modell kiolvassa a fuvarozót, a CUI-t, a vontató
+  és a **pótkocsi** rendszámát, a rakodás dátumát és a határátkelőt. Sorrend: **CMR > e-mail >
+  számla** (a sofőr vagy a kezelő által megadott rendszám az e-mailnél és a számlánál erősebb).
+  Ha az e-mail és a CMR rendszáma vagy dátuma eltér → figyelmeztetés.
+- **Határátkelő szövegből:** a kód keresi ki az ANAF-listából: `Borș 2 (A3)` → 38. Ha a név egy
+  másik elejére is illik (`Borș` = 2 vagy 38, `Nădlac` = 4 vagy 37) vagy két átkelőt nevez meg →
+  figyelmeztetés, a kezelő választ. A kezelő által választottat megtartjuk.
+- **Pótkocsi:** `nrRemorca1` az XML-ben, ugyanaz a formátum-ellenőrzés, mint a vontatónál.
+- **Árunév:** a modell soronként **általános román nevet** ír, a kód nagybetűsre teszi ékezetek
+  nélkül („ellenőrizd" megjegyzéssel); ha nincs, a számla saját szövege marad.
 - **Nem áru sorok** (szállítás / PORT, fizetési feltételek, bankadatok, ÁSZF oldal): a modell kihagyja.
 - **NC kód jelmagyarázatból:** a modell kimásolja a sor kulcsát (`A`) és a lábléc jelmagyarázatát,
   a **kód** keresi ki. Ismeretlen kulcs → üres mező + figyelmeztetés, soha nem találgatunk.
@@ -171,9 +183,11 @@ Döntés 2026-12-05 (Dominik): először az **egy számla → egy szállítmány
   → **nettó = bruttó, figyelmeztetéssel**.
 - **Teljesség:** a sorok összege vs a számla végösszege (ugyanazon BNR árfolyammal) → figyelmeztetés.
 - **Összevonás:** azonos NC kód + mértékegység + pénznem → egy sor; a 10 jegyű kódot 8-ra vágjuk.
-- **Még nincs:** több számla egy szállítmányban, szétbontás lerakodási címenként, PDF, az e-mail
-  szövege (fuvarozó, rendszámok, határ, dátum), pótkocsi rendszám, általános román árunév,
-  határátkelő szabad szövegből.
+- **Még nincs:** több számla egy szállítmányban, szétbontás lerakodási címenként, szkennelt PDF
+  szövegfelismerése (OCR), második pótkocsi.
+- **Mennyire jól olvas?** `cd backend && npm run ai:accuracy`: a beállított modell a
+  `backend/eval/extract/` mintáin fut (demo számla és CMR fotó, kitalált francia PDF számla,
+  kitalált fuvar e-mail), és mezőnként kiírja: **jó / üres / rossz**.
 
 ## 7. Szótár
 

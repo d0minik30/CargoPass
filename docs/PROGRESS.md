@@ -17,7 +17,7 @@ Report template (keep it short):
 
 | Who | Area | Current phase |
 |---|---|---|
-| Dominik (captain) | Backend: shipments, declaration, driver routes | All MUST + SHOULD backend done; Driver papers route built; next: help with the demo |
+| Dominik (captain) | Backend: shipments, declaration, driver routes | All MUST + SHOULD backend done; extractor finished (PDF, e-mail, trailer, border, Romanian names, accuracy harness); next: help with the demo |
 | Roby | AI: Qwen extraction (`backend/src/modules/ai`) | Setting up local model |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator, research numbers and 6 test cases done; next: simulator shortcuts in GAPS |
 | Dávid | Operator web app (Expo web) | FRONTEND-CHANGES §1-§2 done; open items in GAPS |
@@ -28,6 +28,24 @@ Report template (keep it short):
 ## Dominik: backend
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
+
+### 2026-12-05 14:58 · Extractor finished
+- **Done:** Read documents now also reads **PDF invoices** (their text layer; a scanned PDF → warning
+  "upload a photo") and the buyer's **transport e-mail** pasted by the operator (carrier, CUI, truck +
+  **trailer** plate, date, border). Order CMR > e-mail > invoice; e-mail vs CMR truck / date → warning.
+  The written border is mapped to ANAF's code (`Borș 2 (A3)` → 38; `Borș` alone = 2 or 38 → the operator
+  picks; a pick is kept). Trailer → `nrRemorca1`. Each ANAF row gets a generic Romanian name (capitals,
+  no diacritics). New `npm run ai:accuracy`: the configured model on fictitious samples, right / empty /
+  wrong per field. 265 backend tests (`0cec0b1`).
+- **Changed:** `POST /shipments/:id/documents` takes `pdfBase64`; new `POST /shipments/:id/request`;
+  backend extras `Shipment.transportRequest`, `transport.trailerPlate`, field source `from: "request"`;
+  new 409 `NO_TEXT`. AI task `shipment-extract`: text input, new output fields `nameRo`,
+  `trailerPlate`, `borderCrossing`, at least 6000 output tokens (new `minMaxTokens` on tasks). New
+  dependency `unpdf`. WORKFLOW.md §7 / .hu §6b updated.
+- **Others must do:** Dávid: `docs/FRONTEND-CHANGES.md` §3 (PDF upload + viewer, e-mail box, trailer
+  field). Roby: run `npm run ai:accuracy` on the local model, tune the prompt, log the numbers. Aron: nothing.
+- **Next:** help with the demo; phase 2 of the extractor (several invoices) only if time allows.
+- **Blocked by:** nothing.
 
 ### 2026-12-05 15:45 · Where papers and fields come from
 - **Done:** every document records who handed it in (`buyer`, `supplier`, `carrier`, `office`,

@@ -171,11 +171,13 @@ present it as an average.
 ## 7. What our app does today (phase 1: one invoice per shipment)
 
 Decided 2026-12-05 (Dominik): first make **one invoice → one shipment → one notification → one
-UIT** work end to end, then add the rest. Built in `5d88e80`.
+UIT** work end to end, then add the rest. Built in `5d88e80`; PDF, the request e-mail, the
+trailer, the border from text and the Romanian name added in the extractor finish (2026-12-05).
 
 | Stage | Phase 1 (built) | Later |
 |---|---|---|
-| Inputs | Photos (JPEG/PNG/WebP) of **one** invoice, any number of pages, plus CMR / aviz. A photo with **another invoice number** is not used: warning "start another shipment for it" | Several invoices per shipment; PDF upload (pages → images); the request e-mail's free text (carrier, plates, border, date) |
+| Inputs | Photos (JPEG/PNG/WebP) **or PDFs** of **one** invoice, any number of pages, plus CMR / aviz. A PDF is read by its **text layer** (exact, no photo); a scanned PDF has none → warning "upload a photo". A photo with **another invoice number** is not used: warning "start another shipment for it" | Several invoices per shipment; OCR of scanned PDFs |
+| Stage 2 request e-mail | The operator pastes the buyer's transport e-mail; the model reads carrier, CUI, truck and **trailer** plates, loading date, border crossing. Order: **CMR > e-mail > invoice** (a plate the driver or operator set beats the e-mail and the invoice). E-mail vs CMR truck or date differ → warning | Read the inbox directly |
 | 3.1 Non-goods lines | The model leaves out PORT / freight, payment terms, discounts, bank details, terms pages (prompt) | n/a |
 | 3.2 NC legend | The model copies the key on the line (`A`) and the footer legend; **code** looks it up. A key with no legend entry → empty + warning, never guessed | n/a |
 | 3.3 Numbers | `1 104,32` and `1.240,50` read as 1104.32 / 1240.5 (prompt) | n/a |
@@ -185,13 +187,20 @@ UIT** work end to end, then add the rest. Built in `5d88e80`.
 | 4.3 Split by address | No: one delivery address per shipment | One notification per address |
 | 4.4 Group by NC | Yes: same NC code + unit + currency → one row (sums); ok note "12 lines grouped into 1 row" | n/a |
 | 4.5 NC length | 10 digits cut to 8, ok note | n/a |
-| 4.6 Goods name | The first line's text (shortcut) | Generic Romanian name, uppercase, no diacritics |
-| Trailer plate | Not in the shipment / XML yet | `nrRemorca1` |
-| Border from free text | The operator picks from ANAF's list | Map `BORS 2` to the list, ask when ambiguous |
+| 4.6 Goods name | The model writes a **generic Romanian name** per line; code puts it in capitals without diacritics; ok note "check them". No name → the invoice's text | n/a |
+| Trailer plate | `transport.trailerPlate` → `nrRemorca1`; same format check as the truck | Second trailer (`nrRemorca2`) |
+| Border from free text | Code maps the written name to ANAF's list: `Borș 2 (A3)` → 38. A name that starts another one (`Borș` = 2 or 38, `Nădlac` = 4 or 37, `Turnu` = 21 or 7) or names two crossings → warning, the operator picks. A crossing the operator picked is kept (warning if the papers differ) | n/a |
 
 Code: `backend/src/modules/shipments/invoiceGoods.ts` (lines → rows), `extraction.ts` (which
-invoice, merge with the CMR), `ai/tasks/shipmentExtract.ts` (the prompt). Every assumption is a
-check on the Review screen. Tests: `backend/tests/invoiceGoods.test.ts`.
+invoice, merge with the CMR and the e-mail), `borderCrossing.ts` (name → code), `pdfText.ts`
+(PDF text), `ai/tasks/shipmentExtract.ts` (the prompt). Every assumption is a check on the Review
+screen. Tests: `backend/tests/invoiceGoods.test.ts`, `extractInputs.test.ts`.
+
+**How well does it read?** `cd backend && npm run ai:accuracy` runs the configured model on the
+samples in `backend/eval/extract/` (demo invoice and CMR photos, a fictitious French PDF invoice
+with NC keys, a fictitious transport e-mail) and prints **right / empty / wrong** per field.
+"Empty" is safe (the operator fills it); "wrong" is what to fix. Add a sample = a file plus its
+answers in `cases.json`.
 
 ## 8. Open questions (do not resolve by guessing)
 

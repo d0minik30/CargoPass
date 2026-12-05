@@ -10,10 +10,13 @@ Route details and status codes: `backend/README.md`. Shortcuts and gaps: `docs/G
  operator (web, Dávid)                          backend                                  ANAF
  ─────────────────────                          ───────                                  ────
  New shipment ───────────────▶ POST /shipments                 → draft
- Photo of invoice / CMR ─────▶ POST /shipments/:id/documents   → photo stored (SQLite BLOB)
- "Read documents" ───────────▶ POST /shipments/:id/extract     → AI reads each photo,
+ Photo / PDF of invoice, CMR ▶ POST /shipments/:id/documents   → file stored (SQLite BLOB)
+ Paste the transport e-mail ─▶ POST /shipments/:id/request     → text stored on the shipment
+ "Read documents" ───────────▶ POST /shipments/:id/extract     → AI reads each photo, each PDF's
+                                                                 text and the e-mail,
                                                                  EUR/HUF... → lei (BNR rate),
-                                                                 invoice + CMR merged,
+                                                                 CMR > e-mail > invoice merged,
+                                                                 border name → ANAF code,
                                                                  all checks run → needs_review
  Fix fields by hand ─────────▶ PATCH /shipments/:id            → checks run again (incl. live
                                                                  ANAF lookup of the carrier CUI,
@@ -51,9 +54,12 @@ Every change adds an audit line (who, when, what) to the shipment.
 |---|---|---|
 | Routes | `modules/shipments/shipments.routes.ts` | guard (operator login) → zod validation → service |
 | Create, edit, photos, approve, XML | `modules/shipments/shipments.service.ts` | status rules, audit lines |
-| Reading contract + merge | `modules/shipments/extraction.ts` | what the AI must return per photo; phase 1 = one invoice (its pages; another invoice number → warning); invoice wins supplier/goods, CMR wins transport/address; demo values |
+| Reading contract + merge | `modules/shipments/extraction.ts` | what the AI must return per paper / e-mail; phase 1 = one invoice (its pages; another invoice number → warning); invoice wins supplier/goods; CMR > e-mail > invoice for transport/address; demo values |
+| Border name → code | `modules/shipments/borderCrossing.ts` | "Borș 2 (A3)" → 38; a name that fits several crossings → the operator picks |
+| PDF text | `modules/shipments/pdfText.ts` | checks an upload is a PDF; reads its text layer (first 10 pages, 20,000 characters) |
 | Invoice lines → ANAF rows | `modules/shipments/invoiceGoods.ts` | NC legend lookup, 10 → 8 digits, group by NC code, total weight, net = gross flagged, lines vs invoice total (`WORKFLOW.md` §7) |
-| Read photos | `modules/shipments/extract.ts` | runs AI task `shipment-extract` (or demo values) on every photo, then checks |
+| Read documents | `modules/shipments/extract.ts` | runs AI task `shipment-extract` (or demo values) on every photo, PDF text and the e-mail, then checks |
+| Reading accuracy | `eval/extract/` | `npm run ai:accuracy`: the configured model on samples with known answers, right / empty / wrong per field |
 | All checks, one call | `modules/shipments/runChecks.ts` | field checks + live ANAF lookup of the carrier's CUI + "declaration needed?"; used by edit, read, approve, submit |
 | Field checks | `modules/shipments/shipments.checks.ts` | every required field, CUI check digit, border crossing side: error / warning / ok |
 | Declaration needed? | `modules/shipments/declarationRule.ts` | over 500 kg OR over 10,000 lei → needed, with the reason; names high-risk goods |
@@ -65,7 +71,7 @@ Every change adds an audit line (who, when, what) to the shipment.
 | Exchange rates | `modules/rates/` | BNR reference rates (`EXCHANGE_RATES=bnr\|off`), `GET /exchange-rates/:currency` |
 | Driver routes | `modules/drivers/` | trip list without prices, Delivered tap, photos from the road, truck change |
 | ANAF simulator | `modules/anaf/` (Krisztian) | validates with ANAF's real XSD + Schematron, gives UITs |
-| AI task | `modules/ai/tasks/shipmentExtract.ts` | one photo → `DocumentReading` (prompt, strict JSON schema, mock = demo values); Roby tunes it |
+| AI task | `modules/ai/tasks/shipmentExtract.ts` | one photo or text → `DocumentReading` (prompt, strict JSON schema, mock = demo values); Roby tunes it |
 | Follow-up messages | `modules/shipments/anafMessage.ts` | `confirmare` / `modifVehicul` sent once; a retry while ANAF is busy only polls |
 | Database | `db/schema.ts`, `db/*.repo.ts` | SQLite: users, drivers, shipments (JSON), document_images, anaf_uploads |
 | Demo data | `db/demoShipments.ts` | 8 shipments incl. `s-demo` with planted mistakes + photos; on every start their dates move to today |
@@ -74,17 +80,19 @@ Every change adds an audit line (who, when, what) to the shipment.
 
 Papers come from the buyer, the supplier, the carrier, the office, or the driver (at loading or
 on the road): `documents[].source`. Each field records the paper or person that set it last:
-`fieldSources` (`modules/shipments/sources.ts`, `9c381c1`).
+`fieldSources` (`modules/shipments/sources.ts`, `9c381c1`). `from: "request"` = read from the
+buyer's transport e-mail.
 
 | Field | Where it comes from | Recorded as |
 |---|---|---|
 | Supplier (name, country, VAT) | invoice (else CMR box 1); operator edit | `fieldSources.partner` |
 | Goods rows: NC, quantity, unit, **weight**, value | invoice lines + legend + invoice total weight (else a CMR / aviz with goods); value → lei at BNR; operator edit | `fieldSources.goods` |
-| **Truck plate** | CMR box 25; the driver at "Send papers"; the invoice only when nothing else; operator edit; a truck change (driver reports, office sends) | `fieldSources["transport.plate"]` |
-| Carrier (name, country, CUI) | CMR (else invoice); operator edit; CUI checked live at ANAF | `fieldSources["transport.carrier"]` |
-| Transport date | CMR (else invoice); operator edit | `fieldSources["transport.date"]` |
-| Delivery address | CMR box 3 (else the invoice's delivery address); operator edit | `fieldSources["route.endAddress"]` |
-| Border crossing | operator picks from ANAF's list | `fieldSources["route.borderCrossing"]` |
+| **Truck plate** | CMR box 25; the driver at "Send papers"; the transport e-mail, then the invoice, only when nothing else; operator edit; a truck change (driver reports, office sends) | `fieldSources["transport.plate"]` |
+| Trailer plate | CMR, else the transport e-mail, else the invoice; operator edit → `nrRemorca1` | `fieldSources["transport.trailerPlate"]` |
+| Carrier (name, country, CUI) | CMR, else the transport e-mail, else the invoice; operator edit; CUI checked live at ANAF | `fieldSources["transport.carrier"]` |
+| Transport date | CMR, else the transport e-mail, else the invoice; operator edit | `fieldSources["transport.date"]` |
+| Delivery address | CMR box 3, else the e-mail, else the invoice's delivery address; operator edit | `fieldSources["route.endAddress"]` |
+| Border crossing | the name written in the e-mail (else CMR, invoice) mapped to ANAF's list when clear; else the operator picks; a pick is never overwritten | `fieldSources["route.borderCrossing"]` |
 | **Driver** | operator assigns; or the driver who sent the papers | `fieldSources.driverId`; the name from `GET /drivers` |
 | UIT, start date, validity | ANAF (simulator) on submit | `uit`, `uitStartDate`, `uitValidityDays` |
 
@@ -206,6 +214,9 @@ intra-EU purchases need. Switching to real ANAF = a qualified certificate + OAut
 - [x] No UIT needed (below 500 kg and 10,000 lei): never sent to ANAF (409 `NOT_NEEDED`), the
       approved trip goes to the driver, Delivered and confirm work without a UIT: `b7b954e`
 - [x] Where papers and fields come from (document source + who/when, field sources): `9c381c1`
+- [x] Extractor finished: PDF invoices (text layer), the transport e-mail (carrier, truck + trailer,
+      date, border), trailer plate in the XML, border name → ANAF code (ambiguous → ask), generic
+      Romanian goods names, accuracy harness `npm run ai:accuracy`: `0cec0b1`
 - [x] Team tracking files (PROGRESS, HANDOFFS, GAPS): `7ce77f9`, `a11fb76`, `d66cf64`
 
 ## 4. Left
@@ -220,6 +231,6 @@ Not backend (SHOULD in other areas):
 - [ ] Highlight on the photo where a field came from, Claude fallback: Roby (AI output)
 
 Waiting on others (no backend work):
-- [ ] Roby runs `shipment-extract` on the local model, measures accuracy, tunes the prompt
+- [ ] Roby runs `npm run ai:accuracy` on the local model, tunes the prompt, logs the numbers
 
 Shortcuts to revisit after the hackathon: `docs/GAPS.md`, section Dominik.

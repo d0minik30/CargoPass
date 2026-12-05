@@ -15,6 +15,53 @@ How to use it:
 
 ---
 
+## 3. Extractor: PDF invoices, the transport e-mail, trailer plate, border from text, Romanian names (backend `0cec0b1`, 2026-12-05)
+
+**Why:** most invoices reach the office as **PDF e-mails**, and the buyer's **transport e-mail** names
+the carrier, the truck **and trailer** plates, the date and the border crossing. Now the backend
+reads both. It maps the written border to ANAF's code, asking when the name is ambiguous, and
+gives each goods row a generic Romanian name (ANAF's `denumireMarfa`).
+Details: `docs/etransport/WORKFLOW.md` §7.
+
+**Backend contract** (all additive):
+
+| Where | Change |
+|---|---|
+| `POST /shipments/:id/documents` | new body field `pdfBase64` (base64 or `data:application/pdf;base64,…`). Send **exactly one** of `imageBase64`, `pdfBase64`, `uri`. Not a PDF → 400 `UNSUPPORTED_FILE`. Same body limit as photos |
+| `GET /shipments/:id/documents/:documentId/image` | serves the PDF with `content-type: application/pdf` (the document's `uri` is the same as for a photo). The viewer must open a PDF instead of an `<Image>` |
+| `POST /shipments/:id/request` | **new**. Body `{ text: string (≤ 20,000), source?: "buyer" \| "supplier" \| "carrier" \| "office" }` (default `"buyer"`). Stores the pasted e-mail; empty text removes it. Draft / in review only (else 409 `WRONG_STATUS`). Answers the `Shipment` |
+| `Shipment.transportRequest` | **new**: `{ text, source, addedBy, addedAt } \| null` (absent on older rows) |
+| `POST /shipments/:id/extract` | also reads the e-mail; works with **only** the e-mail. 409 `NO_PHOTOS` = no photo, no PDF, no e-mail. New 409 **`NO_TEXT`**: the only files are PDFs without text (scans): the message says "upload a photo" |
+| `Shipment.transport.trailerPlate` | **new** `string \| null` (optional). `PATCH` may send it; **left out = kept** (like `carrierCode`). Goes to ANAF as `nrRemorca1`. Bad format → error check on `transport.trailerPlate` |
+| `Shipment.fieldSources` | new key `"transport.trailerPlate"`; `from` can now be **`"request"`** (read from the e-mail, `documentId: "request"`) |
+| `route.borderCrossing` | filled from the written name when it is clear (`"Borș 2 (A3)"` → 38). New **warnings** on `route.borderCrossing`: `"Bors" may be 2 Borș or 38 Borș 2 - A3: pick the crossing`, `"…" is not a border crossing in ANAF's list: pick it`, `The papers say 38 …, the crossing picked is 1 Petea` (a crossing the operator picked is never overwritten) |
+| other new checks | `transport.date` warning (e-mail vs CMR date), `transport.plate` warning (e-mail vs CMR truck), `documents` warning (scanned or very long PDF), `goods` ok note "Goods names in Romanian written by the AI from the invoice's text: check them" |
+| `goods[].description` | now the **generic Romanian name in capitals** (e.g. `PLACI CERAMICE PENTRU PARDOSEALA`) when the model gave one; else the invoice's text |
+
+### Dávid (operator web)
+- [ ] `mobile/src/types.ts` (shared): `transport.trailerPlate?: string | null`, `transportRequest?: {…} | null`
+      on `Shipment`; `"request"` in `FieldSource.from`; `"transport.trailerPlate"` in the field keys.
+- [ ] Upload (Capture / ShipmentDetail): accept **PDF** next to photos (web file picker
+      `accept="image/*,application/pdf"`), sent as `pdfBase64`; show the 400 `UNSUPPORTED_FILE` message.
+- [ ] Document viewer / thumbnails: a PDF opens in the browser (new tab or `<iframe>` on web) with a
+      "PDF" tile instead of an image thumbnail. The file comes from the same `uri` (needs the auth header:
+      fetch it as a blob, then open the blob URL).
+- [ ] "Transport e-mail" box (draft / review): a multi-line paste field + the "Who sent it?" picker
+      → `POST /shipments/:id/request`; show the stored text (collapsed) with its source / who / when, and
+      a "Remove" (empty text). Then Read documents as today.
+- [ ] Review: a **Trailer plate** field next to the truck plate (optional; send it in the `transport` PATCH).
+- [ ] Review sources: show `from: "request"` as "from the transport e-mail".
+- [ ] Review: the border picker shows the new `route.borderCrossing` warnings (picking a crossing clears them).
+- [ ] Handle 409 `NO_TEXT` on Read documents (show its message).
+
+### Aron (driver app)
+- [ ] Nothing to change. (`DriverTrip` does not carry the trailer plate; ask Dominik if the driver should see it.)
+
+### Roby (AI)
+- [ ] `npm run ai:accuracy` (see `HANDOFFS.md`).
+
+---
+
 ## 2. Where each paper and field came from (backend `9c381c1`, 2026-12-05)
 
 **Why:** papers reach the office in several ways, and the operator must see where each came from:

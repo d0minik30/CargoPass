@@ -33,6 +33,15 @@ Rules (`AGENTS.md` → "Handoffs"):
 
 ## For Roby (AI)
 
+- [ ] Run **`cd backend && npm run ai:accuracy`** with your LM Studio model (`AI_PROVIDER=openai-compatible`
+      in `backend/.env`). It runs `shipment-extract` on the samples in `backend/eval/extract/` (demo invoice
+      and CMR photos, a fictitious French PDF invoice with NC keys, a fictitious transport e-mail) and
+      prints **right / empty / wrong** per field: this replaces logging by hand. Tune the prompt until
+      nothing is "wrong" ("empty" is safe). New in the task (`0cec0b1`, WORKFLOW.md §7): input can be
+      **text** (a PDF's text or the e-mail), so a non-vision model can read those; new output fields
+      `goods[].nameRo`, `transport.trailerPlate`, `borderCrossing`; the task asks for at least 6000
+      output tokens. Real-case pages: run them locally as extra cases, never commit them (from Dominik, 12-05)
+
 - [ ] `shipment-extract` changed for real invoices (`5d88e80`, read `docs/etransport/WORKFLOW.md` §7): the
       output has two new fields, `totalValue` (invoice total excl. VAT) and `ncLegend` (footer
       key → code), and the prompt leaves out non-goods lines and copies NC keys as printed. Code does
@@ -56,6 +65,10 @@ Rules (`AGENTS.md` → "Handoffs"):
       (from Dominik, 12-04)
 
 ## For Dávid (operator web)
+
+- [ ] Read `docs/FRONTEND-CHANGES.md` §3 "Extractor" (`0cec0b1`): PDF upload (`pdfBase64`) and viewer,
+      the transport e-mail box (`POST /shipments/:id/request`), the trailer plate field, `from: "request"`,
+      the new border warnings, 409 `NO_TEXT`. Your checklist is there (from Dominik, 12-05)
 
 - [x] (e2bb664, 776c18b, 0539666) Read `docs/FRONTEND-CHANGES.md` §2 "Where each paper and field came from" (`9c381c1`): document
       `source` / `addedBy` / `addedAt`, upload `source` picker, `fieldSources` on Review (from Dominik, 12-05)
