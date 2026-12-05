@@ -423,6 +423,15 @@ _No report yet._
 
 ## Aron: driver Android app
 
+### 2026-12-05 13:23 · UIT shown with dashes
+- **Done:** the Trip screen shows the UIT as ANAF does, `4P7R-CN1V-8H2L-5E25` (was spaces); the
+  QR keeps the plain 16 characters. Code text 34 → 30 px so it stays on one line down to 360 dp
+  (checked at 360 px). Read `docs/etransport/WORKFLOW.md`.
+- **Changed:** `screens/driver/TripDetailScreen.tsx` only.
+- **Others must do:** Dávid: optional, same format on ShipmentDetail (line in your GAPS section).
+- **Next:** ask Robi which day a UIT expires (real case: 25.11 → 10.12; our countdown ends 9.12).
+- **Blocked by:** nothing.
+
 ### 2026-12-05 12:55 · UIT expiry reminders
 - **Done:** the phone schedules local notifications for every declared trip: 08:00 with 2 days
   left ("UIT expires in 2 days") and 08:00 on the last valid day ("expires tonight"), matching the

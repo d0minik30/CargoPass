@@ -103,6 +103,7 @@ From the `// shortcut:` comments in `mobile/src` (12-05):
 - [ ] shortcut · Approve all sends the card's `ready` ids without re-checking plate + driver on the fresh list (3 s window); server approve checks the driver (`ce95f7f`); a submit check asked of Dominik closes the rest · `InboxScreen.tsx` (Dávid, 12-05)
 - [ ] later · a shipment left in `draft` (capture abandoned) is not shown in the Inbox (Dávid, 12-05)
 - [x] shortcut · `services/useMockSync.ts` is an alias of `usePoll` for the driver screens; delete it once they import `usePoll` (Dávid, 12-05) (`8c09cb1`)
+- [ ] later · ShipmentDetail shows the UIT as 16 plain characters; ANAF and the driver app show `XXXX-XXXX-XXXX-XXXX` (`7e5ef8a`) (Aron, 12-05)
 
 ## Aron (driver Android)
 
