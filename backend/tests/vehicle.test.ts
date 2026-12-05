@@ -67,6 +67,16 @@ describe("truck change", () => {
     expect((await call("DELETE", "/shipments/s-road-2/truck-change")).statusCode).toBe(409);
   });
 
+  it("Delivered waits until the office answers the truck change", async () => {
+    const delivered = () => server.app.inject({ method: "POST", url: "/drivers/d-2/trips/s-road-1/delivered" });
+    await report("d-2", "s-road-1", "BH55NEW");
+    const held = await delivered();
+    expect(held.statusCode).toBe(409);
+    expect(held.json().error.code).toBe("TRUCK_CHANGE_PENDING");
+    expect((await call("DELETE", "/shipments/s-road-1/truck-change")).statusCode).toBe(200);
+    expect((await delivered()).json()).toMatchObject({ status: "delivered" });
+  });
+
   it("refuses the wrong trip, status, plate or request", async () => {
     expect((await report("d-2", "s-road-2", "CJ77ABC")).statusCode).toBe(404); // another driver's trip
     expect((await report("d-1", "s-road-2", "CJ12ABC")).statusCode).toBe(409); // same plate

@@ -154,6 +154,8 @@ export function markDelivered(ctx: AppContext, driverId: string, tripId: string)
   if (s.status === "delivered") return toDriverTrip(s);
   const drivable = s.status === "declared" || (s.status === "ready" && noUitNeeded(s));
   if (!drivable) throw new AppError(409, "WRONG_STATUS", "Only a trip with a UIT (or one that needs none) can be marked delivered");
+  // The truck change must reach ANAF (or be refused) while the UIT is still on the road.
+  if (s.truckChange) throw new AppError(409, "TRUCK_CHANGE_PENDING", "The office has not answered the truck change yet");
   s.status = "delivered";
   s.audit.push({ at: new Date().toISOString(), who: `Driver ${driver.name}`, what: "Delivered" });
   saveShipment(ctx.db, s);
