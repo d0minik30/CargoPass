@@ -10,7 +10,7 @@ Rules (`AGENTS.md` → "Handoffs"):
 
 ## For Dominik (backend)
 
-- [ ] With Roby: on the driver's photo route (`POST /drivers/:id/trips/:tripId/documents`) refuse a blurry or empty photo with **422 `PHOTO_UNREADABLE`** + a message; you decide what counts. Other errors stay as they are. The driver app already shows it (`d65531d`): the app matches the code `PHOTO_UNREADABLE` only, so please use exactly that (from Dávid, 12-05)
+- [x] (Validate driver document photos before saving) With Roby: on the driver's photo route (`POST /drivers/:id/trips/:tripId/documents`) refuse a blurry or empty photo with **422 `PHOTO_UNREADABLE`** + a message; you decide what counts. Other errors stay as they are. The driver app already shows it (`d65531d`): the app matches the code `PHOTO_UNREADABLE` only, so please use exactly that (from Dávid, 12-05)
 
 **Frontend briefing (from Aron, 12-05 17:45; Aron covered Dávid's area until 19:40).** All your
 FRONTEND-CHANGES items are done or ticked (§4 Remove page built; §4/§5 checked, nothing to code). Built on

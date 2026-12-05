@@ -423,6 +423,13 @@ Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 
 ## Roby: AI
 
+### 2026-12-05 · Check driver photos at upload
+
+- **Done:** Driver uploads use the shipment extractor before saving. An empty reading returns HTTP 422 with `PHOTO_UNREADABLE`, which the driver app already handles.
+- **Changed:** Driver photo service and route tests.
+- **Next:** Verify readable, blurry and unrelated photos from a phone against the shared LM Studio model.
+
+
 ### 2026-12-05 19:47 - Run the shared backend on Roby's laptop
 
 - **Done:** Created the local SQLite database and seeded accounts. Verified backend health over the laptop's Wi-Fi address and ran a synthetic invoice through Ministral 3B on the same laptop.
