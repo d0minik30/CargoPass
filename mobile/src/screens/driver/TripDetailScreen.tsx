@@ -23,7 +23,7 @@ import { UitCountdown } from "../../components/UitCountdown";
 import type { TripDetailProps } from "../../navigation/types";
 import { errorMessage } from "../../services/apiClient";
 import { useCurrentDriver } from "../../services/DriverContext";
-import { listMyTrips, markDelivered, reportTruckChange } from "../../services/driver";
+import { loadMyTrips, markDelivered, offlineMessage, reportTruckChange } from "../../services/driver";
 import { usePoll } from "../../services/usePoll";
 import { useTheme } from "../../theme/ThemeContext";
 import { fontFamily, fontSize, iconSize, lineHeight, qrColors, radius, spacing } from "../../theme/tokens";
@@ -41,6 +41,7 @@ export function TripDetailScreen({ route, navigation }: TripDetailProps) {
   const driver = useCurrentDriver();
   const [trip, setTrip] = useState<DriverTrip | null | undefined>(undefined); // undefined = loading, null = not found
   const [error, setError] = useState<string | null>(null); // loading the trip
+  const [offlineSince, setOfflineSince] = useState<string | null>(null); // set = showing the saved copy
   const [saveError, setSaveError] = useState<string | null>(null); // the Delivered tap; the 3 s refresh must not clear it
   const [refreshing, setRefreshing] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -50,7 +51,9 @@ export function TripDetailScreen({ route, navigation }: TripDetailProps) {
   // shortcut: no single-trip route (GET /drivers/:id/trips/:tripId), so the list is filtered; fine for a driver's few trips.
   const load = useCallback(async () => {
     try {
-      setTrip((await listMyTrips(driver.id)).find((t) => t.id === tripId) ?? null);
+      const { trips, offlineSince: since } = await loadMyTrips(driver.id);
+      setTrip(trips.find((t) => t.id === tripId) ?? null);
+      setOfflineSince(since);
       setError(null);
     } catch (caught) {
       setError(errorMessage(caught));
@@ -116,6 +119,7 @@ export function TripDetailScreen({ route, navigation }: TripDetailProps) {
         </Text>
       </View>
 
+      {offlineSince ? <Banner tone="warning" title="No internet" message={offlineMessage(offlineSince)} /> : null}
       {saveError ? <Banner tone="danger" title="Not saved" message={saveError} /> : null}
 
       {state === "papers" ? (

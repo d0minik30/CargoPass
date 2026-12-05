@@ -9,13 +9,13 @@ import { Ionicons } from "@expo/vector-icons";
 import React, { useCallback, useLayoutEffect, useState } from "react";
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { AppButton } from "../../components/AppButton";
-import { EmptyView, ErrorView, LoadingView } from "../../components/StateViews";
+import { Banner, EmptyView, ErrorView, LoadingView } from "../../components/StateViews";
 import { StatusBadge } from "../../components/StatusBadge";
 import { UitCountdown } from "../../components/UitCountdown";
 import type { MyTripsProps } from "../../navigation/types";
 import { useCurrentDriver, useDriver } from "../../services/DriverContext";
 import { errorMessage } from "../../services/apiClient";
-import { listMyTrips } from "../../services/driver";
+import { loadMyTrips, offlineMessage } from "../../services/driver";
 import { usePoll } from "../../services/usePoll";
 import { useTheme } from "../../theme/ThemeContext";
 import { MIN_TOUCH_SIZE, fontFamily, fontSize, iconSize, lineHeight, pressed as pressedStyle, radius, spacing } from "../../theme/tokens";
@@ -31,12 +31,14 @@ export function MyTripsScreen({ navigation }: MyTripsProps) {
   const driver = useCurrentDriver();
   const [trips, setTrips] = useState<DriverTrip[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [offlineSince, setOfflineSince] = useState<string | null>(null); // set = showing the saved copy
   const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
     try {
-      const list = await listMyTrips(driver.id);
+      const { trips: list, offlineSince: since } = await loadMyTrips(driver.id);
       setTrips(list.sort((a, b) => TRIP_ORDER[tripState(a)] - TRIP_ORDER[tripState(b)]));
+      setOfflineSince(since);
       setError(null);
     } catch (caught) {
       setError(errorMessage(caught));
@@ -71,12 +73,15 @@ export function MyTripsScreen({ navigation }: MyTripsProps) {
       keyExtractor={(trip) => trip.id}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} tintColor={colors.primary} />}
       ListHeaderComponent={
-        <AppButton
-          label="Send papers"
-          icon="camera"
-          accessibilityHint="Photograph the CMR, invoice and aviz for the office"
-          onPress={() => navigation.navigate("SendPapers", { plate: trips.find((t) => t.plate)?.plate ?? null })}
-        />
+        <View style={styles.header}>
+          {offlineSince ? <Banner tone="warning" title="No internet" message={offlineMessage(offlineSince)} /> : null}
+          <AppButton
+            label="Send papers"
+            icon="camera"
+            accessibilityHint="Photograph the CMR, invoice and aviz for the office"
+            onPress={() => navigation.navigate("SendPapers", { plate: trips.find((t) => t.plate)?.plate ?? null })}
+          />
+        </View>
       }
       ListEmptyComponent={<EmptyView icon="car-outline" title="No trips yet" hint="The office assigns trips to you. Pull down to check again." />}
       renderItem={({ item }) => <TripCard trip={item} onPress={() => navigation.navigate("TripDetail", { tripId: item.id })} />}
@@ -126,6 +131,7 @@ export const photosSent = (n: number) => (n === 1 ? "1 photo sent" : `${n} photo
 const styles = StyleSheet.create({
   list: { padding: spacing.lg, gap: spacing.md, width: "100%", maxWidth: DRIVER_MAX_WIDTH, alignSelf: "center", flexGrow: 1 },
   card: { minHeight: MIN_TOUCH_SIZE, borderWidth: 1, borderRadius: radius.md, padding: spacing.lg, gap: spacing.sm },
+  header: { gap: spacing.md },
   cardTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   plate: { fontFamily: fontFamily.condensedBold, fontSize: fontSize.body, letterSpacing: 1, borderWidth: 1.5, borderRadius: 4, paddingHorizontal: spacing.sm, paddingVertical: 2 },
   routeRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },

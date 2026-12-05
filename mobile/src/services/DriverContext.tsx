@@ -7,6 +7,7 @@
  */
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { Driver } from "../types";
+import { forgetSavedTrips } from "./driver";
 import { clearDriver, getStoredDriver, saveDriver } from "./tokenStorage";
 
 interface DriverContextValue {
@@ -40,11 +41,12 @@ export function DriverProvider({ children }: { children: React.ReactNode }) {
 
   const forget = useCallback(async () => {
     try {
+      if (driver) await forgetSavedTrips(driver.id); // the next driver on this phone sees none of these trips
       await clearDriver();
     } finally {
       setDriver(null); // never leave the driver stuck on a dead "Not you?"
     }
-  }, []);
+  }, [driver]);
 
   const value = useMemo(() => ({ driver, pick, forget }), [driver, pick, forget]);
   return <DriverContext.Provider value={value}>{children}</DriverContext.Provider>;
