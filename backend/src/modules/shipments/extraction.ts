@@ -29,6 +29,8 @@ const num = z.number().finite().nonnegative().nullable();
 export const documentReadingSchema = z
   .object({
     supplier: z.object({ name: str, country: z.string().max(2).nullable(), taxId: str }).strict(),
+    /** The customer billed (optional for older readings): read so the model keeps it apart from the supplier. */
+    buyer: z.object({ name: str, taxId: str }).strict().optional(),
     goods: z
       .array(
         z
@@ -92,6 +94,24 @@ const sameNumber = (a: string, b: string): boolean => a.replace(/[\s\-/.]/g, "")
 
 /** EU VAT number prefixes (Greece = EL, as ANAF writes it). */
 const VAT_PREFIXES = new Set("AT BE BG CY CZ DE DK EE EL ES FI FR HR HU IE IT LT LU LV MT NL PL PT RO SE SI SK".split(" "));
+/** EU VAT number formats after the 2-letter prefix (EC VIES). */
+const VAT_FORMAT: Record<string, RegExp> = {
+  AT: /^U\d{8}$/, BE: /^[01]\d{9}$/, BG: /^\d{9,10}$/, CY: /^\d{8}[A-Z]$/, CZ: /^\d{8,10}$/, DE: /^\d{9}$/,
+  DK: /^\d{8}$/, EE: /^\d{9}$/, EL: /^\d{9}$/, ES: /^[A-Z0-9]\d{7}[A-Z0-9]$/, FI: /^\d{8}$/,
+  FR: /^[A-HJ-NP-Z0-9]{2}\d{9}$/, HR: /^\d{11}$/, HU: /^\d{8}$/, IE: /^\d[A-Z0-9+*]\d{5}[A-Z]{1,2}$/,
+  IT: /^\d{11}$/, LT: /^(\d{9}|\d{12})$/, LU: /^\d{8}$/, LV: /^\d{11}$/, MT: /^\d{8}$/, NL: /^\d{9}B\d{2}$/,
+  PL: /^\d{10}$/, PT: /^\d{9}$/, RO: /^\d{2,10}$/, SE: /^\d{12}$/, SI: /^\d{8}$/, SK: /^\d{10}$/,
+};
+/**
+ * A VAT number with an EU prefix must have its country's format: "FR34382978400010" (a SIRET
+ * with FR in front) or "RO27304389XX" is not one. Without a prefix it cannot be checked: kept.
+ */
+export const vatLooksValid = (taxId: string): boolean => {
+  const compact = taxId.toUpperCase().replace(/[\s.-]/g, "");
+  const format = VAT_FORMAT[compact.slice(0, 2)];
+  return !format || format.test(compact.slice(2));
+};
+
 /** "DE 123456789", "FR00999999999", "ATU12345678" → "DE", "FR", "AT"; no EU prefix → null. */
 export const vatCountry = (taxId: string | null): string | null => {
   const m = /^([A-Z]{2})[\s.-]?[0-9A-Z]{2,}/.exec(taxId?.trim().toUpperCase() ?? "");
@@ -127,15 +147,28 @@ export function applyReadings(s: Shipment, docs: ReadDocument[], by = "AI readin
     return null;
   };
 
-  // A field nobody read keeps what is stored (e.g. typed by the operator).
+  // A field nobody read keeps what is stored (e.g. typed by the operator). A VAT number in the
+  // wrong format (a SIRET, the buyer's dirty "RO...XX") is not used.
+  const readTaxIds = [...invoice, ...cmr].map((r) => r.supplier.taxId).filter((t): t is string => !!t && t.trim() !== "");
+  const badTaxIds = readTaxIds.filter((t) => !vatLooksValid(t));
   s.partner = {
     name: first((r) => r.supplier.name, invoice, cmr) ?? s.partner.name,
     country: upper(first((r) => r.supplier.country, invoice, cmr)) ?? s.partner.country,
-    taxId: first((r) => r.supplier.taxId, invoice, cmr) ?? s.partner.taxId,
+    taxId: first((r) => (r.supplier.taxId && vatLooksValid(r.supplier.taxId) ? r.supplier.taxId : null), invoice, cmr) ?? s.partner.taxId,
   };
   // No country read: the VAT number's prefix says it. A different one is the operator's to check.
   const vat = vatCountry(s.partner.taxId);
   const countryWarnings: FieldCheck[] = [];
+  if (badTaxIds.length > 0 && !readTaxIds.some(vatLooksValid)) {
+    countryWarnings.push({ field: "partner.taxId", level: "warning", message: `"${badTaxIds[0]}" is not a VAT number of that country: enter the supplier's VAT number` });
+  }
+  // The supplier and the buyer are never the same company: the model mixed them up.
+  const buyer = invoice.map((r) => r.buyer).find((b) => b && (b.name || b.taxId));
+  const same = (a: string | null | undefined, b: string | null | undefined) =>
+    !!a && !!b && a.toUpperCase().replace(/[^A-Z0-9]/g, "") === b.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (buyer && (same(buyer.taxId, s.partner.taxId) || same(buyer.name, s.partner.name))) {
+    countryWarnings.push({ field: "partner.name", level: "warning", message: "The supplier read is the invoice's buyer: enter the company that issued the invoice" });
+  }
   if (vat && !s.partner.country) {
     s.partner.country = vat;
     countryWarnings.push({ field: "partner.country", level: "ok", message: `Supplier country ${vat} taken from the VAT number` });

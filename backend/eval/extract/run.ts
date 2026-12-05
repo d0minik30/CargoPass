@@ -24,7 +24,7 @@ import { shipmentExtractTask } from "../../src/modules/ai/tasks/shipmentExtract"
 import { matchBorderCrossing } from "../../src/modules/shipments/borderCrossing";
 import { documentReadingSchema, vatCountry } from "../../src/modules/shipments/extraction";
 import { invoiceGoods } from "../../src/modules/shipments/invoiceGoods";
-import { pdfText } from "../../src/modules/shipments/pdfText";
+import { pdfText, totalWeight } from "../../src/modules/shipments/pdfText";
 import { scoreReading, tally, type FieldScore } from "./score";
 
 interface Case {
@@ -81,11 +81,15 @@ async function main(): Promise<void> {
     let scores: FieldScore[];
     const started = Date.now();
     try {
-      const { output } = await runTask(provider, shipmentExtractTask, { kind: c.kind, ...(await input(c)) }, silent);
+      const sent = await input(c);
+      const { output } = await runTask(provider, shipmentExtractTask, { kind: c.kind, ...sent }, silent);
       const reading = documentReadingSchema.parse(output);
+      // As the app does: a weight the model missed, found in a PDF's text (only in @ values).
+      const kg = reading.totalGrossKg === null && "text" in sent && c.pdf ? totalWeight(sent.text) : null;
+      const forRows = kg === null ? reading : { ...reading, totalGrossKg: kg };
       const border = matchBorderCrossing(reading.borderCrossing);
       const derived = {
-        rows: reading.goods.length > 0 ? invoiceGoods([reading]).goods : [],
+        rows: forRows.goods.length > 0 ? invoiceGoods([forRows]).goods : [],
         border: border.kind === "found" ? border.code : border.kind === "ambiguous" ? `one of ${border.codes.join(", ")}` : null,
         // The supplier's country as the merge sets it: read, else from the VAT number.
         supplierCountry: reading.supplier.country ?? vatCountry(reading.supplier.taxId),

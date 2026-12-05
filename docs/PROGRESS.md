@@ -17,8 +17,8 @@ Report template (keep it short):
 
 | Who | Area | Current phase |
 |---|---|---|
-| Dominik (captain) | Backend: shipments, declaration, driver routes | Extractor fixes from Roby's run (PDF columns, NC recovery, unit price, currency, VAT country); next: help with the demo |
-| Roby | AI extraction (`backend/src/modules/ai`) | Added four fictitious PDF invoices to the extraction accuracy suite. |
+| Dominik (captain) | Backend: shipments, declaration, driver routes | Real-paper test set; extractor fixes from Roby's and Qwen runs (PDF columns, NC recovery, unit price, currency, VAT country/format, buyer, terms pages, weight); next: re-run with Qwen and help with the demo |
+| Roby | AI extraction (`backend/src/modules/ai`) | Added four fictitious PDF invoices to the accuracy suite; real-document extraction improved from 117/156 to 149/156 on Ministral 3B. |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator, research numbers and 6 test cases done; next: simulator shortcuts in GAPS |
 | Dávid | Operator web app (Expo web) | Remove page + Romanian check done (by Aron); next: mono font polish; open: BNR lookup for typed EUR |
 | Aron | Driver Android app | Driver app in Romanian + English (RO / EN switch); next: ask Robi about the UIT expiry day |
@@ -28,6 +28,30 @@ Report template (keep it short):
 ## Dominik: backend
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
+
+### 2026-12-05 19:45 · Prompt check with Roby's lines
+- **Done:** Roby's prompt (`b1c5ca1`) and the buyer line fit together; four lines generalized so other
+  suppliers are covered too: services (not only workshop preparation), delivery-address names in
+  FR / DE / RO / EN, the vehicle line (Auto, Camion, LKW, Truck), one duplicate value line removed.
+- **Changed:** `ai/tasks/shipmentExtract.ts` prompt text only.
+- **Others must do:** Roby: re-run with Qwen and Ministral; the wording keeps your rules.
+- **Next:** Qwen re-run results.
+- **Blocked by:** nothing.
+
+### 2026-12-05 19:30 · Fixes from the Qwen run on the real case
+- **Qwen3.5 9B (thinking off), before these fixes:** 146/163 (90%) on all 9 samples; made-up 4 almost
+  perfect; real invoices: supplier = the Romanian buyer (3/3), full legend code instead of the key
+  (right code), total weight missed twice, 26118459 failed (context length; set 30000 in LM Studio).
+- **Done** (`e285c17`, 8 new tests):
+  - new reading field `buyer {name, taxId}`: a supplier equal to the buyer is a warning
+  - a supplier VAT number in the wrong format for its country (a SIRET, `RO…XX`) is not used, with a warning
+  - general-terms pages (terms heading, no amount) are not sent: the real invoices shrink to a third–half
+  - the total weight is found in the PDF text ("Poids total : 126,00 Kg") when the model missed it (ok note)
+  - the accuracy test accepts the key or its legend code (`["A", "9405423990"]`)
+- **Changed:** AI task output (`buyer`, optional); new check fields `partner.taxId`, `partner.name`.
+- **Others must do:** Roby: re-run `npm run ai:accuracy`; Dávid: nothing to code (FRONTEND-CHANGES §6).
+- **Next:** re-run with Qwen.
+- **Blocked by:** nothing.
 
 ### 2026-12-05 18:30 · Real papers as a test set
 - **Done:** Robi's case (4 invoices split one per file, the request e-mail) in

@@ -21,7 +21,7 @@ import type { AnyAiTask } from "../ai/tasks/types";
 import type { ExchangeRates } from "../rates/bnrRates";
 import { romanianDate } from "./declaration";
 import { READ_TASK_ID, applyReadings, documentReadingSchema, type ReadDocument, type ReadKind } from "./extraction";
-import { PDF_MEDIA_TYPE, pdfText } from "./pdfText";
+import { PDF_MEDIA_TYPE, pdfText, totalWeight } from "./pdfText";
 import { runChecks } from "./runChecks";
 import { normaliseNc } from "./shipments.checks";
 import type { FieldCheck, Shipment } from "./shipments.types";
@@ -74,6 +74,13 @@ export async function extractShipment(
     }
     if (pdf.cut) notes.push({ field: "documents", level: "warning", message: `${name} is long (${pdf.pages} pages): only the first pages were read` });
     await read(doc.id, doc.kind, { text: pdf.text });
+    // The model missed the total weight: code finds "Poids total : 640,00 Kg" in the text.
+    const reading = docs[docs.length - 1]!.reading;
+    const kg = reading.totalGrossKg === null ? totalWeight(pdf.text) : null;
+    if (kg !== null) {
+      reading.totalGrossKg = kg;
+      notes.push({ field: "goods", level: "ok", message: `Total weight ${kg} kg found in ${name.replace(/^The /, "the ")}'s text: check it` });
+    }
   }
   if (request) await read("request", "request", { text: request });
   if (docs.length === 0) throw new AppError(409, "NO_TEXT", notes[0]?.message ?? "Nothing to read");

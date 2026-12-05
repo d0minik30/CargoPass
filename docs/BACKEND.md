@@ -219,6 +219,8 @@ intra-EU purchases need. Switching to real ANAF = a qualified certificate + OAut
       Romanian goods names, accuracy harness `npm run ai:accuracy`: `0cec0b1`
 - [x] Fixes from Roby's accuracy run: PDF columns, copied legend entry, `unitPrice` check, no currency
       ≠ lei, conversions as warnings, supplier country from the VAT prefix: `ae1c76b`
+- [x] Fixes from the Qwen run on the real case: buyer field, VAT format check, terms pages not sent,
+      weight from the PDF text: `e285c17`
 - [x] Delivered refused while a truck change waits for the office (409 `TRUCK_CHANGE_PENDING`): `0fd4c79`
 - [x] Remove one wrong page (draft / in review) with its stored file: `b35796e`
 - [x] Team tracking files (PROGRESS, HANDOFFS, GAPS): `7ce77f9`, `a11fb76`, `d66cf64`
