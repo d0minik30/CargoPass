@@ -77,7 +77,7 @@ export function registerDriverRoutes(app: FastifyInstance, deps: RouteDeps): voi
     { bodyLimit: ctx.config.ai.maxBodyBytes, config: { rateLimit: { max: ctx.config.ai.rateLimitMax, timeWindow: "1 minute" } } },
     async (request) => {
       const { driverId, tripId } = parseInput(tripParams, request.params);
-      return addTripPhoto(ctx, driverId, tripId, parseInput(tripPhotoSchema, request.body));
+      return addTripPhoto(ctx, driverId, tripId, parseInput(tripPhotoSchema, request.body), request.log);
     },
   );
 }

@@ -18,9 +18,9 @@ Report template (keep it short):
 | Who | Area | Current phase |
 |---|---|---|
 | Dominik (captain) | Backend: shipments, declaration, driver routes | No mock data: app starts empty, real model required, `POST /drivers`; next: Roby's LM Studio on the shared backend |
-| Roby | AI extraction (`backend/src/modules/ai`) | Added ten multilingual mock invoices covering 18 quantity-unit codes. |
-| Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator, research numbers and 6 test cases done; next: simulator shortcuts in GAPS |
-| Dávid | Operator web app (Expo web) | Remove page + Romanian check done (by Aron); next: mono font polish; open: BNR lookup for typed EUR |
+| Roby | AI extraction (`backend/src/modules/ai`) | Shared backend and LM Studio running on Roby's laptop; ten multilingual mock invoices cover 18 quantity-unit codes. Phone check pending. |
+| Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator, research numbers, 6 test cases, pitch text and slides done (99.7% accuracy, empty-app demo); next: backup video, app name |
+| Dávid | Operator web app (Expo web) | Add drivers + Inbox columns done; next: Review notes check, shared-backend run |
 | Aron | Driver Android app | Driver app in Romanian + English (RO / EN switch); next: ask Robi about the UIT expiry day |
 
 ---
@@ -423,6 +423,21 @@ Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 
 ## Roby: AI
 
+### 2026-12-05 · Check driver photos at upload
+
+- **Done:** Driver uploads use the shipment extractor before saving. An empty reading returns HTTP 422 with `PHOTO_UNREADABLE`, which the driver app already handles.
+- **Changed:** Driver photo service and route tests.
+- **Next:** Verify readable, blurry and unrelated photos from a phone against the shared LM Studio model.
+
+
+### 2026-12-05 19:47 - Run the shared backend on Roby's laptop
+
+- **Done:** Created the local SQLite database and seeded accounts. Verified backend health over the laptop's Wi-Fi address and ran a synthetic invoice through Ministral 3B on the same laptop.
+- **Changed:** Updated `SHARED-BACKEND.md` and the team handoffs. The host address is set locally in `frontend/.env`.
+- **Others must do:** Use Roby's current Wi-Fi IPv4 address for Expo and the demo APK.
+- **Next:** Verify `/health` and the app from a separate phone on the demo network.
+- **Blocked by:** A phone check on the shared Wi-Fi.
+
 ### 2026-12-05 18:02 - Add multilingual invoice fixtures
 - **Done:** Ten synthetic PDF invoices in ten languages add 260 checks, including all 18 quantity-unit codes in the supplied reference list. Two invoices check that goods with the same NC code and different units stay on separate rows.
 - **Accuracy:** Ministral 3B scored 244/260 (93.8%), with 16 empty fields and no wrong values. All 20 unit fields passed. The empty readings were gross weight, supplier identifiers or country, and three NC codes.
@@ -488,6 +503,28 @@ Ran `npm.cmd run ai:accuracy` from `backend/` with LM Studio, provider `openai-c
 
 ## Krisztian: ANAF simulator
 
+### 2026-12-05 23:00 · Document reading waits 180 s
+- **Done:** "Read documents" (web) and the driver's photo upload wait 180 s instead of 60 s; the backend's
+  per-call model limit is 120 s by default (was 60 s). A timeout now shows "The server is taking long to answer"
+  (code `TIMEOUT`, still status 0) instead of "Cannot reach the server". Design: `docs/superpowers/specs/2026-12-05-read-timeout-design.md`.
+- **Changed:** shared `frontend/src/services/apiClient.ts` (+`MODEL_READ_TIMEOUT_MS`, `TIMEOUT` code);
+  `web/services/shipments.ts` (Dávid), `app/services/driver.ts` (Aron); `backend/src/config/env.ts` and
+  `.env.example` (`AI_TIMEOUT_MS` 120000); `SHARED-BACKEND.md`.
+- **Others must do:** everyone: set `AI_TIMEOUT_MS=120000` in your `backend/.env` (or delete the line). Roby: the same on the shared laptop.
+- **Next:** backup video, app name.
+- **Blocked by:** nothing.
+
+### 2026-12-05 22:30 · Pitch: accuracy and the empty-app demo
+- **Done:** `docs/PITCH.md`: accuracy is now Qwen 3.5 9B on a laptop, 634/636 fields (99.7%) on 23
+  documents in 11 languages, 5 of them real, 0 wrong (Dominik's run, `benchmark/photos/`); the live demo
+  starts from an empty app (add a driver → upload invoice + CMR, paste the e-mail → Read → Review →
+  ANAF simulator → UIT → Delivered → confirm). The slides (white version, not in the repo) say the same.
+- **Changed:** docs only.
+- **Others must do:** Dávid: `readDocuments` gives up after 60 s, and Qwen took 21-74 s per document in
+  that run (invoice + CMR + e-mail is about 60 s); time "Read documents" on the demo laptop before the demo.
+- **Next:** backup video; the app name.
+- **Blocked by:** the app name (team decision).
+
 ### 2026-12-05 · Pitch text
 - **Done:** slide-by-slide pitch text in `docs/PITCH.md`: the problem (research numbers), then
   the app. BMW research removed from `research-numbers.md` and `PROJECT.md`.
@@ -516,7 +553,7 @@ Ran `npm.cmd run ai:accuracy` from `backend/` with LM Studio, provider `openai-c
 - **Next:** test cases.
 - **Blocked by:** nothing.
 
-### 2026-12-04 23:09 · ANAF simulator on main (from Krisztian's handover)
+### 2026-12-04 23:09 · ANAF simulator on main
 - **Done:** local stand-in for ANAF e-Transport. Checks the XML against ANAF's official XSD and
   Schematron, answers in ANAF's JSON shapes, returns a UIT when valid.
 - **Changed:** `backend/src/modules/anaf/` (validator, uit, simulatedAnafClient, anafClient,
@@ -534,6 +571,62 @@ Ran `npm.cmd run ai:accuracy` from `backend/` with LM Studio, provider `openai-c
 - **Blocked by:** nothing.
 
 ## Dávid: operator web app
+
+### 2026-12-05 23:45 · Review with less text (done by Aron)
+- **Done:** hints under fields ("2-letter code…", "YYYY-MM-DD"…) and OK notes at fields show only while the
+  field is focused or has an error/warning; where a value came from ("from the CMR", "typed by …") sits on the
+  field's label line and still opens the paper; goods OK notes fold into "N notes"; the fixed Operation card is
+  gone (the summary says intra-EU acquisition); a chosen border crossing shows as one line with "Change"; the
+  transport e-mail is an "Add transport e-mail" button on Review until used (Capture unchanged); Documents sits
+  next to Partner. Checked in the browser at 1440 px (focus hint, Change, folded list, sources).
+- **Changed:** `web/screens/ReviewScreen.tsx` (SourceLines → SourceTag), `web/components/FieldRow.tsx`,
+  `web/components/TransportEmailBox.tsx` (`collapsible`), shared `components/AppTextField.tsx`
+  (optional `labelAccessory`, additive), strings (`review.notes`, `review.change`, `email.add`).
+- **Others must do:** Dávid: pull before editing Review / FieldRow (HANDOFFS).
+- **Next:** nothing.
+- **Blocked by:** nothing.
+
+### 2026-12-05 23:20 · Calm Workspace colours for the office web (done by Aron)
+- **Done:** the operator web app has its own look: ~90% white and cool gray, one blue (`#2563EB`) for actions,
+  category badges (Papers, To fix, Check, Truck, column headers, tabs, "UIT required") in a soft blue, status
+  colours only as soft tints (green ok, amber warning, red error). No more yellow or solid red badges on the web.
+  Calm dark set for dark mode. The driver app (phone and `?pane=driver`) keeps the road-sign look. Checked in the
+  browser: Inbox and Review in light and dark, driver view unchanged.
+- **Changed:** shared `theme/tokens.ts` (new `calmLightPalette`, `calmDarkPalette`; old palettes untouched),
+  shared `theme/ThemeContext.tsx` (operator web picks the calm set), `web/screens/InboxScreen.tsx` (badge tones).
+- **Others must do:** Dávid: new web colours come from the palette as before; `accent` is soft blue on the web now.
+- **Next:** nothing.
+- **Blocked by:** nothing.
+
+### 2026-12-05 20:50 · Driver: unreadable photo message
+- **Done:** on Send papers, a photo the server refuses with 422 `PHOTO_UNREADABLE` is cleared and its slot says
+  "This photo is blurry or shows nothing. Take it again." (RO too); photos already sent stay sent; every
+  other error shows as before (`d65531d`). Tested with a faked 422 in the browser; the real check is Roby's.
+- **Changed:** `app/screens/SendPapersScreen.tsx`, `app/i18n/strings.ts` (Aron's files, with Dávid's OK; Aron told).
+- **Others must do:** Roby/Dominik: answer 422 with code `PHOTO_UNREADABLE` exactly (`HANDOFFS.md`).
+- **Next:** Review notes check; end-to-end on the shared backend.
+- **Blocked by:** Roby's backend flag for a real test.
+
+### 2026-12-05 20:30 · Needs you columns drop down
+- **Done:** the four columns are buttons (name + count + chevron); a tap drops that column's cards down, another tap folds them (`c044a4d`). All start folded.
+- **Changed:** `web/screens/InboxScreen.tsx` only.
+- **Others must do:** nothing.
+- **Next:** Review notes check; end-to-end on the shared backend.
+- **Blocked by:** nothing.
+
+### 2026-12-05 20:15 · Add drivers; Needs you in four columns
+- **Done:** the office adds drivers: a "Drivers" card in Settings (list + name field) and "Add driver"
+  under Review's driver picker, which also picks the new driver. Empty list says "No drivers yet: add one."
+  Needs you is four columns (Papers | To fix | On the road | Ready to send), newest change on top,
+  each card with a time tag ("18:23" today, "4 dec., 18:23" before); they stack below 1024 px.
+  The papers card reads "Kovács István · CJ55NEW" / "3 photos". Checked live at laptop width and 390 px.
+- **Changed:** `web/logic/inbox.ts` (`InboxCard.at`, `COLUMNS`, `inboxColumns`, `lastChange`, `timeTag`; the
+  old ORDER sort is gone), new `web/components/AddDriverForm.tsx`, `createDriver` in `web/services/shipments.ts`,
+  `screens/SettingsScreen.tsx` (shared), word list (`drivers`, `inbox.column`, `cards.photos`).
+- **Others must do:** Dominik + Roby: 422 `PHOTO_UNREADABLE` on the driver's photo route; Aron: show it on
+  Send papers (both in `HANDOFFS.md`).
+- **Next:** check Review's new "check it" notes per field; end-to-end on the shared backend.
+- **Blocked by:** Dominik's IP for the shared backend.
 
 ### 2026-12-05 18:10 · Review in bands, paper in a side panel (done by Aron, covering until 19:40)
 - **Done:** Review is bands across the page: [summary | needs attention], [operation | partner], goods notes,
@@ -870,6 +963,16 @@ Ran `npm.cmd run ai:accuracy` from `backend/` with LM Studio, provider `openai-c
 - **Blocked by:** nothing.
 
 ## Aron: driver Android app
+
+### 2026-12-05 18:50 · No drivers yet, removed driver, taller RO|EN switch
+- **Done:** "Who's driving?" with no drivers says "Ask the office to add you" (EN + RO); My trips goes back to
+  the picker by itself when the server answers 404 for the saved driver (e.g. d-1 / d-2 after dc95833); the
+  RO | EN switch is 48 dp high (`571ec61`). Checked in the browser driver view at 390 px: switch 48 px; a saved
+  unknown driver (d-2) is cleared and "Who's driving?" shows. Not tried on the phone (not connected).
+- **Changed:** `app/i18n/strings.ts`, `MyTripsScreen.tsx`, shared `i18n/LanguageContext.tsx` (switch height).
+- **Others must do:** nothing.
+- **Next:** test on the shared backend (office adds a driver → pick → Send papers → Delivered); My trips tidy.
+- **Blocked by:** Dominik's IP, Dávid's "Add driver".
 
 ### 2026-12-05 17:55 · 76 dp main buttons for the driver
 - **Done:** the driver's main actions are 76 dp high for gloved hands: Delivered, Yes delivered, Send to

@@ -15,6 +15,9 @@ import { insertDocumentImage } from "../../db/documentImages.repo";
 import { findDriver } from "../../db/drivers.repo";
 import { findShipment, insertShipment, listDriverShipments, saveShipment } from "../../db/shipments.repo";
 import { AppError, notFound } from "../../middleware/errors";
+import { runTask, type RunnerLog } from "../ai/runner";
+import { getTask } from "../ai/tasks";
+import { documentReadingSchema, READ_TASK_ID } from "../shipments/extraction";
 import { toModelImage } from "../ai/image";
 import { BORDER_CROSSINGS, COMPANY_NAME, splitAddress } from "../shipments/declaration";
 import { noUitNeeded } from "../shipments/declarationRule";
@@ -112,15 +115,47 @@ export function startPapers(ctx: AppContext, driverId: string, plate: string): D
  *     and declared like the operator's;
  *   - on a trip that left review: a CMR / aviz from the road, evidence only (not in the XML).
  */
-export function addTripPhoto(ctx: AppContext, driverId: string, tripId: string, input: { kind: DocumentKind; imageBase64: string }): DriverTrip {
-  const driver = driverOr404(ctx, driverId);
+function tripForPhoto(ctx: AppContext, driverId: string, tripId: string, kind: DocumentKind): Shipment {
   const s = driverTripOr404(ctx, driverId, tripId);
   if (s.status === "closed") throw new AppError(409, "WRONG_STATUS", "This trip is closed");
-  const papers = IN_OFFICE.includes(s.status);
-  if (!papers && input.kind === "invoice") {
+  if (!IN_OFFICE.includes(s.status) && kind === "invoice") {
     throw new AppError(400, "VALIDATION_ERROR", "Send the invoice with the papers at loading; from the road only a CMR or aviz");
   }
+  return s;
+}
+
+export async function addTripPhoto(
+  ctx: AppContext,
+  driverId: string,
+  tripId: string,
+  input: { kind: DocumentKind; imageBase64: string },
+  log: RunnerLog,
+): Promise<DriverTrip> {
+  driverOr404(ctx, driverId);
+  tripForPhoto(ctx, driverId, tripId, input.kind);
   const image = toModelImage(input.imageBase64);
+  const { output } = await runTask(ctx.ai, getTask(READ_TASK_ID), { kind: input.kind, imageBase64: image.base64 }, log);
+  const parsed = documentReadingSchema.safeParse(output);
+  if (!parsed.success) throw new AppError(502, "AI_OUTPUT_INVALID", "The AI did not return a valid result. Please try again.");
+
+  const reading = parsed.data;
+  const fields = [
+    ...Object.values(reading.supplier),
+    ...Object.values(reading.buyer ?? {}),
+    ...Object.values(reading.transport),
+    ...Object.values(reading.document),
+    ...reading.goods.flatMap(({ nameRo, ...line }) => Object.values(line)),
+    ...(reading.ncLegend ?? []).map(({ code }) => code),
+    reading.borderCrossing, reading.deliveryAddress, reading.totalGrossKg, reading.totalValue,
+  ];
+  if (!fields.some((value) => typeof value === "number" || (typeof value === "string" && value.trim() !== ""))) {
+    throw new AppError(422, "PHOTO_UNREADABLE", "No document data could be read from this photo. Please retake it.");
+  }
+
+  // Reload after the model call so concurrent uploads do not overwrite each other.
+  const driver = driverOr404(ctx, driverId);
+  const s = tripForPhoto(ctx, driverId, tripId, input.kind);
+  const papers = IN_OFFICE.includes(s.status);
   const documentId = randomUUID();
   s.documents.push({
     id: documentId, kind: input.kind, uri: `/shipments/${s.id}/documents/${documentId}/image`,

@@ -12,6 +12,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type ViewStyle } from "react-native";
 import { AppButton } from "../../components/AppButton";
 import { Card } from "../../components/Card";
+import { AddDriverForm } from "../components/AddDriverForm";
 import { CheckSummary } from "../components/CheckSummary";
 import { TransportEmailBox } from "../components/TransportEmailBox";
 import { DocumentViewer } from "../components/DocumentViewer";
@@ -72,37 +73,28 @@ function labelOf(field: string, t: WebStrings, lang: Lang): string | null {
 const orNull = (v: string): string | null => (v.trim() === "" ? null : v);
 
 /** Quiet "where this came from" lines at the top of a group; a paper that is on the shipment opens in the viewer. */
-function SourceLines({ items, documents, onOpen }: {
-  items: { label?: string; source?: FieldSource }[];
-  documents: Shipment["documents"];
-  onOpen: (documentId: string) => void;
-}) {
+/** Where a value came from, on its label line: "from the CMR" (a link that opens that page) or "typed by …". */
+function SourceTag({ source, documents, onOpen }: { source?: FieldSource; documents: Shipment["documents"]; onOpen: (documentId: string) => void }) {
   const { colors } = useTheme();
   const t = useWebStrings();
-  return (
+  const line = fieldSourceLine(source, t.sources);
+  if (!source || !line) return null;
+  const documentId = source.documentId && documents.some((d) => d.id === source.documentId) ? source.documentId : null;
+  const icon = source.from === "operator" ? "create-outline" : source.from === "driver" ? "person-outline" : "document-text-outline";
+  const tint = documentId ? colors.primary : colors.textMuted;
+  const content = (
     <>
-      {items.map(({ label, source }, i) => {
-        const line = fieldSourceLine(source, t.sources);
-        if (!source || !line) return null;
-        const text = [label, line].filter(Boolean).join(" ").replace(/^./, (c) => c.toUpperCase());
-        const documentId = source.documentId && documents.some((d) => d.id === source.documentId) ? source.documentId : null;
-        const icon = source.from === "operator" ? "create-outline" : source.from === "driver" ? "person-outline" : "document-text-outline";
-        const content = (
-          <>
-            <Ionicons name={icon} size={iconSize.sm} color={documentId ? colors.primary : colors.textMuted} />
-            <Text style={[styles.source, { color: documentId ? colors.primary : colors.textMuted }, documentId && styles.link]}>{text}</Text>
-          </>
-        );
-        return documentId ? (
-          <Pressable key={i} onPress={() => onOpen(documentId)} accessibilityRole="link" accessibilityLabel={t.review.showPaper(text)}
-            style={(state) => [styles.sourceRow, styles.sourceLink, focusRing(state, colors.text)]}>
-            {content}
-          </Pressable>
-        ) : (
-          <View key={i} style={styles.sourceRow}>{content}</View>
-        );
-      })}
+      <Ionicons name={icon} size={iconSize.sm} color={tint} />
+      <Text style={[styles.source, { color: tint }, documentId && styles.link]}>{line}</Text>
     </>
+  );
+  return documentId ? (
+    <Pressable onPress={() => onOpen(documentId)} accessibilityRole="link" accessibilityLabel={t.review.showPaper(line)} hitSlop={spacing.sm}
+      style={(state) => [styles.sourceRow, focusRing(state, colors.text)]}>
+      {content}
+    </Pressable>
+  ) : (
+    <View style={styles.sourceRow}>{content}</View>
   );
 }
 
@@ -116,8 +108,11 @@ export function ReviewScreen({ navigation, route }: Props) {
   const { shipmentId } = route.params;
   const [shipment, setShipment] = useState<Shipment | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [drivers, setDrivers] = useState<Driver[]>([]);
+  const [drivers, setDrivers] = useState<Driver[] | null>(null); // null: still loading
+  const [addingDriver, setAddingDriver] = useState(false);
   const [allCrossings, setAllCrossings] = useState(false);
+  const [editCrossing, setEditCrossing] = useState(false);
+  const [showNotes, setShowNotes] = useState(false);
   const [driversError, setDriversError] = useState<string | null>(null);
   const [saveState, setSaveState] = useState<"saving" | "done" | null>(null);
   /** Field id → why its change is not saved (refused by the server, or not a number). */
@@ -239,8 +234,8 @@ export function ReviewScreen({ navigation, route }: Props) {
   // Unsaved changes show on their field like an error check, ahead of the server's checks.
   const shown: FieldCheck[] = [...Object.entries(unsaved).map(([field, message]) => ({ field, level: "error" as const, message })), ...checks];
   const unsavedCount = Object.keys(unsaved).length;
-  const row = (field: string, value: string, onChange?: (v: string) => void, hint?: string) => (
-    <FieldRow label={FIELDS[field][0]} roLabel={FIELDS[field][1]} value={value} check={checkFor(shown, field)} onChange={onChange} hint={hint} />
+  const row = (field: string, value: string, onChange?: (v: string) => void, hint?: string, from?: FieldSourceKey) => (
+    <FieldRow label={FIELDS[field][0]} roLabel={FIELDS[field][1]} value={value} check={checkFor(shown, field)} onChange={onChange} hint={hint} source={from ? tag(from) : undefined} />
   );
 
   const anaf = checks.filter((c) => c.field === "anaf");
@@ -268,14 +263,16 @@ export function ReviewScreen({ navigation, route }: Props) {
     return pageWidth ? { width: (pageWidth - (n - 1) * spacing.lg) / n } : undefined;
   };
   const closePaper = () => setPaperOpen(false);
-  const sources = (items: { label?: string; key: FieldSourceKey }[]) => (
-    <SourceLines items={items.map(({ label, key }) => ({ label, source: shipment.fieldSources?.[key] }))} documents={shipment.documents}
-      onOpen={(id) => {
-        setFocus((f) => ({ id, n: f.n + 1 }));
-        setPaperOpen(true);
-      }} />
+  const tag = (key: FieldSourceKey) => (
+    <SourceTag source={shipment.fieldSources?.[key]} documents={shipment.documents} onOpen={(id) => {
+      setFocus((f) => ({ id, n: f.n + 1 }));
+      setPaperOpen(true);
+    }} />
   );
   const goodsNotes = checks.filter((c) => c.field === "goods");
+  const goodsProblems = goodsNotes.filter((c) => c.level !== "ok");
+  const goodsOk = goodsNotes.filter((c) => c.level === "ok");
+  const chosenCrossing = BORDER_CROSSINGS.find(([n]) => n === way.borderCrossing);
 
   return (
     <Screen scroll>
@@ -298,56 +295,12 @@ export function ReviewScreen({ navigation, route }: Props) {
           </View>
 
           <View style={styles.band}>
-            <Card style={across(2)} title={t.review.cardOperation}>
-              <FieldRow label={t.review.operationType} value={t.review.operationValue} />
-            </Card>
-
             <Card style={across(2)} title={t.review.cardPartner}>
-              {sources([{ key: "partner" }])}
-              {row("partner.name", shipment.partner.name ?? "", setPartner("name"))}
+              {row("partner.name", shipment.partner.name ?? "", setPartner("name"), undefined, "partner")}
               {row("partner.country", shipment.partner.country ?? "", setPartner("country", true), t.review.hintCountry)}
               {row("partner.taxId", shipment.partner.taxId ?? "", setPartner("taxId"))}
             </Card>
-          </View>
 
-          {goodsNotes.length || shipment.fieldSources?.goods ? (
-            <Card title={t.review.goodsNotes}>
-              {sources([{ key: "goods" }])}
-              {goodsNotes.map((c, i) => <CheckLine key={i} check={c} />)}
-            </Card>
-          ) : null}
-          <View style={styles.band}>
-            {shipment.goods.map((line, index) => (
-              <GoodsLineCard key={index} line={line} index={index} checks={shown} onChange={setGoods(index)} rateDate={invoiceDate} style={across(3)} />
-            ))}
-          </View>
-          <AppButton label={t.review.addGoods} icon="add" variant="secondary" style={styles.alignStart}
-            onPress={() => save("goods.add", (s) => ({ goods: [...s.goods, { description: "", ncCode: null, quantity: null, unit: null, netKg: null, grossKg: null, valueLei: null }] }))} />
-
-          <View style={styles.band}>
-            <Card style={across(2)} title={t.review.cardTransport}>
-              {sources([{ label: t.review.src.plate, key: "transport.plate" }, { label: t.review.src.trailer, key: "transport.trailerPlate" }, { label: t.review.src.carrier, key: "transport.carrier" }, { label: t.review.src.date, key: "transport.date" }, { label: t.review.driver, key: "driverId" }])}
-              {row("transport.plate", transport.plate ?? "", setTransport("plate"), t.review.hintPlate)}
-              {row("transport.trailerPlate", transport.trailerPlate ?? "", setTransport("trailerPlate", true), t.review.hintTrailer)}
-              {row("transport.carrierName", transport.carrierName ?? "", setTransport("carrierName"))}
-              {row("transport.carrierCountry", transport.carrierCountry ?? "", setTransport("carrierCountry", true), "2-letter code, for example RO")}
-              {row("transport.carrierCode", transport.carrierCode ?? "", setTransport("carrierCode"), t.review.hintCarrierCode)}
-              {row("transport.date", transport.date ?? "", setTransport("date"), "YYYY-MM-DD")}
-              <FieldRow label={t.review.driver} value={shipment.driverId ?? ""} check={checkFor(shown, "driverId")} options={drivers.map((d) => ({ value: d.id, label: d.name }))}
-                onChange={(id) => save("driverId", () => ({ driverId: id }))} hint={drivers.length ? undefined : driversError ? t.review.driversError(driversError) : t.review.loadingDrivers} />
-            </Card>
-
-            <Card style={across(2)} title={t.review.cardRoute}>
-              {sources([{ label: t.review.src.delivery, key: "route.endAddress" }, { label: t.review.src.border, key: "route.borderCrossing" }])}
-              <FieldRow label={FIELDS["route.borderCrossing"][0]} roLabel={FIELDS["route.borderCrossing"][1]} value={way.borderCrossing === null ? "" : String(way.borderCrossing)}
-                check={checkFor(shown, "route.borderCrossing")} options={[...crossings.map(([n, name, side]) => ({ value: String(n), label: side ? `${n} · ${name} (${side})` : `${n} · ${name}` })), ...(unknownCrossing ? [{ value: String(way.borderCrossing), label: `Code ${way.borderCrossing}` }] : [])]}
-                onChange={(v) => save("route.borderCrossing", (s) => ({ route: { ...s.route, borderCrossing: Number(v) } }))} />
-              {allCrossings ? null : <AppButton label={t.review.showAllCrossings} icon="list-outline" variant="ghost" onPress={() => setAllCrossings(true)} style={styles.alignStart} />}
-              {row("route.endAddress", way.endAddress, (v) => save("route.endAddress", (s) => ({ route: { ...s.route, endAddress: v } })), t.review.hintAddress)}
-            </Card>
-          </View>
-
-          <View style={styles.band}>
             <Card style={across(2)} title={t.review.cardDocuments}>
               {shipment.documents.map((d) => (
                 <Text key={d.id} style={[styles.status, { color: colors.text }]}>
@@ -357,9 +310,74 @@ export function ReviewScreen({ navigation, route }: Props) {
               {checkFor(checks, "documents") ? <CheckLine check={checkFor(checks, "documents")!} /> : null}
               <AppButton label={t.review.addDocuments} icon="document-attach-outline" variant="secondary" style={styles.alignStart} onPress={() => navigation.replace("Capture", { shipmentId })} />
             </Card>
+          </View>
 
-            <View style={across(2)}>
-              <TransportEmailBox shipment={shipment} onSaved={apply} />
+          {goodsNotes.length || shipment.fieldSources?.goods ? (
+            <Card title={t.review.goodsNotes}>
+              {tag("goods")}
+              {goodsProblems.map((c, i) => <CheckLine key={i} check={c} />)}
+              {goodsOk.length ? (
+                <AppButton label={t.review.notes(goodsOk.length)} icon={showNotes ? "chevron-up" : "chevron-down"} variant="ghost" onPress={() => setShowNotes((v) => !v)} style={styles.alignStart} />
+              ) : null}
+              {showNotes ? goodsOk.map((c, i) => <CheckLine key={`ok${i}`} check={c} />) : null}
+            </Card>
+          ) : null}
+          <View style={styles.band}>
+            {shipment.goods.map((line, index) => (
+              <GoodsLineCard key={index} line={line} index={index} checks={shown} onChange={setGoods(index)} rateDate={invoiceDate} style={across(3)} />
+            ))}
+          </View>
+          <AppButton label={t.review.addGoods} icon="add" variant="secondary" style={styles.alignStart}
+            onPress={() => save("goods.add", (s) => ({ goods: [...s.goods, { description: "", ncCode: null, quantity: null, unit: null, netKg: null, grossKg: null, valueLei: null }] }))} />
+          {/* With no goods line the "add at least one" error has no field to stand under: it stands at the button. */}
+          {shipment.goods.length === 0 && checkFor(shown, "goods.0.description") ? <CheckLine check={checkFor(shown, "goods.0.description")!} /> : null}
+
+          <View style={styles.band}>
+            <Card style={across(2)} title={t.review.cardTransport}>
+              {row("transport.plate", transport.plate ?? "", setTransport("plate"), t.review.hintPlate, "transport.plate")}
+              {row("transport.trailerPlate", transport.trailerPlate ?? "", setTransport("trailerPlate", true), t.review.hintTrailer, "transport.trailerPlate")}
+              {row("transport.carrierName", transport.carrierName ?? "", setTransport("carrierName"), undefined, "transport.carrier")}
+              {row("transport.carrierCountry", transport.carrierCountry ?? "", setTransport("carrierCountry", true), "2-letter code, for example RO")}
+              {row("transport.carrierCode", transport.carrierCode ?? "", setTransport("carrierCode"), t.review.hintCarrierCode)}
+              {row("transport.date", transport.date ?? "", setTransport("date"), "YYYY-MM-DD", "transport.date")}
+              <FieldRow label={t.review.driver} value={shipment.driverId ?? ""} check={checkFor(shown, "driverId")} source={tag("driverId")} options={(drivers ?? []).map((d) => ({ value: d.id, label: d.name }))}
+                onChange={(id) => save("driverId", () => ({ driverId: id }))}
+                hint={driversError ? t.review.driversError(driversError) : drivers === null ? t.review.loadingDrivers : drivers.length ? undefined : t.drivers.none} />
+              {addingDriver ? (
+                <AddDriverForm onCancel={() => setAddingDriver(false)} onAdded={(d) => {
+                  setAddingDriver(false);
+                  setDrivers((all) => [...(all ?? []), d]);
+                  listDrivers().then(setDrivers).catch(() => undefined); // the added one is already listed
+                  save("driverId", () => ({ driverId: d.id }));
+                }} />
+              ) : (
+                <AppButton label={t.drivers.add} icon="person-add-outline" variant="ghost" onPress={() => setAddingDriver(true)} style={styles.alignStart} />
+              )}
+            </Card>
+
+            <Card style={across(2)} title={t.review.cardRoute}>
+              {way.borderCrossing !== null && !editCrossing && !checkFor(shown, "route.borderCrossing")?.level.match(/error|warning/) ? (
+                <View style={styles.choice}>
+                  <FieldRow label={FIELDS["route.borderCrossing"][0]} roLabel={FIELDS["route.borderCrossing"][1]} source={tag("route.borderCrossing")}
+                    value={chosenCrossing ? `${chosenCrossing[0]} · ${chosenCrossing[1]}${chosenCrossing[2] ? ` (${chosenCrossing[2]})` : ""}` : `Code ${way.borderCrossing}`} />
+                  <AppButton label={t.review.change} icon="create-outline" variant="ghost" onPress={() => setEditCrossing(true)} />
+                </View>
+              ) : (
+                <>
+                <FieldRow label={FIELDS["route.borderCrossing"][0]} roLabel={FIELDS["route.borderCrossing"][1]} value={way.borderCrossing === null ? "" : String(way.borderCrossing)}
+                  check={checkFor(shown, "route.borderCrossing")} options={[...crossings.map(([n, name, side]) => ({ value: String(n), label: side ? `${n} · ${name} (${side})` : `${n} · ${name}` })), ...(unknownCrossing ? [{ value: String(way.borderCrossing), label: `Code ${way.borderCrossing}` }] : [])]}
+                  onChange={(v) => { setEditCrossing(false); save("route.borderCrossing", (s) => ({ route: { ...s.route, borderCrossing: Number(v) } })); }} source={tag("route.borderCrossing")} />
+                {allCrossings ? null : <AppButton label={t.review.showAllCrossings} icon="list-outline" variant="ghost" onPress={() => setAllCrossings(true)} style={styles.alignStart} />}
+                </>
+              )}
+              {row("route.endAddress", way.endAddress, (v) => save("route.endAddress", (s) => ({ route: { ...s.route, endAddress: v } })), t.review.hintAddress, "route.endAddress")}
+            </Card>
+          </View>
+
+          <View style={styles.band}>
+
+            <View style={styles.full}>
+              <TransportEmailBox shipment={shipment} onSaved={apply} collapsible />
             </View>
           </View>
 
@@ -390,6 +408,7 @@ export function ReviewScreen({ navigation, route }: Props) {
 const styles = StyleSheet.create({
   page: { width: "100%", maxWidth: 1280, alignSelf: "center", gap: spacing.lg },
   band: { flexDirection: "row", flexWrap: "wrap", gap: spacing.lg },
+  full: { width: "100%" },
   alignEnd: { alignSelf: "flex-end" },
   overlay: { flex: 1, flexDirection: "row" },
   outside: { flex: 1 },
@@ -398,7 +417,7 @@ const styles = StyleSheet.create({
   status: { fontFamily: fontFamily.regular, fontSize: fontSize.body, lineHeight: lineHeight.body },
   alignStart: { alignSelf: "flex-start" },
   sourceRow: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
-  sourceLink: { minHeight: MIN_TOUCH_SIZE, alignSelf: "flex-start" },
+  choice: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", gap: spacing.sm },
   source: { fontFamily: fontFamily.regular, fontSize: fontSize.small, lineHeight: lineHeight.small },
   link: { textDecorationLine: "underline" },
 });

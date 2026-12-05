@@ -17,7 +17,7 @@ import { Banner, EmptyView, ErrorView, LoadingView } from "../../components/Stat
 import { StatusBadge } from "../../components/StatusBadge";
 import { UitCountdown } from "../../components/UitCountdown";
 import type { OperatorStackParamList } from "../../navigation/types";
-import { deriveInbox, needsUit, type InboxCard, type InboxKind } from "../logic/inbox";
+import { COLUMNS, deriveInbox, type ColumnId, inboxColumns, needsUit, timeTag, type InboxCard, type InboxKind } from "../logic/inbox";
 import { errorMessage } from "../../services/apiClient";
 import { approveAll, createShipment, listDrivers, listShipments, submitShipment } from "../services/shipments";
 import { usePoll } from "../../services/usePoll";
@@ -27,7 +27,7 @@ import type { Driver, Shipment } from "../../types";
 import { uitValidity } from "../../utils/uitValidity";
 import { useWebStrings } from "../i18n/useWebStrings";
 import type { WebStrings } from "../i18n/strings";
-import { LanguageSwitch } from "../../i18n/LanguageContext";
+import { LanguageSwitch, useLang } from "../../i18n/LanguageContext";
 
 type Props = NativeStackScreenProps<OperatorStackParamList, "Inbox">;
 type Tab = "needs" | "running";
@@ -36,7 +36,7 @@ const WIDE = 1024;
 
 const KIND: Record<InboxKind, { icon: keyof typeof Ionicons.glyphMap; tone: "danger" | "sign" | "success" }> = {
   papers: { icon: "camera", tone: "sign" },
-  fix: { icon: "close-circle", tone: "danger" },
+  fix: { icon: "close-circle", tone: "sign" },
   check: { icon: "warning", tone: "sign" },
   clean: { icon: "checkmark-done-circle", tone: "success" },
   expiring: { icon: "time", tone: "danger" },
@@ -44,13 +44,16 @@ const KIND: Record<InboxKind, { icon: keyof typeof Ionicons.glyphMap; tone: "dan
   truck: { icon: "swap-horizontal", tone: "sign" },
 };
 
-// Red and black/yellow are solid like road signs; green stays soft because it asks for the least.
+// Calm Workspace: categories in the soft blue (accent), red and green only as soft status tints.
 const toneColours = (c: Palette, tone: "danger" | "sign" | "success") =>
   ({
-    danger: { bg: c.danger, fg: c.onDanger },
+    danger: { bg: c.dangerSoft, fg: c.danger },
     sign: { bg: c.accent, fg: c.onAccent },
     success: { bg: c.successSoft, fg: c.success },
   })[tone];
+
+// Column headers are categories: all the same soft blue.
+const columnColours = (c: Palette, _id: ColumnId) => toneColours(c, "sign");
 
 // shortcut: there is no delivery company field yet; "whom" is the town of the end address (real seed data).
 const town = (s: Shipment) => s.route.endAddress.split(",").pop()!.trim();
@@ -85,6 +88,8 @@ export function InboxScreen({ navigation }: Props) {
   const [shipments, setShipments] = useState<Shipment[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("needs");
+  const [openColumns, setOpenColumns] = useState<ColumnId[]>([]); // each column is a button that drops its list down
+  const toggleColumn = (id: ColumnId) => setOpenColumns((all) => (all.includes(id) ? all.filter((c) => c !== id) : [...all, id]));
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<{ ids: string[]; message: string } | null>(null);
   const [creating, setCreating] = useState(false);
@@ -154,9 +159,7 @@ export function InboxScreen({ navigation }: Props) {
 
   const { needsYou, running } = inbox;
   const runningCount = running.onTheRoad.length + running.notNeeded.length + running.closed.length + running.drafts.length;
-  const columns = wide ? 2 : 1;
-  const rows: InboxCard[][] = [];
-  for (let i = 0; i < needsYou.length; i += columns) rows.push(needsYou.slice(i, i + columns));
+  const columns = inboxColumns(needsYou);
 
   return (
     <Screen scroll>
@@ -183,14 +186,24 @@ export function InboxScreen({ navigation }: Props) {
             {needsYou.length === 0 ? (
               <EmptyView icon="checkmark-done-outline" title={t.inbox.nothingTitle} hint={t.inbox.nothingHint} />
             ) : (
-              rows.map((row) => (
-                <View key={row.map((c) => c.kind + c.shipmentIds.join()).join()} style={[styles.row, wide && styles.rowWide]}>
-                  {row.map((card) => (
-                    <InboxCardView key={card.kind + card.shipmentIds.join()} card={card} shipments={card.shipmentIds.map((id) => byId.get(id)).filter((s): s is Shipment => !!s)} busy={card.kind === "clean" && sending} onPress={() => open(card)} />
-                  ))}
-                  {row.length < columns ? <View style={styles.cell} /> : null}
-                </View>
-              ))
+              <View style={[styles.row, wide && styles.rowWide]}>
+                {COLUMNS.map(({ id }) => {
+                  const { bg, fg } = columnColours(colors, id);
+                  return (
+                  <View key={id} style={[styles.column, wide && styles.cell]}>
+                    <Pressable onPress={() => toggleColumn(id)} accessibilityRole="button" accessibilityState={{ expanded: openColumns.includes(id) }} accessibilityLabel={`${t.inbox.column[id]} ${columns[id].length}`}
+                      style={(state) => [styles.columnButton, { backgroundColor: bg, borderColor: bg }, focusRing(state, colors.text)]}>
+                      <Text style={[styles.tabLabel, { color: fg }]}>{t.inbox.column[id]} {columns[id].length}</Text>
+                      <Ionicons name={openColumns.includes(id) ? "chevron-up" : "chevron-down"} size={iconSize.sm} color={fg} />
+                    </Pressable>
+                    {openColumns.includes(id) && columns[id].length === 0 ? <Text style={[styles.reason, { color: colors.textMuted }]}>{t.inbox.nothingHere}</Text> : null}
+                    {(openColumns.includes(id) ? columns[id] : []).map((card) => (
+                      <InboxCardView key={card.kind + card.shipmentIds.join()} card={card} shipments={card.shipmentIds.map((sid) => byId.get(sid)).filter((s): s is Shipment => !!s)} busy={card.kind === "clean" && sending} onPress={() => open(card)} />
+                    ))}
+                  </View>
+                  );
+                })}
+              </View>
             )}
           </>
         ) : runningCount === 0 ? (
@@ -236,6 +249,7 @@ function TabButton({ label, active, onPress }: { label: string; active: boolean;
 function InboxCardView({ card, shipments, busy, onPress }: { card: InboxCard; shipments: Shipment[]; busy: boolean; onPress: () => void }) {
   const { colors } = useTheme();
   const t = useWebStrings();
+  const lang = useLang();
   const { icon, tone } = KIND[card.kind];
   const action = t.inbox.action[card.kind];
   const { bg, fg } = toneColours(colors, tone);
@@ -243,10 +257,13 @@ function InboxCardView({ card, shipments, busy, onPress }: { card: InboxCard; sh
   // A driver's draft has no supplier yet, so its card names the driver and the plate instead.
   const heading = card.kind === "clean" || card.kind === "papers" || !shipments[0] ? card.title : whoToWhom(shipments[0], t.cards.newShipment);
   return (
-    <Card style={styles.cell}>
-      <View style={[styles.tag, { backgroundColor: bg }]} accessibilityRole="text" accessibilityLabel={label}>
-        <Ionicons name={icon} size={iconSize.sm} color={fg} />
-        <Text style={[styles.tagLabel, { color: fg }]}>{label}</Text>
+    <Card>
+      <View style={styles.inline}>
+        <View style={[styles.tag, { backgroundColor: bg }]} accessibilityRole="text" accessibilityLabel={label}>
+          <Ionicons name={icon} size={iconSize.sm} color={fg} />
+          <Text style={[styles.tagLabel, { color: fg }]}>{label}</Text>
+        </View>
+        <Text style={[styles.time, { color: colors.textMuted }]}>{timeTag(card.at, new Date(), lang)}</Text>
       </View>
       <Text style={[styles.heading, { color: colors.text }]}>{heading}</Text>
       {card.kind === "clean" ? <Text style={[styles.reason, { color: colors.textMuted }]}>{shipments.map((s) => whoToWhom(s, t.cards.newShipment)).join(" · ")}</Text> : null}
@@ -295,6 +312,9 @@ const styles = StyleSheet.create({
   row: { gap: spacing.lg },
   rowWide: { flexDirection: "row" },
   cell: { flex: 1 },
+  column: { gap: spacing.md },
+  columnButton: { minHeight: MIN_TOUCH_SIZE, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.sm, paddingHorizontal: spacing.lg, borderRadius: radius.md, borderWidth: 1 },
+  time: { fontFamily: fontFamily.mono, fontSize: fontSize.small },
   tag: { flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: spacing.xs, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, borderRadius: radius.sm },
   tagLabel: { fontFamily: fontFamily.condensedBold, fontSize: fontSize.small + 1, letterSpacing: 0.6, textTransform: "uppercase" },
   heading: { fontFamily: fontFamily.semibold, fontSize: fontSize.title, lineHeight: lineHeight.title },

@@ -89,7 +89,7 @@ export function LanguageSwitch() {
 }
 
 const styles = StyleSheet.create({
-  switch: { flexDirection: "row", borderWidth: 1, borderRadius: radius.pill, padding: 2, minHeight: MIN_TOUCH_SIZE - spacing.md, alignItems: "center", marginHorizontal: spacing.sm },
-  option: { width: spacing.xxl + spacing.xs, alignItems: "center", borderRadius: radius.pill, paddingVertical: 2 }, // same width for RO and EN
+  switch: { flexDirection: "row", borderWidth: 1, borderRadius: radius.pill, padding: 2, minHeight: MIN_TOUCH_SIZE, alignItems: "center", marginHorizontal: spacing.sm },
+  option: { width: spacing.xxl + spacing.xs, alignItems: "center", borderRadius: radius.pill, paddingVertical: spacing.sm }, // same width for RO and EN
   code: { fontFamily: fontFamily.semibold, fontSize: fontSize.small },
 });

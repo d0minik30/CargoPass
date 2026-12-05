@@ -53,13 +53,18 @@ interface FieldRowProps {
   hint?: string;
   /** Shows a pick list instead of a text input. */
   options?: { value: string; label: string }[];
+  /** Where the value came from, shown on the label line (see ReviewScreen's sourceTag). */
+  source?: React.ReactNode;
 }
 
-export function FieldRow({ label, roLabel, value, check, onChange, hint, options }: FieldRowProps) {
+export function FieldRow({ label, roLabel, value, check, onChange, hint, options, source }: FieldRowProps) {
   const { colors } = useTheme();
   const t = useWebStrings();
   const lang = useLang();
   const [draft, setDraft] = useState(value);
+  // Hints and OK notes are help: shown while the operator is in the field, or when the field has a problem.
+  const [focused, setFocused] = useState(false);
+  const problem = check?.level === "error" || check?.level === "warning";
   // Last text handed back: typing the old value again after a refused save still sends it.
   const sent = useRef(value);
   // The server's value wins after a save; a failed save leaves `value` as it was, so the typed text stays.
@@ -76,7 +81,12 @@ export function FieldRow({ label, roLabel, value, check, onChange, hint, options
   // In Romanian the ANAF form term alone; in English both, so the operator can match the SPV form.
   const fullLabel = roLabel ? (lang === "ro" ? roLabel : `${label} · ${roLabel}`) : label;
   const tint = check?.level === "error" ? colors.danger : check?.level === "warning" ? colors.warning : undefined;
-  const labelText = <Text style={[styles.label, { color: colors.textMuted }]}>{fullLabel}</Text>;
+  const labelText = (
+    <View style={styles.labelRow}>
+      <Text style={[styles.label, { color: colors.textMuted }]}>{fullLabel}</Text>
+      {source}
+    </View>
+  );
 
   return (
     <View style={styles.row}>
@@ -104,15 +114,16 @@ export function FieldRow({ label, roLabel, value, check, onChange, hint, options
           </View>
         </View>
       ) : onChange ? (
-        <AppTextField label={fullLabel} value={draft} onChangeText={setDraft} onBlur={commit} style={tint ? { borderColor: tint } : undefined} />
+        <AppTextField label={fullLabel} labelAccessory={source} value={draft} onChangeText={setDraft} onFocus={() => setFocused(true)}
+          onBlur={() => { setFocused(false); commit(); }} style={tint ? { borderColor: tint } : undefined} />
       ) : (
         <View style={styles.gapXs}>
           {labelText}
           <Text style={[styles.value, { color: colors.text }]}>{value || t.fields.notSet}</Text>
         </View>
       )}
-      {hint ? <Text style={[styles.hint, { color: colors.textMuted }]}>{hint}</Text> : null}
-      {check ? <CheckLine check={check} /> : null}
+      {hint && (focused || problem) ? <Text style={[styles.hint, { color: colors.textMuted }]}>{hint}</Text> : null}
+      {check && (problem || focused) ? <CheckLine check={check} /> : null}
     </View>
   );
 }
@@ -120,6 +131,7 @@ export function FieldRow({ label, roLabel, value, check, onChange, hint, options
 const styles = StyleSheet.create({
   row: { gap: spacing.xs },
   gapXs: { gap: spacing.xs },
+  labelRow: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", columnGap: spacing.sm },
   label: { fontFamily: fontFamily.semibold, fontSize: fontSize.small, lineHeight: lineHeight.small },
   value: { fontFamily: fontFamily.regular, fontSize: fontSize.body, lineHeight: lineHeight.body },
   hint: { fontFamily: fontFamily.regular, fontSize: fontSize.small, lineHeight: lineHeight.small },

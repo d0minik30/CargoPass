@@ -6,7 +6,7 @@
  */
 import type { Driver, DocumentKind, Shipment } from "../../types";
 import { API_BASE_URL } from "../../config/api";
-import { ApiError, apiRequest } from "../../services/apiClient";
+import { ApiError, MODEL_READ_TIMEOUT_MS, apiRequest } from "../../services/apiClient";
 import { getAccessToken } from "../../services/tokenStorage";
 import { isClean } from "../logic/inbox";
 
@@ -105,7 +105,7 @@ export async function readDocuments(id: string, opts: { failOnce?: boolean } = {
     failedOnce.add(id);
     throw new Error("Could not read the documents. Try again.");
   }
-  return apiRequest<Shipment>("POST", path(id, "/extract"), { timeoutMs: 60_000 });
+  return apiRequest<Shipment>("POST", path(id, "/extract"), { timeoutMs: MODEL_READ_TIMEOUT_MS });
 }
 
 export async function updateShipment(id: string, patch: Patch): Promise<Shipment> {
@@ -114,6 +114,11 @@ export async function updateShipment(id: string, patch: Patch): Promise<Shipment
 
 export async function listDrivers(): Promise<Driver[]> {
   return apiRequest<Driver[]>("GET", "/drivers");
+}
+
+/** The office adds a driver by name (2-80 characters); 400 on a bad name. */
+export async function createDriver(name: string): Promise<Driver> {
+  return apiRequest<Driver>("POST", "/drivers", { body: { name: name.trim() } });
 }
 
 export async function approveShipment(id: string): Promise<Shipment> {

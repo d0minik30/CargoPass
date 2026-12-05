@@ -42,6 +42,12 @@ export function errorMessage(error: unknown): string {
   return "Something went wrong. Please try again.";
 }
 
+/**
+ * For calls where the server waits on the model reading documents (21-74 s each, read one after another).
+ * Keep it above the backend's AI_TIMEOUT_MS (120 s), or the browser gives up before the server does.
+ */
+export const MODEL_READ_TIMEOUT_MS = 180_000;
+
 interface RequestOptions {
   body?: unknown;
   /** Set to false for login/refresh/logout, which need no access token. */
@@ -89,6 +95,8 @@ async function send(method: string, path: string, options: RequestOptions, acces
     }
     return { status: response.status, data };
   } catch {
+    // Status 0 either way (no answer), but our own timeout is not a dead connection: the server may still be working.
+    if (controller.signal.aborted) throw new ApiError(0, "TIMEOUT", "The server is taking long to answer. Refresh in a minute: it may already be done.");
     throw new ApiError(0, "NETWORK_ERROR", "Cannot reach the server. Check your connection.");
   } finally {
     clearTimeout(timer);

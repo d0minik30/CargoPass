@@ -28,7 +28,8 @@ const isLong = (text: string) => text.split("\n").length > COLLAPSED_LINES || te
 
 /** `onDirty` tells the screen when the e-mail is not settled (pasted text not saved, or a save / remove on its
  *  way): Capture holds Read documents until it is. */
-export function TransportEmailBox({ shipment, onSaved, onDirty }: { shipment: Shipment; onSaved: (s: Shipment) => void; onDirty?: (dirty: boolean) => void }) {
+/** `collapsible` (Review): with no e-mail yet, only an "Add transport e-mail" button until the operator opens it. */
+export function TransportEmailBox({ shipment, onSaved, onDirty, collapsible = false }: { shipment: Shipment; onSaved: (s: Shipment) => void; onDirty?: (dirty: boolean) => void; collapsible?: boolean }) {
   const { colors } = useTheme();
   const t = useWebStrings();
   const stored = shipment.transportRequest ?? null;
@@ -36,6 +37,7 @@ export function TransportEmailBox({ shipment, onSaved, onDirty }: { shipment: Sh
   const [source, setSource] = useState<OfficeSource>("buyer");
   const [editing, setEditing] = useState(false);
   const [expanded, setExpanded] = useState(false);
+  const [opened, setOpened] = useState(false);
   const [busy, setBusy] = useState<"save" | "remove" | null>(null);
   const [error, setError] = useState<{ title: string; message: string } | null>(null);
   const dirty = !!text.trim() || busy !== null;
@@ -60,6 +62,9 @@ export function TransportEmailBox({ shipment, onSaved, onDirty }: { shipment: Sh
   };
 
   const showForm = !stored || editing;
+  if (collapsible && !stored && !opened) {
+    return <AppButton label={t.email.add} icon="mail-outline" variant="secondary" onPress={() => setOpened(true)} style={styles.start} />;
+  }
   return (
     <Card title={t.email.title}>
       {stored && !editing ? (
@@ -97,6 +102,7 @@ export function TransportEmailBox({ shipment, onSaved, onDirty }: { shipment: Sh
 }
 
 const styles = StyleSheet.create({
+  start: { alignSelf: "flex-start" },
   gap: { gap: spacing.sm },
   row: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
   meta: { fontFamily: fontFamily.regular, fontSize: fontSize.body, lineHeight: lineHeight.body },

@@ -10,12 +10,40 @@ import { paperSource } from "./sources.ts";
 import { webEn, type WebStrings } from "../i18n/strings.ts";
 
 export type InboxKind = "papers" | "fix" | "check" | "clean" | "expiring" | "delivered" | "truck";
-export interface InboxCard { kind: InboxKind; shipmentIds: string[]; title: string; reason: string }
+/** `at`: the shipment's last change (ISO), for sorting and the card's time tag. */
+export interface InboxCard { kind: InboxKind; shipmentIds: string[]; title: string; reason: string; at: string }
 type DriverName = (id: string) => string | undefined;
 
-// papers first: a truck may be waiting at loading for its UIT.
-const ORDER: InboxKind[] = ["papers", "fix", "expiring", "delivered", "truck", "check", "clean"];
+/** "Needs you" columns, left to right: papers first, a truck may be waiting at loading for its UIT. */
+export const COLUMNS = [
+  { id: "papers", kinds: ["papers"] },
+  { id: "fix", kinds: ["fix", "check"] },
+  { id: "road", kinds: ["truck", "delivered", "expiring"] },
+  { id: "ready", kinds: ["clean"] },
+] as const satisfies readonly { id: string; kinds: readonly InboxKind[] }[];
+export type ColumnId = (typeof COLUMNS)[number]["id"];
 const title = (s: Shipment) => s.partner.name ?? s.id;
+
+/** The newest audit entry, else when the shipment was made. */
+export const lastChange = (s: Shipment): string => s.audit.reduce((newest, e) => (e.at > newest ? e.at : newest), s.createdAt);
+
+/** Cards per column, newest change on top. */
+export function inboxColumns(cards: InboxCard[]): Record<ColumnId, InboxCard[]> {
+  const byNewest = [...cards].sort((a, b) => b.at.localeCompare(a.at));
+  return Object.fromEntries(COLUMNS.map((c) => [c.id, byNewest.filter((card) => (c.kinds as readonly InboxKind[]).includes(card.kind))])) as Record<ColumnId, InboxCard[]>;
+}
+
+const MONTHS = ["ian.", "feb.", "mar.", "apr.", "mai", "iun.", "iul.", "aug.", "sept.", "oct.", "nov.", "dec."];
+const MONTHS_EN = ["jan.", "feb.", "mar.", "apr.", "may", "jun.", "jul.", "aug.", "sept.", "oct.", "nov.", "dec."];
+const pad = (n: number) => String(n).padStart(2, "0");
+
+/** "18:23" today, "4 dec., 18:23" on other days (local time). */
+export function timeTag(at: string, now: Date = new Date(), lang: "en" | "ro" = "en"): string {
+  const d = new Date(at);
+  const clock = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  if (d.toDateString() === now.toDateString()) return clock;
+  return `${d.getDate()} ${(lang === "ro" ? MONTHS : MONTHS_EN)[d.getMonth()]}, ${clock}`;
+}
 
 /** Ready to approve and send with one tap: nothing to look at. Approved (`ready`) ones only wait to be sent. */
 export function isClean(s: Shipment): boolean {
@@ -39,14 +67,14 @@ const isDriverDraft = (s: Shipment) =>
 
 function cardsFor(s: Shipment, now: Date, driverName: DriverName | undefined, t: WebStrings["cards"]): InboxCard[] {
   const cards: InboxCard[] = [];
-  const card = (kind: InboxKind, reason: string) => cards.push({ kind, shipmentIds: [s.id], title: title(s), reason });
+  const at = lastChange(s);
+  const card = (kind: InboxKind, reason: string) => cards.push({ kind, shipmentIds: [s.id], title: title(s), reason, at });
   const fromDriver = s.documents.filter((d) => ["driver_loading", "driver_road"].includes(paperSource(d))).length;
   if (isDriverDraft(s)) {
     const who = s.driverId ? driverName?.(s.driverId) : undefined;
-    // Before the first photo the office already knows a truck is loading: say so, quietly.
-    const head = fromDriver ? (who ? t.newPapersFrom(who) : t.newPapers) : who ? t.papersComingFrom(who) : t.papersComing;
-    const heading = s.transport.plate ? `${head} · ${s.transport.plate}` : head;
-    cards.push({ kind: "papers", shipmentIds: [s.id], title: heading, reason: fromDriver ? t.photosFromDriver(fromDriver) : t.waitingForPhotos });
+    // Only the driver and the plate are known before Read documents; the company comes after.
+    const heading = [who, s.transport.plate].filter(Boolean).join(" · ") || t.newPapers;
+    cards.push({ kind: "papers", shipmentIds: [s.id], title: heading, reason: fromDriver ? t.photos(fromDriver) : t.waitingForPhotos, at });
   }
   if (s.status === "needs_review" || s.status === "ready") {
     const errors = s.checks.filter((c) => c.level === "error").map((c) => c.message);
@@ -68,9 +96,8 @@ export function deriveInbox(shipments: Shipment[], now: Date = new Date(), drive
   const cards = shipments.flatMap((s) => cardsFor(s, now, driverName, t));
   const cleanOnes = shipments.filter(isClean);
   if (cleanOnes.length) {
-    cards.push({ kind: "clean", shipmentIds: cleanOnes.map((s) => s.id), title: t.shipmentsReady(cleanOnes.length), reason: t.allChecksPassed });
+    cards.push({ kind: "clean", shipmentIds: cleanOnes.map((s) => s.id), title: t.shipmentsReady(cleanOnes.length), reason: t.allChecksPassed, at: cleanOnes.map(lastChange).sort().pop()! });
   }
-  cards.sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind)); // stable: keeps list order inside a kind
   return {
     needsYou: cards,
     running: {
