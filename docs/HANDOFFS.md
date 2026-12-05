@@ -10,6 +10,8 @@ Rules (`AGENTS.md` → "Handoffs"):
 
 ## For Dominik (backend)
 
+- [ ] Romanian UI: check messages, goods notes and the no-UIT reason are English text from the server, so the Romanian app mixes languages. Could you send a short code (or a Romanian text) per message? (from Aron, 12-05)
+
 - [x] (`0fd4c79`: 409 `TRUCK_CHANGE_PENDING`; after delivery `modifVehicul` stays refused, see GAPS) Reject `POST /drivers/:driverId/trips/:tripId/delivered` with 409 (e.g. `TRUCK_CHANGE_PENDING`) while `truckChange` is set: the phone now hides Delivered until the office approves or refuses (`f49d725`), the server should match so the route can't skip it. Also: a trip delivered **before** this fix with a pending change (local demo: Kraus Elektro, CJ10UZP) keeps a TRUCK card that can't be approved (`/vehicle` needs `declared`, 409 `WRONG_STATUS`); refusing it (`DELETE …/truck-change`) still works. Your call whether to allow anything else there; ANAF accepting `modifVehicul` after delivery is unknown, don't guess (from Aron, 12-05)
 
 - [x] (checked: no `mobile/` paths left in backend/ or Dominik's docs) **`mobile/` is now `frontend/`, split into `src/web/` (operator) and `src/app/` (driver)** (`9d4c9fc`, `c3ab456`, agreed by the team). After pulling: `cd frontend && npm ci`; start Expo from `frontend/`; point your agent's notes and launch configs at the new paths. File map: `frontend/README.md` (from Aron, 12-05)

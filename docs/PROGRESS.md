@@ -377,6 +377,19 @@ Ran `npm.cmd run ai:accuracy` from `backend/` with LM Studio, provider `openai-c
 
 ## Dávid: operator web app
 
+### 2026-12-05 16:30 · Operator app in Romanian (done by Aron, Dávid approved)
+- **Done:** every operator text in English and Romanian (`web/i18n/strings.ts`, typed): Inbox and its
+  cards, Capture, Review (field labels show the ANAF term alone in Romanian), shipment screen,
+  Declaration, document viewer, e-mail box, Login, Settings (new "Limbă" row), titles, tabs. RO | EN
+  switch in Settings and the Inbox header; one choice per pane, saved; first default = browser language.
+  Checked in the browser: Inbox, Review, Settings in Romanian; the choice survives a reload.
+- **Changed:** `App.tsx` (shared: language provider for both sides), `i18n/LanguageContext.tsx` (moved
+  from `app/i18n`), Dávid's `web/*` screens and components, Login, Settings, navigation.
+- **Others must do:** Dominik: check messages and notes come from the server in English, so Romanian
+  Review / Inbox mix languages (HANDOFFS). Dávid: nothing; new texts go in both word lists.
+- **Next:** server texts in Romanian.
+- **Blocked by:** nothing.
+
 ### 2026-12-05 15:45 · PDF flow and No UIT badge checked live, polish (done by Aron, Dávid approved)
 - **Done:** Dávid's open list, while his Claude was out. Checked in the browser (local backend, mock AI):
   Capture "Add PDF" with `invoice-lumiere.pdf` → "PDF" tile "From the office · user@… · 15:41";
