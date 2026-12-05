@@ -75,12 +75,12 @@ export function ShipmentDetailScreen({ route }: Props) {
   };
 
   /** Approve sends ANAF the new truck for the same UIT; refuse only drops the driver's request. */
-  const decideTruck = async (decision: "approve" | "refuse") => {
+  const decideTruck = async (decision: "approve" | "refuse", plate: string) => {
     if (changing) return;
     setChanging(decision);
     setChangeError(null);
     try {
-      setShipment(decision === "approve" ? await approveVehicleChange(shipmentId, anafNote.trim() || undefined) : await refuseVehicleChange(shipmentId));
+      setShipment(decision === "approve" ? await approveVehicleChange(shipmentId, plate, anafNote.trim() || undefined) : await refuseVehicleChange(shipmentId));
       setAnafNote("");
     } catch (caught) {
       setChangeError(errorMessage(caught));
@@ -130,8 +130,8 @@ export function ShipmentDetailScreen({ route }: Props) {
             <AppTextField label="Note for ANAF (optional)" placeholder="Why the truck changed" value={anafNote} onChangeText={setAnafNote} maxLength={200} showCounter />
             {changeError ? <Banner tone="danger" title="Could not change the truck" message={changeError} /> : null}
             <View style={styles.buttons}>
-              <AppButton label="Approve vehicle change" loading={changing === "approve"} disabled={!!changing} onPress={() => void decideTruck("approve")} />
-              <AppButton label="Refuse change" variant="secondary" loading={changing === "refuse"} disabled={!!changing} onPress={() => void decideTruck("refuse")} />
+              <AppButton label="Approve vehicle change" loading={changing === "approve"} disabled={!!changing} onPress={() => void decideTruck("approve", shipment.truckChange!.plate)} />
+              <AppButton label="Refuse change" variant="secondary" loading={changing === "refuse"} disabled={!!changing} onPress={() => void decideTruck("refuse", shipment.truckChange!.plate)} />
             </View>
             {changing === "approve" ? <Text style={[styles.body, { color: colors.textMuted }]} accessibilityLiveRegion="polite">Sending to ANAF…</Text> : null}
           </Card>

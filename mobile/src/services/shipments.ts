@@ -102,9 +102,10 @@ export async function submitShipment(id: string): Promise<Shipment> {
   return apiRequest<Shipment>("POST", path(id, "/submit"), { timeoutMs: 30_000 });
 }
 
-/** Sends ANAF the driver's new truck for the same UIT (~2 s); `note` (max 200 characters) goes with it. */
-export async function approveVehicleChange(id: string, note?: string): Promise<Shipment> {
-  return apiRequest<Shipment>("POST", path(id, "/vehicle"), { body: note ? { note } : {}, timeoutMs: 30_000 });
+/** Sends ANAF the new truck for the same UIT (~2 s). `plate` is the one the operator saw, so a driver's
+ *  newer report in the meantime is not sent unseen; `note` (max 200 characters) goes with it. */
+export async function approveVehicleChange(id: string, plate: string, note?: string): Promise<Shipment> {
+  return apiRequest<Shipment>("POST", path(id, "/vehicle"), { body: note ? { plate, note } : { plate }, timeoutMs: 30_000 });
 }
 
 /** Drops the driver's truck change request; nothing goes to ANAF. */
