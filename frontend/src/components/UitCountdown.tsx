@@ -11,11 +11,13 @@ import { StyleSheet, Text, View } from "react-native";
 import { useTheme } from "../theme/ThemeContext";
 import { fontFamily, fontSize, iconSize, lineHeight, radius, spacing } from "../theme/tokens";
 import { uitValidity } from "../utils/uitValidity";
+import { useStrings } from "../app/i18n/LanguageContext";
 
-const formatDay = (date: Date): string => date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 
 export function UitCountdown({ startDate, validityDays }: { startDate: string; validityDays: number }) {
   const { colors } = useTheme();
+  const s = useStrings(); // Romanian on the driver side, English elsewhere
+  const formatDay = (date: Date): string => date.toLocaleDateString(s.locale, { day: "numeric", month: "short", year: "numeric" });
   const { daysLeft, expired, notStarted, lastValidDay } = uitValidity(startDate, validityDays);
 
   const tone = expired || daysLeft <= 1 ? "danger" : daysLeft <= 2 ? "warning" : "normal";
@@ -25,8 +27,8 @@ export function UitCountdown({ startDate, validityDays }: { startDate: string; v
     danger: { bg: colors.dangerSoft, fg: colors.danger },
   }[tone];
 
-  const headline = expired ? "Expired" : notStarted ? `Starts ${formatDay(new Date(startDate.slice(0, 10) + "T00:00:00"))}` : `${daysLeft} ${daysLeft === 1 ? "day" : "days"} left`;
-  const detail = expired ? `Was valid until ${formatDay(lastValidDay)}` : `Valid until ${formatDay(lastValidDay)}`;
+  const headline = expired ? s.countdown.expired : notStarted ? s.countdown.starts(formatDay(new Date(startDate.slice(0, 10) + "T00:00:00"))) : s.countdown.daysLeft(daysLeft);
+  const detail = expired ? s.countdown.wasValidUntil(formatDay(lastValidDay)) : s.countdown.validUntil(formatDay(lastValidDay));
 
   return (
     <View style={[styles.box, { backgroundColor: bg }]} accessibilityRole="text" accessibilityLabel={`UIT: ${headline}. ${detail}.`}>

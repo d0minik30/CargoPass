@@ -13,6 +13,7 @@ import { EmptyView, ErrorView, LoadingView } from "../../components/StateViews";
 import { errorMessage } from "../../services/apiClient";
 import { useDriver } from "../services/DriverContext";
 import { listDrivers } from "../services/driver";
+import { useStrings } from "../i18n/LanguageContext";
 import { useTheme } from "../../theme/ThemeContext";
 import { MIN_TOUCH_SIZE, fontFamily, fontSize, iconSize, lineHeight, pressed as pressedStyle, radius, spacing } from "../../theme/tokens";
 import type { Driver } from "../../types";
@@ -23,6 +24,7 @@ export function DriverPickerScreen() {
   // Android draws under the button bar: keep the last item (e.g. "Add CMR / aviz photo") above it.
   const { bottom } = useSafeAreaInsets();
   const { pick } = useDriver();
+  const s = useStrings();
   const [drivers, setDrivers] = useState<Driver[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -58,7 +60,7 @@ export function DriverPickerScreen() {
   };
 
   if (error && !drivers) return <ErrorView message={error} onRetry={() => void load()} />;
-  if (!drivers) return <LoadingView label="Loading drivers..." />;
+  if (!drivers) return <LoadingView label={s.picker.loading} />;
 
   return (
     <FlatList
@@ -69,20 +71,20 @@ export function DriverPickerScreen() {
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} tintColor={colors.primary} />}
       ListHeaderComponent={
         <View style={styles.header}>
-          <Text style={[styles.hint, { color: colors.textMuted }]}>Tap your name. Your trips and UIT codes from the office show up here.</Text>
+          <Text style={[styles.hint, { color: colors.textMuted }]}>{s.picker.hint}</Text>
           {error ? <Text style={[styles.hint, { color: colors.danger }]}>{error}</Text> : null}
         </View>
       }
       ListEmptyComponent={
-        <EmptyView icon="people-outline" title="No drivers yet" hint="The office adds drivers. Pull down to check again." action={{ label: "Check again", icon: "refresh", onPress: () => void load() }} />
+        <EmptyView icon="people-outline" title={s.picker.emptyTitle} hint={s.picker.emptyHint} action={{ label: s.picker.checkAgain, icon: "refresh", onPress: () => void load() }} />
       }
       renderItem={({ item }) => (
         <Pressable
           onPress={() => void choose(item)}
           disabled={picking !== null}
           accessibilityRole="button"
-          accessibilityLabel={`I am ${item.name}`}
-          accessibilityHint="Opens your trips"
+          accessibilityLabel={s.picker.iAm(item.name)}
+          accessibilityHint={s.picker.opensTrips}
           accessibilityState={{ busy: picking === item.id, disabled: picking !== null }}
           style={({ pressed }) => [
             styles.row,

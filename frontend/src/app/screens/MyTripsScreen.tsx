@@ -18,6 +18,7 @@ import { useCurrentDriver, useDriver } from "../services/DriverContext";
 import { errorMessage } from "../../services/apiClient";
 import { loadMyTrips, offlineMessage } from "../services/driver";
 import { syncExpiryReminders } from "../services/expiryNotifications";
+import { LanguageSwitch, useStrings } from "../i18n/LanguageContext";
 import { usePoll } from "../../services/usePoll";
 import { useTheme } from "../../theme/ThemeContext";
 import { MIN_TOUCH_SIZE, fontFamily, fontSize, iconSize, lineHeight, pressed as pressedStyle, radius, spacing } from "../../theme/tokens";
@@ -29,6 +30,7 @@ export const DRIVER_MAX_WIDTH = 480;
 
 export function MyTripsScreen({ navigation }: MyTripsProps) {
   const { colors } = useTheme();
+  const s = useStrings();
   // Android draws under the button bar: keep the last item (e.g. "Add CMR / aviz photo") above it.
   const { bottom } = useSafeAreaInsets();
   const { forget } = useDriver();
@@ -42,13 +44,13 @@ export function MyTripsScreen({ navigation }: MyTripsProps) {
     try {
       const { trips: list, offlineSince: since } = await loadMyTrips(driver.id);
       setTrips(list.sort((a, b) => TRIP_ORDER[tripState(a)] - TRIP_ORDER[tripState(b)]));
-      void syncExpiryReminders(list); // reschedules only when the trips' UITs changed
+      void syncExpiryReminders(list, s); // reschedules only when the trips' UITs (or the language) changed
       setOfflineSince(since);
       setError(null);
     } catch (caught) {
       setError(errorMessage(caught));
     }
-  }, [driver.id]);
+  }, [driver.id, s]);
 
   // On focus and every 3 s: the office's changes (new UIT, closed) show up with no pull to refresh.
   usePoll(load);
@@ -56,9 +58,9 @@ export function MyTripsScreen({ navigation }: MyTripsProps) {
   useLayoutEffect(() => {
     navigation.setOptions({
       title: driver.name,
-      headerRight: () => <AppButton label="Not you?" icon="swap-horizontal" variant="ghost" accessibilityHint="Pick another driver" onPress={() => void forget()} />,
+      headerRight: () => <AppButton label={s.trips.notYou} icon="swap-horizontal" variant="ghost" accessibilityHint={s.trips.notYouHint} onPress={() => void forget()} />,
     });
-  }, [navigation, forget, driver.name]);
+  }, [navigation, forget, driver.name, s]);
 
   const refresh = async (): Promise<void> => {
     setRefreshing(true);
@@ -68,7 +70,7 @@ export function MyTripsScreen({ navigation }: MyTripsProps) {
 
   // shortcut: a saved driver the server no longer knows (DB reset) shows the error until "Not you?"; auto-forget on 404 if it bites in the demo.
   if (error && !trips) return <ErrorView message={error} onRetry={() => void load()} />;
-  if (!trips) return <LoadingView label="Loading your trips..." />;
+  if (!trips) return <LoadingView label={s.trips.loading} />;
 
   return (
     <FlatList
@@ -79,16 +81,20 @@ export function MyTripsScreen({ navigation }: MyTripsProps) {
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} tintColor={colors.primary} />}
       ListHeaderComponent={
         <View style={styles.header}>
-          {offlineSince ? <Banner tone="warning" title="No internet" message={offlineMessage(offlineSince)} /> : null}
+          {/* Here, not in the header: the header keeps its room for the driver's name. */}
+          <View style={styles.langRow}>
+            <LanguageSwitch />
+          </View>
+          {offlineSince ? <Banner tone="warning" title={s.common.noInternet} message={offlineMessage(offlineSince, s)} /> : null}
           <AppButton
-            label="Send papers"
+            label={s.papers.title}
             icon="camera"
-            accessibilityHint="Photograph the CMR, invoice and aviz for the office"
+            accessibilityHint={s.trips.sendPapersHint}
             onPress={() => navigation.navigate("SendPapers", { plate: trips.find((t) => t.plate)?.plate ?? null })}
           />
         </View>
       }
-      ListEmptyComponent={<EmptyView icon="car-outline" title="No trips yet" hint="The office assigns trips to you. Pull down to check again." />}
+      ListEmptyComponent={<EmptyView icon="car-outline" title={s.trips.emptyTitle} hint={s.trips.emptyHint} />}
       renderItem={({ item }) => <TripCard trip={item} onPress={() => navigation.navigate("TripDetail", { tripId: item.id })} />}
     />
   );
@@ -96,6 +102,8 @@ export function MyTripsScreen({ navigation }: MyTripsProps) {
 
 function TripCard({ trip, onPress }: { trip: DriverTrip; onPress: () => void }) {
   const { colors } = useTheme();
+  const s = useStrings();
+  const title = tripTitle(trip, s.trips.papersTitle);
   const state = tripState(trip);
   const done = state === "delivered" || state === "closed";
 
@@ -103,8 +111,8 @@ function TripCard({ trip, onPress }: { trip: DriverTrip; onPress: () => void }) 
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${tripTitle(trip)}, ${trip.clientName}, truck ${trip.plate}`}
-      accessibilityHint="Opens the trip"
+      accessibilityLabel={s.trips.cardLabel(title, trip.clientName, trip.plate)}
+      accessibilityHint={s.trips.opensTrip}
       style={({ pressed }) => [
         styles.card,
         { backgroundColor: colors.surface, borderColor: colors.border, opacity: done ? 0.75 : 1 },
@@ -117,13 +125,13 @@ function TripCard({ trip, onPress }: { trip: DriverTrip; onPress: () => void }) 
       </View>
       <View style={styles.routeRow}>
         <Text style={[styles.route, { color: colors.text }]} numberOfLines={2}>
-          {tripTitle(trip)}
+          {title}
         </Text>
         <Ionicons name="chevron-forward" size={iconSize.md} color={colors.textMuted} />
       </View>
       <Text style={[styles.client, { color: colors.textMuted }]}>{trip.clientName}</Text>
-      {trip.documentCount > 0 ? <Text style={[styles.client, { color: colors.textMuted }]}>{photosSent(trip.documentCount)}</Text> : null}
-      {trip.truckChange ? <Text style={[styles.client, { color: colors.textMuted }]}>Truck change to {trip.truckChange.plate} sent</Text> : null}
+      {trip.documentCount > 0 ? <Text style={[styles.client, { color: colors.textMuted }]}>{s.trips.photosSent(trip.documentCount)}</Text> : null}
+      {trip.truckChange ? <Text style={[styles.client, { color: colors.textMuted }]}>{s.trips.truckChangeSent(trip.truckChange.plate)}</Text> : null}
       {state === "noUit" && trip.declarationNeeded ? (
         <Text style={[styles.client, { color: colors.textMuted }]}>{trip.declarationNeeded.reason}</Text>
       ) : null}
@@ -134,9 +142,9 @@ function TripCard({ trip, onPress }: { trip: DriverTrip; onPress: () => void }) 
   );
 }
 
-export const photosSent = (n: number) => (n === 1 ? "1 photo sent" : `${n} photos sent`);
 
 const styles = StyleSheet.create({
+  langRow: { alignItems: "flex-end", marginTop: -spacing.sm },
   list: { padding: spacing.lg, gap: spacing.md, width: "100%", maxWidth: DRIVER_MAX_WIDTH, alignSelf: "center", flexGrow: 1 },
   card: { minHeight: MIN_TOUCH_SIZE, borderWidth: 1, borderRadius: radius.md, padding: spacing.lg, gap: spacing.sm },
   header: { gap: spacing.md },

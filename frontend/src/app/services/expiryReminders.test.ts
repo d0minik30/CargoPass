@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { DriverTrip } from "../../types";
 import { planReminders } from "./expiryReminders.ts";
+import { ro } from "../i18n/strings.ts";
 
 const trip = (over: Partial<DriverTrip>): DriverTrip => ({
   id: "t1", status: "declared", routeFrom: "Petea", routeTo: "Cluj-Napoca", clientName: "BuildCo SRL", plate: "CJ12ABC",
@@ -30,4 +31,10 @@ test("trips without a running UIT get none: waiting, delivered, closed", () => {
   assert.equal(planReminders([trip({ status: "ready", uit: null, uitStartDate: null, uitValidityDays: null })], now).length, 0);
   assert.equal(planReminders([trip({ status: "delivered" })], now).length, 0);
   assert.equal(planReminders([trip({ status: "closed" })], now).length, 0);
+});
+
+test("reminders come in the driver's language", () => {
+  const plan = planReminders([trip({})], at(2026, 12, 5, 10), ro);
+  assert.equal(plan[0].title, "UIT-ul expiră în 2 zile");
+  assert.match(plan[1].body, /expiră la noapte/);
 });

@@ -24,12 +24,9 @@ import { fontFamily, fontSize, lineHeight, radius, spacing } from "../../theme/t
 import type { DocumentKind } from "../../types";
 import { DRIVER_MAX_WIDTH } from "./MyTripsScreen";
 import { isPlate, normalisePlate } from "./tripState";
+import { useStrings } from "../i18n/LanguageContext";
 
-const SLOTS: { kind: DocumentKind; label: string }[] = [
-  { kind: "cmr", label: "CMR" },
-  { kind: "invoice", label: "Invoice · Factură" },
-  { kind: "aviz", label: "Aviz" },
-];
+const SLOTS: { kind: DocumentKind }[] = [{ kind: "cmr" }, { kind: "invoice" }, { kind: "aviz" }];
 
 /** Same limit as services/imagePicker.ts, below the backend's 6 MB photo body limit. */
 const MAX_BASE64_CHARS = 5_500_000;
@@ -47,6 +44,7 @@ async function takePhoto(): Promise<PickedImage | null> {
 
 export function SendPapersScreen({ route, navigation }: SendPapersProps) {
   const { colors } = useTheme();
+  const t = useStrings();
   // Android draws under the button bar: keep the last item (e.g. "Add CMR / aviz photo") above it.
   const { bottom } = useSafeAreaInsets();
   const driver = useCurrentDriver();
@@ -65,8 +63,8 @@ export function SendPapersScreen({ route, navigation }: SendPapersProps) {
   const photoCount = Object.keys(photos).length;
 
   useLayoutEffect(() => {
-    if (existingTrip) navigation.setOptions({ title: "Add photos" });
-  }, [navigation, existingTrip]);
+    if (existingTrip) navigation.setOptions({ title: t.papers.addTitle });
+  }, [navigation, existingTrip, t]);
 
   const addPhoto = async (kind: DocumentKind, source: () => Promise<PickedImage | null>): Promise<void> => {
     setError(null);
@@ -111,13 +109,13 @@ export function SendPapersScreen({ route, navigation }: SendPapersProps) {
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={[styles.page, { paddingBottom: spacing.lg + bottom }]} keyboardShouldPersistTaps="handled">
       <Text style={[styles.hint, { color: colors.textMuted }]}>
         {existingTrip
-          ? "Photograph the CMR or aviz for this trip. The office sees them with the shipment."
-          : "Photograph the papers you got at loading. The office reads them and sends the declaration; the UIT code then appears in My trips."}
+          ? t.papers.hintExisting
+          : t.papers.hintNew}
       </Text>
 
       {existingTrip ? null : (
         <AppTextField
-          label="Truck plate"
+          label={t.papers.plate}
           value={plate}
           onChangeText={setPlate}
           autoCapitalize="characters"
@@ -127,9 +125,10 @@ export function SendPapersScreen({ route, navigation }: SendPapersProps) {
           placeholder="CJ12ABC"
         />
       )}
-      {!existingTrip && plate !== "" && !plateOk ? <Text style={[styles.fieldError, { color: colors.danger }]}>Use capitals and digits, for example CJ12ABC.</Text> : null}
+      {!existingTrip && plate !== "" && !plateOk ? <Text style={[styles.fieldError, { color: colors.danger }]}>{t.papers.plateError}</Text> : null}
 
-      {slots.map(({ kind, label }) => {
+      {slots.map(({ kind }) => {
+        const label = t.papers.slot[kind];
         const photo = photos[kind];
         const isSent = sent.includes(kind);
         return (
@@ -137,28 +136,28 @@ export function SendPapersScreen({ route, navigation }: SendPapersProps) {
             <Text style={[styles.slotLabel, { color: colors.text }]}>{label}</Text>
             {photo ? (
               <View style={styles.slotRow}>
-                <Image source={{ uri: photo.uri }} style={[styles.thumb, { borderColor: colors.border }]} accessibilityLabel={`${label} photo`} />
-                <Text style={[styles.slotState, { color: isSent ? colors.success : colors.textMuted }]}>{isSent ? "Sent" : "Ready to send"}</Text>
-                {!isSent ? <AppButton label="Remove" icon="trash-outline" variant="ghost" disabled={sending} onPress={() => removePhoto(kind)} /> : null}
+                <Image source={{ uri: photo.uri }} style={[styles.thumb, { borderColor: colors.border }]} accessibilityLabel={t.papers.photoOf(label)} />
+                <Text style={[styles.slotState, { color: isSent ? colors.success : colors.textMuted }]}>{isSent ? t.papers.sent : t.papers.ready}</Text>
+                {!isSent ? <AppButton label={t.papers.remove} icon="trash-outline" variant="ghost" disabled={sending} onPress={() => removePhoto(kind)} /> : null}
               </View>
             ) : (
               <View style={styles.slotRow}>
-                <AppButton label="Take photo" icon="camera" variant="secondary" disabled={sending} onPress={() => void addPhoto(kind, takePhoto)} style={styles.flex} />
-                <AppButton label="Choose" icon="images-outline" variant="ghost" disabled={sending} onPress={() => void addPhoto(kind, pickImageBase64)} />
+                <AppButton label={t.papers.takePhoto} icon="camera" variant="secondary" disabled={sending} onPress={() => void addPhoto(kind, takePhoto)} style={styles.flex} />
+                <AppButton label={t.papers.choose} icon="images-outline" variant="ghost" disabled={sending} onPress={() => void addPhoto(kind, pickImageBase64)} />
               </View>
             )}
           </View>
         );
       })}
 
-      {error ? <Banner tone="danger" title="Not sent" message={error} /> : null}
+      {error ? <Banner tone="danger" title={t.papers.notSent} message={error} /> : null}
 
       <AppButton
-        label={error ? "Try again" : photoCount > 1 ? `Send ${photoCount} photos` : existingTrip ? "Send photo" : "Send papers"}
+        label={error ? t.common.tryAgain : photoCount > 1 ? t.papers.sendN(photoCount) : existingTrip ? t.papers.sendPhoto : t.papers.title}
         icon="paper-plane"
         loading={sending}
         disabled={!plateOk || photoCount === 0}
-        accessibilityHint="Sends the papers to the office"
+        accessibilityHint={t.papers.sendHint}
         onPress={() => void send()}
       />
     </ScrollView>

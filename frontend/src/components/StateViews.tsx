@@ -12,6 +12,7 @@ import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import { fontSize, fontWeight, iconSize, lineHeight, radius, spacing } from "../theme/tokens";
 import { useTheme } from "../theme/ThemeContext";
 import { AppButton } from "./AppButton";
+import { useStrings } from "../app/i18n/LanguageContext";
 
 export function LoadingView({ label = "Loading..." }: { label?: string }) {
   const { colors } = useTheme();
@@ -47,14 +48,15 @@ export function EmptyView({ icon = "file-tray-outline", title, hint, action }: E
 
 export function ErrorView({ message, onRetry }: { message: string; onRetry?: () => void }) {
   const { colors } = useTheme();
+  const s = useStrings(); // Romanian on the driver side, English elsewhere
   return (
     <View style={styles.center} accessibilityRole="alert">
       <View style={[styles.disc, { backgroundColor: colors.dangerSoft }]}>
         <Ionicons name="cloud-offline-outline" size={iconSize.lg} color={colors.danger} />
       </View>
-      <Text style={[styles.title, { color: colors.text }]}>Could not load</Text>
+      <Text style={[styles.title, { color: colors.text }]}>{s.common.couldNotLoad}</Text>
       <Text style={[styles.text, { color: colors.textMuted }]}>{message}</Text>
-      {onRetry ? <AppButton label="Try again" icon="refresh" variant="secondary" onPress={onRetry} style={styles.action} /> : null}
+      {onRetry ? <AppButton label={s.common.tryAgain} icon="refresh" variant="secondary" onPress={onRetry} style={styles.action} /> : null}
     </View>
   );
 }

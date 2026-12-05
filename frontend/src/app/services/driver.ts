@@ -8,6 +8,7 @@
  */
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { DocumentKind, Driver, DriverTrip } from "../../types";
+import type { Strings } from "../i18n/strings";
 import { ApiError, apiRequest } from "../../services/apiClient";
 import { createSavedTrips } from "./savedTrips";
 
@@ -45,11 +46,11 @@ export async function loadMyTrips(driverId: string): Promise<{ trips: DriverTrip
 export const forgetSavedTrips = (driverId: string): Promise<void> => saved.forget(driverId);
 
 /** "No internet · trips saved at 14:32" (today) or "... 4 Dec, 14:32". */
-export function offlineMessage(savedAt: string): string {
+export function offlineMessage(savedAt: string, s: Strings): string {
   const at = new Date(savedAt);
-  const time = at.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
-  const day = at.toDateString() === new Date().toDateString() ? "" : `${at.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}, `;
-  return `Showing your trips as saved ${day}${time}. The UIT code and QR work without internet.`;
+  const time = at.toLocaleTimeString(s.locale, { hour: "2-digit", minute: "2-digit" });
+  const day = at.toDateString() === new Date().toDateString() ? "" : `${at.toLocaleDateString(s.locale, { day: "numeric", month: "short" })}, `;
+  return s.trips.offline(`${day}${time}`);
 }
 
 export async function markDelivered(driverId: string, tripId: string): Promise<void> {

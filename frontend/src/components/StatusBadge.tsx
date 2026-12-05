@@ -10,24 +10,25 @@ import { StyleSheet, Text, View } from "react-native";
 import { useTheme } from "../theme/ThemeContext";
 import { fontFamily, fontSize, iconSize, radius, spacing, type Palette } from "../theme/tokens";
 import type { ShipmentStatus } from "../types";
+import { useStrings } from "../app/i18n/LanguageContext";
 
 type Tone = "neutral" | "info" | "warning" | "success" | "danger";
 
 /** `expired` is derived from the UIT; `waiting` / `papers` are the driver's view of anything before "declared". */
 export type BadgeStatus = ShipmentStatus | "expired" | "waiting" | "papers" | "noUit";
 
-const STATUS: Record<BadgeStatus, { label: string; icon: keyof typeof Ionicons.glyphMap; tone: Tone }> = {
-  draft: { label: "Draft", icon: "document-outline", tone: "neutral" },
-  needs_review: { label: "Needs review", icon: "alert-circle", tone: "warning" },
-  ready: { label: "Ready to send", icon: "checkmark-circle-outline", tone: "info" },
-  submitted: { label: "Sent to ANAF", icon: "time-outline", tone: "info" },
-  declared: { label: "Declared", icon: "shield-checkmark", tone: "success" },
-  delivered: { label: "Delivered", icon: "cube", tone: "success" },
-  closed: { label: "Closed", icon: "lock-closed", tone: "neutral" },
-  expired: { label: "UIT expired", icon: "close-circle", tone: "danger" },
-  waiting: { label: "Waiting for UIT", icon: "hourglass-outline", tone: "neutral" },
-  papers: { label: "Papers sent", icon: "paper-plane-outline", tone: "info" },
-  noUit: { label: "No UIT needed", icon: "checkmark-circle-outline", tone: "success" },
+const STATUS: Record<BadgeStatus, { icon: keyof typeof Ionicons.glyphMap; tone: Tone }> = {
+  draft: { icon: "document-outline", tone: "neutral" },
+  needs_review: { icon: "alert-circle", tone: "warning" },
+  ready: { icon: "checkmark-circle-outline", tone: "info" },
+  submitted: { icon: "time-outline", tone: "info" },
+  declared: { icon: "shield-checkmark", tone: "success" },
+  delivered: { icon: "cube", tone: "success" },
+  closed: { icon: "lock-closed", tone: "neutral" },
+  expired: { icon: "close-circle", tone: "danger" },
+  waiting: { icon: "hourglass-outline", tone: "neutral" },
+  papers: { icon: "paper-plane-outline", tone: "info" },
+  noUit: { icon: "checkmark-circle-outline", tone: "success" },
 };
 
 const toneColours = (c: Palette, tone: Tone) =>
@@ -41,10 +42,12 @@ const toneColours = (c: Palette, tone: Tone) =>
 
 export function StatusBadge({ status }: { status: BadgeStatus }) {
   const { colors } = useTheme();
-  const { label, icon, tone } = STATUS[status];
+  const s = useStrings(); // Romanian on the driver side, English elsewhere
+  const { icon, tone } = STATUS[status];
+  const label = s.badge[status];
   const { bg, fg } = toneColours(colors, tone);
   return (
-    <View style={[styles.badge, { backgroundColor: bg }]} accessibilityRole="text" accessibilityLabel={`Status: ${label}`}>
+    <View style={[styles.badge, { backgroundColor: bg }]} accessibilityRole="text" accessibilityLabel={s.badge.status(label)}>
       <Ionicons name={icon} size={iconSize.sm} color={fg} />
       <Text style={[styles.label, { color: fg }]}>{label}</Text>
     </View>

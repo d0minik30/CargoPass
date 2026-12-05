@@ -32,8 +32,8 @@ export function canDeliver(trip: DriverTrip): boolean {
 }
 
 /** "Petea → Cluj-Napoca"; papers show no route while the office is still reading and fixing it. */
-export function tripTitle(trip: DriverTrip): string {
-  return tripState(trip) === "papers" || !trip.routeTo ? "Papers for the office" : `${trip.routeFrom} → ${trip.routeTo}`;
+export function tripTitle(trip: DriverTrip, papersTitle: string): string {
+  return tripState(trip) === "papers" || !trip.routeTo ? papersTitle : `${trip.routeFrom} → ${trip.routeTo}`;
 }
 
 /** Same as the backend's plate rule: capitals and digits, no spaces or dashes. */

@@ -30,8 +30,9 @@ import { usePoll } from "../../services/usePoll";
 import { useTheme } from "../../theme/ThemeContext";
 import { fontFamily, fontSize, iconSize, lineHeight, qrColors, radius, spacing } from "../../theme/tokens";
 import type { DriverTrip } from "../../types";
-import { DRIVER_MAX_WIDTH, photosSent } from "./MyTripsScreen";
+import { DRIVER_MAX_WIDTH } from "./MyTripsScreen";
 import { canDeliver, isPlate, normalisePlate, tripState, tripTitle } from "./tripState";
+import { useStrings } from "../i18n/LanguageContext";
 
 const QR_SIZE = 200;
 /** "8K3MXT6W2Q9D4F12" -> "8K3M-XT6W-2Q9D-4F12", as ANAF shows it; the QR keeps the plain 16 characters. */
@@ -40,6 +41,7 @@ const groupUit = (uit: string): string => uit.replace(/(.{4})(?=.)/g, "$1-");
 export function TripDetailScreen({ route, navigation }: TripDetailProps) {
   const { tripId } = route.params;
   const { colors } = useTheme();
+  const t = useStrings();
   // Android draws under the button bar: keep the last item (e.g. "Add CMR / aviz photo") above it.
   const { bottom } = useSafeAreaInsets();
   // Android (edge to edge) lays the keyboard over the screen: pad by its height and scroll the
@@ -117,8 +119,8 @@ export function TripDetailScreen({ route, navigation }: TripDetailProps) {
     }
   };
 
-  if (trip === undefined) return error ? <ErrorView message={error} onRetry={() => void load()} /> : <LoadingView label="Loading the trip..." />;
-  if (trip === null) return <ErrorView message="This trip is no longer assigned to you." onRetry={() => navigation.goBack()} />;
+  if (trip === undefined) return error ? <ErrorView message={error} onRetry={() => void load()} /> : <LoadingView label={t.trip.loading} />;
+  if (trip === null) return <ErrorView message={t.trip.notAssigned} onRetry={() => navigation.goBack()} />;
 
   const state = tripState(trip);
 
@@ -136,43 +138,43 @@ export function TripDetailScreen({ route, navigation }: TripDetailProps) {
       <View style={styles.head}>
         <StatusBadge status={state} />
         <Text accessibilityRole="header" style={[styles.route, { color: colors.text }]}>
-          {tripTitle(trip)}
+          {tripTitle(trip, t.trips.papersTitle)}
         </Text>
         <Text style={[styles.client, { color: colors.textMuted }]}>{trip.clientName}</Text>
-        {trip.documentCount > 0 ? <Text style={[styles.client, { color: colors.textMuted }]}>{photosSent(trip.documentCount)}</Text> : null}
-        <Text style={[styles.plate, { color: colors.text, borderColor: colors.text }]} accessibilityLabel={`Truck ${trip.plate}`}>
+        {trip.documentCount > 0 ? <Text style={[styles.client, { color: colors.textMuted }]}>{t.trips.photosSent(trip.documentCount)}</Text> : null}
+        <Text style={[styles.plate, { color: colors.text, borderColor: colors.text }]} accessibilityLabel={t.trip.truck(trip.plate)}>
           {trip.plate}
         </Text>
       </View>
 
-      {offlineSince ? <Banner tone="warning" title="No internet" message={offlineMessage(offlineSince)} /> : null}
-      {saveError ? <Banner tone="danger" title="Not saved" message={saveError} /> : null}
+      {offlineSince ? <Banner tone="warning" title={t.common.noInternet} message={offlineMessage(offlineSince, t)} /> : null}
+      {saveError ? <Banner tone="danger" title={t.common.notSaved} message={saveError} /> : null}
 
       {state === "papers" ? (
-        <Notice icon="paper-plane-outline" title="Papers sent, waiting for the office" text="The office reads your photos and sends the declaration. The UIT code appears here by itself." />
+        <Notice icon="paper-plane-outline" title={t.trip.papersTitle} text={t.trip.papersText} />
       ) : null}
 
       {state === "waiting" ? (
-        <Notice icon="hourglass-outline" title="Waiting for the office" text="The UIT code appears here as soon as ANAF issues it." />
+        <Notice icon="hourglass-outline" title={t.trip.waitingTitle} text={t.trip.waitingText} />
       ) : null}
 
       {state === "noUit" ? (
         <Notice
           icon="checkmark-circle-outline"
-          title="No UIT needed for this load"
-          text={`${trip.declarationNeeded?.reason ?? "Below 500 kg and 10,000 lei"}. You can drive; tap Delivered at unloading.`}
+          title={t.trip.noUitTitle}
+          text={t.trip.noUitText(trip.declarationNeeded?.reason ?? t.trip.noUitFallback)}
           tone="success"
         />
       ) : null}
 
       {(state === "declared" || state === "expired") && trip.uit && trip.uitStartDate && trip.uitValidityDays ? (
         <View style={[styles.uitBlock, { backgroundColor: colors.accent }]}>
-          <Text style={[styles.uitLabel, { color: colors.onAccent }]}>UIT code · Simulated ANAF</Text>
+          <Text style={[styles.uitLabel, { color: colors.onAccent }]}>{t.trip.uitLabel}</Text>
           <Text selectable style={[styles.uitCode, { color: colors.onAccent }]} accessibilityLabel={`UIT ${trip.uit.split("").join(" ")}`}>
             {groupUit(trip.uit)}
           </Text>
           {/* White quiet zone: scanners need contrast around the code, not road-sign yellow. */}
-          <View style={styles.qr} accessibilityRole="image" accessibilityLabel="QR code of the UIT">
+          <View style={styles.qr} accessibilityRole="image" accessibilityLabel={t.trip.qrLabel}>
             <QRCode value={trip.uit} size={QR_SIZE} backgroundColor={qrColors.background} color={qrColors.foreground} quietZone={spacing.md} />
           </View>
           <UitCountdown startDate={trip.uitStartDate} validityDays={trip.uitValidityDays} />
@@ -180,51 +182,51 @@ export function TripDetailScreen({ route, navigation }: TripDetailProps) {
       ) : null}
 
       {state === "expired" ? (
-        <Notice icon="call-outline" title="Call the office" text="This UIT has expired. Do not drive on until the office declares the trip again." tone="danger" />
+        <Notice icon="call-outline" title={t.trip.expiredTitle} text={t.trip.expiredText} tone="danger" />
       ) : null}
 
       {state === "declared" && trip.truckChange ? (
         <Notice
           icon="swap-horizontal"
-          title="Truck change sent, waiting for the office"
-          text={`New truck ${trip.truckChange.plate}. The office tells ANAF; the UIT stays valid. Delivered unlocks once the office has approved or refused the change.`}
+          title={t.trip.truckChangeTitle}
+          text={t.trip.truckChangeText(trip.truckChange.plate)}
         />
       ) : null}
 
       {(state === "declared" || state === "noUit") && !confirming && newPlate === null ? (
         <>
-          {canDeliver(trip) ? <AppButton label="Delivered" icon="checkmark-done" onPress={() => setConfirming(true)} style={styles.bigButton} /> : null}
+          {canDeliver(trip) ? <AppButton label={t.trip.delivered} icon="checkmark-done" onPress={() => setConfirming(true)} style={styles.bigButton} /> : null}
           {state !== "declared" || trip.truckChange ? null : (
-            <AppButton label="Truck changed" icon="swap-horizontal" variant="secondary" accessibilityHint="Tell the office you drive another truck" onPress={() => setNewPlate("")} />
+            <AppButton label={t.trip.truckChanged} icon="swap-horizontal" variant="secondary" accessibilityHint={t.trip.truckChangedHint} onPress={() => setNewPlate("")} />
           )}
         </>
       ) : null}
 
       {state === "declared" && newPlate !== null ? (
         <View style={[styles.confirm, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-          <AppTextField label="New truck plate" autoFocus value={newPlate} onChangeText={setNewPlate} autoCapitalize="characters" autoCorrect={false} maxLength={30} placeholder="CJ34XYZ" editable={!saving} />
-          <AppButton label="Send to the office" icon="paper-plane" loading={saving} disabled={!isPlate(newPlate)} onPress={() => void sendTruckChange(newPlate)} style={styles.bigButton} />
-          <AppButton label="Cancel" variant="secondary" disabled={saving} onPress={() => setNewPlate(null)} />
+          <AppTextField label={t.trip.newPlate} autoFocus value={newPlate} onChangeText={setNewPlate} autoCapitalize="characters" autoCorrect={false} maxLength={30} placeholder="CJ34XYZ" editable={!saving} />
+          <AppButton label={t.trip.sendToOffice} icon="paper-plane" loading={saving} disabled={!isPlate(newPlate)} onPress={() => void sendTruckChange(newPlate)} style={styles.bigButton} />
+          <AppButton label={t.common.cancel} variant="secondary" disabled={saving} onPress={() => setNewPlate(null)} />
         </View>
       ) : null}
 
       {canDeliver(trip) && confirming ? (
         <View style={[styles.confirm, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-          <Text style={[styles.confirmText, { color: colors.text }]}>Goods handed over to {trip.clientName}?</Text>
-          <AppButton label="Yes, delivered" icon="checkmark-done" loading={saving} onPress={() => void deliver()} style={styles.bigButton} />
-          <AppButton label="Cancel" variant="secondary" disabled={saving} onPress={() => setConfirming(false)} />
+          <Text style={[styles.confirmText, { color: colors.text }]}>{t.trip.handedOver(trip.clientName)}</Text>
+          <AppButton label={t.trip.yesDelivered} icon="checkmark-done" loading={saving} onPress={() => void deliver()} style={styles.bigButton} />
+          <AppButton label={t.common.cancel} variant="secondary" disabled={saving} onPress={() => setConfirming(false)} />
         </View>
       ) : null}
 
       {state === "delivered" ? (
-        <Notice icon="cube" title="Delivered" text="Waiting for the office to close the trip." tone="success" />
+        <Notice icon="cube" title={t.trip.delivered} text={t.trip.deliveredText} tone="success" />
       ) : null}
 
-      {state === "closed" ? <Notice icon="lock-closed" title="Trip closed by the office" text="Nothing more to do for this trip." /> : null}
+      {state === "closed" ? <Notice icon="lock-closed" title={t.trip.closedTitle} text={t.trip.closedText} /> : null}
 
       {state !== "closed" && !confirming && newPlate === null ? (
         <AppButton
-          label={state === "papers" ? "Add photos" : "Add CMR / aviz photo"}
+          label={state === "papers" ? t.trip.addPhotos : t.trip.addRoadPhoto}
           icon="camera"
           variant="ghost"
           onPress={() => navigation.navigate("SendPapers", { plate: null, tripId: trip.id, withInvoice: state === "papers" })}

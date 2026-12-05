@@ -9,6 +9,7 @@
  */
 import type { DriverTrip } from "../../types";
 import { uitValidity } from "../../utils/uitValidity.ts";
+import { en, type Strings } from "../i18n/strings.ts";
 
 export interface Reminder {
   /** Stable per trip and moment, so the same plan is never scheduled twice. */
@@ -20,7 +21,7 @@ export interface Reminder {
 
 const REMIND_HOUR = 8;
 
-export function planReminders(trips: DriverTrip[], now: Date = new Date()): Reminder[] {
+export function planReminders(trips: DriverTrip[], now: Date = new Date(), s: Strings = en): Reminder[] {
   const plan: Reminder[] = [];
   for (const trip of trips) {
     if (trip.status !== "declared" || !trip.uitStartDate || !trip.uitValidityDays) continue;
@@ -28,8 +29,8 @@ export function planReminders(trips: DriverTrip[], now: Date = new Date()): Remi
     const day = (offset: number) => new Date(lastValidDay.getFullYear(), lastValidDay.getMonth(), lastValidDay.getDate() + offset, REMIND_HOUR);
     const route = `${trip.routeFrom} → ${trip.routeTo}`;
     const candidates: Reminder[] = [
-      { id: `uit-${trip.id}-2days`, at: day(-1), title: "UIT expires in 2 days", body: `The UIT for ${route} expires in 2 days (truck ${trip.plate}).` },
-      { id: `uit-${trip.id}-last`, at: day(0), title: "UIT expires tonight", body: `The UIT for ${route} expires tonight. Deliver today or call the office.` },
+      { id: `uit-${trip.id}-2days`, at: day(-1), title: s.reminders.twoDaysTitle, body: s.reminders.twoDaysBody(route, trip.plate) },
+      { id: `uit-${trip.id}-last`, at: day(0), title: s.reminders.lastDayTitle, body: s.reminders.lastDayBody(route) },
     ];
     plan.push(...candidates.filter((r) => r.at > now));
   }

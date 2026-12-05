@@ -32,6 +32,7 @@ import { SendPapersScreen } from "../app/screens/SendPapersScreen";
 import { TripDetailScreen } from "../app/screens/TripDetailScreen";
 import { useAuth } from "../services/AuthContext";
 import { DriverProvider, useDriver } from "../app/services/DriverContext";
+import { LanguageProvider, LanguageSwitch, useStrings } from "../app/i18n/LanguageContext";
 import { isDriverMode } from "../services/pane";
 import { useTheme } from "../theme/ThemeContext";
 import { fontFamily, fontSize } from "../theme/tokens";
@@ -48,22 +49,24 @@ const DriverPickerStack = createNativeStackNavigator<DriverPickerStackParamList>
 const DRIVER_MODE = isDriverMode(Platform.OS, Platform.OS === "web" ? location.search : "");
 
 function DriverNavigator() {
+  const s = useStrings();
   return (
     <DriverStack.Navigator screenOptions={{ headerTitleStyle: { fontFamily: fontFamily.condensedBold, fontSize: fontSize.title + 2 } }}>
-      <DriverStack.Screen name="MyTrips" component={MyTripsScreen} options={{ title: "My trips" }} />
-      <DriverStack.Screen name="TripDetail" component={TripDetailScreen} options={{ title: "Trip" }} />
-      <DriverStack.Screen name="SendPapers" component={SendPapersScreen} options={{ title: "Send papers" }} />
+      <DriverStack.Screen name="MyTrips" component={MyTripsScreen} options={{ title: s.trips.title }} />
+      <DriverStack.Screen name="TripDetail" component={TripDetailScreen} options={{ title: s.trip.title }} />
+      <DriverStack.Screen name="SendPapers" component={SendPapersScreen} options={{ title: s.papers.title }} />
     </DriverStack.Navigator>
   );
 }
 
 function DriverSide() {
   const { driver } = useDriver();
-  if (driver === undefined) return <LoadingView label="Starting..." />;
+  const s = useStrings();
+  if (driver === undefined) return <LoadingView label={s.common.loading} />;
   if (driver === null) {
     return (
       <DriverPickerStack.Navigator screenOptions={{ headerTitleStyle: { fontFamily: fontFamily.condensedBold, fontSize: fontSize.title + 2 } }}>
-        <DriverPickerStack.Screen name="DriverPicker" component={DriverPickerScreen} options={{ title: "Who's driving?" }} />
+        <DriverPickerStack.Screen name="DriverPicker" component={DriverPickerScreen} options={{ title: s.picker.title, headerRight: () => <LanguageSwitch /> }} />
       </DriverPickerStack.Navigator>
     );
   }
@@ -144,7 +147,9 @@ export function RootNavigator() {
     return (
       <NavigationContainer theme={navigationTheme}>
         <DriverProvider>
-          <DriverSide />
+          <LanguageProvider>
+            <DriverSide />
+          </LanguageProvider>
         </DriverProvider>
       </NavigationContainer>
     );
