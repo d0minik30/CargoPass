@@ -21,9 +21,10 @@ import type { AnyAiTask } from "../ai/tasks/types";
 import type { ExchangeRates } from "../rates/bnrRates";
 import { romanianDate } from "./declaration";
 import { READ_TASK_ID, applyReadings, documentReadingSchema, type ReadDocument, type ReadKind } from "./extraction";
-import { PDF_MEDIA_TYPE, pdfText, totalWeight } from "./pdfText";
+import { PDF_MEDIA_TYPE, pdfText } from "./pdfText";
 import { runChecks } from "./runChecks";
 import { normaliseNc } from "./shipments.checks";
+import { fillFromText } from "./textFallbacks";
 import type { FieldCheck, Shipment } from "./shipments.types";
 
 const READABLE = ["draft", "needs_review"];
@@ -74,15 +75,15 @@ export async function extractShipment(
     }
     if (pdf.cut) notes.push({ field: "documents", level: "warning", message: `${name} is long (${pdf.pages} pages): only the first pages were read` });
     await read(doc.id, doc.kind, { text: pdf.text });
-    // The model missed the total weight: code finds "Poids total : 640,00 Kg" in the text.
-    const reading = docs[docs.length - 1]!.reading;
-    const kg = reading.totalGrossKg === null ? totalWeight(pdf.text) : null;
-    if (kg !== null) {
-      reading.totalGrossKg = kg;
-      notes.push({ field: "goods", level: "ok", message: `Total weight ${kg} kg found in ${name.replace(/^The /, "the ")}'s text: check it` });
+    // What the model left empty and the text says plainly (weight, supplier VAT): code fills it.
+    for (const f of fillFromText(docs[docs.length - 1]!.reading, doc.kind, pdf.text, name.replace(/^The /, "the "))) {
+      notes.push({ ...f, level: "ok" });
     }
   }
-  if (request) await read("request", "request", { text: request });
+  if (request) {
+    await read("request", "request", { text: request });
+    for (const f of fillFromText(docs[docs.length - 1]!.reading, "request", request, "the transport e-mail")) notes.push({ ...f, level: "ok" });
+  }
   if (docs.length === 0) throw new AppError(409, "NO_TEXT", notes[0]?.message ?? "Nothing to read");
 
   const converted = await convertToLei(ctx.rates, docs, today);
