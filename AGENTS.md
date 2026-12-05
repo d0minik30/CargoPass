@@ -11,6 +11,11 @@ Project context: PoliHack v.20, AppDev, theme "Zero-Friction Living". Read
 the mobile screens and the research. Build only what its section 2 lists. Official ANAF
 e-Transport schema, rules and examples are in `docs/etransport/anaf-reference/`.
 
+**How the real process runs: read `docs/etransport/WORKFLOW.md`** before touching shipments,
+document reading, the ANAF XML or the driver flow. It walks one real case end to end (who
+declares, how invoices become ANAF rows, the data traps). Team version in Hungarian:
+`docs/etransport/WORKFLOW.hu.md`.
+
 ## Git workflow
 
 - **Everyone works on `main`.** No feature branches. Commit locally, push to `main` often.
