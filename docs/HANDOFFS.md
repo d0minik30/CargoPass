@@ -32,6 +32,12 @@ Details: Dávid's and Aron's sections in `PROGRESS.md`.
       and, if easy, which invoice each goods line came from (its date), so a line from a second invoice
       of another day converts at its own rate (GAPS shortcut on `ReviewScreen.tsx`). (from Aron, 12-05)
 
+- [ ] **Same photo read twice = duplicate goods rows**: an invoice page added twice (driver or office) is read
+      as two pages; lines with an NC code merge (and double), lines without one stay as two identical rows
+      (seen on a test shipment: adhesive line twice, "Lines add up to 25800, the invoice total says 12900").
+      Could `/extract` skip an identical page (same image bytes, or same invoice number and the same lines)?
+      The app's Remove page + Read again already fixes it by hand (from Aron, 12-05)
+
 - [ ] Romanian UI: check messages, goods notes and the no-UIT reason are English text from the server, so the Romanian app mixes languages. Could you send a short code (or a Romanian text) per message? (from Aron, 12-05)
 
 - [x] (`0fd4c79`: 409 `TRUCK_CHANGE_PENDING`; after delivery `modifVehicul` stays refused, see GAPS) Reject `POST /drivers/:driverId/trips/:tripId/delivered` with 409 (e.g. `TRUCK_CHANGE_PENDING`) while `truckChange` is set: the phone now hides Delivered until the office approves or refuses (`f49d725`), the server should match so the route can't skip it. Also: a trip delivered **before** this fix with a pending change (local demo: Kraus Elektro, CJ10UZP) keeps a TRUCK card that can't be approved (`/vehicle` needs `declared`, 409 `WRONG_STATUS`); refusing it (`DELETE …/truck-change`) still works. Your call whether to allow anything else there; ANAF accepting `modifVehicul` after delivery is unknown, don't guess (from Aron, 12-05)
@@ -133,6 +139,12 @@ Details: Dávid's and Aron's sections in `PROGRESS.md`.
       (from Dominik, 12-04)
 
 ## For Dávid (operator web)
+
+- [ ] **Review layout changed while you were out** (Aron approved, done by Aron's agent 12-05 ~18:30): bands
+      across the page instead of viewer-left / cards-right; goods lines 3 across; the paper opens in a right
+      side panel from "Show paper" (header) or any source link. Design: `docs/superpowers/specs/2026-12-05-review-bands-design.md`.
+      Also new today in your area: Remove page (Capture + Review), Convert from EUR, fonts, all in `PROGRESS.md`
+      (your section). Pull before you touch `ReviewScreen.tsx` (from Aron, 12-05)
 
 - [x] (npm ci done) The app font is now **Overpass**, with **Overpass Mono** for codes (`2370488`, `8f6017a`, agreed with Aron): after pulling, `cd frontend && npm ci` (Barlow packages removed). Your screens keep their `fontFamily` tokens (the old names map to Overpass); your UIT and plate styles (Inbox, ShipmentDetail) now use `fontFamily.mono`. Checked at laptop width; `presentation.html` still uses system fonts (your GAPS line) (from Aron, 12-05)
 

@@ -484,6 +484,19 @@ Ran `npm.cmd run ai:accuracy` from `backend/` with LM Studio, provider `openai-c
 
 ## Dávid: operator web app
 
+### 2026-12-05 18:35 · Review in bands, paper in a side panel (done by Aron, covering until 19:40)
+- **Done:** Review is bands across the page: [summary | needs attention], [operation | partner], goods notes,
+  goods lines 3 across (2 / 1 on narrower screens), [transport | route], [documents | e-mail], approve. The
+  paper opens in a right side panel from "Show paper" in the header or any "from the CMR / invoice" link (on
+  that page); ✕, Esc or a click outside closes it. "Convert from EUR" moved under the card's fields. Checked
+  in the browser at 1440×900 and 390×844 (no sideways scroll; panel, Esc and the CMR link work).
+  Also found: a duplicate goods row comes from the same invoice photo read twice (asked Dominik, HANDOFFS).
+- **Changed:** `ReviewScreen.tsx` (layout, panel, header button), `GoodsLineCard` (`style`, two fields a row,
+  converter line), strings (`review.paper`, `review.hidePaper`, EN + RO). Design in `docs/superpowers/specs/`.
+- **Others must do:** Dávid: pull before editing Review (HANDOFFS).
+- **Next:** nothing open in Dávid's list.
+- **Blocked by:** nothing.
+
 ### 2026-12-05 17:55 · EUR conversion on Review (done by Aron, covering until 19:40)
 - **Done:** each goods line has "Convert from EUR" under the lei value: EUR amount → lei at the BNR
   rate of the invoice date (today when none was read), rounded to bani, saved like a typed value; it
