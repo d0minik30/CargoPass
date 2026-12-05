@@ -8,6 +8,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { Driver } from "../types";
 import { forgetSavedTrips } from "./driver";
+import { cancelExpiryReminders } from "./expiryNotifications";
 import { clearDriver, getStoredDriver, saveDriver } from "./tokenStorage";
 
 interface DriverContextValue {
@@ -41,6 +42,7 @@ export function DriverProvider({ children }: { children: React.ReactNode }) {
 
   const forget = useCallback(async () => {
     try {
+      await cancelExpiryReminders(); // nor gets their UIT reminders (never throws)
       if (driver) await forgetSavedTrips(driver.id); // the next driver on this phone sees none of these trips
       await clearDriver();
     } finally {

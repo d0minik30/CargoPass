@@ -48,6 +48,8 @@ Rules (`AGENTS.md` → "Handoffs"):
 
 ## For Dávid (operator web)
 
+- [ ] Run `npm install` in `mobile`: new package `expo-notifications` (`6e78b19`) for the driver's UIT expiry reminders; the web build is unaffected (from Aron, 12-05)
+
 - [x] **Your driver-papers ask to Dominik is DONE** (operator side built: `e0c9607`, `197a34a`) (`cd82ad7`, ticked in Dominik's section):
       `POST /drivers/:driverId/shipments { plate }` + invoice / CMR / aviz photos on that draft +
       the plate rule in Read documents. You can build the Inbox card and the "From the driver" labels
