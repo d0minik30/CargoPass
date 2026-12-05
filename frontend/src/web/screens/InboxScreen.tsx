@@ -36,7 +36,7 @@ const WIDE = 1024;
 
 const KIND: Record<InboxKind, { icon: keyof typeof Ionicons.glyphMap; tone: "danger" | "sign" | "success" }> = {
   papers: { icon: "camera", tone: "sign" },
-  fix: { icon: "close-circle", tone: "danger" },
+  fix: { icon: "close-circle", tone: "sign" },
   check: { icon: "warning", tone: "sign" },
   clean: { icon: "checkmark-done-circle", tone: "success" },
   expiring: { icon: "time", tone: "danger" },
@@ -44,17 +44,16 @@ const KIND: Record<InboxKind, { icon: keyof typeof Ionicons.glyphMap; tone: "dan
   truck: { icon: "swap-horizontal", tone: "sign" },
 };
 
-// Red and black/yellow are solid like road signs; green stays soft because it asks for the least.
+// Calm Workspace: categories in the soft blue (accent), red and green only as soft status tints.
 const toneColours = (c: Palette, tone: "danger" | "sign" | "success") =>
   ({
-    danger: { bg: c.danger, fg: c.onDanger },
+    danger: { bg: c.dangerSoft, fg: c.danger },
     sign: { bg: c.accent, fg: c.onAccent },
     success: { bg: c.successSoft, fg: c.success },
   })[tone];
 
-// Each column button wears the colour of its cards' tag (On the road takes the brand blue).
-const columnColours = (c: Palette, id: ColumnId) =>
-  id === "papers" ? toneColours(c, "sign") : id === "fix" ? toneColours(c, "danger") : id === "ready" ? toneColours(c, "success") : { bg: c.primary, fg: c.onPrimary };
+// Column headers are categories: all the same soft blue.
+const columnColours = (c: Palette, _id: ColumnId) => toneColours(c, "sign");
 
 // shortcut: there is no delivery company field yet; "whom" is the town of the end address (real seed data).
 const town = (s: Shipment) => s.route.endAddress.split(",").pop()!.trim();

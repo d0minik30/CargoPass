@@ -73,6 +73,48 @@ export const darkPalette: Palette = {
 };
 
 /** A QR code stays black on white in both themes: scanners need the contrast. */
+// Look "Calm Workspace" (operator web only): ~90% white and cool gray, one blue for actions,
+// soft blue category badges (accent), soft-tinted status colours. The driver app keeps the road-sign look.
+export const calmLightPalette: Palette = {
+  background: "#F5F7FA",
+  surface: "#FFFFFF",
+  text: "#111827",
+  textMuted: "#5B6472",
+  border: "#E3E7ED",
+  primary: "#2563EB",
+  onPrimary: "#FFFFFF",
+  primarySoft: "#EAF1FE",
+  success: "#15803D",
+  successSoft: "#ECFDF3",
+  warning: "#B45309",
+  warningSoft: "#FFF7E6",
+  danger: "#B91C1C",
+  onDanger: "#FFFFFF",
+  dangerSoft: "#FEF2F2",
+  accent: "#EAF1FE",
+  onAccent: "#1D4ED8",
+};
+
+export const calmDarkPalette: Palette = {
+  background: "#0F141A",
+  surface: "#171D25",
+  text: "#E6EAF0",
+  textMuted: "#9AA4B2",
+  border: "#2A323D",
+  primary: "#5B8DEF",
+  onPrimary: "#0F141A",
+  primarySoft: "#1B2A44",
+  success: "#4ADE80",
+  successSoft: "#132A1E",
+  warning: "#FBBF24",
+  warningSoft: "#2E2410",
+  danger: "#F87171",
+  onDanger: "#0F141A",
+  dangerSoft: "#2E1517",
+  accent: "#1B2A44",
+  onAccent: "#A9C4FA",
+};
+
 export const qrColors = { background: "#FFFFFF", foreground: "#0A0A0A" } as const;
 
 /** Distances between things, in density-independent pixels. */

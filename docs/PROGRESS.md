@@ -572,6 +572,18 @@ Ran `npm.cmd run ai:accuracy` from `backend/` with LM Studio, provider `openai-c
 
 ## Dávid: operator web app
 
+### 2026-12-05 23:20 · Calm Workspace colours for the office web (done by Aron)
+- **Done:** the operator web app has its own look: ~90% white and cool gray, one blue (`#2563EB`) for actions,
+  category badges (Papers, To fix, Check, Truck, column headers, tabs, "UIT required") in a soft blue, status
+  colours only as soft tints (green ok, amber warning, red error). No more yellow or solid red badges on the web.
+  Calm dark set for dark mode. The driver app (phone and `?pane=driver`) keeps the road-sign look. Checked in the
+  browser: Inbox and Review in light and dark, driver view unchanged.
+- **Changed:** shared `theme/tokens.ts` (new `calmLightPalette`, `calmDarkPalette`; old palettes untouched),
+  shared `theme/ThemeContext.tsx` (operator web picks the calm set), `web/screens/InboxScreen.tsx` (badge tones).
+- **Others must do:** Dávid: new web colours come from the palette as before; `accent` is soft blue on the web now.
+- **Next:** nothing.
+- **Blocked by:** nothing.
+
 ### 2026-12-05 20:50 · Driver: unreadable photo message
 - **Done:** on Send papers, a photo the server refuses with 422 `PHOTO_UNREADABLE` is cleared and its slot says
   "This photo is blurry or shows nothing. Take it again." (RO too); photos already sent stay sent; every

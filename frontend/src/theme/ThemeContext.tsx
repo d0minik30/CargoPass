@@ -8,9 +8,14 @@
  */
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { useColorScheme } from "react-native";
+import { Platform, useColorScheme } from "react-native";
 import { PROJECT } from "../config/project";
-import { darkPalette, lightPalette, type Palette } from "./tokens";
+import { calmDarkPalette, calmLightPalette, darkPalette, lightPalette, type Palette } from "./tokens";
+import { isDriverMode } from "../services/pane";
+
+/** The office web app wears the Calm Workspace look; the driver app (phone or ?pane=driver) the road-sign one. */
+const OPERATOR_WEB = Platform.OS === "web" && !isDriverMode(Platform.OS, location.search);
+const [LIGHT, DARK] = OPERATOR_WEB ? [calmLightPalette, calmDarkPalette] : [lightPalette, darkPalette];
 
 export type ThemeMode = "system" | "light" | "dark";
 
@@ -45,7 +50,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   const theme = useMemo<Theme>(() => {
     const isDark = (mode === "system" ? systemScheme : mode) === "dark";
-    return { colors: isDark ? darkPalette : lightPalette, isDark, mode, setMode };
+    return { colors: isDark ? DARK : LIGHT, isDark, mode, setMode };
   }, [mode, systemScheme, setMode]);
 
   return <ThemeContext.Provider value={theme}>{children}</ThemeContext.Provider>;
