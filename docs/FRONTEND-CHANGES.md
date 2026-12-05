@@ -28,7 +28,7 @@ How to use it:
   starts with DE: check it"
 
 ### Dávid (operator web)
-- [ ] Nothing to code if Review already lists every `checks[]` entry by field; check that a
+- [x] (checked by Aron 12-05: Review's `partner.country` row takes its check via `checkFor`) Nothing to code if Review already lists every `checks[]` entry by field; check that a
       `partner.country` warning shows next to the supplier's country.
 
 ## 4. Delivered waits for a truck change; remove a wrong page; goods note reworded (backend `0fd4c79`, `b35796e`, `6db39cc`, 2026-12-05)
@@ -43,13 +43,13 @@ change), the operator can take out a page uploaded by mistake, and the goods not
 | `goods` ok note | now "Goods names in Romanian made from the invoice's text: check them" (text only) |
 
 ### Aron (driver app)
-- [ ] Delivered is already hidden while `truckChange` is set (`f49d725`); if the phone ever gets 409
+- [x] (nothing to code: Trip shows any refusal with the server's message, `errorMessage`) Delivered is already hidden while `truckChange` is set (`f49d725`); if the phone ever gets 409
       `TRUCK_CHANGE_PENDING`, show its message.
 
 ### Dávid (operator web)
 - [x] (`7a87fca`..`91d425f`) "Remove page" on each document (Capture / Review, draft and in review only): confirm first, then
       `DELETE /shipments/:id/documents/:documentId`; show the 409 message; suggest Read documents again.
-- [ ] Nothing to do for the reworded note unless the app matches its text.
+- [x] (checked: no app code matches the note text) Nothing to do for the reworded note unless the app matches its text.
 
 ---
 

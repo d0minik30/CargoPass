@@ -10,6 +10,28 @@ Rules (`AGENTS.md` → "Handoffs"):
 
 ## For Dominik (backend)
 
+**Frontend briefing (from Aron, 12-05 17:45; Aron covered Dávid's area until 19:40).** All your
+FRONTEND-CHANGES items are done or ticked (§4 Remove page built; §4/§5 checked, nothing to code). Built on
+your routes, no backend changes: **Remove page** on Capture + Review (`DELETE …/documents/:documentId`),
+**Convert from EUR** on Review (`GET /exchange-rates/EUR?date=<invoice date>`, live BNR checked: 5.3489
+for 2026-12-04). Also: operator app fully RO/EN, 76 dp driver buttons, Overpass fonts. Frontend list is
+empty; we are free to help the backend. Waiting only on your IP for the shared backend + demo APK.
+Details: Dávid's and Aron's sections in `PROGRESS.md`.
+
+- [ ] **Shared backend for the demo** (blocks the joint run and the APK): post the IP in the team chat; keep
+      `EXCHANGE_RATES=bnr` and internet on that laptop (Convert from EUR and EUR invoices need BNR); and
+      tell us whether "Read documents" runs Roby's model or the mock on demo day. The APK talks plain HTTP
+      to `http://<IP>:3000` (no CORS for the phone); the operator web stays on `localhost:8081`. (from Aron, 12-05)
+- [ ] **Romanian server texts, concrete proposal** (the line below, still open): either (a) the app sends
+      `Accept-Language: ro` and the server answers check messages, notes, the no-UIT reason and errors in
+      Romanian, or (b) each check / error gets a stable `code` (+ values, e.g. `{ kg, lei }`) and we
+      translate in the app. We do our side either way (header in `apiClient`, or the word lists); (b) is
+      less work for you if you just add codes. After the demo is fine. (from Aron, 12-05)
+- [ ] Low, after the demo: on `GET /exchange-rates`, tell "BNR did not answer" (e.g. 503 `RATES_DOWN`) from
+      "no rate for that day" (404 `NO_RATE`), so the app can say "try again" instead of "type it in lei";
+      and, if easy, which invoice each goods line came from (its date), so a line from a second invoice
+      of another day converts at its own rate (GAPS shortcut on `ReviewScreen.tsx`). (from Aron, 12-05)
+
 - [ ] Romanian UI: check messages, goods notes and the no-UIT reason are English text from the server, so the Romanian app mixes languages. Could you send a short code (or a Romanian text) per message? (from Aron, 12-05)
 
 - [x] (`0fd4c79`: 409 `TRUCK_CHANGE_PENDING`; after delivery `modifVehicul` stays refused, see GAPS) Reject `POST /drivers/:driverId/trips/:tripId/delivered` with 409 (e.g. `TRUCK_CHANGE_PENDING`) while `truckChange` is set: the phone now hides Delivered until the office approves or refuses (`f49d725`), the server should match so the route can't skip it. Also: a trip delivered **before** this fix with a pending change (local demo: Kraus Elektro, CJ10UZP) keeps a TRUCK card that can't be approved (`/vehicle` needs `declared`, 409 `WRONG_STATUS`); refusing it (`DELETE …/truck-change`) still works. Your call whether to allow anything else there; ANAF accepting `modifVehicul` after delivery is unknown, don't guess (from Aron, 12-05)
