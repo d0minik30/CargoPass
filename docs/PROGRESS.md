@@ -29,6 +29,15 @@ Report template (keep it short):
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 
+### 2026-12-05 19:45 · Prompt check with Roby's lines
+- **Done:** Roby's prompt (`b1c5ca1`) and the buyer line fit together; four lines generalized so other
+  suppliers are covered too: services (not only workshop preparation), delivery-address names in
+  FR / DE / RO / EN, the vehicle line (Auto, Camion, LKW, Truck), one duplicate value line removed.
+- **Changed:** `ai/tasks/shipmentExtract.ts` prompt text only.
+- **Others must do:** Roby: re-run with Qwen and Ministral; the wording keeps your rules.
+- **Next:** Qwen re-run results.
+- **Blocked by:** nothing.
+
 ### 2026-12-05 19:30 · Fixes from the Qwen run on the real case
 - **Qwen3.5 9B (thinking off), before these fixes:** 146/163 (90%) on all 9 samples; made-up 4 almost
   perfect; real invoices: supplier = the Romanian buyer (3/3), full legend code instead of the key
