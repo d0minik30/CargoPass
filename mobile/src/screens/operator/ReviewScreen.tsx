@@ -13,6 +13,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } fr
 import { AppButton } from "../../components/AppButton";
 import { Card } from "../../components/Card";
 import { CheckSummary } from "../../components/CheckSummary";
+import { TransportEmailBox } from "../../components/TransportEmailBox";
 import { DOCUMENT_LABEL, DocumentViewer } from "../../components/DocumentViewer";
 import { CheckLine, FieldRow, checkFor } from "../../components/FieldRow";
 import { focusRing } from "../../components/focusRing";
@@ -320,6 +321,8 @@ export function ReviewScreen({ navigation, route }: Props) {
             {checkFor(checks, "documents") ? <CheckLine check={checkFor(checks, "documents")!} /> : null}
             <AppButton label="Add documents" icon="document-attach-outline" variant="secondary" style={styles.alignStart} onPress={() => navigation.replace("Capture", { shipmentId })} />
           </Card>
+
+          <TransportEmailBox shipment={shipment} onSaved={setShipment} />
 
           {approveError ? <Banner tone="danger" title="Could not approve" message={approveError} /> : null}
           {blockedBy ? <Text style={[styles.status, { color: unsavedCount ? colors.danger : colors.textMuted }]}>{blockedBy}</Text> : null}

@@ -1,0 +1,95 @@
+/**
+ * components/TransportEmailBox.tsx
+ *
+ * What: paste the buyer's transport e-mail (carrier, truck and trailer plates, date, border), see
+ *       the stored one with who sent it, replace or remove it.
+ * Why:  WORKFLOW Stage 2: the transport booking arrives as free text in an e-mail; Read documents
+ *       reads it with the papers (FRONTEND-CHANGES §3).
+ */
+import { Ionicons } from "@expo/vector-icons";
+import React, { useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
+import { paperLabel } from "../operator/sources";
+import { errorMessage } from "../services/apiClient";
+import { setTransportRequest, type OfficeSource } from "../services/shipments";
+import { useTheme } from "../theme/ThemeContext";
+import { fontFamily, fontSize, iconSize, lineHeight, spacing } from "../theme/tokens";
+import type { Shipment } from "../types";
+import { AppButton } from "./AppButton";
+import { AppTextField } from "./AppTextField";
+import { Card } from "./Card";
+import { SourcePicker } from "./SourcePicker";
+import { Banner } from "./StateViews";
+
+const COLLAPSED_LINES = 4;
+
+export function TransportEmailBox({ shipment, onSaved }: { shipment: Shipment; onSaved: (s: Shipment) => void }) {
+  const { colors } = useTheme();
+  const stored = shipment.transportRequest ?? null;
+  const [text, setText] = useState("");
+  const [source, setSource] = useState<OfficeSource>("buyer");
+  const [editing, setEditing] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const [busy, setBusy] = useState<"save" | "remove" | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  if (shipment.status !== "draft" && shipment.status !== "needs_review") return null;
+
+  const send = async (body: string, kind: "save" | "remove") => {
+    if (busy) return;
+    setBusy(kind);
+    setError(null);
+    try {
+      onSaved(await setTransportRequest(shipment.id, body, kind === "save" ? source : undefined));
+      setText("");
+      setEditing(false);
+      setExpanded(false);
+    } catch (caught) {
+      setError(errorMessage(caught));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const showForm = !stored || editing;
+  return (
+    <Card title="Transport e-mail">
+      {stored && !editing ? (
+        <View style={styles.gap}>
+          <View style={styles.row}>
+            <Ionicons name="mail-outline" size={iconSize.sm} color={colors.textMuted} />
+            <Text style={[styles.meta, { color: colors.textMuted }]}>
+              {paperLabel({ id: "request", kind: "invoice", uri: "", source: stored.source, addedBy: stored.addedBy, addedAt: stored.addedAt })}
+            </Text>
+          </View>
+          <Text selectable style={[styles.body, { color: colors.text }]} numberOfLines={expanded ? undefined : COLLAPSED_LINES}>{stored.text}</Text>
+          <View style={styles.actions}>
+            <AppButton label={expanded ? "Show less" : "Show all"} icon={expanded ? "chevron-up" : "chevron-down"} variant="ghost" onPress={() => setExpanded((e) => !e)} />
+            <AppButton label="Replace e-mail" icon="create-outline" variant="secondary" disabled={!!busy} onPress={() => { setText(stored.text); setSource(stored.source); setEditing(true); }} />
+            <AppButton label="Remove e-mail" icon="trash-outline" variant="secondary" loading={busy === "remove"} disabled={!!busy} onPress={() => void send("", "remove")} />
+          </View>
+        </View>
+      ) : null}
+      {showForm ? (
+        <View style={styles.gap}>
+          <Text style={[styles.meta, { color: colors.textMuted }]}>Paste the e-mail with the carrier, the truck and trailer plates, the date and the border crossing.</Text>
+          <AppTextField label="E-mail text" value={text} onChangeText={setText} multiline maxLength={20000} placeholder="Paste the e-mail here" />
+          <SourcePicker value={source} onChange={setSource} about="e-mail" />
+          <View style={styles.actions}>
+            <AppButton label="Save e-mail" icon="save-outline" loading={busy === "save"} disabled={!text.trim() || !!busy} onPress={() => void send(text, "save")} />
+            {editing ? <AppButton label="Cancel" variant="ghost" disabled={!!busy} onPress={() => { setEditing(false); setText(""); }} /> : null}
+          </View>
+        </View>
+      ) : null}
+      {error ? <Banner tone="danger" title="Could not save the e-mail" message={error} /> : null}
+    </Card>
+  );
+}
+
+const styles = StyleSheet.create({
+  gap: { gap: spacing.sm },
+  row: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
+  meta: { fontFamily: fontFamily.regular, fontSize: fontSize.body, lineHeight: lineHeight.body },
+  body: { fontFamily: fontFamily.regular, fontSize: fontSize.body, lineHeight: lineHeight.body },
+  actions: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
+});

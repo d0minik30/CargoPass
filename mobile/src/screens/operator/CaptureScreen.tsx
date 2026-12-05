@@ -9,10 +9,11 @@ import { Ionicons } from "@expo/vector-icons";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { Asset } from "expo-asset";
 import React, { useEffect, useRef, useState } from "react";
-import { Image, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { Image, Platform, StyleSheet, Text, View } from "react-native";
 import { AppButton } from "../../components/AppButton";
 import { Card } from "../../components/Card";
-import { focusRing } from "../../components/focusRing";
+import { SourcePicker } from "../../components/SourcePicker";
+import { TransportEmailBox } from "../../components/TransportEmailBox";
 import { PaperLabel } from "../../components/PaperLabel";
 import { Screen } from "../../components/Screen";
 import { Banner, LoadingView } from "../../components/StateViews";
@@ -28,13 +29,6 @@ import type { Shipment } from "../../types";
 type Props = NativeStackScreenProps<OperatorStackParamList, "Capture">;
 type Kind = "invoice" | "cmr" | "aviz";
 type Source = "office" | "buyer" | "supplier" | "carrier";
-
-const SOURCES: { value: Source; label: string }[] = [
-  { value: "office", label: "Office" },
-  { value: "buyer", label: "Buyer" },
-  { value: "supplier", label: "Supplier" },
-  { value: "carrier", label: "Carrier" },
-];
 
 const SLOTS: { kind: Kind; label: string; demo?: number }[] = [
   { kind: "invoice", label: "Invoice · Factură", demo: require("../../../assets/demo/invoice-fliesen-weber.png") },
@@ -74,7 +68,8 @@ export function CaptureScreen({ navigation, route }: Props) {
   const pagesOf = (kind: Kind) => shipment?.documents.filter((d) => d.kind === kind) ?? [];
   const newestOf = (kind: Kind) => pagesOf(kind).pop();
   const uriOf = (kind: Kind) => newestOf(kind)?.uri;
-  const hasDocument = (shipment?.documents.length ?? 0) > 0;
+  // Read documents works with papers, or with only the transport e-mail.
+  const hasDocument = (shipment?.documents.length ?? 0) > 0 || !!shipment?.transportRequest;
 
   const add = async (kind: Kind, getFile: () => Promise<PaperFile | null>) => {
     if (busyKind) return;
@@ -144,18 +139,7 @@ export function CaptureScreen({ navigation, route }: Props) {
                   <Text style={[styles.label, { color: colors.text }]}>{label}</Text>
                   <Text style={[styles.hint, { color: colors.textMuted }]}>{pages ? `${pages} ${pages === 1 ? "page" : "pages"}` : "Not added yet"}</Text>
                   {newest ? <PaperLabel document={newest} /> : null}
-                  <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel={`Who sent the ${label}?`}>
-                    <Text style={[styles.hint, { color: colors.text }]}>Who sent it?</Text>
-                    {SOURCES.map((o) => {
-                      const on = o.value === source;
-                      return (
-                        <Pressable key={o.value} onPress={() => setSources((all) => ({ ...all, [kind]: o.value }))} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={o.label}
-                          style={(state) => [styles.chip, on ? { backgroundColor: colors.primary, borderColor: colors.primary } : { backgroundColor: colors.surface, borderColor: colors.border }, focusRing(state, colors.text)]}>
-                          <Text style={[styles.chipLabel, { color: on ? colors.onPrimary : colors.text }]}>{o.label}</Text>
-                        </Pressable>
-                      );
-                    })}
-                  </View>
+                  <SourcePicker value={source} onChange={(v) => setSources((all) => ({ ...all, [kind]: v }))} about={label} />
                   <View style={styles.actions}>
                     <AppButton label={uri ? "Add page" : "Add photo or file"} icon="image-outline" variant="secondary" loading={busy} disabled={!!busyKind && !busy} onPress={() => void add(kind, pick())} />
                     {canPickPdf ? <AppButton label="Add PDF" icon="document-attach-outline" variant="secondary" disabled={!!busyKind} onPress={() => void add(kind, pickPdf())} /> : null}
@@ -166,6 +150,8 @@ export function CaptureScreen({ navigation, route }: Props) {
             </Card>
           );
         })}
+
+        {shipment ? <TransportEmailBox shipment={shipment} onSaved={setShipment} /> : null}
 
         {addError ? <Banner tone="danger" title="Could not add the document" message={addError} /> : null}
         {readError ? (
@@ -190,9 +176,6 @@ const styles = StyleSheet.create({
   slotMain: { flex: 1, gap: spacing.sm },
   label: { fontFamily: fontFamily.semibold, fontSize: fontSize.title, lineHeight: lineHeight.title },
   hint: { fontFamily: fontFamily.regular, fontSize: fontSize.body, lineHeight: lineHeight.body },
-  chips: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: spacing.sm },
-  chip: { minHeight: MIN_TOUCH_SIZE, justifyContent: "center", paddingHorizontal: spacing.md, borderRadius: radius.md, borderWidth: 1 },
-  chipLabel: { fontFamily: fontFamily.medium, fontSize: fontSize.body },
   actions: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   gap: { gap: spacing.md },
   alignStart: { alignSelf: "flex-start" },
