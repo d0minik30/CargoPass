@@ -147,6 +147,8 @@ Details: Dávid's and Aron's sections in `PROGRESS.md`.
 
 ## For Dávid (operator web)
 
+- [ ] **The login page is gone** (Dominik, 12-05): the app opens straight on the tabs, Settings has no
+      "Log out". Pull before you touch `SettingsScreen.tsx` or `RootNavigator.tsx`. See `docs/FRONTEND-CHANGES.md` §9 (from Dominik, 12-05)
 - [ ] **Review is more compact** (Aron, 12-05 ~23:45): hints and OK notes only on focus/problem, source on the
       label line, folded goods notes, no Operation card, border crossing summary + "Change", e-mail as a button.
       Pull before you touch `ReviewScreen.tsx`, `FieldRow.tsx` or `TransportEmailBox.tsx` (from Aron, 12-05)

@@ -17,7 +17,7 @@ Report template (keep it short):
 
 | Who | Area | Current phase |
 |---|---|---|
-| Dominik (captain) | Backend: shipments, declaration, driver routes | No mock data: app starts empty, real model required, `POST /drivers`; next: Roby's LM Studio on the shared backend |
+| Dominik (captain) | Backend: shipments, declaration, driver routes | No login page (`OFFICE_LOGIN=off`), no mock data; next: shared backend + LM Studio on my laptop |
 | Roby | AI extraction (`backend/src/modules/ai`) | Shared backend and LM Studio running on Roby's laptop; ten multilingual mock invoices cover 18 quantity-unit codes. Phone check pending. |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator, research numbers, 6 test cases, pitch text and slides done (99.7% accuracy, empty-app demo); next: backup video, app name |
 | Dávid | Operator web app (Expo web) | Add drivers + Inbox columns done; next: Review notes check, shared-backend run |
@@ -28,6 +28,16 @@ Report template (keep it short):
 ## Dominik: backend
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
+
+### 2026-12-05 22:45 · No login page
+- **Done:** the office web app opens straight away. Backend `OFFICE_LOGIN=off` (default): a request
+  without a token acts as one office account (`u-office`, admin, nobody can log in as it). Frontend:
+  `LoginScreen` deleted, Settings "Log out" removed, the app asks `GET /me` at start. Test: `officeLogin.test.ts`
+- **Changed:** new env `OFFICE_LOGIN` (on/off), `ensureOfficeUser()` in `users.repo.ts`, `authGuard.ts`,
+  `frontend/src/navigation/*` (Auth stack gone), `AuthContext.tsx`, `services/auth.ts`, web strings (login block, logOut)
+- **Others must do:** Dávid: pull before touching Settings/RootNavigator. Everyone: no password needed any more
+- **Next:** shared backend on my laptop with LM Studio
+- **Blocked by:** nothing
 
 ### 2026-12-05 22:00 · No mock data in the app
 - **Done** (`dc95833`, team decision: backend + Roby's LM Studio + frontend tied together for real):

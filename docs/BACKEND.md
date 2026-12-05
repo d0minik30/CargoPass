@@ -52,7 +52,7 @@ Every change adds an audit line (who, when, what) to the shipment.
 
 | Step | File | What it does |
 |---|---|---|
-| Routes | `modules/shipments/shipments.routes.ts` | guard (operator login) → zod validation → service |
+| Routes | `modules/shipments/shipments.routes.ts` | guard (office account; login only with `OFFICE_LOGIN=on`) → zod validation → service |
 | Create, edit, photos, approve, XML | `modules/shipments/shipments.service.ts` | status rules, audit lines |
 | Reading contract + merge | `modules/shipments/extraction.ts` | what the AI must return per paper / e-mail; phase 1 = one invoice (its pages; another invoice number → warning); invoice wins supplier/goods; CMR > e-mail > invoice for transport/address; demo values |
 | Border name → code | `modules/shipments/borderCrossing.ts` | "Borș 2 (A3)" → 38; a name that fits several crossings → the operator picks |

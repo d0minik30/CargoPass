@@ -24,8 +24,8 @@ The address is `http://<IP>:3000`. Use Roby's current Wi-Fi IPv4 address for `<I
    ```
    Open `http://localhost:8081` (operator) or `http://localhost:8081/?pane=driver` (driver).
 3. Phone (Expo Go / dev build): start Expo with the same `EXPO_PUBLIC_API_URL`, phone on the same Wi-Fi.
-4. Log in as `user@hackapp.test`. Roby gives you the password in person or a private message:
-   never in the repo, an issue or a screenshot.
+4. No login: the app opens straight away (backend `OFFICE_LOGIN=off`). Anyone on the same Wi-Fi
+   can use the office side, so run it only on our own Wi-Fi or a phone hotspot.
 
 Switching back to your own backend: `$env:EXPO_PUBLIC_API_URL="http://localhost:3000"`, restart Expo.
 

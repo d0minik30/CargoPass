@@ -44,3 +44,17 @@ export function insertUser(db: Db, user: UserRow): void {
 export function updateUserPassword(db: Db, userId: string, passwordHash: string): void {
   db.prepare(`UPDATE users SET password_hash = ? WHERE id = ?`).run(passwordHash, userId);
 }
+
+/** The one office account used when OFFICE_LOGIN=off. "!" is no argon2 hash: nobody can log in as it. */
+export const OFFICE_USER = { id: "u-office", email: "office@office.local", role: "admin" as Role };
+
+/** Creates the office account once; returns it. */
+export function ensureOfficeUser(db: Db): UserRow {
+  db.prepare(`INSERT OR IGNORE INTO users (id, email, password_hash, role, created_at) VALUES (?, ?, '!', ?, ?)`).run(
+    OFFICE_USER.id,
+    OFFICE_USER.email,
+    OFFICE_USER.role,
+    new Date().toISOString(),
+  );
+  return findUserById(db, OFFICE_USER.id)!;
+}

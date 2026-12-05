@@ -1,20 +1,19 @@
 /**
  * screens/SettingsScreen.tsx
  *
- * What: who is logged in, which server the app uses, the light/dark choice,
- *       logout, and a low-key link to the team's
+ * What: which account the office acts as, the drivers, which server the app uses,
+ *       the light/dark choice, and a low-key link to the team's
  *       debug playground.
  * Why:  the first thing to check when a demo misbehaves: wrong server address.
  */
 import React, { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { AppButton } from "../components/AppButton";
 import { Card } from "../components/Card";
 import { Screen } from "../components/Screen";
 import { Banner } from "../components/StateViews";
 import { API_BASE_URL, API_USES_HTTPS } from "../config/api";
 import type { SettingsProps } from "../navigation/types";
-import { useAuth, useCurrentUser } from "../services/AuthContext";
+import { useCurrentUser } from "../services/AuthContext";
 import { useTheme, type ThemeMode } from "../theme/ThemeContext";
 import { useWebStrings } from "../web/i18n/useWebStrings";
 import { AddDriverForm } from "../web/components/AddDriverForm";
@@ -45,9 +44,7 @@ function Row({ label, value }: { label: string; value: string }) {
 export function SettingsScreen({ navigation }: SettingsProps) {
   const { colors, mode, setMode } = useTheme();
   const t = useWebStrings();
-  const { signOut } = useAuth();
   const user = useCurrentUser();
-  const [signingOut, setSigningOut] = useState(false);
   const office = user.role !== "driver";
   const [drivers, setDrivers] = useState<Driver[] | null>(null);
   const [driversError, setDriversError] = useState<string | null>(null);
@@ -106,17 +103,6 @@ export function SettingsScreen({ navigation }: SettingsProps) {
           })}
         </View>
       </Card>
-
-      <AppButton
-        label={t.settings.logOut}
-        icon="log-out-outline"
-        variant="danger"
-        loading={signingOut}
-        onPress={() => {
-          setSigningOut(true);
-          void signOut();
-        }}
-      />
 
       {/* Team debug tool, kept low-key and out of the demo. */}
       <Pressable accessibilityRole="link" onPress={() => navigation.navigate("AiPlayground")} style={styles.debugLink}>

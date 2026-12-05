@@ -7,11 +7,6 @@
  */
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 
-/** Shown while nobody is logged in. */
-export type AuthStackParamList = {
-  Login: undefined;
-};
-
 /** Screens inside the "Shipments" tab. */
 export type OperatorStackParamList = {
   Inbox: undefined;
@@ -43,7 +38,7 @@ export type DriverStackParamList = {
   SendPapers: { plate: string | null; tripId?: string; withInvoice?: boolean };
 };
 
-/** The bottom tabs after login. */
+/** The office side's bottom tabs. */
 export type MainTabParamList = {
   Shipments: undefined;
   Settings: undefined;

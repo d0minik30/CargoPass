@@ -3,8 +3,7 @@
  *
  * What: decides which screens exist:
  *
- *         not logged in  ->  auth stack: Login
- *         logged in      ->  tabs: Shipments (inbox -> capture, review, declaration, detail) | Settings (-> AI Playground)
+ *         office (no login) ->  tabs: Shipments (inbox -> capture, review, declaration, detail) | Settings (-> AI Playground)
  *         driver side    ->  no driver picked: DriverPicker; picked: MyTrips -> TripDetail, SendPapers
  *                           (the Android app, and the web page ?pane=driver; no login)
  *
@@ -16,10 +15,9 @@ import { DarkTheme, DefaultTheme, NavigationContainer, type Theme as NavigationT
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import React, { useMemo } from "react";
 import { Platform } from "react-native";
-import { LoadingView } from "../components/StateViews";
+import { ErrorView, LoadingView } from "../components/StateViews";
 import { PROJECT } from "../config/project";
 import { AiPlaygroundScreen } from "../screens/AiPlaygroundScreen";
-import { LoginScreen } from "../screens/LoginScreen";
 import { SettingsScreen } from "../screens/SettingsScreen";
 import { CaptureScreen } from "../web/screens/CaptureScreen";
 import { DeclarationScreen } from "../web/screens/DeclarationScreen";
@@ -37,9 +35,8 @@ import { useWebStrings } from "../web/i18n/useWebStrings";
 import { isDriverMode } from "../services/pane";
 import { useTheme } from "../theme/ThemeContext";
 import { fontFamily, fontSize } from "../theme/tokens";
-import type { AuthStackParamList, DriverPickerStackParamList, DriverStackParamList, MainTabParamList, OperatorStackParamList, SettingsStackParamList } from "./types";
+import type { DriverPickerStackParamList, DriverStackParamList, MainTabParamList, OperatorStackParamList, SettingsStackParamList } from "./types";
 
-const AuthStack = createNativeStackNavigator<AuthStackParamList>();
 const OperatorStack = createNativeStackNavigator<OperatorStackParamList>();
 const SettingsStack = createNativeStackNavigator<SettingsStackParamList>();
 const Tabs = createBottomTabNavigator<MainTabParamList>();
@@ -118,16 +115,8 @@ function MainTabs() {
   );
 }
 
-function AuthNavigator() {
-  return (
-    <AuthStack.Navigator screenOptions={{ headerShown: false }}>
-      <AuthStack.Screen name="Login" component={LoginScreen} />
-    </AuthStack.Navigator>
-  );
-}
-
 export function RootNavigator() {
-  const { state } = useAuth();
+  const { state, retry } = useAuth();
   const { colors, isDark } = useTheme();
 
   // Make React Navigation's headers and tab bar use our tokens.
@@ -158,16 +147,11 @@ export function RootNavigator() {
   }
 
   if (state.status === "loading") return <LoadingView label={`Starting ${PROJECT.displayName}...`} />;
+  if (state.status === "error") return <ErrorView message={state.message} onRetry={retry} />;
 
   return (
     <NavigationContainer theme={navigationTheme}>
-      {/* `key` rebuilds navigation when the user changes, so no screen of
-          the previous user stays in memory after logout. */}
-      {state.status !== "signedIn" ? (
-        <AuthNavigator />
-      ) : (
-        <MainTabs key={state.user.id} />
-      )}
+      <MainTabs />
     </NavigationContainer>
   );
 }

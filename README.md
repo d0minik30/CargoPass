@@ -103,8 +103,8 @@ IPv4 address), then:
 npx expo start -c
 ```
 
-Scan the QR code with Expo Go. Log in with the seeded user, or create an
-account on the login screen. Open **Settings** to check the server address
+Scan the QR code with Expo Go. There is no login page (`OFFICE_LOGIN=off`
+in `backend/.env`): the app opens straight on the shipments. Open **Settings** to check the server address
 and whether the AI model is reachable, then try the **AI** tab.
 
 ### 4. Tests
