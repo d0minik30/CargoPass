@@ -5,8 +5,9 @@
  *       in review), merges the readings into the fields and runs the checks.
  *         draft | needs_review ──extract──▶ needs_review (fields filled, errors/warnings set)
  *       Values in EUR, HUF... are converted to lei at BNR's rate of the document's date.
- * Why:  the reading is the AI task "shipment-extract" (Roby). Until it is registered, the demo
- *       readings of the Fliesen Weber invoice + CMR are used, so the app's flow works end to end.
+ * Why:  the reading is the AI task "shipment-extract" (ai/tasks/shipmentExtract.ts), one call per
+ *       photo; the model only reads, this code decides. With AI_PROVIDER=mock it answers the demo
+ *       Fliesen Weber values, so the demo runs offline.
  */
 import type { AppContext } from "../../context";
 import { findDocumentImage } from "../../db/documentImages.repo";
@@ -14,11 +15,11 @@ import { findShipment, saveShipment } from "../../db/shipments.repo";
 import type { AuthUser } from "../../middleware/authGuard";
 import { AppError, notFound } from "../../middleware/errors";
 import { runTask, type RunnerLog } from "../ai/runner";
-import { listTasks } from "../ai/tasks";
+import { getTask } from "../ai/tasks";
 import type { AnyAiTask } from "../ai/tasks/types";
 import type { ExchangeRates } from "../rates/bnrRates";
 import { romanianDate } from "./declaration";
-import { READ_TASK_ID, applyReadings, demoReading, documentReadingSchema, type ReadDocument } from "./extraction";
+import { READ_TASK_ID, applyReadings, documentReadingSchema, type ReadDocument } from "./extraction";
 import { runChecks } from "./runChecks";
 import { normaliseNc } from "./shipments.checks";
 import type { FieldCheck, Shipment } from "./shipments.types";
@@ -40,7 +41,7 @@ export async function extractShipment(
   user: AuthUser,
   id: string,
   log: RunnerLog,
-  task: AnyAiTask | undefined = listTasks().find((t) => t.id === READ_TASK_ID),
+  task: AnyAiTask = getTask(READ_TASK_ID),
 ): Promise<Shipment> {
   const before = load(ctx, id);
   const photos = before.documents
@@ -51,17 +52,10 @@ export async function extractShipment(
   const today = romanianDate();
   const docs: ReadDocument[] = [];
   for (const { doc, image } of photos) {
-    let reading;
-    if (task) {
-      const { output } = await runTask(ctx.ai, task, { kind: doc.kind, imageBase64: image!.data.toString("base64") }, log);
-      const parsed = documentReadingSchema.safeParse(output);
-      if (!parsed.success) throw new AppError(502, "AI_OUTPUT_INVALID", "The AI did not return a valid result. Please try again.");
-      reading = parsed.data;
-    } else {
-      // shortcut: no AI task "shipment-extract" yet → the demo invoice + CMR values, whatever the photo.
-      reading = demoReading(doc.kind, today);
-    }
-    docs.push({ documentId: doc.id, kind: doc.kind, reading });
+    const { output } = await runTask(ctx.ai, task, { kind: doc.kind, imageBase64: image!.data.toString("base64") }, log);
+    const parsed = documentReadingSchema.safeParse(output);
+    if (!parsed.success) throw new AppError(502, "AI_OUTPUT_INVALID", "The AI did not return a valid result. Please try again.");
+    docs.push({ documentId: doc.id, kind: doc.kind, reading: parsed.data });
   }
 
   const converted = await convertToLei(ctx.rates, docs, today);
@@ -77,7 +71,7 @@ export async function extractShipment(
   s.audit.push({
     at: new Date().toISOString(),
     who: user.email,
-    what: `Fields read from ${docs.length} document${docs.length > 1 ? "s" : ""}${task ? "" : " (demo values: AI task not installed yet)"}`,
+    what: `Fields read from ${docs.length} document${docs.length > 1 ? "s" : ""}${ctx.ai.name === "mock" ? " (demo values: AI_PROVIDER=mock)" : ` (AI: ${ctx.ai.model})`}`,
   });
   saveShipment(ctx.db, s);
   return s;

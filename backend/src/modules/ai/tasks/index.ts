@@ -9,9 +9,10 @@
 import { AppError } from "../../../middleware/errors";
 import { classifyTask } from "./classify";
 import { extractTask } from "./extract";
+import { shipmentExtractTask } from "./shipmentExtract";
 import type { AnyAiTask } from "./types";
 
-const TASKS: readonly AnyAiTask[] = [extractTask, classifyTask];
+const TASKS: readonly AnyAiTask[] = [extractTask, classifyTask, shipmentExtractTask];
 
 const BY_ID = new Map(TASKS.map((task) => [task.id, task]));
 

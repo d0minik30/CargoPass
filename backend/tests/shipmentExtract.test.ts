@@ -1,0 +1,91 @@
+/**
+ * tests/shipmentExtract.test.ts
+ *
+ * Proves: the "shipment-extract" task takes a document kind + photo; its structured-output schema
+ * suits strict mode (every key required, nothing extra); a model answer in fences is read; a
+ * wrong answer is retried then refused; offline (mock) it answers the demo values; the photo is
+ * sent and the document type named; POST /extract reads with a real-shaped model answer.
+ */
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import type { AiProvider, ModelRequest } from "../src/modules/ai/modelCall";
+import { runTask } from "../src/modules/ai/runner";
+import { getTask } from "../src/modules/ai/tasks";
+import { demoReading, documentReadingSchema } from "../src/modules/shipments/extraction";
+import type { Shipment } from "../src/modules/shipments/shipments.types";
+import { USER_A, createTestServer, type Session, type TestServer } from "./helpers";
+
+const PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
+const log = { info: () => {}, warn: () => {} };
+const task = getTask("shipment-extract");
+
+/** A model that answers `answers` in turn and records what it was sent. */
+function fakeModel(...answers: string[]): AiProvider & { requests: ModelRequest[] } {
+  const requests: ModelRequest[] = [];
+  return {
+    name: "openai-compatible", model: "qwen-test", requests, isReachable: async () => true,
+    call: async (request) => (requests.push(request), answers.shift() ?? ""),
+  };
+}
+
+/** Every object in a JSON schema lists all its keys as required and allows nothing else. */
+function strictEverywhere(schema: Record<string, unknown>): boolean {
+  if (schema.type === "object") {
+    const keys = Object.keys(schema.properties as object);
+    if (schema.additionalProperties !== false || JSON.stringify([...(schema.required as string[])].sort()) !== JSON.stringify(keys.sort())) return false;
+    return Object.values(schema.properties as Record<string, Record<string, unknown>>).every(strictEverywhere);
+  }
+  if (schema.type === "array") return strictEverywhere(schema.items as Record<string, unknown>);
+  return true;
+}
+
+describe("task shipment-extract", () => {
+  it("has a strict-mode output schema and a mock that follows the contract", () => {
+    expect(strictEverywhere(task.outputJsonSchema({}))).toBe(true);
+    expect(documentReadingSchema.safeParse(task.mock({ kind: "cmr", imageBase64: PNG })).success).toBe(true);
+  });
+
+  it("sends the photo, names the document type, and reads a fenced JSON answer", async () => {
+    const reading = { ...demoReading("cmr", "2026-12-05"), deliveryAddress: "Str. Mare 1, Arad" };
+    const model = fakeModel("```json\n" + JSON.stringify(reading) + "\n```");
+    const { output } = await runTask(model, task, { kind: "cmr", imageBase64: PNG }, log);
+    expect(output).toEqual(reading);
+    expect(model.requests[0]?.image?.mediaType).toBe("image/png");
+    expect(model.requests[0]?.system).toContain("CMR consignment note");
+    expect(model.requests[0]?.jsonSchema?.name).toBe("shipment-extract");
+  });
+
+  it("a wrong answer is retried once, then refused", async () => {
+    const model = fakeModel('{"total": 5}', '{"supplier": "Weber"}');
+    await expect(runTask(model, task, { kind: "invoice", imageBase64: PNG }, log)).rejects.toMatchObject({ code: "AI_OUTPUT_INVALID" });
+    expect(model.requests).toHaveLength(2);
+  });
+
+  it("refuses an unknown kind or a missing photo", async () => {
+    await expect(runTask(fakeModel(), task, { kind: "letter", imageBase64: PNG }, log)).rejects.toMatchObject({ code: "VALIDATION_ERROR" });
+    await expect(runTask(fakeModel(), task, { kind: "cmr" }, log)).rejects.toMatchObject({ code: "VALIDATION_ERROR" });
+  });
+});
+
+describe("POST /shipments/:id/extract with a real-shaped model", () => {
+  let server: TestServer;
+  let operator: Session;
+  beforeAll(async () => {
+    server = await createTestServer();
+    operator = await server.login(USER_A);
+  });
+  afterAll(async () => {
+    await server.close();
+  });
+
+  it("fills the draft from what the model read and names the model in the audit", async () => {
+    const reading = demoReading("invoice", "2026-12-05");
+    reading.supplier.name = "Baustoffe Müller GmbH";
+    server.ctx.ai = fakeModel(JSON.stringify(reading));
+    const post = (url: string, payload?: object) => server.app.inject({ method: "POST", url, headers: operator.auth, ...(payload ? { payload } : {}) });
+    const draft = (await post("/shipments")).json<Shipment>();
+    await post(`/shipments/${draft.id}/documents`, { kind: "invoice", imageBase64: PNG });
+    const s = (await post(`/shipments/${draft.id}/extract`)).json<Shipment>();
+    expect(s.partner.name).toBe("Baustoffe Müller GmbH");
+    expect(s.audit.at(-1)?.what).toBe("Fields read from 1 document (AI: qwen-test)");
+  });
+});

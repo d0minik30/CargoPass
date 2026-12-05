@@ -1,7 +1,7 @@
 /**
  * modules/shipments/extraction.ts
  *
- * What: the contract between document reading (Roby's AI task) and the shipment, and the code
+ * What: the contract between document reading (the AI task, ai/tasks/shipmentExtract.ts) and the shipment, and the code
  *       that merges the readings of an invoice and a CMR into the shipment's fields.
  *         AI task "shipment-extract": input { kind: "invoice" | "cmr" | "aviz", imageBase64 }
  *                                     output DocumentReading (below; every field null when unsure)
@@ -11,7 +11,7 @@
 import { z } from "zod";
 import type { DocumentKind, FieldCheck, GoodsLine, Shipment } from "./shipments.types";
 
-/** The id Roby's task registers in backend/src/modules/ai/tasks/index.ts. */
+/** The id of the AI task in backend/src/modules/ai/tasks/index.ts. */
 export const READ_TASK_ID = "shipment-extract";
 
 const str = z.string().max(300).nullable();
@@ -147,7 +147,7 @@ export function applyReadings(s: Shipment, docs: ReadDocument[]): FieldCheck[] {
 
 /**
  * What the demo invoice and CMR say (mobile/assets/demo/*-fliesen-weber.png, the same values as
- * the app's mockSeed s-demo). Used while no AI task "shipment-extract" is registered.
+ * the app's mockSeed s-demo). The AI task's answer with AI_PROVIDER=mock.
  */
 export function demoReading(kind: DocumentKind, today: string): DocumentReading {
   const empty: DocumentReading = {

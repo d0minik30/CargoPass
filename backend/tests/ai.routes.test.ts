@@ -35,11 +35,12 @@ describe("AI routes", () => {
     }
   });
 
-  it("GET /ai/tasks lists the example tasks", async () => {
+  it("GET /ai/tasks lists the example tasks and the shipment reader", async () => {
     const tasks = (await server.app.inject({ method: "GET", url: "/ai/tasks", headers: user.auth })).json().tasks;
     expect(tasks).toEqual([
       { id: "extract", description: expect.any(String), acceptsImage: true },
       { id: "classify", description: expect.any(String), acceptsImage: false },
+      { id: "shipment-extract", description: expect.any(String), acceptsImage: true },
     ]);
   });
 

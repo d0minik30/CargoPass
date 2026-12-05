@@ -57,7 +57,7 @@ describe("POST /shipments/:id/extract", () => {
     const errors = s.checks.filter((c) => c.level === "error").map((c) => c.field);
     expect(errors).toEqual(expect.arrayContaining(["goods.1.ncCode", "transport.plate"]));
     expect(s.checks).toContainEqual({ field: "goods", level: "warning", message: "Gross weight 1240 kg differs from CMR 1180 kg" });
-    expect(s.audit.at(-1)?.what).toBe("Fields read from 2 documents (demo values: AI task not installed yet)");
+    expect(s.audit.at(-1)?.what).toBe("Fields read from 2 documents (demo values: AI_PROVIDER=mock)");
 
     // Reading again does not pile up the same warning.
     const again = (await post(`/shipments/${id}/extract`)).json<Shipment>();
@@ -72,12 +72,12 @@ describe("POST /shipments/:id/extract", () => {
     expect((await server.app.inject({ method: "POST", url: `/shipments/${empty.id}/extract` })).statusCode).toBe(401);
   });
 
-  it("uses the AI task's reading when the task is registered", async () => {
+  it("uses whatever the AI task reads", async () => {
     const { id } = await draftWithPhotos("cmr");
     const reading = { ...demoReading("cmr", "2026-12-05"), deliveryAddress: "Str. Mare 1, Arad" };
     const s = await extractShipment(server.ctx, operator.user as AuthUser, id, log, fakeTask(() => reading));
     expect(s.route.endAddress).toBe("Str. Mare 1, Arad");
-    expect(s.audit.at(-1)?.what).toBe("Fields read from 1 document");
+    expect(s.audit.at(-1)?.what).toBe("Fields read from 1 document (demo values: AI_PROVIDER=mock)");
   });
 
   it("refuses a reading that is not the contract (502) and changes nothing", async () => {
