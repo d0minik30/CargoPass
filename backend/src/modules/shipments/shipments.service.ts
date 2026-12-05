@@ -20,6 +20,7 @@ import { runChecks } from "./runChecks";
 import { fieldChecks, normaliseNc } from "./shipments.checks";
 import type { AddDocumentInput, UpdateShipmentInput } from "./shipments.schema";
 import type { Shipment, ShipmentStatus } from "./shipments.types";
+import { markEdited } from "./sources";
 
 /** Paper fields can be edited until the shipment is sent to ANAF. */
 const EDITABLE: ShipmentStatus[] = ["draft", "needs_review", "ready"];
@@ -73,6 +74,7 @@ export function blankShipment(who: string, what: string): Shipment {
 
 export async function updateShipment(ctx: AppContext, user: AuthUser, id: string, patch: UpdateShipmentInput): Promise<Shipment> {
   const s = load(ctx, id);
+  const before = structuredClone(s);
   const { driverId, ...paper } = patch;
 
   if (Object.keys(paper).length > 0) {
@@ -95,6 +97,7 @@ export async function updateShipment(ctx: AppContext, user: AuthUser, id: string
     }
     s.driverId = driverId;
   }
+  markEdited(before, s, user.email);
   return save(ctx, user, s, `Edited ${Object.keys(patch).join(", ")}`);
 }
 
@@ -105,7 +108,10 @@ export function addDocument(ctx: AppContext, user: AuthUser, id: string, doc: Ad
   // Checked BEFORE anything is stored: the first bytes must be a real JPEG/PNG/WebP/GIF.
   const image = doc.imageBase64 === undefined ? undefined : toModelImage(doc.imageBase64);
   const uri = image ? `/shipments/${s.id}/documents/${documentId}/image` : doc.uri!;
-  s.documents.push({ id: documentId, kind: doc.kind, uri, number: doc.number ?? null, date: doc.date ?? null });
+  s.documents.push({
+    id: documentId, kind: doc.kind, uri, number: doc.number ?? null, date: doc.date ?? null,
+    source: doc.source ?? "office", addedBy: user.email, addedAt: new Date().toISOString(),
+  });
   ctx.db.transaction(() => {
     if (image) insertDocumentImage(ctx.db, documentId, s.id, { mediaType: image.mediaType, data: Buffer.from(image.base64, "base64") });
     save(ctx, user, s, `Document added (${doc.kind}${image ? ", photo" : ""})`);

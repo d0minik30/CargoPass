@@ -62,7 +62,7 @@ export async function extractShipment(
 
   // The model can take seconds: work on the shipment as it is now, not as it was before.
   const s = load(ctx, id);
-  const warnings = [...converted, ...applyReadings(s, docs)];
+  const warnings = [...converted, ...applyReadings(s, docs, user.email)];
   for (const g of s.goods) if (g.ncCode) g.ncCode = normaliseNc(g.ncCode);
   // The reading's own warnings replace the ones from an earlier reading.
   s.checks = s.checks.filter((c) => c.field !== "goods");

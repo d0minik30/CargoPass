@@ -18,6 +18,7 @@ import { sendOnce } from "./anafMessage";
 import { buildVehicleChangeXml } from "./declaration";
 import type { Shipment } from "./shipments.types";
 import type { PollOptions } from "./submit";
+import { setSource } from "./sources";
 
 /** Shipments whose vehicle change is being sent right now: a double click sends one message. */
 const inProgress = new Set<string>();
@@ -50,7 +51,9 @@ export async function changeVehicle(
     );
     const fresh = findShipment(ctx.db, id)!;
     const old = fresh.transport.plate;
+    const fromDriver = fresh.truckChange?.plate === sent.plate && input.plate === undefined;
     fresh.transport.plate = sent.plate;
+    setSource(fresh, "transport.plate", { from: fromDriver ? "driver" : "operator", documentId: null, by: user.email });
     fresh.truckChange = null;
     fresh.anafPending = null;
     fresh.audit.push({

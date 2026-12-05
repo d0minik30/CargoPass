@@ -13,6 +13,7 @@
  */
 import { z } from "zod";
 import { invoiceGoods } from "./invoiceGoods";
+import { setSource, type FieldKey } from "./sources";
 import type { DocumentKind, FieldCheck, Shipment } from "./shipments.types";
 
 /** The id of the AI task in backend/src/modules/ai/tasks/index.ts. */
@@ -80,7 +81,7 @@ const differ = (a: number, b: number): boolean => Math.abs(a - b) > Math.max(1, 
  * for transport and delivery address; whatever one leaves empty, the other may fill. Returns the
  * extra checks (warnings) the readings raise; the field checks run afterwards as for any edit.
  */
-export function applyReadings(s: Shipment, docs: ReadDocument[]): FieldCheck[] {
+export function applyReadings(s: Shipment, docs: ReadDocument[], by = "AI reading"): FieldCheck[] {
   const invoices = docs.filter((d) => d.kind === "invoice").map((d) => d.reading);
   const cmr = docs.filter((d) => d.kind !== "invoice").map((d) => d.reading);
   // Phase 1: the first invoice number read; photos without a number are its pages.
@@ -117,6 +118,21 @@ export function applyReadings(s: Shipment, docs: ReadDocument[]): FieldCheck[] {
   };
   const address = first((r) => r.deliveryAddress, cmr, invoice);
   if (address) s.route = { ...s.route, endAddress: address };
+
+  // Which paper each field was read from (sources.ts), for the operator's dashboard.
+  const docOf = new Map(docs.map((d) => [d.reading, d]));
+  const readFrom = (key: FieldKey, pick: (r: DocumentReading) => unknown, ...groups: DocumentReading[][]) => {
+    const reading = groups.flat().find((r) => { const v = pick(r); return v !== null && v !== undefined && v !== ""; });
+    const d = reading && docOf.get(reading);
+    if (d) setSource(s, key, { from: d.kind, documentId: d.documentId, by });
+  };
+  readFrom("partner", (r) => r.supplier.name, invoice, cmr);
+  if (rows) readFrom("goods", (r) => (r.goods.length > 0 ? true : null), goodsPages);
+  readFrom("transport.plate", (r) => r.transport.plate, cmr);
+  if (!plateBefore && first((r) => r.transport.plate, cmr) === null) readFrom("transport.plate", (r) => r.transport.plate, invoice);
+  readFrom("transport.carrier", (r) => r.transport.carrierName ?? r.transport.carrierCode, cmr, invoice);
+  readFrom("transport.date", (r) => isoOrNull(r.transport.date), cmr, invoice);
+  readFrom("route.endAddress", (r) => r.deliveryAddress, cmr, invoice);
   for (const d of docs) {
     const doc = s.documents.find((x) => x.id === d.documentId);
     if (doc) {

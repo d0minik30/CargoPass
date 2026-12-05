@@ -7,6 +7,7 @@
 import { z } from "zod";
 import { imageBase64Schema } from "../ai/image";
 import { DOCUMENT_KINDS } from "./shipments.types";
+import { OFFICE_SOURCES } from "./sources";
 
 const text = (max: number) => z.string().trim().max(max);
 const country = z.string().regex(/^[A-Z]{2}$/, "use a 2-letter country code").nullable();
@@ -67,6 +68,8 @@ export const addDocumentSchema = z
     uri: z.string().max(2048).optional(),
     number: text(50).nullable().optional(),
     date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "use YYYY-MM-DD").nullable().optional(),
+    /** Who handed the paper to the office (default "office"); driver photos use the driver routes. */
+    source: z.enum(OFFICE_SOURCES).optional(),
   })
   .strict()
   .refine((value) => (value.imageBase64 === undefined) !== (value.uri === undefined), {

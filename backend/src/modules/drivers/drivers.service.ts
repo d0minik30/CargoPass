@@ -19,6 +19,7 @@ import { toModelImage } from "../ai/image";
 import { BORDER_CROSSINGS, COMPANY_NAME, splitAddress } from "../shipments/declaration";
 import { noUitNeeded } from "../shipments/declarationRule";
 import { blankShipment } from "../shipments/shipments.service";
+import { setSource } from "../shipments/sources";
 import type { DocumentKind, Shipment, ShipmentStatus } from "../shipments/shipments.types";
 
 /** Papers a driver can have waiting in the office at once (the routes have no login). */
@@ -98,6 +99,8 @@ export function startPapers(ctx: AppContext, driverId: string, plate: string): D
   s.driverId = driverId;
   s.fromDriver = true;
   s.transport.plate = plate;
+  setSource(s, "transport.plate", { from: "driver", documentId: null, by: `Driver ${driver.name}` });
+  setSource(s, "driverId", { from: "driver", documentId: null, by: `Driver ${driver.name}` });
   insertShipment(ctx.db, s);
   return toDriverTrip(s);
 }
@@ -122,6 +125,7 @@ export function addTripPhoto(ctx: AppContext, driverId: string, tripId: string, 
   s.documents.push({
     id: documentId, kind: input.kind, uri: `/shipments/${s.id}/documents/${documentId}/image`,
     number: null, date: null, byDriver: true, fromRoad: !papers,
+    source: papers ? "driver_loading" : "driver_road", addedBy: `Driver ${driver.name}`, addedAt: new Date().toISOString(),
   });
   s.audit.push({ at: new Date().toISOString(), who: `Driver ${driver.name}`, what: papers ? `Papers sent (${input.kind})` : `Photo sent from the road (${input.kind})` });
   ctx.db.transaction(() => {

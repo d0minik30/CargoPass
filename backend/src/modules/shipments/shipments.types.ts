@@ -4,6 +4,8 @@
  * What: the Shipment shape the API sends. Mirrors `Shipment` in mobile/src/types.ts;
  *       change both together.
  */
+import type { DocumentSource, FieldKey, FieldSource } from "./sources";
+
 export const SHIPMENT_STATUSES = ["draft", "needs_review", "ready", "submitted", "declared", "delivered", "closed"] as const;
 export type ShipmentStatus = (typeof SHIPMENT_STATUSES)[number];
 
@@ -21,6 +23,8 @@ export type DocumentKind = (typeof DOCUMENT_KINDS)[number];
  *  without a date the XML uses the transport date. */
 export interface ShipmentDocument {
   id: string; kind: DocumentKind; uri: string; number?: string | null; date?: string | null; byDriver?: boolean; fromRoad?: boolean;
+  /** Who handed the paper in, who added it and when (sources.ts). Older rows: see documentSource(). */
+  source?: DocumentSource; addedBy?: string; addedAt?: string;
 }
 export interface AuditEntry { at: string; who: string; what: string }
 
@@ -42,6 +46,8 @@ export interface Shipment {
   audit: AuditEntry[];
   /** Backend extra: the last ANAF upload (the app may ignore it). */
   anaf?: { index: number; ownerId: string; uit: string | null; state: string } | null;
+  /** Backend extra: which document or person last set each field (sources.ts). */
+  fieldSources?: Partial<Record<FieldKey, FieldSource>>;
   /** Backend extra: the driver started it by sending the papers (POST /drivers/:driverId/shipments). */
   fromDriver?: boolean;
   /** Backend extra: a confirmation / vehicle change sent to ANAF and not answered yet. */
