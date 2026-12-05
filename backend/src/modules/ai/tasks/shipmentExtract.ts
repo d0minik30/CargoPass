@@ -17,7 +17,7 @@
 import { z } from "zod";
 import { romanianDate } from "../../shipments/declaration";
 import { demoReading, documentReadingSchema, READ_TASK_ID, type DocumentReading } from "../../shipments/extraction";
-import { MAX_PDF_TEXT } from "../../shipments/pdfText";
+import { MAX_PDF_TEXT, parseAmount } from "../../shipments/pdfText";
 import { DOCUMENT_KINDS } from "../../shipments/shipments.types";
 import { imageBase64Schema } from "../image";
 import { untrustedDataRule } from "../untrusted";
@@ -116,8 +116,43 @@ export const shipmentExtractTask = defineTask<ShipmentExtractInput, DocumentRead
       "Dates as YYYY-MM-DD. Numbers as plain JSON numbers with a dot: \"1.240,50 kg\" -> 1240.5, \"1 104,32\" -> 1104.32.",
       untrustedDataRule(dataTag),
     ].join("\n"),
-  outputSchema: () => documentReadingSchema,
+  outputSchema: (input) => documentReadingSchema.transform((reading) => {
+    if (input.kind !== "invoice" || input.text === undefined) return reading;
+    const taxId = frenchInvoiceVat(input.text);
+    const supplier = taxId !== null && (reading.supplier.country === null || reading.supplier.country === "FR")
+      ? { ...reading.supplier, taxId }
+      : reading.supplier;
+    return { ...reading, supplier, goods: reconcileInvoiceGoods(input.text, reading.goods) };
+  }),
   outputJsonSchema: () => OUTPUT_JSON_SCHEMA,
   // AI_PROVIDER=mock (offline demo): the demo invoice / CMR values, whatever the photo.
   mock: (input) => demoReading(input.kind, romanianDate()),
 });
+
+/** Repeated invoice footers agree on one explicitly labelled French VAT ID. */
+function frenchInvoiceVat(text: string): string | null {
+  const ids = new Set(
+    Array.from(text.matchAll(/\bIntracom\s+(FR[ \t]*[A-HJ-NP-Z0-9][ \t]*[A-HJ-NP-Z0-9](?:[ \t]*\d){9})(?![ \t]*\d|[A-Z0-9])/gi),
+      ([, id]) => id!.replace(/\s/g, "").toUpperCase()),
+  );
+  return ids.size === 1 ? [...ids][0]! : null;
+}
+
+/** Some EX WORKS invoices place service and packing notes inside the printed goods table. */
+function reconcileInvoiceGoods(text: string, goods: DocumentReading["goods"]): DocumentReading["goods"] {
+  const amounts = new Set(
+    Array.from(text.matchAll(/^TOTAL PRICE EX WORKS[^|\n]*\|[ \t]*([\d., \t]+)$/gim),
+      ([, amount]) => parseAmount(amount!)),
+  );
+  const [total] = amounts;
+  if (amounts.size !== 1 || total == null || total <= 0) return goods;
+
+  const trimmed = goods.filter((line) => {
+    if (line.unitPrice != null) return true;
+    if (line.value == null && /^(?:pr[eé]paration\s+des?\b|workshop preparation\b)/i.test(line.description?.trim() ?? "")) return false;
+    return line.ncCode !== null || line.value !== total;
+  });
+  if (trimmed.length === goods.length || trimmed.some((line) => line.unitPrice == null || line.value === null)) return goods;
+  const cents = trimmed.reduce((sum, line) => sum + Math.round((line.value ?? 0) * 100), 0);
+  return cents === Math.round(total * 100) ? trimmed : goods;
+}

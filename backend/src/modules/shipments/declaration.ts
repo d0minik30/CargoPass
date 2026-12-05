@@ -42,6 +42,7 @@ const UNIT_ALIASES: Record<string, string> = {
   kg: "KGM", kilo: "KGM", kilogramm: "KGM", t: "TNE", to: "TNE", "tonă": "TNE", tonne: "TNE", g: "GRM", gr: "GRM",
   buc: "H87", "bucăți": "H87", pcs: "H87", pc: "H87", stk: "H87", "stück": "H87", "st.": "H87", db: "H87", szt: "H87",
   unit: "C62", ea: "C62", set: "SET", satz: "SET", pereche: "PR", paar: "PR", pair: "PR",
+  pièce: "H87", pièces: "H87", unité: "C62", unités: "C62",
   l: "LTR", ltr: "LTR", litru: "LTR", liter: "LTR", m3: "MTQ", "m³": "MTQ", cbm: "MTQ", mc: "MTQ",
   m2: "MTK", "m²": "MTK", qm: "MTK", mp: "MTK", m: "MTR", ml: "MTR", metru: "MTR", meter: "MTR", lfm: "MTR",
   palet: "XPX", palette: "XPX", pallet: "XPX", pal: "XPX", carton: "XCT", karton: "XCT", ktn: "XCT", cutie: "XCT",

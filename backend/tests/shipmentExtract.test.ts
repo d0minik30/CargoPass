@@ -54,6 +54,32 @@ describe("task shipment-extract", () => {
     expect(model.requests[0]?.jsonSchema?.name).toBe("shipment-extract");
   });
 
+  it("uses a unique labelled VAT ID from the invoice text", async () => {
+    const reading = demoReading("invoice", "2026-12-05");
+    const footer = "Siret 12345678900010 - Intracom FR 12 123 456 789";
+    reading.supplier = { name: "Test SAS", country: "FR", taxId: footer };
+    const model = fakeModel(JSON.stringify(reading), JSON.stringify(reading));
+    const agreed = await runTask(model, task, { kind: "invoice", text: footer + "\n" + footer }, log);
+    expect(agreed.output).toMatchObject({ supplier: { taxId: "FR12123456789" } });
+
+    const ambiguous = await runTask(model, task, { kind: "invoice", text: footer + "\nIntracom FR 13 123 456 789" }, log);
+    expect(ambiguous.output).toEqual(reading);
+  });
+
+  it("removes service and duplicate total lines only when priced goods match the printed total", async () => {
+    const reading = demoReading("invoice", "2026-12-05");
+    const item = { ...reading.goods[0]!, quantity: 2, unitPrice: 15, value: 30 };
+    const service = { ...item, description: "Preparation des pieces", unitPrice: null, value: null };
+    const total = { ...item, description: "Packing summary", ncCode: null, unitPrice: null };
+    reading.goods = [item, service, total];
+    const model = fakeModel(JSON.stringify(reading), JSON.stringify(reading));
+    const agreed = await runTask(model, task, { kind: "invoice", text: "TOTAL PRICE EX WORKS IN EUR | 30,00" }, log);
+    expect(agreed.output).toMatchObject({ goods: [item] });
+
+    const mismatch = await runTask(model, task, { kind: "invoice", text: "TOTAL PRICE EX WORKS IN EUR | 60,00" }, log);
+    expect(mismatch.output).toEqual(reading);
+  });
+
   it("a wrong answer is retried once, then refused", async () => {
     const model = fakeModel('{"total": 5}', '{"supplier": "Weber"}');
     await expect(runTask(model, task, { kind: "invoice", imageBase64: PNG }, log)).rejects.toMatchObject({ code: "AI_OUTPUT_INVALID" });

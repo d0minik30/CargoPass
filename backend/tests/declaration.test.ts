@@ -33,6 +33,9 @@ describe("lookups", () => {
     expect(unitCode("kg")).toBe("KGM");
     expect(unitCode("Sack")).toBe("XBG");
     expect(unitCode("H87")).toBe("H87");
+    expect(unitCode("pièces")).toBe("H87");
+    expect(unitCode("unités")).toBe("C62");
+    expect(unitCode("XPP")).toBe("XPP");
     expect(unitCode("bundles")).toBeNull();
     expect(unitCode(null)).toBeNull();
   });
