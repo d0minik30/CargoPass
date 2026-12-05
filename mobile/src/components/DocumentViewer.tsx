@@ -8,7 +8,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import React, { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { fetchDocumentImage } from "../services/shipments";
+import { fetchDocument } from "../services/shipments";
 import { useTheme } from "../theme/ThemeContext";
 import { MIN_TOUCH_SIZE, fontFamily, fontSize, iconSize, lineHeight, radius, spacing } from "../theme/tokens";
 import type { DocumentKind, ShipmentDocument } from "../types";
@@ -53,8 +53,8 @@ export function DocumentViewer({ documents, focusId, focusNonce }: { documents: 
     const uri = active?.uri;
     if (!uri || requested.current.has(uri)) return;
     requested.current.add(uri);
-    fetchDocumentImage(uri)
-      .then((url) => setImages((all) => ({ ...all, [uri]: url })))
+    fetchDocument(uri)
+      .then((paper) => setImages((all) => ({ ...all, [uri]: paper.type === "image" ? paper.dataUrl : "error" })))
       .catch(() => setImages((all) => ({ ...all, [uri]: "error" })));
   });
 

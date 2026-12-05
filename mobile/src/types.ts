@@ -97,8 +97,8 @@ export interface ShipmentDocument {
   id: string; kind: DocumentKind; uri: string; number?: string | null; date?: string | null; byDriver?: boolean;
   source?: DocumentSource; addedBy?: string; addedAt?: string; fromRoad?: boolean;
 }
-export type FieldSourceKey = "partner" | "goods" | "transport.plate" | "transport.carrier" | "transport.date" | "route.endAddress" | "route.borderCrossing" | "driverId";
-export interface FieldSource { from: "invoice" | "cmr" | "aviz" | "driver" | "operator"; documentId?: string | null; by?: string | null; at?: string | null }
+export type FieldSourceKey = "partner" | "goods" | "transport.plate" | "transport.trailerPlate" | "transport.carrier" | "transport.date" | "route.endAddress" | "route.borderCrossing" | "driverId";
+export interface FieldSource { from: "invoice" | "cmr" | "aviz" | "driver" | "operator" | "request"; documentId?: string | null; by?: string | null; at?: string | null }
 export interface AuditEntry { at: string; who: string; what: string }
 export interface Driver { id: string; name: string }
 export interface Shipment {
@@ -106,7 +106,9 @@ export interface Shipment {
   operationType: 10;
   partner: { name: string | null; country: string | null; taxId: string | null };
   goods: GoodsLine[];
-  transport: { plate: string | null; carrierName: string | null; carrierCountry: string | null; carrierCode?: string | null; date: string | null };
+  transport: { plate: string | null; trailerPlate?: string | null; carrierName: string | null; carrierCountry: string | null; carrierCode?: string | null; date: string | null };
+  /** The buyer's transport e-mail pasted by the operator (carrier, plates, date, border). */
+  transportRequest?: { text: string; source: "buyer" | "supplier" | "carrier" | "office"; addedBy: string; addedAt: string } | null;
   route: { borderCrossing: number | null; endAddress: string };
   documents: ShipmentDocument[];
   checks: FieldCheck[];

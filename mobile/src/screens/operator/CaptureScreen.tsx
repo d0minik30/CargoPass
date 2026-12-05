@@ -19,7 +19,7 @@ import { Banner, LoadingView } from "../../components/StateViews";
 import type { OperatorStackParamList } from "../../navigation/types";
 import { errorMessage } from "../../services/apiClient";
 import { pickImageBase64 } from "../../services/imagePicker";
-import { addDocument, fetchDocumentImage, getShipment, readDocuments, urlToDataUrl } from "../../services/shipments";
+import { addDocument, fetchDocument, getShipment, readDocuments, urlToDataUrl, type LoadedPaper } from "../../services/shipments";
 import { useTheme } from "../../theme/ThemeContext";
 import { MIN_TOUCH_SIZE, fontFamily, fontSize, iconSize, lineHeight, radius, spacing } from "../../theme/tokens";
 import type { Shipment } from "../../types";
@@ -52,7 +52,7 @@ export function CaptureScreen({ navigation, route }: Props) {
   const [reading, setReading] = useState(false);
   const [addError, setAddError] = useState<string | null>(null);
   const [readError, setReadError] = useState<string | null>(null);
-  const [thumbs, setThumbs] = useState<Record<string, string>>({});
+  const [thumbs, setThumbs] = useState<Record<string, LoadedPaper>>({});
   const [sources, setSources] = useState<Partial<Record<Kind, Source>>>({}); // who sent the slot's next upload
   const requested = useRef(new Set<string>());
 
@@ -65,7 +65,7 @@ export function CaptureScreen({ navigation, route }: Props) {
     for (const { uri } of shipment?.documents ?? []) {
       if (!uri || requested.current.has(uri)) continue;
       requested.current.add(uri);
-      fetchDocumentImage(uri).then((url) => setThumbs((t) => ({ ...t, [uri]: url }))).catch(() => undefined); // no preview: the slot still says "Added"
+      fetchDocument(uri).then((paper) => setThumbs((t) => ({ ...t, [uri]: paper }))).catch(() => undefined); // no preview: the slot still says "Added"
     }
   }, [shipment]);
 
@@ -81,7 +81,7 @@ export function CaptureScreen({ navigation, route }: Props) {
     setAddError(null);
     try {
       const image = await getImage();
-      if (image) setShipment(await addDocument(shipmentId, kind, image, sources[kind] ?? "office"));
+      if (image) setShipment(await addDocument(shipmentId, kind, { imageBase64: image }, sources[kind] ?? "office"));
     } catch (caught) {
       setAddError(errorMessage(caught));
     } finally {
@@ -124,7 +124,7 @@ export function CaptureScreen({ navigation, route }: Props) {
             <Card key={kind}>
               <View style={styles.slot}>
                 <View style={[styles.thumb, { backgroundColor: colors.primarySoft, borderColor: colors.border }]}>
-                  {uri && thumbs[uri] ? <Image source={{ uri: thumbs[uri] }} style={styles.image} resizeMode="cover" accessibilityLabel={`${label} added`} /> : <Ionicons name="document-outline" size={iconSize.lg} color={colors.textMuted} />}
+                  {uri && thumbs[uri]?.type === "image" ? <Image source={{ uri: thumbs[uri].dataUrl }} style={styles.image} resizeMode="cover" accessibilityLabel={`${label} added`} /> : <Ionicons name="document-outline" size={iconSize.lg} color={colors.textMuted} />}
                 </View>
                 <View style={styles.slotMain}>
                   <Text style={[styles.label, { color: colors.text }]}>{label}</Text>

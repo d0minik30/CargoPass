@@ -33,3 +33,7 @@ test("formatUit groups 16 characters in fours, leaves others alone", () => {
   assert.equal(formatUit("6A1C2J4C97076297"), "6A1C-2J4C-9707-6297");
   assert.equal(formatUit("SHORT"), "SHORT");
 });
+
+test("a field read from the transport e-mail says so", () => {
+  assert.equal(fieldSourceLine({ from: "request", documentId: "request" }), "from the transport e-mail");
+});

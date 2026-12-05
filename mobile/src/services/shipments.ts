@@ -26,9 +26,18 @@ export async function createShipment(): Promise<Shipment> {
   return apiRequest<Shipment>("POST", "/shipments");
 }
 
-/** `image` is the photo as base64 or a data: URL. */
-export async function addDocument(id: string, kind: DocumentKind, image: string, source?: "buyer" | "supplier" | "carrier" | "office"): Promise<Shipment> {
-  return apiRequest<Shipment>("POST", path(id, "/documents"), { body: { kind, imageBase64: image, ...(source ? { source } : {}) }, timeoutMs: 30_000 });
+export type OfficeSource = "buyer" | "supplier" | "carrier" | "office";
+
+/** A photo or a PDF, as base64 or a data: URL; the backend takes exactly one of the two. */
+export type PaperFile = { imageBase64: string } | { pdfBase64: string };
+
+export async function addDocument(id: string, kind: DocumentKind, file: PaperFile, source?: OfficeSource): Promise<Shipment> {
+  return apiRequest<Shipment>("POST", path(id, "/documents"), { body: { kind, ...file, ...(source ? { source } : {}) }, timeoutMs: 30_000 });
+}
+
+/** Stores the pasted transport e-mail (empty text removes it). Draft / in review only. */
+export async function setTransportRequest(id: string, text: string, source?: OfficeSource): Promise<Shipment> {
+  return apiRequest<Shipment>("POST", path(id, "/request"), { body: { text, ...(source ? { source } : {}) } });
 }
 
 /**
@@ -38,7 +47,10 @@ export async function addDocument(id: string, kind: DocumentKind, image: string,
 export async function urlToDataUrl(url: string, headers?: Record<string, string>): Promise<string> {
   const response = await fetch(url, { headers });
   if (!response.ok) throw new ApiError(response.status, "IMAGE_ERROR", "Could not load the image.");
-  const blob = await response.blob();
+  return blobToDataUrl(await response.blob());
+}
+
+function blobToDataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result));
@@ -47,12 +59,19 @@ export async function urlToDataUrl(url: string, headers?: Record<string, string>
   });
 }
 
-/** A stored document's photo as a data URL. The route needs the login header, which <Image> cannot send. */
-export async function fetchDocumentImage(uri: string): Promise<string> {
-  if (uri.startsWith("data:") || !uri.startsWith("/")) return uri;
-  const get = async () => {
+export type LoadedPaper = { type: "image"; dataUrl: string } | { type: "pdf"; blobUrl: string };
+
+/** Loads a stored paper with the login header (which <Image> cannot send): a photo as a data URL,
+ *  a PDF as a blob URL to open in the browser. */
+export async function fetchDocument(uri: string): Promise<LoadedPaper> {
+  if (uri.startsWith("data:") || !uri.startsWith("/")) return { type: "image", dataUrl: uri };
+  const get = async (): Promise<LoadedPaper> => {
     const token = await getAccessToken();
-    return urlToDataUrl(`${API_BASE_URL}${uri}`, token ? { Authorization: `Bearer ${token}` } : undefined);
+    const response = await fetch(`${API_BASE_URL}${uri}`, { headers: token ? { Authorization: `Bearer ${token}` } : undefined });
+    if (!response.ok) throw new ApiError(response.status, "IMAGE_ERROR", "Could not load the paper.");
+    const blob = await response.blob();
+    if ((response.headers.get("content-type") ?? "").includes("application/pdf")) return { type: "pdf", blobUrl: URL.createObjectURL(blob) };
+    return { type: "image", dataUrl: await blobToDataUrl(blob) };
   };
   try {
     return await get();

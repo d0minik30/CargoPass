@@ -35,6 +35,7 @@ export function fieldSourceLine(s: FieldSource | undefined): string | null {
     case "cmr": return "from the CMR";
     case "aviz": return "from the delivery note";
     case "driver": return "from the driver";
+    case "request": return "from the transport e-mail";
     case "operator": return s.by ? `typed by ${s.by}` : "typed by the office";
   }
 }
