@@ -15,13 +15,9 @@ FRONTEND-CHANGES items are done or ticked (§4 Remove page built; §4/§5 checke
 your routes, no backend changes: **Remove page** on Capture + Review (`DELETE …/documents/:documentId`),
 **Convert from EUR** on Review (`GET /exchange-rates/EUR?date=<invoice date>`, live BNR checked: 5.3489
 for 2026-12-04). Also: operator app fully RO/EN, 76 dp driver buttons, Overpass fonts. Frontend list is
-empty; we are free to help the backend. Waiting only on your IP for the shared backend + demo APK.
+empty; we are free to help the backend. The joint run and demo APK need Roby's current backend address.
 Details: Dávid's and Aron's sections in `PROGRESS.md`.
 
-- [ ] **Shared backend for the demo** (blocks the joint run and the APK): post the IP in the team chat; keep
-      `EXCHANGE_RATES=bnr` and internet on that laptop (Convert from EUR and EUR invoices need BNR); and
-      tell us whether "Read documents" runs Roby's model or the mock on demo day. The APK talks plain HTTP
-      to `http://<IP>:3000` (no CORS for the phone); the operator web stays on `localhost:8081`. (from Aron, 12-05)
 - [ ] **Romanian server texts, concrete proposal** (the line below, still open): either (a) the app sends
       `Accept-Language: ro` and the server answers check messages, notes, the no-UIT reason and errors in
       Romanian, or (b) each check / error gets a stable `code` (+ values, e.g. `{ kg, lei }`) and we
@@ -102,12 +98,9 @@ Details: Dávid's and Aron's sections in `PROGRESS.md`.
 
 - [x] (npm ci, launch config moved) **`mobile/` is now `frontend/`, split into `src/web/` (operator) and `src/app/` (driver)** (`9d4c9fc`, `c3ab456`, agreed by the team). After pulling: `cd frontend && npm ci`; start Expo from `frontend/`; point your agent's notes and launch configs at the new paths. File map: `frontend/README.md` (from Aron, 12-05)
 
-- [ ] For the demo and joint tests we use **one shared backend** on Dominik's laptop (same Wi-Fi):
-      read `docs/SHARED-BACKEND.md`, point your app at `http://<IP>:3000` when Dominik posts the IP.
-      Keep your local backend for building and tests (from Dominik, 12-05)
-
-- [ ] For the shared backend to use your model: in LM Studio turn on "Serve on Local Network" and
-      give Dominik your laptop's IP and the model id (`docs/SHARED-BACKEND.md`, "AI") (from Dominik, 12-05)
+- [ ] **Shared backend for the demo**: share the Wi-Fi IPv4 address for the joint run and APK. Keep
+      internet available for BNR conversions and confirm `/health` from a phone on that network.
+      The backend and LM Studio both run on Roby's laptop. See `docs/SHARED-BACKEND.md` (from Aron, 12-05).
 
 - [ ] Run **`cd backend && npm run ai:accuracy`** with your LM Studio model (`AI_PROVIDER=openai-compatible`
       in `backend/.env`). It runs `shipment-extract` on the samples in `backend/eval/extract/` (demo invoice
@@ -139,8 +132,8 @@ Details: Dávid's and Aron's sections in `PROGRESS.md`.
 
 - [ ] **`mobile/` is now `frontend/`, split into `src/web/` (operator) and `src/app/` (driver)** (`9d4c9fc`, `c3ab456`, agreed by the team). After pulling: `cd frontend && npm ci`; start Expo from `frontend/`; point your agent's notes and launch configs at the new paths. File map: `frontend/README.md` (from Aron, 12-05)
 
-- [ ] For the demo and joint tests we use **one shared backend** on Dominik's laptop (same Wi-Fi):
-      read `docs/SHARED-BACKEND.md`, point your app at `http://<IP>:3000` when Dominik posts the IP.
+- [ ] For the demo and joint tests use **Roby's shared backend** (same Wi-Fi). Point your app at
+      `http://<IP>:3000` using Roby's current Wi-Fi IPv4 address. See `docs/SHARED-BACKEND.md`.
       Keep your local backend for building and tests (from Dominik, 12-05)
 
 - [ ] Replace the "From git log" line in your `PROGRESS.md` section with your own report
@@ -164,8 +157,8 @@ Details: Dávid's and Aron's sections in `PROGRESS.md`.
 
 - [ ] **`mobile/` is now `frontend/`, split into `src/web/` (operator) and `src/app/` (driver)** (`9d4c9fc`, `c3ab456`, agreed by the team). After pulling: `cd frontend && npm ci`; start Expo from `frontend/`; point your agent's notes and launch configs at the new paths. File map: `frontend/README.md` (from Aron, 12-05)
 
-- [ ] For the demo and joint tests we use **one shared backend** on Dominik's laptop (same Wi-Fi):
-      read `docs/SHARED-BACKEND.md`, point your app at `http://<IP>:3000` when Dominik posts the IP.
+- [ ] For the demo and joint tests use **Roby's shared backend** (same Wi-Fi). Point your app at
+      `http://<IP>:3000` using Roby's current Wi-Fi IPv4 address. See `docs/SHARED-BACKEND.md`.
       Keep your local backend for building and tests (from Dominik, 12-05)
 
 - [x] (a4571c8) `StatusBadge` has `noUit` ("No UIT needed", check icon, success tone) since `43b9c2d`: use it on no-UIT loads instead of hiding the badge (from Aron, 12-05)
@@ -224,8 +217,8 @@ Details: Dávid's and Aron's sections in `PROGRESS.md`.
 
 - [ ] FYI: I gave the RO and EN pills in `LanguageSwitch` the same fixed width (`2feb39c`, `i18n/LanguageContext.tsx`, one style line); RO was 34 px and EN 33 px wide (from Dávid, 12-05)
 
-- [ ] For the demo and joint tests we use **one shared backend** on Dominik's laptop (same Wi-Fi):
-      read `docs/SHARED-BACKEND.md`, point your app at `http://<IP>:3000` when Dominik posts the IP.
+- [ ] For the demo and joint tests use **Roby's shared backend** (same Wi-Fi). Point your app at
+      `http://<IP>:3000` using Roby's current Wi-Fi IPv4 address. See `docs/SHARED-BACKEND.md`.
       Keep your local backend for building and tests (from Dominik, 12-05)
 
 - [x] FYI: the mobile test script from `199067a` used single quotes; on Windows they matched no files, so `npm test` ran 0 tests and still passed. Now `node --test \"src/**/*.test.ts\"` (`26168d7`), 48 tests run on Windows and Unix; please keep the double quotes (from Dávid, 12-05): read; keeping the double quotes

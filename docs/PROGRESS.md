@@ -18,7 +18,7 @@ Report template (keep it short):
 | Who | Area | Current phase |
 |---|---|---|
 | Dominik (captain) | Backend: shipments, declaration, driver routes | No mock data: app starts empty, real model required, `POST /drivers`; next: Roby's LM Studio on the shared backend |
-| Roby | AI extraction (`backend/src/modules/ai`) | Added ten multilingual mock invoices covering 18 quantity-unit codes. |
+| Roby | AI extraction (`backend/src/modules/ai`) | Shared backend and LM Studio running on Roby's laptop. Phone check pending. |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator, research numbers and 6 test cases done; next: simulator shortcuts in GAPS |
 | Dávid | Operator web app (Expo web) | Remove page + Romanian check done (by Aron); next: mono font polish; open: BNR lookup for typed EUR |
 | Aron | Driver Android app | Driver app in Romanian + English (RO / EN switch); next: ask Robi about the UIT expiry day |
@@ -422,6 +422,14 @@ Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 - **Done:** driver role, two seeded driver accounts, `GET /drivers` for operators.
 
 ## Roby: AI
+
+### 2026-12-05 19:47 - Run the shared backend on Roby's laptop
+
+- **Done:** Created the local SQLite database and seeded accounts. Verified backend health over the laptop's Wi-Fi address and ran a synthetic invoice through Ministral 3B on the same laptop.
+- **Changed:** Updated `SHARED-BACKEND.md` and the team handoffs. The host address is set locally in `frontend/.env`.
+- **Others must do:** Use Roby's current Wi-Fi IPv4 address for Expo and the demo APK.
+- **Next:** Verify `/health` and the app from a separate phone on the demo network.
+- **Blocked by:** A phone check on the shared Wi-Fi.
 
 ### 2026-12-05 18:02 - Add multilingual invoice fixtures
 - **Done:** Ten synthetic PDF invoices in ten languages add 260 checks, including all 18 quantity-unit codes in the supplied reference list. Two invoices check that goods with the same NC code and different units stay on separate rows.
