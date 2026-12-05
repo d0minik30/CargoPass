@@ -83,7 +83,7 @@ export function parseAmount(raw: string): number | null {
   return t !== "" && Number.isFinite(n) ? n : null;
 }
 
-const WEIGHT = /(?:poids (?:brut )?total|poids brut|gesamtgewicht|bruttogewicht|total gross weight|gross weight|greutate (?:bruta|brută|totala|totală))\s*[:=]?\s*(\d[\d .,\u00a0]*?)\s*kg\b/gi;
+const WEIGHT = /(?:poids (?:brut )?total|poids brut|gesamtgewicht|bruttogewicht|total gross weight|gross weight|greutate (?:bruta|brută|totala|totală)|brutt[oó] t[oö]meg|peso (?:lordo|bruto)|masa brutto|brutogewicht|bruttovikt|hrub[aá] hmotnost)\s*[:=]?\s*(\d[\d .,\u00a0]*?)\s*kg\b/gi;
 /** The total gross weight printed in the text; null when there is none or two different ones. */
 export function totalWeight(text: string): number | null {
   const found = new Set([...text.matchAll(WEIGHT)].map((m) => parseAmount(m[1]!)).filter((n): n is number => n !== null && n > 0));
