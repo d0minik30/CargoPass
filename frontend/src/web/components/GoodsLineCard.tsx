@@ -10,6 +10,7 @@ import { StyleSheet, View } from "react-native";
 import { spacing } from "../../theme/tokens";
 import type { FieldCheck, GoodsLine } from "../../types";
 import { Card } from "../../components/Card";
+import { EurConverter } from "./EurConverter";
 import { FieldRow, checkFor } from "./FieldRow";
 import { useWebStrings } from "../i18n/useWebStrings";
 
@@ -30,9 +31,11 @@ interface GoodsLineCardProps {
   checks: FieldCheck[];
   /** The typed text of one field; the screen parses numbers and saves. */
   onChange: (key: keyof GoodsLine, text: string) => void;
+  /** Invoice date (YYYY-MM-DD) for the EUR rate; null = today's rate. */
+  rateDate?: string | null;
 }
 
-export function GoodsLineCard({ line, index, checks, onChange }: GoodsLineCardProps) {
+export function GoodsLineCard({ line, index, checks, onChange, rateDate }: GoodsLineCardProps) {
   const t = useWebStrings();
   return (
     <Card title={t.fields.goodsLine(index + 1)}>
@@ -40,6 +43,7 @@ export function GoodsLineCard({ line, index, checks, onChange }: GoodsLineCardPr
         {GOODS_FIELDS.map(({ key, label, ro, hint }) => (
           <View key={key} style={key === "description" ? styles.full : styles.cell}>
             <FieldRow label={label} roLabel={ro} hint={hint ? t.fields.unitHint : undefined} value={line[key] === null ? "" : String(line[key])} check={checkFor(checks, `goods.${index}.${key}`)} onChange={(text) => onChange(key, text)} />
+            {key === "valueLei" ? <EurConverter date={rateDate} onLei={(text) => onChange("valueLei", text)} /> : null}
           </View>
         ))}
       </View>

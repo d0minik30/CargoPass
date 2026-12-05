@@ -40,6 +40,11 @@ export async function removeDocument(id: string, documentId: string): Promise<Sh
   return apiRequest<Shipment>("DELETE", path(id, `/documents/${encodeURIComponent(documentId)}`));
 }
 
+/** BNR rate, lei per 1 unit, of `date` (YYYY-MM-DD) or the latest earlier day; omitted date = today. 404 when BNR has none. */
+export async function getRate(currency: string, date?: string): Promise<{ currency: string; rate: number; date: string }> {
+  return apiRequest("GET", `/exchange-rates/${encodeURIComponent(currency)}${date ? `?date=${encodeURIComponent(date)}` : ""}`);
+}
+
 /** Stores the pasted transport e-mail (empty text removes it). Draft / in review only. */
 export async function setTransportRequest(id: string, text: string, source?: OfficeSource): Promise<Shipment> {
   return apiRequest<Shipment>("POST", path(id, "/request"), { body: { text, ...(source ? { source } : {}) } });

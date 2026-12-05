@@ -305,7 +305,7 @@ export function ReviewScreen({ navigation, route }: Props) {
             </Card>
           ) : null}
           {shipment.goods.map((line, index) => (
-            <GoodsLineCard key={index} line={line} index={index} checks={shown} onChange={setGoods(index)} />
+            <GoodsLineCard key={index} line={line} index={index} checks={shown} onChange={setGoods(index)} rateDate={shipment.documents.find((d) => d.kind === "invoice")?.date} />
           ))}
           <AppButton label={t.review.addGoods} icon="add" variant="secondary" style={styles.alignStart}
             onPress={() => save("goods.add", (s) => ({ goods: [...s.goods, { description: "", ncCode: null, quantity: null, unit: null, netKg: null, grossKg: null, valueLei: null }] }))} />
