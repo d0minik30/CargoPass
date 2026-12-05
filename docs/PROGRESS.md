@@ -613,6 +613,16 @@ Ran `npm.cmd run ai:accuracy` from `backend/` with LM Studio, provider `openai-c
 
 ## Dávid: operator web app
 
+### 2026-12-06 00:40 · Save draft; discard what was not saved
+- **Done:** New shipment is kept only when the operator taps "Save draft" or reads it. Leaving an empty new
+  one discards it quietly; with papers or an e-mail a dialog asks Discard / Save draft / Keep editing.
+  Running → Drafts has "Delete draft" (with a confirm). Checked live: empty leave, discard, save, delete.
+- **Changed:** backend `DELETE /shipments/:id` (drafts only, `eefe1b9`, Dominik told); frontend `27f0bcd`:
+  `navigation/types.ts` (shared: `Capture.fresh`), Capture, Inbox, `RemovePageButton` (own texts), word list.
+- **Others must do:** Dominik: pull and restart the shared backend.
+- **Next:** driver management in Settings (edit, delete, "added" toast).
+- **Blocked by:** nothing.
+
 ### 2026-12-05 23:55 · Border crossing as a searchable dropdown (done by Aron)
 - **Done:** the border crossing on Review is one field with a dropdown and a search box (name without diacritics,
   code or country; Hungarian crossings first, an exact code on top; Enter picks the first match, Esc closes). It

@@ -10,6 +10,8 @@ Rules (`AGENTS.md` → "Handoffs"):
 
 ## For Dominik (backend)
 
+- [ ] FYI: I added `DELETE /shipments/:id` in your shipments module (`eefe1b9`): drafts only (409 WRONG_STATUS otherwise), office only, 204; the stored papers go by ON DELETE CASCADE; test `tests/deleteDraft.test.ts`. Pull and restart the shared backend so Save draft / Delete draft work there (from Dávid, 12-06)
+
 - [x] (Validate driver document photos before saving) With Roby: on the driver's photo route (`POST /drivers/:id/trips/:tripId/documents`) refuse a blurry or empty photo with **422 `PHOTO_UNREADABLE`** + a message; you decide what counts. Other errors stay as they are. The driver app already shows it (`d65531d`): the app matches the code `PHOTO_UNREADABLE` only, so please use exactly that (from Dávid, 12-05)
 
 **Frontend briefing (from Aron, 12-05 17:45; Aron covered Dávid's area until 19:40).** All your
