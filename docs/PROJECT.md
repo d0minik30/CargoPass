@@ -84,10 +84,18 @@ suppliers and customers. A bigger cloud model can be an opt-in fallback for hard
 
 ### Business model (proposal, not validated)
 
-Monthly subscription per company by declaration volume, with a free tier for very small
-importers; a per-client price for accounting firms and forwarders. Competitors' anchors:
-SmartBill e-Transport add-on from ~€2/month (seller side only), Procesio free up to 30 UIT/month
-(Excel input). We have **no** willingness-to-pay data yet; say so if asked.
+| Tier | Price | Anchor |
+|---|---|---|
+| Free | up to 30 UIT/month | Procesio's free tier |
+| Small | €5/month, up to 300 UIT | under SmartBill's cheapest e-Transport setup (€7.83/month) |
+| Forwarders / accountants | €19/month per client company, unlimited | |
+
+Running cost per UIT is almost zero _(our estimate)_: the model runs on the client's PC, the
+ANAF API is free, and the client already has the certificate for SPV. The value is labour: at
+~1 lei per clerk-minute (INS gross average 9,532 lei, Sept 2026), saving ~8 minutes per UIT
+saves ~8 lei; a forwarder at 30 UIT/day saves ~5,000 lei/month _(minutes not yet measured:
+time one real invoice + CMR typed into SPV vs. reviewed in our app)_. We have **no**
+willingness-to-pay data yet; say so if asked.
 
 ### Roadmap (pitch slide)
 
@@ -351,11 +359,32 @@ mobile/src/
   | 2025 | 1,266 | 26.2M lei | 2.8M lei |
   | Q1 2026 | 484 | ~10M lei | 0.9M lei |
 
-  ~80% of the fines' value: undeclared transports and expired UITs. Average ~20,000 lei per sanction.
-- **Honest framing:** detected sanctions are a tiny share of millions of declarations a year
-  (ANAF's monthly UIT counts conflict, so no exact rate). The pain is **every declaration is
-  manual work, and one slip costs at least 20,000 lei**; carriers report 15-60 min lost per
-  rejected or late UIT _(secondary, UNTRR)_. Never claim "companies constantly make mistakes".
+  ~80% of the fines' value every year: undeclared transports, expired UITs, and goods declared
+  as transit but unloaded in Romania. Average ~20,700 lei per sanction, i.e. almost every fine
+  is at the 20,000 lei legal minimum. No figures after Q1 2026 published yet.
+- Scale _(ANAF release)_: **2,821,673 UITs in one month (March 2025), 37,011 companies
+  declaring** (78% international, 22% domestic high-risk). Same month: 13,056 vehicles
+  checked on the road.
+- **Honest framing:** ~1,300 sanctions vs. ~30M UITs a year ≈ 0.004% _(our estimate)_. The pain
+  is **every declaration is manual work, and one slip costs at least 20,000 lei**; carriers
+  report 15-60 min lost per rejected or late UIT _(secondary, UNTRR)_. Never claim "companies
+  constantly make mistakes". Do not use the press figure "64,544 / 83,523 declared transports"
+  (2024 / 2025): it contradicts the monthly UIT count.
+- **Invalid XML is not what gets fined.** ANAF rejects it (`nok`) and issues no UIT; the fine
+  comes when the truck moves without a valid UIT, the UIT expires, or goods don't match.
+- **What firms pay:** the software is cheap (SmartBill from €5.84/month + €1.99/month
+  e-Transport add-on ≈ €94/year; Oblio's e-Transport is free). The cost is the person who
+  retypes every foreign invoice and CMR, which no tool does.
+- **Sponsor (BMW):** there is **no public record of ANAF fining BMW** (ANAF doesn't name fined
+  firms), so never state a BMW loss figure. True and usable: new cars trucked in from Germany
+  or Hungary (Debrecen, the only iX3 plant) are intra-EU acquisitions the Romanian buyer must
+  declare, one UIT does not cover a car carrier whose cars go to different buyers, and BMW
+  passed 5,000 Romanian registrations in 2025. ANAF does watch car imports through
+  e-Transport: it caught a Prahova second-hand dealer (435 EU cars, 8.8M lei VAT loss,
+  1.23M lei fine). Labelled scenario _(our estimate)_: ~600 car-carrier loads a year; a 2nd undeclared
+  load within 12 months also confiscates 15% of ~€480k of cars ≈ €72k on one truck. BMW's only
+  public declaration penalty is US, not ANAF: $23.7M settlement (1 Dec 2026) over X7 roof
+  rails declared to US customs with the wrong origin, no admission of liability.
 - Accountants report not being able to finalise a UIT because the foreign supplier's documents
   are missing _(secondary, infotva/portalcontabilitate)_.
 
@@ -421,7 +450,7 @@ within 12 months of the first fine: 2nd offence 15%, 3rd 50%, 4th+ 100%. Drivers
 
 | Who | What they do | What they don't |
 |---|---|---|
-| SmartBill (~165k customers, Visma), Oblio (free), Saga, WinMentor, FGO | Generate the declaration from a document already in the software (mostly sales), or a typed form | Read paper or foreign documents |
+| SmartBill (150-160k customers, ~€15M revenue 2024, Visma; e-Transport add-on from €1.99/month), Oblio (e-Transport free), Saga, WinMentor, FGO | Generate the declaration from a document already in the software (mostly sales), or a typed form | Read paper or foreign documents |
 | Deloitte D.Tax, PwC | Platforms for importers with alerts | Big-firm tools; data still typed in |
 | Procesio eTransport HUB | Free up to 30 UIT/month | Needs Excel input |
 | GPS providers (TrackGPS, Wialon, Frotcom) | Send GPS for existing UITs | Don't create declarations |
@@ -517,6 +546,16 @@ only the national output adapter changes.
 - Cloud adoption: https://www.brusselstimes.com/1951347/eu-cloud-computing-use-surges-adoption-triples-in-a-decade
 - UNTRR haulier numbers: https://www.zf.ro/anuar-logistica-transporturi-2026/interviu-radu-dinescu-secretar-general-untrr-ponderea-costului-cu-23171620
 - SmartBill e-Transport: https://www.smartbill.ro/e-transport
+- SmartBill prices: https://www.smartbill.ro/preturi
+- SmartBill revenue/customers: https://www.forbes.ro/?p=441093
+- UIT volume March 2025: https://www.cabinetexpert.ro/2025-04-09/anaf-monitorizarea-transporturilor-rutiere-de-bunuri-in-luna-martie-2025-un-numar-de-2-821-673-coduri-uit.html
+- Cars from the EU need a UIT per buyer: https://contabilul.manager.ro/a/30268/codul-uit-pentru-autoturisme-cumparate-din-strainatate-cine-declara-transportul-si-cand-nu-mai-este-necesar.html
+- BMW Romania 2025 registrations: https://www.press.bmwgroup.com/romania/article/attachment/T0456220RO/645263
+- BMW US customs settlement: https://saperauto.com/news/industry/bmw-will-pay-23-7-million-to-resolve-customs-allegations-over-x7-roof-rails/
+- BMW Debrecen iX3: https://www.profit.ro/povesti-cu-profit/auto-transporturi/fabrica-bmw-de-langa-romania-nu-face-fata-comenzile-peste-asteptari-pentru-noul-ix3-electric-le-au-depasit-pe-cele-ale-motorului-cu-combustie-22204490
+- Car-import case caught via e-Transport: https://www.digi24.ro/digieconomic/companii/frauda-de-9-milioane-de-lei-in-comertul-cu-masini-second-hand-un-dealer-a-vandut-435-de-autoturisme-fara-plata-corecta-a-tva-103485
+- Average salary (INS, Sept 2026): https://www.profit.ro/taxe-si-consultanta/ce-salarii-au-romanii-castigul-salarial-mediu-brut-a-crescut-la-9-709-lei-domeniile-cu-cele-mai-mari-salarii-22720367
+- Full numbers research: `docs/research-numbers.md`
 - Oblio e-Transport: https://www.oblio.eu/integrari/e-transport
 - Saga e-Transport: https://manual.sagasoft.ro/sagac/topic-81-e-transport.html
 - Saga XML import: https://manual.sagasoft.ro/sagac/topic-76-import-date.html
