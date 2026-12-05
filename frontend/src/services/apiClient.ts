@@ -43,10 +43,11 @@ export function errorMessage(error: unknown): string {
 }
 
 /**
- * For calls where the server waits on the model reading documents (21-74 s each, read one after another).
- * Keep it above the backend's AI_TIMEOUT_MS (120 s), or the browser gives up before the server does.
+ * For calls where the server waits on the model reading documents (21-120 s each on a laptop, read one
+ * after another: a PDF and the e-mail are two calls). Keep it above the backend's total wait (AI_TIMEOUT_MS,
+ * up to 300 s, per paper), or the browser gives up while the server is still reading.
  */
-export const MODEL_READ_TIMEOUT_MS = 180_000;
+export const MODEL_READ_TIMEOUT_MS = 600_000;
 
 interface RequestOptions {
   body?: unknown;

@@ -29,6 +29,14 @@ Report template (keep it short):
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 
+### 2026-12-05 23:20 · Read documents waits 10 minutes
+- **Done:** the browser waited only 3 min for Read documents; a PDF + the e-mail are two model calls of up to
+  2-5 min each on a laptop, so it gave up while the server was still reading. Now 10 min (`MODEL_READ_TIMEOUT_MS`)
+- **Changed:** `frontend/src/services/apiClient.ts` (shared by both apps; the driver photo upload waits the same)
+- **Others must do:** nothing (pull and refresh)
+- **Next:** first full run with Qwen on my laptop
+- **Blocked by:** nothing
+
 ### 2026-12-05 23:00 · Clean office look, simpler Capture
 - **Done:** office web: white page, blue buttons and soft blue highlights (blue kept on request), small corners, Inter font, plain-case buttons (driver app unchanged).
   Capture: one "Add photo or PDF" button, "Sent by: Office · Change" instead of 4 chips, delivery note behind a link.
