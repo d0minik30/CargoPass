@@ -86,10 +86,10 @@ Rules (`AGENTS.md` → "Handoffs"):
 
 - [x] `DriverTrip` has two new fields: `documentCount` (photos the driver sent) and
       `truckChange: { plate } | null`; add them to `DriverTrip` in `mobile/src/types.ts` (from Dominik, 12-05): `7febc1a`
-- [ ] Photo upload is live: `POST /drivers/${driverId}/trips/${tripId}/documents` `{ kind: "cmr"|"aviz", imageBase64 }`
-      as you specified; returns the `DriverTrip` (from Dominik, 12-05)
-- [ ] TRUCK CHANGED: `POST /drivers/${driverId}/trips/${tripId}/truck-change` `{ plate }` on a declared trip;
-      the trip shows `truckChange` until the office sends it to ANAF, then `plate` is the new one (from Dominik, 12-05)
+- [x] Photo upload is live: `POST /drivers/${driverId}/trips/${tripId}/documents` `{ kind: "cmr"|"aviz", imageBase64 }`
+      as you specified; returns the `DriverTrip` (from Dominik, 12-05): `e58fedf`
+- [x] TRUCK CHANGED: `POST /drivers/${driverId}/trips/${tripId}/truck-change` `{ plate }` on a declared trip;
+      the trip shows `truckChange` until the office sends it to ANAF, then `plate` is the new one (from Dominik, 12-05): `e58fedf`
 
 - [x] Driver screens: import `usePoll` from `services/usePoll` instead of `useMockSync` (renamed; `useMockSync.ts` is now a small alias so the build stays green). Pass `load` itself (it returns a promise) so a slow reload is never stacked (from Dávid, 12-05): `8c09cb1`
 

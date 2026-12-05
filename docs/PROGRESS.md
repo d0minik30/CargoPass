@@ -21,7 +21,7 @@ Report template (keep it short):
 | Roby | AI: Qwen extraction (`backend/src/modules/ai`) | Setting up local model |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator done; open items listed below |
 | Dávid | Operator web app (Expo web) | Driver-papers design approved; next: plan + operator side |
-| Aron | Driver Android app | Send papers on the phone, loop checked on Android; next: photo from the road, TRUCK CHANGED |
+| Aron | Driver Android app | Papers, photos from the road and TRUCK CHANGED on the phone; next: expiry notification |
 
 ---
 
@@ -372,6 +372,18 @@ _No report yet._
 - **Blocked by:** nothing.
 
 ## Aron: driver Android app
+
+### 2026-12-05 11:32 · Photos from the road and TRUCK CHANGED
+- **Done:** every open trip has **Add CMR / aviz photo** (papers still with the office: also the
+  invoice); it reuses the Send papers screen and shows "n photos sent". A declared trip has
+  **Truck changed**: new plate (spaces and dashes removed) → "Truck change sent" until the office
+  sends it to ANAF, then the trip shows the new plate with the same UIT. `SAME_PLATE` shows as
+  "Not saved". Checked on the Android emulator, office side through the API.
+- **Changed:** shared `navigation/types.ts` (`SendPapers` takes an optional `tripId` and
+  `withInvoice`); `services/driver.ts` (`reportTruckChange`). No backend or operator changes.
+- **Others must do:** Dávid: nothing; the truck change reaches your Inbox card as before.
+- **Next:** expiry warning notification (SHOULD, needs a new package; ask first).
+- **Blocked by:** nothing.
 
 ### 2026-12-05 11:25 · Send papers on the driver app
 - **Done:** My trips has **Send papers**: truck plate (prefilled from the last trip), CMR /
