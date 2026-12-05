@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { deriveInbox, isClean } from "./inbox.ts";
+import { deriveInbox, isClean, needsUit } from "./inbox.ts";
 import { seedData } from "../services/mockSeed.ts";
 import type { Shipment } from "../types";
 
@@ -49,7 +49,8 @@ test("delivered with no confirmation is a delivered card; confirmed delivery is 
 
 test("not-needed shipment is in running.notNeeded, not in needsYou", () => {
   const inbox = deriveInbox(seed(), NOW);
-  assert.deepEqual(inbox.running.notNeeded.map((s) => s.id), ["s-not-needed"]);
+  assert.deepEqual(inbox.running.notNeeded, []); // the seed one is closed, so it sits in Closed
+  assert.ok(inbox.running.closed.some((s) => s.id === "s-not-needed"));
   assert.equal(cardFor(inbox.needsYou, "s-not-needed"), undefined);
   assert.deepEqual(inbox.running.onTheRoad.map((s) => s.id).sort(), ["s-road-1", "s-road-2"]);
 });
@@ -108,4 +109,31 @@ test("a draft without driver photos has no card", () => {
 test("once read, the papers card gives way to the usual card", () => {
   const s = { ...driverDraft([photo("a", "cmr", true)]), status: "needs_review" as const, checks: byId("s-demo").checks };
   assert.deepEqual(deriveInbox([s], NOW).needsYou.map((c) => c.kind), ["fix"]);
+});
+
+const noUit = (s: Shipment): Shipment => ({ ...s, declarationNeeded: { required: false } as Shipment["declarationNeeded"] });
+
+test("needsUit: true for required and for null, false only for required false", () => {
+  const s = byId("s-clean-1");
+  assert.equal(needsUit({ ...s, declarationNeeded: { required: true } as Shipment["declarationNeeded"] }), true);
+  assert.equal(needsUit({ ...s, declarationNeeded: null }), true);
+  assert.equal(needsUit(noUit(s)), false);
+});
+
+test("closed no-UIT shipment is in running.closed, not notNeeded; ready one is notNeeded", () => {
+  const closed = { ...noUit(byId("s-clean-1")), id: "c", status: "closed" as const };
+  const ready = { ...noUit(byId("s-clean-2")), id: "r", status: "ready" as const };
+  const closedUit = { ...byId("s-clean-3"), id: "cu", status: "closed" as const };
+  const { running } = deriveInbox([closed, ready, closedUit], NOW);
+  assert.deepEqual(running.notNeeded.map((s) => s.id), ["r"]);
+  assert.deepEqual(running.closed.map((s) => s.id).sort(), ["c", "cu"]);
+});
+
+test("a document with source driver_loading (no byDriver) makes a papers card, counted once", () => {
+  const loading = { ...photo("a", "cmr"), source: "driver_loading" as const };
+  const both = { ...photo("b", "aviz", true), source: "driver_loading" as const };
+  const s = driverDraft([loading, both, photo("c", "invoice")]);
+  const card = deriveInbox([s], NOW).needsYou[0];
+  assert.equal(card.kind, "papers");
+  assert.equal(card.reason, "2 photos from the road");
 });

@@ -6,6 +6,7 @@
  */
 import type { Shipment } from "../types";
 import { uitValidity } from "../utils/uitValidity.ts";
+import { paperSource } from "./sources.ts";
 
 export type InboxKind = "papers" | "fix" | "check" | "clean" | "expiring" | "delivered" | "truck";
 export interface InboxCard { kind: InboxKind; shipmentIds: string[]; title: string; reason: string }
@@ -21,6 +22,9 @@ export function isClean(s: Shipment): boolean {
   return passed && !!s.transport.plate && !!s.driverId;
 }
 
+/** "No UIT needed" is only an explicit `required: false`; null (not read yet) still needs one. */
+export const needsUit = (s: Shipment): boolean => s.declarationNeeded?.required !== false;
+
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 function uitState(s: Shipment, now: Date) {
@@ -31,7 +35,7 @@ function uitState(s: Shipment, now: Date) {
 function cardsFor(s: Shipment, now: Date, driverName?: DriverName): InboxCard[] {
   const cards: InboxCard[] = [];
   const card = (kind: InboxKind, reason: string) => cards.push({ kind, shipmentIds: [s.id], title: title(s), reason });
-  const fromDriver = s.documents.filter((d) => d.byDriver).length;
+  const fromDriver = s.documents.filter((d) => d.byDriver || paperSource(d) === "driver_loading").length;
   if (s.status === "draft" && fromDriver > 0) {
     const who = s.driverId ? driverName?.(s.driverId) : undefined;
     const head = who ? `New papers from ${who}` : "New papers";
@@ -64,8 +68,8 @@ export function deriveInbox(shipments: Shipment[], now: Date = new Date(), drive
     needsYou: cards,
     running: {
       onTheRoad: shipments.filter((s) => s.status === "declared" && (uitState(s, now)?.daysLeft ?? 2) > 1),
-      notNeeded: shipments.filter((s) => s.declarationNeeded?.required === false),
-      closed: shipments.filter((s) => s.status === "closed" && s.declarationNeeded?.required !== false),
+      notNeeded: shipments.filter((s) => !needsUit(s) && s.status !== "closed"),
+      closed: shipments.filter((s) => s.status === "closed"),
     },
   };
 }
