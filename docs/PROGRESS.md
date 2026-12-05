@@ -46,6 +46,15 @@ Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 - **Next:** second full run, then the declaration
 - **Blocked by:** nothing
 
+### 2026-12-06 01:00 · No empty drafts
+- **Done:** "New shipment" stores nothing. The draft is created at the first save (a paper chosen, the e-mail
+  saved); opening Capture and leaving, refreshing, or cancelling the file picker leaves no draft. Checked in the
+  browser (0, 0, 0 drafts; 1 after adding an invoice; Save draft keeps it). Builds on Dávid's `757f4fb`
+- **Changed (shared):** `navigation/types.ts` (`Capture.shipmentId` optional). Dávid's `CaptureScreen`, `InboxScreen`, `TransportEmailBox`
+- **Others must do:** Dávid: pull before touching Capture (HANDOFFS)
+- **Next:** second full run, then the declaration
+- **Blocked by:** nothing
+
 ### 2026-12-06 00:40 · Fewer false errors after reading (first full run)
 - **Done:** first real run (Lumière PDF + e-mail, Qwen) read everything right but left 7 errors. Now:
   no unit printed + whole-number quantities → H87 (pieces) with a note; only a total weight → split across

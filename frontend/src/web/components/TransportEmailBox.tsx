@@ -29,10 +29,17 @@ const isLong = (text: string) => text.split("\n").length > COLLAPSED_LINES || te
 /** `onDirty` tells the screen when the e-mail is not settled (pasted text not saved, or a save / remove on its
  *  way): Capture holds Read documents until it is. */
 /** `collapsible` (Review): with no e-mail yet, only an "Add transport e-mail" button until the operator opens it. */
-export function TransportEmailBox({ shipment, onSaved, onDirty, collapsible = false }: { shipment: Shipment; onSaved: (s: Shipment) => void; onDirty?: (dirty: boolean) => void; collapsible?: boolean }) {
+/** `shipment` null (a new shipment on Capture): `ensureShipment` creates it when the e-mail is saved. */
+export function TransportEmailBox({ shipment, ensureShipment, onSaved, onDirty, collapsible = false }: {
+  shipment: Shipment | null;
+  ensureShipment?: () => Promise<Shipment>;
+  onSaved: (s: Shipment) => void;
+  onDirty?: (dirty: boolean) => void;
+  collapsible?: boolean;
+}) {
   const { colors } = useTheme();
   const t = useWebStrings();
-  const stored = shipment.transportRequest ?? null;
+  const stored = shipment?.transportRequest ?? null;
   const [text, setText] = useState("");
   const [source, setSource] = useState<OfficeSource>("buyer");
   const [editing, setEditing] = useState(false);
@@ -43,14 +50,15 @@ export function TransportEmailBox({ shipment, onSaved, onDirty, collapsible = fa
   const dirty = !!text.trim() || busy !== null;
   useEffect(() => onDirty?.(dirty), [dirty, onDirty]);
 
-  if (shipment.status !== "draft" && shipment.status !== "needs_review") return null;
+  if (shipment && shipment.status !== "draft" && shipment.status !== "needs_review") return null;
 
   const send = async (body: string, kind: "save" | "remove") => {
     if (busy) return;
     setBusy(kind);
     setError(null);
     try {
-      onSaved(await setTransportRequest(shipment.id, body, kind === "save" ? source : undefined));
+      const id = shipment?.id ?? (await ensureShipment!()).id;
+      onSaved(await setTransportRequest(id, body, kind === "save" ? source : undefined));
       setText("");
       setEditing(false);
       setExpanded(false);

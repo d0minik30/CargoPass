@@ -21,7 +21,7 @@ import { Screen } from "../../components/Screen";
 import { Banner, LoadingView } from "../../components/StateViews";
 import type { OperatorStackParamList } from "../../navigation/types";
 import { errorMessage } from "../../services/apiClient";
-import { addDocument, deleteShipment, fetchDocument, getShipment, readDocuments, releasePapers, removeDocument, type LoadedPaper, type PaperFile } from "../services/shipments";
+import { addDocument, createShipment, deleteShipment, fetchDocument, getShipment, readDocuments, releasePapers, removeDocument, type LoadedPaper, type PaperFile } from "../services/shipments";
 import { pickPaperFile } from "../services/pickFile";
 import { focusRing } from "../../components/focusRing";
 import { useWebStrings } from "../i18n/useWebStrings";
@@ -41,8 +41,20 @@ const failRead = Platform.OS === "web" && typeof window !== "undefined" && windo
 export function CaptureScreen({ navigation, route }: Props) {
   const { colors } = useTheme();
   const t = useWebStrings();
-  const { shipmentId, fresh } = route.params;
+  const { fresh } = route.params;
   const [shipment, setShipment] = useState<Shipment | null>(null);
+  // A new shipment exists on the server only from its first save (a paper chosen, the e-mail saved):
+  // "New shipment" and leaving without adding anything store nothing.
+  const creating = useRef<Promise<Shipment> | null>(null);
+  const ensureShipment = async (): Promise<Shipment> => {
+    if (latest.current) return latest.current;
+    creating.current ??= createShipment().then((s) => {
+      setShipment(s);
+      navigation.setParams({ shipmentId: s.id }); // a refresh or Back then knows the saved draft
+      return s;
+    });
+    return creating.current;
+  };
   // A new shipment is kept only when the operator saves it or reads it; leaving otherwise discards it.
   const kept = useRef(!fresh);
   const latest = useRef<Shipment | null>(null);
@@ -54,14 +66,15 @@ export function CaptureScreen({ navigation, route }: Props) {
   useEffect(() => navigation.addListener("beforeRemove", (e) => {
     if (kept.current) return;
     const s = latest.current;
-    if (!s || (s.documents.length === 0 && !s.transportRequest)) {
-      // Nothing added: discard quietly. shortcut: a failed delete leaves an empty draft (Delete draft in Running removes it).
-      void deleteShipment(shipmentId).catch(() => undefined);
+    if (!s) return; // nothing was saved: nothing to discard
+    if (s.documents.length === 0 && !s.transportRequest) {
+      // Saved, then emptied again: discard quietly. shortcut: a failed delete leaves an empty draft (Delete draft in Running removes it).
+      void deleteShipment(s.id).catch(() => undefined);
       return;
     }
     e.preventDefault();
     setLeaving(e.data.action);
-  }), [navigation, shipmentId]);
+  }), [navigation]);
 
   const leave = (action: Parameters<typeof navigation.dispatch>[0]) => {
     kept.current = true;
@@ -73,7 +86,7 @@ export function CaptureScreen({ navigation, route }: Props) {
     setDiscarding(true);
     setDiscardError(null);
     try {
-      await deleteShipment(shipmentId);
+      if (latest.current) await deleteShipment(latest.current.id);
       leave(leaving);
     } catch (caught) {
       setDiscardError(errorMessage(caught));
@@ -93,9 +106,11 @@ export function CaptureScreen({ navigation, route }: Props) {
   const [avizOpen, setAvizOpen] = useState(false); // the optional delivery note, opened from its link
   const requested = useRef(new Set<string>());
 
+  // An existing draft is loaded once; a new one starts empty (created at its first save).
+  const openedId = useRef(route.params.shipmentId);
   useEffect(() => {
-    getShipment(shipmentId).then(setShipment).catch((caught) => setAddError(errorMessage(caught)));
-  }, [shipmentId]);
+    if (openedId.current) getShipment(openedId.current).then(setShipment).catch((caught) => setAddError(errorMessage(caught)));
+  }, []);
 
   // Stored photos need the login header, so they are fetched once and shown as data URLs.
   useEffect(() => {
@@ -125,7 +140,7 @@ export function CaptureScreen({ navigation, route }: Props) {
     setRemovedKind(null);
     try {
       const file: PaperFile | null = await pickPaperFile();
-      if (file) setShipment(await addDocument(shipmentId, kind, file, sources[kind] ?? "office"));
+      if (file) setShipment(await addDocument((await ensureShipment()).id, kind, file, sources[kind] ?? "office"));
     } catch (caught) {
       setAddError(errorMessage(caught));
     } finally {
@@ -138,9 +153,10 @@ export function CaptureScreen({ navigation, route }: Props) {
     setReading(true);
     setReadError(null);
     try {
-      await readDocuments(shipmentId, { failOnce: failRead });
+      if (!shipment) return; // Read is only enabled once something is saved
+      await readDocuments(shipment.id, { failOnce: failRead });
       kept.current = true; // read: no longer a throwaway draft
-      navigation.replace("Review", { shipmentId });
+      navigation.replace("Review", { shipmentId: shipment.id });
     } catch (caught) {
       setReadError(errorMessage(caught));
       setReading(false);
@@ -195,7 +211,7 @@ export function CaptureScreen({ navigation, route }: Props) {
                       onRemove={async () => {
                         setBusyKind(kind); // blocks Add and Read while the page is removed
                         try {
-                          setShipment(await removeDocument(shipmentId, newest.id));
+                          setShipment(await removeDocument(shipment.id, newest.id));
                           setRemovedKind(kind);
                         } finally {
                           setBusyKind(null);
@@ -210,7 +226,7 @@ export function CaptureScreen({ navigation, route }: Props) {
           );
         })}
 
-        {shipment ? <TransportEmailBox shipment={shipment} onSaved={setShipment} onDirty={setEmailDirty} /> : null}
+        {shipment || !openedId.current ? <TransportEmailBox shipment={shipment} ensureShipment={ensureShipment} onSaved={setShipment} onDirty={setEmailDirty} /> : null}
 
         {addError ? <Banner tone="danger" title={t.capture.couldNotAdd} message={addError} /> : null}
         {readError ? (
@@ -223,7 +239,7 @@ export function CaptureScreen({ navigation, route }: Props) {
         {emailDirty ? <Text style={[styles.hint, { color: colors.textMuted }]}>{t.capture.finishEmail}</Text> : null}
         <View style={styles.actions}>
           <AppButton label={t.capture.read} icon="scan-outline" disabled={!hasDocument || !!busyKind || emailDirty} onPress={() => void read()} accessibilityHint={emailDirty ? t.capture.finishEmailHint : hasDocument ? undefined : t.capture.addDocFirst} />
-          {fresh ? <AppButton label={t.capture.saveDraft} icon="save-outline" variant="secondary" disabled={!!busyKind} onPress={() => { kept.current = true; navigation.goBack(); }} /> : null}
+          {fresh ? <AppButton label={t.capture.saveDraft} icon="save-outline" variant="secondary" disabled={!!busyKind || !hasDocument} onPress={() => { kept.current = true; navigation.goBack(); }} /> : null}
         </View>
         <Modal visible={leaving !== null} transparent animationType="fade" onRequestClose={() => setLeaving(null)}>
           <View style={styles.scrim}>

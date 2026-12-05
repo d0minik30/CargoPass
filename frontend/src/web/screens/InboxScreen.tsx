@@ -19,7 +19,7 @@ import { UitCountdown } from "../../components/UitCountdown";
 import type { OperatorStackParamList } from "../../navigation/types";
 import { COLUMNS, deriveInbox, type ColumnId, inboxColumns, needsUit, timeTag, type InboxCard, type InboxKind } from "../logic/inbox";
 import { errorMessage } from "../../services/apiClient";
-import { approveAll, createShipment, deleteShipment, listDrivers, listShipments, submitShipment } from "../services/shipments";
+import { approveAll, deleteShipment, listDrivers, listShipments, submitShipment } from "../services/shipments";
 import { usePoll } from "../../services/usePoll";
 import { useTheme } from "../../theme/ThemeContext";
 import { buttonText, MIN_TOUCH_SIZE, fontFamily, fontSize, iconSize, lineHeight, radius, spacing, type Palette } from "../../theme/tokens";
@@ -98,8 +98,6 @@ export function InboxScreen({ navigation }: Props) {
   const toggleColumn = (id: ColumnId) => setOpenColumns((all) => (all.includes(id) ? all.filter((c) => c !== id) : [...all, id]));
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<{ ids: string[]; message: string } | null>(null);
-  const [creating, setCreating] = useState(false);
-  const [createError, setCreateError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -138,19 +136,8 @@ export function InboxScreen({ navigation }: Props) {
     }
   };
 
-  const newShipment = async () => {
-    if (creating) return;
-    setCreating(true);
-    setCreateError(null);
-    try {
-      const s = await createShipment();
-      navigation.navigate("Capture", { shipmentId: s.id, fresh: true });
-    } catch (caught) {
-      setCreateError(errorMessage(caught));
-    } finally {
-      setCreating(false);
-    }
-  };
+  // Opens an empty Capture: the shipment is created only when something is saved there.
+  const newShipment = () => navigation.navigate("Capture", { fresh: true });
 
   const open = (card: InboxCard) => {
     const id = card.shipmentIds[0];
@@ -175,7 +162,7 @@ export function InboxScreen({ navigation }: Props) {
             <TabButton label={t.inbox.needsYou(needsYou.length)} active={tab === "needs"} onPress={() => setTab("needs")} />
             <TabButton label={t.inbox.running(runningCount)} active={tab === "running"} onPress={() => setTab("running")} />
           </View>
-          <AppButton label={t.inbox.newShipment} icon="add" loading={creating} onPress={() => void newShipment()} />
+          <AppButton label={t.inbox.newShipment} icon="add" onPress={newShipment} />
         </View>
 
         <View style={[styles.stats, !wide && styles.statsNarrow]}>
@@ -186,7 +173,6 @@ export function InboxScreen({ navigation }: Props) {
           <StatTile icon="document-outline" label={t.inbox.stat.drafts} value={running.drafts.length} onPress={() => setTab("running")} />
         </View>
 
-        {createError ? <Banner tone="danger" title={t.inbox.couldNotStart} message={createError} /> : null}
         {loadError ? <Banner tone="warning" title={t.common.couldNotRefresh} message={loadError} /> : null}
 
         {tab === "needs" ? (
