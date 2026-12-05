@@ -16,6 +16,8 @@ delete ticked lines after a day.
 - [ ] later · `POST /shipments/:id/vehicle` with an explicit `plate` clears `truckChange` even when the driver reported a newer plate meanwhile; that newer report is lost (the driver must report again) · `modules/shipments/vehicle.ts` (Dávid, 12-05)
 - [ ] shortcut · a terms page is found by its heading and having no amount; a terms page with a
       price example is still sent · `modules/shipments/pdfText.ts` (Dominik, 12-05)
+- [ ] missing · the operator web has no screen to add a driver: use `npm run seed -- --driver "Name"` or
+      `POST /drivers`; no rename / delete of a driver · `modules/drivers` (Dominik, 12-05)
 - [ ] shortcut · code fills empty fields from the text only when said once and plainly (labels in a fixed list of
       languages; one foreign VAT number; one RO VAT number and one labelled date in the e-mail); a photo has
       no text, so nothing is filled there · `modules/shipments/textFallbacks.ts` (Dominik, 12-05)
@@ -34,7 +36,7 @@ delete ticked lines after a day.
       ` | `, a letter-spaced title can gain one · `modules/shipments/pdfText.ts` (Dominik, 12-05)
 - [x] missing · `POST /shipments/:id/extract`: `b38ec25`
 - [x] shortcut · `/extract` returned demo values until the AI task existed: task added `a7a1099`
-- [ ] shortcut · `AI_PROVIDER=mock` answers the demo Fliesen Weber values for any photo (offline
+- [x] shortcut · `AI_PROVIDER=mock` removed from the app, test-only now (`NOMOCK`); was: answered the demo Fliesen Weber values for any photo (offline
       demo); a real model needs `openai-compatible` or `anthropic` · `ai/tasks/shipmentExtract.ts` (Dominik, 12-05)
 - [ ] shortcut · `/extract` reads the photos one after another in one request (slow model = long
       wait); a value not in lei stays empty with a warning · `extract.ts`, `extraction.ts` (Dominik, 12-05)
@@ -64,7 +66,7 @@ delete ticked lines after a day.
       driver and trip id can send them (photos rate-limited) · `modules/drivers` (Dominik, 12-05)
 - [x] shortcut · a busy vehicle change re-sent on retry: sent once now `9fed65f`
 - [x] missing · demo photos of s-demo not seeded: `2fcc2b0`
-- [ ] shortcut · demo photos are read from `frontend/assets/demo` at seed time; a backend-only deploy
+- [x] shortcut · no demo seeding any more (`NOMOCK`); was: demo photos are read from `frontend/assets/demo` at seed time; a backend-only deploy
       seeds s-demo without photos · `db/demoShipments.ts` (Dominik, 12-05)
 - [x] shortcut · a busy confirmation re-sent on retry: sent once now `9fed65f`
 - [ ] shortcut · company profile is constants: declarant CUI `90000650` (ANAF test CUI), name
@@ -88,7 +90,7 @@ delete ticked lines after a day.
 - [ ] later · a scanned PDF (no text layer) is not read: warning "upload a photo"; no OCR, no
       PDF-page-to-image · `modules/shipments/pdfText.ts` (Dominik, 12-05)
 - [ ] later · only the first trailer (`nrRemorca1`); `DriverTrip` does not show the trailer plate (Dominik, 12-05)
-- [ ] shortcut · the demo invoice / CMR images print `RE-2026-04417` / `CMR-26-90812`, but the mock reading,
+- [x] (no app mock now, `NOMOCK`; test reading in `tests/mockAi.ts`) shortcut · the demo invoice / CMR images print `RE-2026-04417` / `CMR-26-90812`, but the mock reading,
       `docs/etransport/demo-shipment/expected.json` and the ANAF docs say `RE-2026-04817` / `0047731`;
       `npm run ai:accuracy` scores the images as printed · `shipments/extraction.ts` demoReading (Dominik, 12-05)
 - [ ] shortcut · a load below both thresholds cannot be declared voluntarily (submit answers

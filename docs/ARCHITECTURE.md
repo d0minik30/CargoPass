@@ -13,7 +13,6 @@ and an AI model that runs **locally** on the developer's PC by default.
  │  └ services/ai.ts│   LAN or   │  auth·shipments·ai   │   localhost only    │ llama.cpp  (LFM3 GGUF)  │
  │    runAi(...)    │  hotspot   │  SQLite (data/*.db)  │                     └─────────────────────────┘
  └──────────────────┘            │                      │ ── or ──▶ Claude (AI_PROVIDER=anthropic)
-                                 │                      │ ── or ──▶ mock   (AI_PROVIDER=mock, offline)
                                  └──────────────────────┘
 ```
 

@@ -29,8 +29,8 @@ Built on the template:
 
 - **Mobile** (`frontend/`): Expo Android app (operator and driver screens).
 - **Backend** (`backend/`): Fastify + SQLite, secure auth, an AI module with a task registry.
-- **AI**: a **local vision model** in LM Studio by default; Claude and an offline mock are one
-  setting away. Fine-tuning tools: [FineTuner](https://github.com/d0minik30/FineTuner).
+- **AI**: a **local vision model** in LM Studio by default; Claude is one setting away. There is no
+  offline mock and no demo data: the app starts empty and needs the model. Fine-tuning tools: [FineTuner](https://github.com/d0minik30/FineTuner).
 
 ## Stack
 
@@ -58,7 +58,6 @@ npm run secrets
 Paste the two printed lines (`DATA_KEY`, `JWT_SECRET`) into `backend/.env`.
 Then choose the AI in `.env`:
 
-- No model yet? Set `AI_PROVIDER=mock`. Everything works offline.
 - LM Studio running? Keep `AI_PROVIDER=openai-compatible` and set
   `AI_MODEL` to the model id LM Studio shows.
 

@@ -4,7 +4,7 @@
  * What: pick an AI task (GET /ai/tasks), type text, optionally pick a photo,
  *       run it with runAi and show the JSON result and how long it took.
  * Why:  proves the whole pipeline works on the phone: app -> backend ->
- *       model (local LFM3, Claude or mock) -> validated JSON. Real screens
+ *       model (local model or Claude) -> validated JSON. Real screens
  *       later call runAi the same way.
  */
 import React, { useEffect, useState } from "react";

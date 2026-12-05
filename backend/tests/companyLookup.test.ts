@@ -9,7 +9,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createAnafCompanyLookup, type CompanyLookup } from "../src/modules/companies/companyLookup";
 import { carrierLookupCheck } from "../src/modules/shipments/runChecks";
 import type { Shipment } from "../src/modules/shipments/shipments.types";
-import { demoShipments } from "../src/db/demoShipments";
+import { testShipments } from "./fixtures";
 import { USER_A, createTestServer, type Session, type TestServer } from "./helpers";
 
 const found = (cui: number, denumire: string, stare_inactiv = { statusInactivi: false, dataRadiere: "" }) =>
@@ -53,7 +53,7 @@ describe("ANAF company lookup", () => {
 
 describe("carrier CUI check", () => {
   const carrier = (code: string, name = "Transcarpat SRL"): Shipment => {
-    const s = demoShipments().find((x) => x.id === "s-clean-1")!;
+    const s = testShipments().find((x) => x.id === "s-clean-1")!;
     s.transport = { ...s.transport, carrierCode: code, carrierName: name };
     return s;
   };

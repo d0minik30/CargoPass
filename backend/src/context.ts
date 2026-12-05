@@ -17,7 +17,7 @@ import type { ExchangeRates } from "./modules/rates/bnrRates";
 export interface AppContext {
   config: AppConfig;
   db: Db;
-  /** The AI provider chosen by AI_PROVIDER (local model, Claude or mock). */
+  /** The AI provider chosen by AI_PROVIDER (local model or Claude). */
   ai: AiProvider;
   /** ANAF e-Transport (simulator unless ANAF_MODE=real). */
   anaf: AnafClient;

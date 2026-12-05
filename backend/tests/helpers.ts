@@ -2,7 +2,7 @@
  * tests/helpers.ts
  *
  * What: builds a complete, private copy of the server for one test file:
- *       random keys, an in-memory database, seeded users, mock AI.
+ *       random keys, an in-memory database, seeded users, test data, the test AI.
  * Why:  tests never touch the real database or network, never share state,
  *       and never contain hardcoded secrets (keys and passwords are random
  *       on every run).
@@ -15,10 +15,11 @@ import { PROJECT_NAME } from "../src/config/project";
 import type { AppContext } from "../src/context";
 import { openDatabase } from "../src/db/database";
 import { seedDemoUsers } from "../src/db/seed";
+import { seedTestData } from "./fixtures";
 import { insertUser } from "../src/db/users.repo";
 import { hashPassword } from "../src/security/passwords";
 import type { AiProvider } from "../src/modules/ai/modelCall";
-import { createMockProvider } from "../src/modules/ai/providers/mock";
+import { createTestAi } from "./mockAi";
 import { createCompanyLookup } from "../src/modules/companies/companyLookup";
 import { createExchangeRates } from "../src/modules/rates/bnrRates";
 import { createAnafClient } from "../src/modules/anaf/anafClient";
@@ -39,7 +40,8 @@ export function testEnvVars(overrides: Record<string, string> = {}): Record<stri
     RATE_LIMIT_MAX: "100000",
     LOGIN_RATE_LIMIT_MAX: "100000",
     // Tests never call a real model.
-    AI_PROVIDER: "mock",
+    AI_PROVIDER: "openai-compatible",
+    AI_MODEL: "test-model",
     // ...nor ANAF's company register.
     COMPANY_LOOKUP: "off",
     EXCHANGE_RATES: "off",
@@ -70,7 +72,8 @@ export interface TestServer {
 export async function createTestServer(options: { env?: Record<string, string>; ai?: AiProvider } = {}): Promise<TestServer> {
   const config = testConfig(options.env);
   const db = openDatabase(":memory:");
-  const ctx: AppContext = { config, db, ai: options.ai ?? createMockProvider(), anaf: createAnafClient(config, db), companies: createCompanyLookup(config), rates: createExchangeRates(config) };
+  seedTestData(db);
+  const ctx: AppContext = { config, db, ai: options.ai ?? createTestAi(), anaf: createAnafClient(config, db), companies: createCompanyLookup(config), rates: createExchangeRates(config) };
 
   const passwords: Record<string, string> = {};
   for (const user of await seedDemoUsers(db, {}, false)) {

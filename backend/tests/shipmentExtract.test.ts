@@ -3,14 +3,15 @@
  *
  * Proves: the "shipment-extract" task takes a document kind + photo; its structured-output schema
  * suits strict mode (every key required, nothing extra); a model answer in fences is read; a
- * wrong answer is retried then refused; offline (mock) it answers the demo values; the photo is
+ * wrong answer is retried then refused; the test reading follows the contract; the photo is
  * sent and the document type named; POST /extract reads with a real-shaped model answer.
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { AiProvider, ModelRequest } from "../src/modules/ai/modelCall";
 import { runTask } from "../src/modules/ai/runner";
 import { getTask } from "../src/modules/ai/tasks";
-import { demoReading, documentReadingSchema } from "../src/modules/shipments/extraction";
+import { documentReadingSchema } from "../src/modules/shipments/extraction";
+import { testReading } from "./mockAi";
 import type { Shipment } from "../src/modules/shipments/shipments.types";
 import { USER_A, createTestServer, type Session, type TestServer } from "./helpers";
 
@@ -39,13 +40,13 @@ function strictEverywhere(schema: Record<string, unknown>): boolean {
 }
 
 describe("task shipment-extract", () => {
-  it("has a strict-mode output schema and a mock that follows the contract", () => {
+  it("has a strict-mode output schema; the test reading follows the contract", () => {
     expect(strictEverywhere(task.outputJsonSchema({}))).toBe(true);
-    expect(documentReadingSchema.safeParse(task.mock({ kind: "cmr", imageBase64: PNG })).success).toBe(true);
+    for (const kind of ["invoice", "cmr", "request"] as const) expect(documentReadingSchema.safeParse(testReading(kind, "2026-12-05")).success).toBe(true);
   });
 
   it("sends the photo, names the document type, and reads a fenced JSON answer", async () => {
-    const reading = { ...demoReading("cmr", "2026-12-05"), deliveryAddress: "Str. Mare 1, Arad" };
+    const reading = { ...testReading("cmr", "2026-12-05"), deliveryAddress: "Str. Mare 1, Arad" };
     const model = fakeModel("```json\n" + JSON.stringify(reading) + "\n```");
     const { output } = await runTask(model, task, { kind: "cmr", imageBase64: PNG }, log);
     expect(output).toEqual(reading);
@@ -55,7 +56,7 @@ describe("task shipment-extract", () => {
   });
 
   it("uses a unique labelled VAT ID from the invoice text", async () => {
-    const reading = demoReading("invoice", "2026-12-05");
+    const reading = testReading("invoice", "2026-12-05");
     const footer = "Siret 12345678900010 - Intracom FR 12 123 456 789";
     reading.supplier = { name: "Test SAS", country: "FR", taxId: footer };
     const model = fakeModel(JSON.stringify(reading), JSON.stringify(reading));
@@ -67,7 +68,7 @@ describe("task shipment-extract", () => {
   });
 
   it("removes service and duplicate total lines only when priced goods match the printed total", async () => {
-    const reading = demoReading("invoice", "2026-12-05");
+    const reading = testReading("invoice", "2026-12-05");
     const item = { ...reading.goods[0]!, quantity: 2, unitPrice: 15, value: 30 };
     const service = { ...item, description: "Preparation des pieces", unitPrice: null, value: null };
     const total = { ...item, description: "Packing summary", ncCode: null, unitPrice: null };
@@ -104,7 +105,7 @@ describe("POST /shipments/:id/extract with a real-shaped model", () => {
   });
 
   it("fills the draft from what the model read and names the model in the audit", async () => {
-    const reading = demoReading("invoice", "2026-12-05");
+    const reading = testReading("invoice", "2026-12-05");
     reading.supplier.name = "Baustoffe Müller GmbH";
     server.ctx.ai = fakeModel(JSON.stringify(reading));
     const post = (url: string, payload?: object) => server.app.inject({ method: "POST", url, headers: operator.auth, ...(payload ? { payload } : {}) });

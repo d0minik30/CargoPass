@@ -34,7 +34,7 @@ const base64Key = z.string().refine(isStrongBase64Key, {
 });
 
 /** Where AI answers come from. See modules/ai/providers/. */
-export const AI_PROVIDERS = ["openai-compatible", "anthropic", "mock"] as const;
+export const AI_PROVIDERS = ["openai-compatible", "anthropic"] as const;
 export type AiProviderName = (typeof AI_PROVIDERS)[number];
 
 /** Used when AI_PROVIDER=anthropic and AI_MODEL is empty. */
@@ -124,7 +124,7 @@ export interface AppConfig {
 
 export interface AiConfig {
   provider: AiProviderName;
-  /** Model id sent to the provider ("mock" for the mock). */
+  /** Model id sent to the provider. */
   model: string;
   /** openai-compatible only: e.g. http://localhost:1234/v1 (no trailing slash). */
   baseUrl: string;
@@ -178,7 +178,7 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): AppConfig {
     bodyLimitBytes: env.BODY_LIMIT_BYTES,
     ai: {
       provider: env.AI_PROVIDER,
-      model: env.AI_PROVIDER === "mock" ? "mock" : (env.AI_MODEL ?? DEFAULT_ANTHROPIC_MODEL),
+      model: env.AI_MODEL ?? DEFAULT_ANTHROPIC_MODEL,
       baseUrl: env.AI_BASE_URL.replace(/\/+$/, ""),
       apiKey: env.AI_API_KEY,
       anthropicApiKey: env.ANTHROPIC_API_KEY,

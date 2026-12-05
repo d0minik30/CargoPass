@@ -2,12 +2,11 @@
  * web/screens/CaptureScreen.tsx
  *
  * What: the operator adds the invoice (Factură), the CMR and optionally the delivery note (Aviz),
- *       then reads them. Each slot is filled from the picker or from a bundled demo document.
+ *       then reads them. Each slot is filled from the photo or PDF picker.
  * Why:  the documents are the only input; everything else on the shipment is read from them.
  */
 import { Ionicons } from "@expo/vector-icons";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { Asset } from "expo-asset";
 import React, { useEffect, useRef, useState } from "react";
 import { Image, Platform, StyleSheet, Text, View } from "react-native";
 import { AppButton } from "../../components/AppButton";
@@ -22,7 +21,7 @@ import { Banner, LoadingView } from "../../components/StateViews";
 import type { OperatorStackParamList } from "../../navigation/types";
 import { errorMessage } from "../../services/apiClient";
 import { pickImageBase64 } from "../../services/imagePicker";
-import { addDocument, fetchDocument, getShipment, readDocuments, releasePapers, removeDocument, urlToDataUrl, type LoadedPaper, type PaperFile } from "../services/shipments";
+import { addDocument, fetchDocument, getShipment, readDocuments, releasePapers, removeDocument, type LoadedPaper, type PaperFile } from "../services/shipments";
 import { canPickPdf, pickPdfBase64 } from "../services/pickPdf";
 import { useWebStrings } from "../i18n/useWebStrings";
 import { useTheme } from "../../theme/ThemeContext";
@@ -33,11 +32,7 @@ type Props = NativeStackScreenProps<OperatorStackParamList, "Capture">;
 type Kind = "invoice" | "cmr" | "aviz";
 type Source = "office" | "buyer" | "supplier" | "carrier";
 
-const SLOTS: { kind: Kind; demo?: number }[] = [
-  { kind: "invoice", demo: require("../../../assets/demo/invoice-fliesen-weber.png") },
-  { kind: "cmr", demo: require("../../../assets/demo/cmr-fliesen-weber.png") },
-  { kind: "aviz" },
-];
+const SLOTS: { kind: Kind }[] = [{ kind: "invoice" }, { kind: "cmr" }, { kind: "aviz" }];
 
 // shortcut: dev-only way to see the error state on web without a code change: open the app with ?failRead=1.
 const failRead = Platform.OS === "web" && typeof window !== "undefined" && window.location.search.includes("failRead=1");
@@ -48,7 +43,7 @@ export function CaptureScreen({ navigation, route }: Props) {
   const { shipmentId } = route.params;
   const [shipment, setShipment] = useState<Shipment | null>(null);
   const [busyKind, setBusyKind] = useState<Kind | null>(null);
-  const [busyWhat, setBusyWhat] = useState<"photo" | "pdf" | "demo" | null>(null); // which button of the slot spins
+  const [busyWhat, setBusyWhat] = useState<"photo" | "pdf" | null>(null); // which button of the slot spins
   const [reading, setReading] = useState(false);
   // Pasted e-mail text not saved yet: Read documents waits for it, so the text is not lost on the way to Review.
   const [emailDirty, setEmailDirty] = useState(false);
@@ -84,7 +79,7 @@ export function CaptureScreen({ navigation, route }: Props) {
   // Read documents works with papers, or with only the transport e-mail.
   const hasDocument = (shipment?.documents.length ?? 0) > 0 || !!shipment?.transportRequest;
 
-  const add = async (kind: Kind, getFile: () => Promise<PaperFile | null>, what: "photo" | "pdf" | "demo") => {
+  const add = async (kind: Kind, getFile: () => Promise<PaperFile | null>, what: "photo" | "pdf") => {
     if (busyKind) return;
     setBusyKind(kind);
     setBusyWhat(what);
@@ -109,11 +104,6 @@ export function CaptureScreen({ navigation, route }: Props) {
     const pdf = await pickPdfBase64();
     return pdf ? { pdfBase64: pdf } : null;
   };
-  const demo = (asset: number) => async (): Promise<PaperFile> => {
-    const a = Asset.fromModule(asset);
-    await a.downloadAsync();
-    return { imageBase64: await urlToDataUrl(a.localUri ?? a.uri) };
-  };
 
   const read = async () => {
     if (reading) return;
@@ -133,7 +123,7 @@ export function CaptureScreen({ navigation, route }: Props) {
   return (
     <Screen scroll>
       <View style={styles.page}>
-        {SLOTS.map(({ kind, demo: asset }) => {
+        {SLOTS.map(({ kind }) => {
           const label = t.capture.slot[kind];
           const uri = uriOf(kind);
           const newest = newestOf(kind);
@@ -160,7 +150,6 @@ export function CaptureScreen({ navigation, route }: Props) {
                   <View style={styles.actions}>
                     <AppButton label={uri ? t.capture.addPage : t.capture.addPhotoOrFile} icon="image-outline" variant="secondary" loading={busy && busyWhat === "photo"} disabled={!!busyKind && !(busy && busyWhat === "photo")} onPress={() => void add(kind, pick(), "photo")} />
                     {canPickPdf ? <AppButton label={t.capture.addPdf} icon="document-attach-outline" variant="secondary" loading={busy && busyWhat === "pdf"} disabled={!!busyKind && !(busy && busyWhat === "pdf")} onPress={() => void add(kind, pickPdf(), "pdf")} /> : null}
-                    {asset ? <AppButton label={t.capture.useDemo} icon="document-text-outline" variant="ghost" loading={busy && busyWhat === "demo"} disabled={!!busyKind && !(busy && busyWhat === "demo")} onPress={() => void add(kind, demo(asset), "demo")} /> : null}
                   </View>
                   {newest && shipment && canRemovePages(shipment.status) ? (
                     <RemovePageButton

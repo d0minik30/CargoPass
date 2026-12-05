@@ -70,15 +70,7 @@ export function saveShipment(db: Db, s: Shipment): void {
   );
 }
 
-/** Like saveShipment, and also moves `created_at` (demo shipments re-dated on start). */
-export function saveShipmentDates(db: Db, s: Shipment): void {
-  db.prepare(`UPDATE shipments SET data = ?, created_at = ? WHERE id = ?`).run(dataJson(s), s.createdAt, s.id);
-}
-
 export function countShipments(db: Db): number {
   return (db.prepare(`SELECT COUNT(*) AS n FROM shipments`).get() as { n: number }).n;
 }
 
-export function deleteAllShipments(db: Db): void {
-  db.prepare(`DELETE FROM shipments`).run();
-}

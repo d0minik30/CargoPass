@@ -1,11 +1,19 @@
 /**
  * tests/drivers.test.ts
  *
- * Proves: GET /drivers lists the demo drivers without a login; a driver sees only their own
+ * Proves: GET /drivers lists the drivers without a login; POST /drivers (office) adds one; a new
+ * database starts empty and an old one loses its demo rows; a driver sees only their own
  * trips that left review, with no prices or supplier; Delivered works once, only on a
  * declared trip of that driver.
  */
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { openDatabase } from "../src/db/database";
+import { insertDriver, listDrivers } from "../src/db/drivers.repo";
+import { countShipments } from "../src/db/shipments.repo";
+import { seedTestData } from "./fixtures";
 import type { Shipment } from "../src/modules/shipments/shipments.types";
 import { USER_A, createTestServer, type TestServer } from "./helpers";
 
@@ -22,7 +30,7 @@ const delivered = (driverId: string, tripId: string) =>
   server.app.inject({ method: "POST", url: `/drivers/${driverId}/trips/${tripId}/delivered` });
 
 describe("drivers", () => {
-  it("lists the demo drivers without a login", async () => {
+  it("lists the drivers without a login", async () => {
     const response = await get("/drivers");
     expect(response.statusCode).toBe(200);
     expect(response.json()).toEqual([
@@ -64,5 +72,43 @@ describe("driver trips", () => {
     expect((await delivered("d-2", "s-expiring")).statusCode).toBe(404); // d-1's trip
     expect((await delivered("d-1", "s-clean-1")).statusCode).toBe(404); // still in review
     expect((await delivered("d-2", "s-not-needed")).statusCode).toBe(409); // closed
+  });
+});
+
+describe("the app starts empty; the office adds drivers", () => {
+  it("a new database has no shipments and no drivers; an old one loses its demo rows only", () => {
+    const dir = mkdtempSync(join(tmpdir(), "drivers-"));
+    try {
+      const path = join(dir, "app.db");
+      const first = openDatabase(path);
+      expect(listDrivers(first)).toEqual([]);
+      expect(countShipments(first)).toBe(0);
+      seedTestData(first); // what an older version inserted at start
+      insertDriver(first, { id: "d-real", name: "Real Driver" });
+      first.close();
+      const again = openDatabase(path);
+      expect(countShipments(again)).toBe(0);
+      expect(listDrivers(again)).toEqual([{ id: "d-real", name: "Real Driver" }]);
+      again.close();
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("POST /drivers: an operator adds a driver; no login → 401, bad name → 400", async () => {
+    const own = await createTestServer();
+    try {
+      const operator = await own.login(USER_A);
+      const added = await own.app.inject({ method: "POST", url: "/drivers", headers: operator.auth, payload: { name: "  Ionescu Mihai " } });
+      expect(added.statusCode).toBe(201);
+      const driver = added.json<{ id: string; name: string }>();
+      expect(driver.name).toBe("Ionescu Mihai");
+      expect(driver.id).toMatch(/^d-[0-9a-f]{8}$/);
+      expect((await own.app.inject({ method: "GET", url: "/drivers" })).json()).toContainEqual(driver);
+      expect((await own.app.inject({ method: "POST", url: "/drivers", payload: { name: "Nobody" } })).statusCode).toBe(401);
+      expect((await own.app.inject({ method: "POST", url: "/drivers", headers: operator.auth, payload: { name: "X" } })).statusCode).toBe(400);
+    } finally {
+      await own.close();
+    }
   });
 });

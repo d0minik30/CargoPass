@@ -15,6 +15,25 @@ How to use it:
 
 ---
 
+## 8. No mock data; drivers are added by the office (backend `NOMOCK`, 2026-12-05)
+
+- The backend starts **empty**: no demo shipments, **no drivers** (`GET /drivers` → `[]` on a new database).
+  Old demo rows (`s-demo`, `s-clean-1`…, drivers `d-1`, `d-2`) are deleted once on start.
+- New `POST /drivers` `{ name }` (logged-in operator or admin, 2–80 chars) → 201 `{ id, name }`; 400 bad name, 401 no login.
+- No `AI_PROVIDER=mock`: `AiProviderName` is `"openai-compatible" | "anthropic"` (`frontend/src/types.ts`).
+- Done in the frontend already (with Dominik's agent): Capture's "Use demo document" buttons and
+  `assets/demo/*` removed, Settings "Reset demo data" card and its strings removed,
+  `web/services/mockSeed.ts` → `web/logic/inbox.fixtures.ts` (inbox tests only).
+
+### Dávid (operator web)
+- [ ] An "Add driver" form (e.g. in Settings or the driver picker of a shipment): `POST /drivers { name }`,
+      then refresh the driver list. Until then: `npm run seed -- --driver "Name"` on the backend.
+- [ ] Check Capture and Settings still look right without the removed parts.
+
+### Aron (driver app)
+- [ ] The driver picker shows an empty list until the office adds drivers: show a short "No drivers yet:
+      ask the office" text. A saved `d-1` / `d-2` no longer exists ("Not you?" clears it).
+
 ## 7. Code fills empty fields from the text (backend `72910dc`, 2026-12-05)
 
 No route, type or status changes. After Read documents, new ok `checks[]` entries when code filled a

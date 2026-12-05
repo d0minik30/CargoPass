@@ -8,7 +8,8 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
 import { extractShipment } from "../src/modules/shipments/extract";
-import { READ_TASK_ID, demoReading } from "../src/modules/shipments/extraction";
+import { READ_TASK_ID } from "../src/modules/shipments/extraction";
+import { createTestAi, testReading } from "./mockAi";
 import type { Shipment } from "../src/modules/shipments/shipments.types";
 import { defineTask } from "../src/modules/ai/tasks/types";
 import type { AuthUser } from "../src/middleware/authGuard";
@@ -37,12 +38,14 @@ async function draftWithPhotos(...kinds: string[]): Promise<Shipment> {
   return s;
 }
 
-const fakeTask = (mock: () => unknown) =>
+/** The server's context with an AI that answers `answer()` to every call. */
+const withAnswer = (answer: () => unknown) => ({ ...server.ctx, ai: createTestAi(() => answer()) });
+const fakeTask = () =>
   defineTask({
     id: READ_TASK_ID, description: "test", acceptsImage: true, redactInput: false,
     inputSchema: z.object({ kind: z.string(), imageBase64: z.string() }).strict(),
     userText: (input) => input.kind, systemPrompt: () => "read",
-    outputSchema: () => z.unknown(), outputJsonSchema: () => ({}), mock,
+    outputSchema: () => z.unknown(), outputJsonSchema: () => ({}),
   });
 
 describe("POST /shipments/:id/extract", () => {
@@ -57,7 +60,7 @@ describe("POST /shipments/:id/extract", () => {
     const errors = s.checks.filter((c) => c.level === "error").map((c) => c.field);
     expect(errors).toEqual(expect.arrayContaining(["goods.1.ncCode", "transport.plate"]));
     expect(s.checks).toContainEqual({ field: "goods", level: "warning", message: "Gross weight 1240 kg differs from CMR 1180 kg" });
-    expect(s.audit.at(-1)?.what).toBe("Fields read from 2 documents (demo values: AI_PROVIDER=mock)");
+    expect(s.audit.at(-1)?.what).toBe("Fields read from 2 documents (AI: test-model)");
 
     // Reading again does not pile up the same warning.
     const again = (await post(`/shipments/${id}/extract`)).json<Shipment>();
@@ -75,15 +78,15 @@ describe("POST /shipments/:id/extract", () => {
 
   it("uses whatever the AI task reads", async () => {
     const { id } = await draftWithPhotos("cmr");
-    const reading = { ...demoReading("cmr", "2026-12-05"), deliveryAddress: "Str. Mare 1, Arad" };
-    const s = await extractShipment(server.ctx, operator.user as AuthUser, id, log, fakeTask(() => reading));
+    const reading = { ...testReading("cmr", "2026-12-05"), deliveryAddress: "Str. Mare 1, Arad" };
+    const s = await extractShipment(withAnswer(() => reading), operator.user as AuthUser, id, log, fakeTask());
     expect(s.route.endAddress).toBe("Str. Mare 1, Arad");
-    expect(s.audit.at(-1)?.what).toBe("Fields read from 1 document (demo values: AI_PROVIDER=mock)");
+    expect(s.audit.at(-1)?.what).toBe("Fields read from 1 document (AI: test-model)");
   });
 
   it("refuses a reading that is not the contract (502) and changes nothing", async () => {
     const { id } = await draftWithPhotos("invoice");
-    await expect(extractShipment(server.ctx, operator.user as AuthUser, id, log, fakeTask(() => ({ total: 5 })))).rejects.toMatchObject({ code: "AI_OUTPUT_INVALID" });
+    await expect(extractShipment(withAnswer(() => ({ total: 5 })), operator.user as AuthUser, id, log, fakeTask())).rejects.toMatchObject({ code: "AI_OUTPUT_INVALID" });
     const s = (await server.app.inject({ method: "GET", url: `/shipments/${id}`, headers: operator.auth })).json<Shipment>();
     expect(s.status).toBe("draft");
   });

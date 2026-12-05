@@ -29,7 +29,7 @@ async function main(): Promise<void> {
 
   const db = openDatabase(config.dbPath);
 
-  // AI_PROVIDER picks a local model (default), Claude or the offline mock.
+  // AI_PROVIDER picks a local model (default) or Claude.
   const ctx: AppContext = { config, db, ai: createAiProvider(config.ai), anaf: createAnafClient(config, db), companies: createCompanyLookup(config), rates: createExchangeRates(config) };
 
   const app = await buildApp(ctx);
@@ -48,7 +48,7 @@ async function main(): Promise<void> {
   app.log.info(`${PROJECT_NAME} API ready`);
   app.log.info({ provider: ctx.ai.name, model: ctx.ai.model }, "AI provider");
   if (ctx.ai.name === "openai-compatible" && !(await ctx.ai.isReachable())) {
-    app.log.warn(`AI server not reachable at ${config.ai.baseUrl}. Start LM Studio / Ollama / llama.cpp, or set AI_PROVIDER=mock.`);
+    app.log.warn(`AI server not reachable at ${config.ai.baseUrl}. Start LM Studio / Ollama / llama.cpp (Read documents fails until then).`);
   }
   if (config.nodeEnv === "production" && !config.trustProxy) {
     app.log.warn("Production must be served over HTTPS (put a TLS reverse proxy in front and set TRUST_PROXY=true).");

@@ -4,8 +4,7 @@
  * What: `runAi(task, input)`, the ONE function screens use for AI, plus
  *       helpers for the task list and the provider health.
  * Why:  screens never know WHERE the model runs. Today every call goes to
- *       the backend (POST /ai/run), which talks to a local LFM3 model,
- *       Claude or the mock.
+ *       the backend (POST /ai/run), which talks to a local model or Claude.
  *
  * LATER - on-device AI: an `onDeviceAiBackend` can implement the same
  * `AiBackend` interface by running the same LFM3 GGUF file on the phone

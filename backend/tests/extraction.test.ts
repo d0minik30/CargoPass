@@ -5,7 +5,8 @@
  * the CMR weight mismatch and non-lei values become warnings; empty readings change nothing.
  */
 import { describe, expect, it } from "vitest";
-import { applyReadings, demoReading, documentReadingSchema } from "../src/modules/shipments/extraction";
+import { applyReadings, documentReadingSchema } from "../src/modules/shipments/extraction";
+import { testReading } from "./mockAi";
 import type { Shipment } from "../src/modules/shipments/shipments.types";
 
 const draft = (): Shipment => ({
@@ -20,15 +21,15 @@ const draft = (): Shipment => ({
 
 describe("document readings", () => {
   it("the demo readings follow the contract", () => {
-    expect(documentReadingSchema.safeParse(demoReading("invoice", "2026-12-05")).success).toBe(true);
-    expect(documentReadingSchema.safeParse(demoReading("cmr", "2026-12-05")).success).toBe(true);
+    expect(documentReadingSchema.safeParse(testReading("invoice", "2026-12-05")).success).toBe(true);
+    expect(documentReadingSchema.safeParse(testReading("cmr", "2026-12-05")).success).toBe(true);
   });
 
   it("merges invoice and CMR: supplier and goods from the invoice, transport and address from the CMR", () => {
     const s = draft();
     const warnings = applyReadings(s, [
-      { documentId: "inv", kind: "invoice", reading: demoReading("invoice", "2026-12-05") },
-      { documentId: "cmr", kind: "cmr", reading: demoReading("cmr", "2026-12-05") },
+      { documentId: "inv", kind: "invoice", reading: testReading("invoice", "2026-12-05") },
+      { documentId: "cmr", kind: "cmr", reading: testReading("cmr", "2026-12-05") },
     ]);
     expect(s.partner).toEqual({ name: "Fliesen Weber GmbH", country: "DE", taxId: "DE287451903" });
     expect(s.goods).toHaveLength(2);
@@ -42,25 +43,25 @@ describe("document readings", () => {
 
   it("lines that do not add up to the document's total give a warning", () => {
     const s = draft();
-    const invoice = demoReading("invoice", "2026-12-05");
+    const invoice = testReading("invoice", "2026-12-05");
     invoice.totalGrossKg = 1300;
     const warnings = applyReadings(s, [{ documentId: "inv", kind: "invoice", reading: invoice }]);
     expect(warnings.filter((w) => w.level !== "ok")).toEqual([{ field: "goods", level: "warning", message: "Lines add up to 1240 kg, the document's total says 1300 kg" }]);
   });
 
   it("a different truck on the invoice and the CMR gives a warning", () => {
-    const invoice = demoReading("invoice", "2026-12-05");
+    const invoice = testReading("invoice", "2026-12-05");
     invoice.transport = { ...invoice.transport, plate: "CJ 12 XYZ" };
     const warnings = applyReadings(draft(), [
       { documentId: "inv", kind: "invoice", reading: invoice },
-      { documentId: "cmr", kind: "cmr", reading: demoReading("cmr", "2026-12-05") },
+      { documentId: "cmr", kind: "cmr", reading: testReading("cmr", "2026-12-05") },
     ]);
     expect(warnings).toContainEqual({ field: "transport.plate", level: "warning", message: "The invoice names truck CJ12XYZ, the CMR HUABC123" });
   });
 
   it("a value in EUR stays empty with a warning (no BNR rate yet)", () => {
     const s = draft();
-    const invoice = demoReading("invoice", "2026-12-05");
+    const invoice = testReading("invoice", "2026-12-05");
     invoice.goods = invoice.goods.map((g) => ({ ...g, currency: "EUR" }));
     const warnings = applyReadings(s, [{ documentId: "inv", kind: "invoice", reading: invoice }]);
     expect(s.goods.every((g) => g.valueLei === null)).toBe(true);
@@ -72,7 +73,7 @@ describe("document readings", () => {
     s.route.endAddress = "Str. Mare 1, Arad";
     s.goods = [{ description: "kept", ncCode: null, quantity: 1, unit: "KGM", netKg: 1, grossKg: 1, valueLei: 1 }];
     s.transport.plate = "CJ12ABC";
-    applyReadings(s, [{ documentId: "cmr", kind: "cmr", reading: { ...demoReading("cmr", ""), deliveryAddress: null, transport: { plate: null, carrierName: null, carrierCountry: null, carrierCode: null, date: "05.12.2026" } } }]);
+    applyReadings(s, [{ documentId: "cmr", kind: "cmr", reading: { ...testReading("cmr", ""), deliveryAddress: null, transport: { plate: null, carrierName: null, carrierCountry: null, carrierCode: null, date: "05.12.2026" } } }]);
     expect(s.route.endAddress).toBe("Str. Mare 1, Arad");
     expect(s.goods[0]?.description).toBe("kept");
     expect(s.transport.plate).toBe("CJ12ABC");

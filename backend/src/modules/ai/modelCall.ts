@@ -1,8 +1,8 @@
 /**
  * modules/ai/modelCall.ts
  *
- * What: the one interface every AI provider (local model, Claude, offline
- *       mock) has to implement.
+ * What: the one interface every AI provider (local model, Claude) has to
+ *       implement.
  * Why:  the rest of the server never talks to a provider directly, so the
  *       provider is chosen once in server.ts (AI_PROVIDER) and tests can
  *       plug in a fake.
@@ -30,8 +30,9 @@ export interface ModelRequest {
   jsonSchema?: { name: string; schema: Record<string, unknown> };
   /** The task needs at least this many output tokens (AI_MAX_TOKENS may be lower). */
   minMaxTokens?: number;
-  /** What the offline mock returns for this call (must be valid output). */
-  mock: () => unknown;
+  /** The task's id and its validated input (providers may ignore them; tests answer by them). */
+  taskId: string;
+  input: unknown;
 }
 
 /** Returns the model's raw text answer. Parsing and validation happen in runner.ts. */

@@ -49,8 +49,6 @@ CREATE TABLE IF NOT EXISTS drivers (
   id    TEXT PRIMARY KEY,
   name  TEXT NOT NULL
 );
--- The two demo drivers, same ids as the app's mock data.
-INSERT OR IGNORE INTO drivers (id, name) VALUES ('d-1', 'Kovács István'), ('d-2', 'Pop Andrei');
 
 -- One row per import shipment (docs/PROJECT.md §2.5). Status and driver are columns
 -- (filtered on); every other field of the app's Shipment type is the JSON in data.

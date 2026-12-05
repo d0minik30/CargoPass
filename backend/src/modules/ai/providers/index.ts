@@ -8,7 +8,6 @@
 import type { AiConfig } from "../../../config/env";
 import type { AiProvider } from "../modelCall";
 import { createAnthropicProvider } from "./anthropic";
-import { createMockProvider } from "./mock";
 import { createOpenAiCompatibleCall, isOpenAiCompatibleReachable } from "./openaiCompatible";
 
 export function createAiProvider(config: AiConfig): AiProvider {
@@ -22,7 +21,5 @@ export function createAiProvider(config: AiConfig): AiProvider {
       };
     case "anthropic":
       return createAnthropicProvider(config);
-    case "mock":
-      return createMockProvider();
   }
 }
