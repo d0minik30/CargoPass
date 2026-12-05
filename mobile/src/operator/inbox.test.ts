@@ -88,12 +88,12 @@ test("driver photos on a draft make a papers card first", () => {
   const cards = deriveInbox([...seed(), s], NOW, () => "Kovács István").needsYou;
   assert.equal(cards[0].kind, "papers");
   assert.equal(cards[0].title, "New papers from Kovács István · AR21MKT");
-  assert.equal(cards[0].reason, "2 photos from the road");
+  assert.equal(cards[0].reason, "2 photos from the driver");
 });
 
 test("one driver photo reads singular", () => {
   const s = driverDraft([photo("a", "cmr", true), photo("b", "invoice")]);
-  assert.equal(deriveInbox([s], NOW).needsYou[0].reason, "1 photo from the road");
+  assert.equal(deriveInbox([s], NOW).needsYou[0].reason, "1 photo from the driver");
 });
 
 test("unknown driver name falls back to the plate", () => {
@@ -135,5 +135,18 @@ test("a document with source driver_loading (no byDriver) makes a papers card, c
   const s = driverDraft([loading, both, photo("c", "invoice")]);
   const card = deriveInbox([s], NOW).needsYou[0];
   assert.equal(card.kind, "papers");
-  assert.equal(card.reason, "2 photos from the road");
+  assert.equal(card.reason, "2 photos from the driver");
+});
+
+test("approved (ready) no-UIT shipment has no card and is in running.notNeeded", () => {
+  const s = { ...noUit(byId("s-clean-1")), status: "ready" as const };
+  assert.equal(isClean(s), false);
+  const inbox = deriveInbox([s], NOW);
+  assert.equal(inbox.needsYou.length, 0);
+  assert.deepEqual(inbox.running.notNeeded.map((x) => x.id), ["s-clean-1"]);
+});
+
+test("needs_review no-UIT shipment with all checks ok is in the clean card", () => {
+  const s = noUit(byId("s-clean-1"));
+  assert.deepEqual(deriveInbox([s], NOW).needsYou.filter((c) => c.kind === "clean").map((c) => c.shipmentIds), [["s-clean-1"]]);
 });

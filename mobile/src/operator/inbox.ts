@@ -19,6 +19,7 @@ const title = (s: Shipment) => s.partner.name ?? s.id;
 /** Ready to approve and send with one tap: nothing to look at. Approved (`ready`) ones only wait to be sent. */
 export function isClean(s: Shipment): boolean {
   const passed = s.status === "ready" ? s.checks.every((c) => c.level !== "error") : s.status === "needs_review" && s.checks.every((c) => c.level === "ok");
+  if (s.status === "ready" && !needsUit(s)) return false; // nothing to send: already on the driver's phone
   return passed && !!s.transport.plate && !!s.driverId;
 }
 
@@ -40,7 +41,7 @@ function cardsFor(s: Shipment, now: Date, driverName?: DriverName): InboxCard[] 
     const who = s.driverId ? driverName?.(s.driverId) : undefined;
     const head = who ? `New papers from ${who}` : "New papers";
     const heading = s.transport.plate ? `${head} · ${s.transport.plate}` : head;
-    cards.push({ kind: "papers", shipmentIds: [s.id], title: heading, reason: `${plural(fromDriver, "photo")} from the road` });
+    cards.push({ kind: "papers", shipmentIds: [s.id], title: heading, reason: `${plural(fromDriver, "photo")} from the driver` });
   }
   if (s.status === "needs_review" || s.status === "ready") {
     const errors = s.checks.filter((c) => c.level === "error").map((c) => c.message);
