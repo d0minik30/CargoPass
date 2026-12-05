@@ -59,7 +59,7 @@ Every change adds an audit line (who, when, what) to the shipment.
 | PDF text | `modules/shipments/pdfText.ts` | checks an upload is a PDF; reads its text layer (first 10 pages, 20,000 characters), one line per printed line, ` | ` between columns |
 | Invoice lines → ANAF rows | `modules/shipments/invoiceGoods.ts` | NC legend lookup, 10 → 8 digits, group by NC code, total weight, net = gross flagged, lines vs invoice total (`WORKFLOW.md` §7) |
 | Read documents | `modules/shipments/extract.ts` | runs AI task `shipment-extract` (or demo values) on every photo, PDF text and the e-mail, then checks |
-| Reading accuracy | `eval/extract/` | `npm run ai:accuracy`: the configured model on samples with known answers, right / empty / wrong per field |
+| Reading accuracy | `eval/extract/` | `npm run ai:accuracy`: the configured model on samples with known answers, right / empty / wrong per field; real papers in the gitignored `local/` (`-- --local`) |
 | All checks, one call | `modules/shipments/runChecks.ts` | field checks + live ANAF lookup of the carrier's CUI + "declaration needed?"; used by edit, read, approve, submit |
 | Field checks | `modules/shipments/shipments.checks.ts` | every required field, CUI check digit, border crossing side: error / warning / ok |
 | Declaration needed? | `modules/shipments/declarationRule.ts` | over 500 kg OR over 10,000 lei → needed, with the reason; names high-risk goods |

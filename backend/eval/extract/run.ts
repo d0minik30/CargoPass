@@ -9,9 +9,12 @@
  * Run:  cd backend && npm run ai:accuracy            (all samples)
  *       npm run ai:accuracy -- --case PDF            (samples whose name contains "PDF")
  *       npm run ai:accuracy -- --all                 (also print the right fields)
+ *       npm run ai:accuracy -- --local               (only your own samples in eval/extract/local/)
+ *       Your own samples (real papers): eval/extract/local/cases.json, same format, file paths
+ *       relative to local/. That folder is gitignored: real papers never go into the repo.
  * Exit code 1 when any field is wrong or a call fails. Never prints keys.
  */
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { loadConfig } from "../../src/config/env";
 import { createAiProvider } from "../../src/modules/ai/providers";
@@ -30,22 +33,30 @@ interface Case {
   pdf?: string;
   text?: string;
   expected: Record<string, unknown>;
+  /** The folder its files are in (set when loaded). */
+  dir?: string;
 }
 
 const here = __dirname;
 const args = process.argv.slice(2);
 const only = args.includes("--case") ? args[args.indexOf("--case") + 1] ?? "" : "";
 const showAll = args.includes("--all");
+const localOnly = args.includes("--local");
+const LOCAL = join(here, "local");
+
+const loadCases = (dir: string): Case[] =>
+  (JSON.parse(readFileSync(join(dir, "cases.json"), "utf8")) as { cases: Case[] }).cases.map((c) => ({ ...c, dir }));
 const silent = { info: () => {}, warn: () => {} };
 
 async function input(c: Case): Promise<{ imageBase64: string } | { text: string }> {
-  if (c.image) return { imageBase64: readFileSync(join(here, c.image)).toString("base64") };
+  const dir = c.dir ?? here;
+  if (c.image) return { imageBase64: readFileSync(join(dir, c.image)).toString("base64") };
   if (c.pdf) {
-    const { text } = await pdfText(readFileSync(join(here, c.pdf)));
+    const { text } = await pdfText(readFileSync(join(dir, c.pdf)));
     if (text === "") throw new Error("the PDF has no text");
     return { text };
   }
-  return { text: readFileSync(join(here, c.text!), "utf8") };
+  return { text: readFileSync(join(dir, c.text!), "utf8") };
 }
 
 const show = (v: unknown): string => (v === undefined ? "-" : JSON.stringify(v));
@@ -53,7 +64,9 @@ const show = (v: unknown): string => (v === undefined ? "-" : JSON.stringify(v))
 async function main(): Promise<void> {
   const config = loadConfig();
   const provider = createAiProvider(config.ai);
-  const { cases } = JSON.parse(readFileSync(join(here, "cases.json"), "utf8")) as { cases: Case[] };
+  const local = existsSync(join(LOCAL, "cases.json")) ? loadCases(LOCAL) : [];
+  if (localOnly && local.length === 0) throw new Error("no eval/extract/local/cases.json: see the example in eval/extract/README.md");
+  const cases = localOnly ? local : [...loadCases(here), ...local];
   const picked = cases.filter((c) => c.name.toLowerCase().includes(only.toLowerCase()));
   console.log(`Reading ${picked.length} sample(s) with ${provider.name} (${provider.model})\n`);
 

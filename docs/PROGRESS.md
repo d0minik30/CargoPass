@@ -29,6 +29,14 @@ Report template (keep it short):
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 
+### 2026-12-05 17:50 · Accuracy test on your own papers
+- **Done:** `npm run ai:accuracy` also reads `backend/eval/extract/local/cases.json` (gitignored: real
+  papers stay on the laptop); `-- --local` runs only those. Format: `backend/eval/extract/README.md`.
+- **Changed:** `.gitignore` (shared, one line), `eval/extract/run.ts`.
+- **Others must do:** Roby: real samples go in `local/`, never in `cases.json`.
+- **Next:** run it with a Qwen model in LM Studio.
+- **Blocked by:** nothing.
+
 ### 2026-12-05 17:30 · Extractor fixes from Roby's accuracy run
 - **Done** (`ae1c76b`, 11 tests in `readingChecks.test.ts`):
   - PDF text keeps the table: one line per printed line, ` | ` between columns

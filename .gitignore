@@ -10,6 +10,8 @@ ios/
 *.db-wal
 *.db-shm
 backend/data/
+# Real papers for the accuracy test (WORKFLOW.md privacy rule): never commit
+backend/eval/extract/local/
 .env.*
 !.env.example
 
