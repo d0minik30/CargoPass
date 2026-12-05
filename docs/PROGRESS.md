@@ -381,7 +381,8 @@ Ran `npm.cmd run ai:accuracy` from `backend/` with LM Studio, provider `openai-c
 - **Done:** every operator text in English and Romanian (`web/i18n/strings.ts`, typed): Inbox and its
   cards, Capture, Review (field labels show the ANAF term alone in Romanian), shipment screen,
   Declaration, document viewer, e-mail box, Login, Settings (new "Limbă" row), titles, tabs. RO | EN
-  switch in Settings and the Inbox header; one choice per pane, saved; first default = browser language.
+  switch in Settings and in the Inbox header, right of the title (`78619c0`); one choice per pane, saved;
+  first default = browser language.
   Checked in the browser: Inbox, Review, Settings in Romanian; the choice survives a reload.
 - **Changed:** `App.tsx` (shared: language provider for both sides), `i18n/LanguageContext.tsx` (moved
   from `app/i18n`), Dávid's `web/*` screens and components, Login, Settings, navigation.
