@@ -31,11 +31,13 @@ Rules (`AGENTS.md` → "Handoffs"):
 
 ## For Roby (AI)
 
-- [ ] Register your extraction task with id **`shipment-extract`** in `ai/tasks/index.ts`:
-      input `{ kind: "invoice"|"cmr"|"aviz", imageBase64 }`, output **one document's reading** =
-      `documentReadingSchema` in `backend/src/modules/shipments/extraction.ts` (null when unsure).
-      The backend merges invoice + CMR and does all checks; once registered, `/extract` uses it
-      instead of the demo values. Its `mock` can return `demoReading(kind, today)` (from Dominik, 12-05)
+- [x] Register the extraction task `shipment-extract`: written by Dominik (agreed), `a7a1099`
+      → `backend/src/modules/ai/tasks/shipmentExtract.ts` (from Dominik, 12-05)
+- [ ] Run `shipment-extract` on the local model (Qwen via LM Studio, `AI_PROVIDER=openai-compatible`)
+      with the demo invoice + CMR (`mobile/assets/demo`) and real documents; measure which fields
+      come back right, tune the prompt in that file (keep the output schema), log the numbers in
+      `PROGRESS.md`. `npm run ai:smoke` and `POST /ai/run {task:"shipment-extract", input:{kind, imageBase64}}`
+      call it directly (from Dominik, 12-05)
 
 ## For Krisztian (ANAF simulator)
 

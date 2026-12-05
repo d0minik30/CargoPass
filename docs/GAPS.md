@@ -13,8 +13,9 @@ delete ticked lines after a day.
 ## Dominik (backend)
 
 - [x] missing · `POST /shipments/:id/extract`: `b38ec25`
-- [ ] shortcut · `/extract` returns the demo Fliesen Weber values for any photo until the task
-      `shipment-extract` is registered · `modules/shipments/extract.ts` (Dominik, 12-05)
+- [x] shortcut · `/extract` returned demo values until the AI task existed: task added `a7a1099`
+- [ ] shortcut · `AI_PROVIDER=mock` answers the demo Fliesen Weber values for any photo (offline
+      demo); a real model needs `openai-compatible` or `anthropic` · `ai/tasks/shipmentExtract.ts` (Dominik, 12-05)
 - [ ] shortcut · `/extract` reads the photos one after another in one request (slow model = long
       wait); a value not in lei stays empty with a warning · `extract.ts`, `extraction.ts` (Dominik, 12-05)
 - [x] missing · `POST /shipments/:id/confirm` full / partial / rejected → `closed` (SHOULD): `e43157a`
@@ -42,13 +43,11 @@ delete ticked lines after a day.
       another day in some cases · `modules/shipments/extract.ts` (Dominik, 12-05)
 - [ ] shortcut · truck change and road photos are public driver routes like Delivered: anyone with a
       driver and trip id can send them (photos rate-limited) · `modules/drivers` (Dominik, 12-05)
-- [ ] shortcut · a vehicle change still busy at ANAF after 15 s answers 504; trying again sends a
-      second `modifVehicul` · `modules/shipments/vehicle.ts` (Dominik, 12-05)
+- [x] shortcut · a busy vehicle change re-sent on retry: sent once now `9fed65f`
 - [x] missing · demo photos of s-demo not seeded: `2fcc2b0`
 - [ ] shortcut · demo photos are read from `mobile/assets/demo` at seed time; a backend-only deploy
       seeds s-demo without photos · `db/demoShipments.ts` (Dominik, 12-05)
-- [ ] shortcut · a confirmation still busy at ANAF after 15 s answers 504; trying again sends a
-      second `confirmare` · `modules/shipments/confirm.ts` (Dominik, 12-05)
+- [x] shortcut · a busy confirmation re-sent on retry: sent once now `9fed65f`
 - [ ] shortcut · company profile is constants: declarant CUI `90000650` (ANAF test CUI), name
       "BuildCo SRL" · `modules/shipments/declaration.ts` (Dominik, 12-05)
 - [ ] shortcut · delivery county known only for the 42 county seats · `declaration.ts` (Dominik, 12-05)
@@ -66,7 +65,7 @@ delete ticked lines after a day.
 
 ## Roby (AI)
 
-- [ ] missing · extraction task (invoice/CMR photo → shipment fields) in `backend/src/modules/ai/tasks/` (Dominik, 12-05)
+- [x] missing · extraction task: written by Dominik, `a7a1099` (`ai/tasks/shipmentExtract.ts`); tuning it is Roby's
 - [ ] missing · model test on Romanian + German documents, measured accuracy (MUST: "measure, never invent") (Dominik, 12-05)
 - [ ] missing · Claude fallback when the small model leaves required fields empty (SHOULD) (Dominik, 12-05)
 

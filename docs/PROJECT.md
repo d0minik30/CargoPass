@@ -256,7 +256,7 @@ As built (details and status codes: `backend/README.md`). ✓ = on main.
 ✓ GET    /shipments/:id                 one shipment (audit log included)
 ✓ POST   /shipments/:id/documents       one photo (imageBase64) + type
 ✓ GET    /shipments/:id/documents/:documentId/image   the stored photo
-✓ POST   /shipments/:id/extract         AI + all checks → fields + checks (demo values until the AI task)
+✓ POST   /shipments/:id/extract         AI task shipment-extract + all checks → fields + checks
 ✓ PATCH  /shipments/:id                 edit fields (plate, driverId too) → re-run checks
 ✓ POST   /shipments/:id/approve         only if no errors
 ✓ GET    /shipments/:id/xml             XML + ANAF XSD + Schematron result

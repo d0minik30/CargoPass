@@ -62,7 +62,8 @@ Every change adds an audit line (who, when, what) to the shipment.
 | Exchange rates | `modules/rates/` | BNR reference rates (`EXCHANGE_RATES=bnr\|off`), `GET /exchange-rates/:currency` |
 | Driver routes | `modules/drivers/` | trip list without prices, Delivered tap, photos from the road, truck change |
 | ANAF simulator | `modules/anaf/` (Krisztian) | validates with ANAF's real XSD + Schematron, gives UITs |
-| AI tasks | `modules/ai/tasks/` (Roby) | the model call; `shipment-extract` plugs into `/extract` |
+| AI task | `modules/ai/tasks/shipmentExtract.ts` | one photo → `DocumentReading` (prompt, strict JSON schema, mock = demo values); Roby tunes it |
+| Follow-up messages | `modules/shipments/anafMessage.ts` | `confirmare` / `modifVehicul` sent once; a retry while ANAF is busy only polls |
 | Database | `db/schema.ts`, `db/*.repo.ts` | SQLite: users, drivers, shipments (JSON), document_images, anaf_uploads |
 | Demo data | `db/demoShipments.ts` | 8 shipments incl. `s-demo` with planted mistakes + photos; on every start their dates move to today |
 
@@ -172,6 +173,8 @@ intra-EU purchases need. Switching to real ANAF = a qualified certificate + OAut
 - [x] BNR exchange rate: EUR/HUF... → lei at the document date's rate; `GET /exchange-rates`: `0f84694`
 - [x] Invoice vs CMR truck plate warning: `0380725`
 - [x] "Today" is Romania's date, not UTC (UIT start after midnight): `bfd3bda`
+- [x] AI task `shipment-extract` (real model reads the photos; mock = demo values): `a7a1099`
+- [x] Confirmation / vehicle change sent to ANAF once, even on retry: `9fed65f`
 - [x] Team tracking files (PROGRESS, HANDOFFS, GAPS): `7ce77f9`, `a11fb76`, `d66cf64`
 
 ## 4. Left
@@ -186,6 +189,6 @@ Not backend (SHOULD in other areas):
 - [ ] Highlight on the photo where a field came from, Claude fallback: Roby (AI output)
 
 Waiting on others (no backend work):
-- [ ] Roby registers AI task `shipment-extract` → `/extract` reads real photos
+- [ ] Roby runs `shipment-extract` on the local model, measures accuracy, tunes the prompt
 
 Shortcuts to revisit after the hackathon: `docs/GAPS.md`, section Dominik.

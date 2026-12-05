@@ -29,6 +29,20 @@ Report template (keep it short):
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 
+### 2026-12-05 07:00 · AI reading task + ANAF messages sent once
+- **Done:** AI task `shipment-extract` (agreed with the team, Roby tunes it): one photo + its kind →
+  the document's fields, strict JSON schema for LM Studio / Claude, null when unsure; `/extract`
+  always uses it (`AI_PROVIDER=mock` = demo values; audit names the model). Confirmation and
+  vehicle change are sent to ANAF once: a retry while ANAF is busy only polls the first upload.
+  201 tests.
+- **Changed:** new `ai/tasks/shipmentExtract.ts` + one line in shared `ai/tasks/index.ts`;
+  `modules/shipments/anafMessage.ts`; `Shipment.anafPending` (backend extra); confirm / vehicle
+  refactored onto it.
+- **Others must do:** Roby: run and tune the task on the local model (`HANDOFFS.md`). Dávid: a 504
+  `ANAF_BUSY` on confirm / vehicle can be retried safely.
+- **Next:** live test of ANAF lookup + BNR; demo support.
+- **Blocked by:** nothing.
+
 ### 2026-12-05 06:00 · All backend SHOULD items + Aron's and Dávid's asks
 - **Done:** truck change end to end (driver `truck-change` → operator `POST /shipments/:id/vehicle`
   sends ANAF's `modifVehicul`, passes ANAF's rules; or `DELETE .../truck-change` refuses). Driver
