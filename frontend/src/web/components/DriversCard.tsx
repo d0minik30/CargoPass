@@ -7,14 +7,16 @@
  *       result at the bottom of the screen ("Kovács István added").
  */
 import React, { useEffect, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { AppButton } from "../../components/AppButton";
 import { AppTextField } from "../../components/AppTextField";
 import { Card } from "../../components/Card";
 import { Banner } from "../../components/StateViews";
 import { errorMessage } from "../../services/apiClient";
 import { useTheme } from "../../theme/ThemeContext";
-import { fontFamily, fontSize, lineHeight, spacing } from "../../theme/tokens";
+import { MIN_TOUCH_SIZE, fontFamily, fontSize, iconSize, lineHeight, radius, spacing } from "../../theme/tokens";
+import { focusRing } from "../../components/focusRing";
 import type { Driver } from "../../types";
 import { useWebStrings } from "../i18n/useWebStrings";
 import { deleteDriver, listDrivers, renameDriver } from "../services/shipments";
@@ -27,6 +29,7 @@ export function DriversCard({ onNotice }: { onNotice: (message: string) => void 
   const [drivers, setDrivers] = useState<Driver[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null); // driver id being renamed
+  const [open, setOpen] = useState(false); // the list drops down from its button; adding stays below
 
   const load = () => listDrivers().then((d) => { setDrivers(d); setLoadError(null); }).catch((caught) => setLoadError(errorMessage(caught)));
   useEffect(() => { void load(); }, []);
@@ -35,7 +38,14 @@ export function DriversCard({ onNotice }: { onNotice: (message: string) => void 
     <Card title={t.title}>
       {loadError ? <Banner tone="danger" message={t.couldNotLoad(loadError)} /> : null}
       {drivers && drivers.length === 0 ? <Text style={[styles.text, { color: colors.textMuted }]}>{t.none}</Text> : null}
-      {drivers?.map((d) =>
+      {drivers && drivers.length > 0 ? (
+        <Pressable onPress={() => setOpen((o) => !o)} accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={t.list(drivers.length)}
+          style={(state) => [styles.toggle, { borderColor: colors.border, backgroundColor: colors.surface }, focusRing(state, colors.text)]}>
+          <Text style={[styles.name, { color: colors.text }]}>{t.list(drivers.length)}</Text>
+          <Ionicons name={open ? "chevron-up" : "chevron-down"} size={iconSize.sm} color={colors.text} />
+        </Pressable>
+      ) : null}
+      {open && drivers?.map((d) =>
         editing === d.id ? (
           <RenameRow key={d.id} driver={d} onCancel={() => setEditing(null)} onSaved={(saved) => { setEditing(null); onNotice(t.renamed(saved.name)); void load(); }} />
         ) : (
@@ -88,6 +98,7 @@ function RenameRow({ driver, onSaved, onCancel }: { driver: Driver; onSaved: (d:
 }
 
 const styles = StyleSheet.create({
+  toggle: { minHeight: MIN_TOUCH_SIZE, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: spacing.md, borderWidth: 1, borderRadius: radius.md },
   row: { gap: spacing.xs, paddingBottom: spacing.sm, borderBottomWidth: 1 },
   name: { fontFamily: fontFamily.medium, fontSize: fontSize.body, lineHeight: lineHeight.body },
   text: { fontFamily: fontFamily.regular, fontSize: fontSize.body, lineHeight: lineHeight.body },
