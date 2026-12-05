@@ -259,6 +259,18 @@ _No report yet._
 
 ## Dávid: operator web app
 
+### 2026-12-05 13:20 · e-Transport workflow docs (from Roby's real case)
+- **Done:** `docs/etransport/WORKFLOW.md` (for AI agents) and `WORKFLOW.hu.md` (team, Hungarian)
+  explain the real process end to end from Roby's 25 Nov case: who declares, how invoices become
+  ANAF rows (NC legend, EUR→RON, weight split, one notification per drop-off, rows grouped by NC),
+  the data traps, and open questions for Roby. People and company IDs left out.
+- **Changed:** shared file `AGENTS.md`: one paragraph telling every agent to read `WORKFLOW.md`.
+  `.gitignore`: local `.claude/` and `.superpowers/` folders.
+- **Others must do:** Roby: answer the 3 open questions at the end of `WORKFLOW.md` (BNR rate date,
+  unit H87 vs XPP, transport date 25.11 vs 27.11).
+- **Next:** research for the pitch.
+- **Blocked by:** nothing.
+
 ### 2026-12-05 12:50 · Truck change on the operator side
 - **Done:** the TRUCK card's shipment screen now shows "The driver reports a new truck: old → new",
   an optional note for ANAF, **Approve vehicle change** (sends `modifVehicul` for the same UIT,

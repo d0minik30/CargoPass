@@ -18,3 +18,7 @@ finetune/data/
 *.gguf
 *.safetensors
 __pycache__/
+
+# Local agent tooling (per machine)
+.claude/
+.superpowers/
