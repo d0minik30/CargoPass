@@ -18,7 +18,7 @@ Report template (keep it short):
 | Who | Area | Current phase |
 |---|---|---|
 | Dominik (captain) | Backend: shipments, declaration, driver routes | Extractor fixes from Roby's run (PDF columns, NC recovery, unit price, currency, VAT country); next: help with the demo |
-| Roby | AI extraction (`backend/src/modules/ai`) | Real-document extraction improved from 117/156 to 149/156 on Ministral 3B. |
+| Roby | AI extraction (`backend/src/modules/ai`) | Added four fictitious PDF invoices to the extraction accuracy suite. |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator, research numbers and 6 test cases done; next: simulator shortcuts in GAPS |
 | Dávid | Operator web app (Expo web) | Remove page + Romanian check done (by Aron); next: mono font polish; open: BNR lookup for typed EUR |
 | Aron | Driver Android app | Driver app in Romanian + English (RO / EN switch); next: ask Robi about the UIT expiry day |
@@ -347,6 +347,13 @@ Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 - **Done:** driver role, two seeded driver accounts, `GET /drivers` for operators.
 
 ## Roby: AI
+
+### 2026-12-05 17:48 – Add fictitious lighting invoices
+- **Done:** Four mock PDF invoices with answer keys cover supplier VAT in the footer, NC legends, unpriced services, and totals on continuation pages. Ministral 3B scored 132/148 (89%, 0 empty, 16 wrong). It included the Intracom label in four VAT IDs and returned the full NC code on all 12 goods lines. The derived NC rows all passed.
+- **Changed:** Extraction fixtures and their PDF generator.
+- **Others must do:** Nothing.
+- **Next:** Compare future prompt changes with `npm run ai:accuracy -- --case "Mock invoice"`.
+- **Blocked by:** Nothing.
 
 ### 2026-12-05 - Compare extraction with filed ANAF notifications
 
