@@ -7,7 +7,7 @@
  *       reads it with the papers (FRONTEND-CHANGES §3).
  */
 import { Ionicons } from "@expo/vector-icons";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { paperLabel } from "../operator/sources";
 import { errorMessage } from "../services/apiClient";
@@ -23,7 +23,8 @@ import { Banner } from "./StateViews";
 
 const COLLAPSED_LINES = 4;
 
-export function TransportEmailBox({ shipment, onSaved }: { shipment: Shipment; onSaved: (s: Shipment) => void }) {
+/** `onDirty` tells the screen when pasted text is not saved yet (Capture holds Read documents until it is). */
+export function TransportEmailBox({ shipment, onSaved, onDirty }: { shipment: Shipment; onSaved: (s: Shipment) => void; onDirty?: (dirty: boolean) => void }) {
   const { colors } = useTheme();
   const stored = shipment.transportRequest ?? null;
   const [text, setText] = useState("");
@@ -32,6 +33,8 @@ export function TransportEmailBox({ shipment, onSaved }: { shipment: Shipment; o
   const [expanded, setExpanded] = useState(false);
   const [busy, setBusy] = useState<"save" | "remove" | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const dirty = !!text.trim();
+  useEffect(() => onDirty?.(dirty), [dirty, onDirty]);
 
   if (shipment.status !== "draft" && shipment.status !== "needs_review") return null;
 

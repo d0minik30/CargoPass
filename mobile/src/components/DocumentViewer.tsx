@@ -7,7 +7,7 @@
  */
 import { Ionicons } from "@expo/vector-icons";
 import React, { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Image, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { fetchDocument, type LoadedPaper } from "../services/shipments";
 import { useTheme } from "../theme/ThemeContext";
 import { MIN_TOUCH_SIZE, fontFamily, fontSize, iconSize, lineHeight, radius, spacing } from "../theme/tokens";
@@ -119,7 +119,11 @@ export function DocumentViewer({ documents, focusId, focusNonce }: { documents: 
             <Ionicons name="document-text" size={iconSize.lg} color={colors.text} />
             <Text style={[styles.text, { color: colors.text }]}>PDF</Text>
             {/* shortcut: web only; window.open shows the browser's own PDF viewer. */}
-            <AppButton label="Open PDF" icon="open-outline" variant="secondary" onPress={() => window.open(pdf, "_blank", "noopener")} />
+            {Platform.OS === "web" ? (
+              <AppButton label="Open PDF" icon="open-outline" variant="secondary" onPress={() => window.open(pdf, "_blank", "noopener")} />
+            ) : (
+              <Text style={[styles.text, { color: colors.textMuted }]}>Open the PDF in the web app.</Text>
+            )}
           </View>
         ) : zoomed && frameWidth ? (
           <ScrollView horizontal>

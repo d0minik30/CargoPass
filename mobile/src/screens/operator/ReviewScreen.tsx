@@ -324,7 +324,7 @@ export function ReviewScreen({ navigation, route }: Props) {
             <AppButton label="Add documents" icon="document-attach-outline" variant="secondary" style={styles.alignStart} onPress={() => navigation.replace("Capture", { shipmentId })} />
           </Card>
 
-          <TransportEmailBox shipment={shipment} onSaved={setShipment} />
+          <TransportEmailBox shipment={shipment} onSaved={apply} />
 
           {approveError ? <Banner tone="danger" title="Could not approve" message={approveError} /> : null}
           {blockedBy ? <Text style={[styles.status, { color: unsavedCount ? colors.danger : colors.textMuted }]}>{blockedBy}</Text> : null}

@@ -45,6 +45,8 @@ export function CaptureScreen({ navigation, route }: Props) {
   const [shipment, setShipment] = useState<Shipment | null>(null);
   const [busyKind, setBusyKind] = useState<Kind | null>(null);
   const [reading, setReading] = useState(false);
+  // Pasted e-mail text not saved yet: Read documents waits for it, so the text is not lost on the way to Review.
+  const [emailDirty, setEmailDirty] = useState(false);
   const [addError, setAddError] = useState<string | null>(null);
   const [readError, setReadError] = useState<string | null>(null);
   const [thumbs, setThumbs] = useState<Record<string, LoadedPaper>>({});
@@ -151,7 +153,7 @@ export function CaptureScreen({ navigation, route }: Props) {
           );
         })}
 
-        {shipment ? <TransportEmailBox shipment={shipment} onSaved={setShipment} /> : null}
+        {shipment ? <TransportEmailBox shipment={shipment} onSaved={setShipment} onDirty={setEmailDirty} /> : null}
 
         {addError ? <Banner tone="danger" title="Could not add the document" message={addError} /> : null}
         {readError ? (
@@ -161,7 +163,8 @@ export function CaptureScreen({ navigation, route }: Props) {
           </View>
         ) : null}
 
-        <AppButton label="Read documents" icon="scan-outline" disabled={!hasDocument || !!busyKind} onPress={() => void read()} style={styles.alignStart} accessibilityHint={hasDocument ? undefined : "Add at least one document first"} />
+        {emailDirty ? <Text style={[styles.hint, { color: colors.textMuted }]}>Save the e-mail first, then read the documents.</Text> : null}
+        <AppButton label="Read documents" icon="scan-outline" disabled={!hasDocument || !!busyKind || emailDirty} onPress={() => void read()} style={styles.alignStart} accessibilityHint={emailDirty ? "Save the e-mail first" : hasDocument ? undefined : "Add at least one document first"} />
       </View>
     </Screen>
   );
