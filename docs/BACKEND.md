@@ -56,7 +56,7 @@ Every change adds an audit line (who, when, what) to the shipment.
 | Create, edit, photos, approve, XML | `modules/shipments/shipments.service.ts` | status rules, audit lines |
 | Reading contract + merge | `modules/shipments/extraction.ts` | what the AI must return per paper / e-mail; phase 1 = one invoice (its pages; another invoice number → warning); invoice wins supplier/goods; CMR > e-mail > invoice for transport/address; demo values |
 | Border name → code | `modules/shipments/borderCrossing.ts` | "Borș 2 (A3)" → 38; a name that fits several crossings → the operator picks |
-| PDF text | `modules/shipments/pdfText.ts` | checks an upload is a PDF; reads its text layer (first 10 pages, 20,000 characters) |
+| PDF text | `modules/shipments/pdfText.ts` | checks an upload is a PDF; reads its text layer (first 10 pages, 20,000 characters), one line per printed line, ` | ` between columns |
 | Invoice lines → ANAF rows | `modules/shipments/invoiceGoods.ts` | NC legend lookup, 10 → 8 digits, group by NC code, total weight, net = gross flagged, lines vs invoice total (`WORKFLOW.md` §7) |
 | Read documents | `modules/shipments/extract.ts` | runs AI task `shipment-extract` (or demo values) on every photo, PDF text and the e-mail, then checks |
 | Reading accuracy | `eval/extract/` | `npm run ai:accuracy`: the configured model on samples with known answers, right / empty / wrong per field |
@@ -217,6 +217,8 @@ intra-EU purchases need. Switching to real ANAF = a qualified certificate + OAut
 - [x] Extractor finished: PDF invoices (text layer), the transport e-mail (carrier, truck + trailer,
       date, border), trailer plate in the XML, border name → ANAF code (ambiguous → ask), generic
       Romanian goods names, accuracy harness `npm run ai:accuracy`: `0cec0b1`
+- [x] Fixes from Roby's accuracy run: PDF columns, copied legend entry, `unitPrice` check, no currency
+      ≠ lei, conversions as warnings, supplier country from the VAT prefix: `ae1c76b`
 - [x] Delivered refused while a truck change waits for the office (409 `TRUCK_CHANGE_PENDING`): `0fd4c79`
 - [x] Remove one wrong page (draft / in review) with its stored file: `b35796e`
 - [x] Team tracking files (PROGRESS, HANDOFFS, GAPS): `7ce77f9`, `a11fb76`, `d66cf64`

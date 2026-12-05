@@ -43,6 +43,14 @@ Rules (`AGENTS.md` → "Handoffs"):
 
 ## For Roby (AI)
 
+- [ ] Your accuracy report's code fixes landed (`ae1c76b`, PROGRESS "Extractor fixes"): PDF text now has
+      ` | ` between columns, a copied legend entry is recovered when the legend agrees, new optional
+      `goods[].unitPrice` (prompt asks for it; quantity × price is checked), no currency = no lei
+      value, conversions are warnings, country from the VAT prefix. Please re-run
+      `npm run ai:accuracy` 3× at temperature 0: **72 checks now** (69 + `unitPrice` ×2 +
+      `@supplierCountry`), so compare per field, not the total. Then the prompt trials
+      (NC key alone, plate prefix, Poids total) (from Dominik, 12-05)
+
 - [x] (npm ci, launch config moved) **`mobile/` is now `frontend/`, split into `src/web/` (operator) and `src/app/` (driver)** (`9d4c9fc`, `c3ab456`, agreed by the team). After pulling: `cd frontend && npm ci`; start Expo from `frontend/`; point your agent's notes and launch configs at the new paths. File map: `frontend/README.md` (from Aron, 12-05)
 
 - [ ] For the demo and joint tests we use **one shared backend** on Dominik's laptop (same Wi-Fi):

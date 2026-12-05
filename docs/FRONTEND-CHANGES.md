@@ -15,6 +15,22 @@ How to use it:
 
 ---
 
+## 5. New reading warnings (backend `ae1c76b`, 2026-12-05)
+
+**What changed:** no route, type or status changes. `POST /shipments/:id/extract` gives new entries in
+`checks[]`:
+- `goods`, warning: "Values in EUR converted to lei at the BNR rate of …: … (check that the invoice is
+  in EUR)" (was level `ok`)
+- `goods`, warning: "No currency read for some lines: …" (that row's `valueLei` stays `null`)
+- `goods`, warning: "Quantity × unit price is not the line value on …"
+- `goods`, warning: 'NC code "A -> …" does not match the invoice's legend: …'
+- `partner.country`, ok or warning: "Supplier country DE taken from the VAT number" / "…but the VAT number
+  starts with DE: check it"
+
+### Dávid (operator web)
+- [ ] Nothing to code if Review already lists every `checks[]` entry by field; check that a
+      `partner.country` warning shows next to the supplier's country.
+
 ## 4. Delivered waits for a truck change; remove a wrong page; goods note reworded (backend `0fd4c79`, `b35796e`, `6db39cc`, 2026-12-05)
 
 **Why:** the server now matches the phone (no Delivered while the office has not answered a truck

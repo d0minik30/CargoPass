@@ -17,7 +17,7 @@ Report template (keep it short):
 
 | Who | Area | Current phase |
 |---|---|---|
-| Dominik (captain) | Backend: shipments, declaration, driver routes | Delivered waits for a truck change; remove-page route; goods note reworded; next: help with the demo |
+| Dominik (captain) | Backend: shipments, declaration, driver routes | Extractor fixes from Roby's run (PDF columns, NC recovery, unit price, currency, VAT country); next: help with the demo |
 | Roby | AI extraction (`backend/src/modules/ai`) | Two full Ministral 3B runs logged (59/69 and 60/69). Next up is invoice accuracy. |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator, research numbers and 6 test cases done; next: simulator shortcuts in GAPS |
 | Dávid | Operator web app (Expo web) | PDF flow + noUit badge checked live, polish done (by Aron); open: BNR lookup for typed EUR |
@@ -28,6 +28,26 @@ Report template (keep it short):
 ## Dominik: backend
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
+
+### 2026-12-05 17:30 · Extractor fixes from Roby's accuracy run
+- **Done** (`ae1c76b`, 11 tests in `readingChecks.test.ts`):
+  - PDF text keeps the table: one line per printed line, ` | ` between columns
+    (`A | 40 | 27,608 | 1 104,32`); the prompt says so.
+  - A legend entry copied onto a line (`A -> 9405114090`) is used only when the legend agrees;
+    otherwise a warning.
+  - New reading field `goods[].unitPrice`: quantity × unit price must match the line value, else a
+    warning.
+  - A line with no currency read is never taken as lei: its value stays empty, with a warning.
+  - Every BNR conversion is now a warning showing currency, rate and date.
+  - An empty supplier country is filled from the VAT prefix (ok note); a different country is a warning.
+  - The prompt asks for the key alone on the line and for plates in full.
+- **Changed:** AI task output (`unitPrice`, optional); `vatCountry` in `extraction.ts`; new check
+  field `partner.country` from reading; `eval/extract/cases.json` has 3 more checks (72:
+  `goods.0/2.unitPrice`, `@supplierCountry`). No route or table changes.
+- **Others must do:** Roby: re-run `npm run ai:accuracy` 3× (scores are now out of 72, not 69);
+  Dávid: the conversion note is now a warning (nothing to code).
+- **Next:** help with the demo.
+- **Blocked by:** nothing.
 
 ### 2026-12-05 16:15 · Open asks from Aron and Dávid
 - **Done:** Delivered answers 409 `TRUCK_CHANGE_PENDING` while a truck change waits (`0fd4c79`); new
