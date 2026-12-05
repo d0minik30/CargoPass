@@ -617,18 +617,17 @@ Ran `npm.cmd run ai:accuracy` from `backend/` with LM Studio, provider `openai-c
 - **Done:** Settings → Drivers lists every driver with "Edit name" (in place) and "Delete driver" (asks
   first; refused while the driver is on an open shipment, the server says which); adding, renaming and
   deleting show a short note at the bottom ("Kovács István added"). Checked live on the local backend.
-- **Changed:** backend `PATCH` / `DELETE /drivers/:driverId` (`4d88c4b`, Dominik told); frontend `2811347`: new
+- **Changed:** backend `PATCH` / `DELETE /drivers/:driverId` (`647799a`, Dominik told); frontend `15fc5a2`: new
   `web/components/DriversCard.tsx`, `web/components/Toast.tsx`, `screens/SettingsScreen.tsx` (shared), word list.
-- **Others must do:** Dominik: pull and restart the shared backend (both new routes). Roby: main is red
-  since 7f72534 (6 tests), see HANDOFFS; my pushes wait for it.
-- **Next:** push once main is green.
-- **Blocked by:** the 6 failing backend tests on main.
+- **Others must do:** Dominik: pull and restart the shared backend (both new routes).
+- **Next:** run the test invoice again on the shared backend.
+- **Blocked by:** nothing.
 
 ### 2026-12-06 00:40 · Save draft; discard what was not saved
 - **Done:** New shipment is kept only when the operator taps "Save draft" or reads it. Leaving an empty new
   one discards it quietly; with papers or an e-mail a dialog asks Discard / Save draft / Keep editing.
   Running → Drafts has "Delete draft" (with a confirm). Checked live: empty leave, discard, save, delete.
-- **Changed:** backend `DELETE /shipments/:id` (drafts only, `eefe1b9`, Dominik told); frontend `27f0bcd`:
+- **Changed:** backend `DELETE /shipments/:id` (drafts only, `797a014`, Dominik told); frontend `757f4fb`:
   `navigation/types.ts` (shared: `Capture.fresh`), Capture, Inbox, `RemovePageButton` (own texts), word list.
 - **Others must do:** Dominik: pull and restart the shared backend.
 - **Next:** driver management in Settings (edit, delete, "added" toast).
