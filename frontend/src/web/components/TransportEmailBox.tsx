@@ -13,6 +13,7 @@ import { paperLabel } from "../logic/sources";
 import { errorMessage } from "../../services/apiClient";
 import { setTransportRequest, type OfficeSource } from "../services/shipments";
 import { useTheme } from "../../theme/ThemeContext";
+import { useWebStrings } from "../i18n/useWebStrings";
 import { fontFamily, fontSize, iconSize, lineHeight, spacing } from "../../theme/tokens";
 import type { Shipment } from "../../types";
 import { AppButton } from "../../components/AppButton";
@@ -29,6 +30,7 @@ const isLong = (text: string) => text.split("\n").length > COLLAPSED_LINES || te
  *  way): Capture holds Read documents until it is. */
 export function TransportEmailBox({ shipment, onSaved, onDirty }: { shipment: Shipment; onSaved: (s: Shipment) => void; onDirty?: (dirty: boolean) => void }) {
   const { colors } = useTheme();
+  const t = useWebStrings();
   const stored = shipment.transportRequest ?? null;
   const [text, setText] = useState("");
   const [source, setSource] = useState<OfficeSource>("buyer");
@@ -51,7 +53,7 @@ export function TransportEmailBox({ shipment, onSaved, onDirty }: { shipment: Sh
       setEditing(false);
       setExpanded(false);
     } catch (caught) {
-      setError({ title: kind === "save" ? "Could not save the e-mail" : "Could not remove the e-mail", message: errorMessage(caught) });
+      setError({ title: kind === "save" ? t.email.couldNotSave : t.email.couldNotRemove, message: errorMessage(caught) });
     } finally {
       setBusy(null);
     }
@@ -59,33 +61,33 @@ export function TransportEmailBox({ shipment, onSaved, onDirty }: { shipment: Sh
 
   const showForm = !stored || editing;
   return (
-    <Card title="Transport e-mail">
+    <Card title={t.email.title}>
       {stored && !editing ? (
         <View style={styles.gap}>
           <View style={styles.row}>
             <Ionicons name="mail-outline" size={iconSize.sm} color={colors.textMuted} />
             <Text style={[styles.meta, { color: colors.textMuted }]}>
-              {paperLabel({ id: "request", kind: "invoice", uri: "", source: stored.source, addedBy: stored.addedBy, addedAt: stored.addedAt })}
+              {paperLabel({ id: "request", kind: "invoice", uri: "", source: stored.source, addedBy: stored.addedBy, addedAt: stored.addedAt }, t.sources)}
             </Text>
           </View>
           <Text selectable style={[styles.body, { color: colors.text }]} numberOfLines={expanded ? undefined : COLLAPSED_LINES}>{stored.text}</Text>
           <View style={styles.actions}>
             {isLong(stored.text) ? (
-              <AppButton label={expanded ? "Show less" : "Show all"} icon={expanded ? "chevron-up" : "chevron-down"} variant="ghost" onPress={() => setExpanded((e) => !e)} />
+              <AppButton label={expanded ? t.email.showLess : t.email.showAll} icon={expanded ? "chevron-up" : "chevron-down"} variant="ghost" onPress={() => setExpanded((e) => !e)} />
             ) : null}
-            <AppButton label="Replace e-mail" icon="create-outline" variant="secondary" disabled={!!busy} onPress={() => { setText(stored.text); setSource(stored.source); setEditing(true); }} />
-            <AppButton label="Remove e-mail" icon="trash-outline" variant="secondary" loading={busy === "remove"} disabled={!!busy} onPress={() => void send("", "remove")} />
+            <AppButton label={t.email.replace} icon="create-outline" variant="secondary" disabled={!!busy} onPress={() => { setText(stored.text); setSource(stored.source); setEditing(true); }} />
+            <AppButton label={t.email.remove} icon="trash-outline" variant="secondary" loading={busy === "remove"} disabled={!!busy} onPress={() => void send("", "remove")} />
           </View>
         </View>
       ) : null}
       {showForm ? (
         <View style={styles.gap}>
-          <Text style={[styles.meta, { color: colors.textMuted }]}>Paste the e-mail with the carrier, the truck and trailer plates, the date and the border crossing.</Text>
-          <AppTextField label="E-mail text" value={text} onChangeText={setText} multiline maxLength={20000} placeholder="Paste the e-mail here" />
-          <SourcePicker value={source} onChange={setSource} about="e-mail" />
+          <Text style={[styles.meta, { color: colors.textMuted }]}>{t.email.paste}</Text>
+          <AppTextField label={t.email.text} value={text} onChangeText={setText} multiline maxLength={20000} placeholder={t.email.placeholder} />
+          <SourcePicker value={source} onChange={setSource} about={t.email.about} />
           <View style={styles.actions}>
-            <AppButton label="Save e-mail" icon="save-outline" loading={busy === "save"} disabled={!text.trim() || !!busy} onPress={() => void send(text, "save")} />
-            {editing ? <AppButton label="Cancel" variant="ghost" disabled={!!busy} onPress={() => { setEditing(false); setText(""); }} /> : null}
+            <AppButton label={t.email.save} icon="save-outline" loading={busy === "save"} disabled={!text.trim() || !!busy} onPress={() => void send(text, "save")} />
+            {editing ? <AppButton label={t.common.cancel} variant="ghost" disabled={!!busy} onPress={() => { setEditing(false); setText(""); }} /> : null}
           </View>
         </View>
       ) : null}

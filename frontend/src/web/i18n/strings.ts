@@ -174,6 +174,7 @@ export const webEn = {
     hintAddress: "Street, Town, for example Str. Fabricii 12, Cluj-Napoca. Only county seats are recognised for now.",
     cardDocuments: "Documents · Documente",
     docNo: (n: string) => `no. ${n}`,
+    addDocuments: "Add documents",
     couldNotApprove: "Could not approve",
     trySaving: "Try saving again",
     approve: "Approve declaration",
@@ -259,6 +260,7 @@ export const webEn = {
     openPdf: "Open PDF",
     pdfInWeb: "Open the PDF in the web app.",
     zoomed: (label: string) => `${label}, zoomed in`,
+    pageOf: (n: number, total: number) => `Page ${n} of ${total}`,
   },
   email: {
     title: "Transport e-mail",
@@ -439,6 +441,7 @@ export const webRo: WebStrings = {
     hintAddress: "Stradă, Localitate, de exemplu Str. Fabricii 12, Cluj-Napoca. Deocamdată sunt recunoscute doar reședințele de județ.",
     cardDocuments: "Documente",
     docNo: (n) => `nr. ${n}`,
+    addDocuments: "Adaugă documente",
     couldNotApprove: "Nu s-a putut aproba",
     trySaving: "Încearcă din nou să salvezi",
     approve: "Aprobă declarația",
@@ -524,6 +527,7 @@ export const webRo: WebStrings = {
     openPdf: "Deschide PDF-ul",
     pdfInWeb: "Deschide PDF-ul în aplicația web.",
     zoomed: (label) => `${label}, mărit`,
+    pageOf: (n, total) => `Pagina ${n} din ${total}`,
   },
   email: {
     title: "E-mailul de transport",

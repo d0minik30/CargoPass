@@ -10,6 +10,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Image, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { fetchDocument, releasePapers, type LoadedPaper } from "../services/shipments";
 import { useTheme } from "../../theme/ThemeContext";
+import { useWebStrings } from "../i18n/useWebStrings";
 import { MIN_TOUCH_SIZE, fontFamily, fontSize, iconSize, lineHeight, radius, spacing } from "../../theme/tokens";
 import type { DocumentKind, ShipmentDocument } from "../../types";
 import { AppButton } from "../../components/AppButton";
@@ -23,6 +24,7 @@ const PAGE_RATIO = 3 / 4; // portrait A4-ish frame
 
 export function DocumentViewer({ documents, focusId, focusNonce }: { documents: ShipmentDocument[]; focusId?: string; focusNonce?: number }) {
   const { colors } = useTheme();
+  const t = useWebStrings();
   const kinds = KINDS.filter((k) => documents.some((d) => d.kind === k));
   const [kind, setKind] = useState<DocumentKind | null>(null);
   const [page, setPage] = useState(0);
@@ -70,8 +72,8 @@ export function DocumentViewer({ documents, focusId, focusNonce }: { documents: 
 
   if (!active) {
     return (
-      <Card title="Documents">
-        <Text style={[styles.text, { color: colors.textMuted }]}>No documents added yet.</Text>
+      <Card title={t.viewer.documents}>
+        <Text style={[styles.text, { color: colors.textMuted }]}>{t.viewer.noDocuments}</Text>
       </Card>
     );
   }
@@ -86,38 +88,38 @@ export function DocumentViewer({ documents, focusId, focusNonce }: { documents: 
           {kinds.map((k) => {
             const on = k === activeKind;
             return (
-              <Pressable key={k} onPress={() => chooseKind(k)} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={DOCUMENT_LABEL[k]}
+              <Pressable key={k} onPress={() => chooseKind(k)} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={t.doc[k]}
                 style={(state) => [styles.tab, on ? { backgroundColor: colors.accent, borderColor: colors.accent } : { backgroundColor: colors.surface, borderColor: colors.border }, focusRing(state, colors.text)]}>
-                <Text style={[styles.tabLabel, { color: on ? colors.onAccent : colors.text }]}>{DOCUMENT_LABEL[k]}</Text>
+                <Text style={[styles.tabLabel, { color: on ? colors.onAccent : colors.text }]}>{t.doc[k]}</Text>
               </Pressable>
             );
           })}
         </View>
-        <AppButton label={zoomed ? "Fit page" : "Zoom in"} icon={zoomed ? "contract-outline" : "expand-outline"} variant="ghost" disabled={!image} onPress={() => setZoomed((z) => !z)} />
+        <AppButton label={zoomed ? t.viewer.fit : t.viewer.zoom} icon={zoomed ? "contract-outline" : "expand-outline"} variant="ghost" disabled={!image} onPress={() => setZoomed((z) => !z)} />
       </View>
       <PaperLabel document={active} />
       {pages.length > 1 ? (
         <View style={styles.bar}>
-          <AppButton label="Previous page" icon="chevron-back" variant="secondary" disabled={index === 0} onPress={() => setPage(index - 1)} />
-          <Text style={[styles.text, { color: colors.text }]} accessibilityLiveRegion="polite">Page {index + 1} of {pages.length}</Text>
-          <AppButton label="Next page" icon="chevron-forward" variant="secondary" disabled={index === pages.length - 1} onPress={() => setPage(index + 1)} />
+          <AppButton label={t.viewer.prev} icon="chevron-back" variant="secondary" disabled={index === 0} onPress={() => setPage(index - 1)} />
+          <Text style={[styles.text, { color: colors.text }]} accessibilityLiveRegion="polite">{t.viewer.pageOf(index + 1, pages.length)}</Text>
+          <AppButton label={t.viewer.next} icon="chevron-forward" variant="secondary" disabled={index === pages.length - 1} onPress={() => setPage(index + 1)} />
         </View>
       ) : null}
       <View style={[styles.frame, { borderColor: colors.border, backgroundColor: colors.background }]} onLayout={(e) => setFrameWidth(e.nativeEvent.layout.width)}>
         {!active.uri ? (
           <View style={styles.center}>
             <Ionicons name="document-outline" size={iconSize.lg} color={colors.textMuted} />
-            <Text style={[styles.text, { color: colors.textMuted }]}>No photo stored for this document.</Text>
+            <Text style={[styles.text, { color: colors.textMuted }]}>{t.viewer.noPhoto}</Text>
           </View>
         ) : loaded === undefined ? (
-          <View style={styles.center} accessibilityRole="progressbar" accessibilityLabel="Loading the document">
+          <View style={styles.center} accessibilityRole="progressbar" accessibilityLabel={t.viewer.loading}>
             <ActivityIndicator color={colors.primary} />
           </View>
         ) : loaded === "error" ? (
           <View style={styles.center}>
             <Ionicons name="image-outline" size={iconSize.lg} color={colors.danger} />
-            <Text style={[styles.text, { color: colors.text }]}>Could not load the document.</Text>
-            <AppButton label="Load again" icon="refresh" variant="secondary" onPress={() => retry(active.uri)} />
+            <Text style={[styles.text, { color: colors.text }]}>{t.viewer.couldNotLoad}</Text>
+            <AppButton label={t.viewer.loadAgain} icon="refresh" variant="secondary" onPress={() => retry(active.uri)} />
           </View>
         ) : pdf ? (
           <View style={styles.center}>
@@ -125,17 +127,17 @@ export function DocumentViewer({ documents, focusId, focusNonce }: { documents: 
             <Text style={[styles.text, { color: colors.text }]}>PDF</Text>
             {/* shortcut: web only; window.open shows the browser's own PDF viewer. */}
             {Platform.OS === "web" ? (
-              <AppButton label="Open PDF" icon="open-outline" variant="secondary" onPress={() => window.open(pdf, "_blank", "noopener")} />
+              <AppButton label={t.viewer.openPdf} icon="open-outline" variant="secondary" onPress={() => window.open(pdf, "_blank", "noopener")} />
             ) : (
-              <Text style={[styles.text, { color: colors.textMuted }]}>Open the PDF in the web app.</Text>
+              <Text style={[styles.text, { color: colors.textMuted }]}>{t.viewer.pdfInWeb}</Text>
             )}
           </View>
         ) : zoomed && frameWidth ? (
           <ScrollView horizontal>
-            <Image source={{ uri: image }} style={{ width: frameWidth * 2, aspectRatio: PAGE_RATIO }} resizeMode="contain" accessibilityLabel={`${DOCUMENT_LABEL[active.kind]}, zoomed in`} />
+            <Image source={{ uri: image }} style={{ width: frameWidth * 2, aspectRatio: PAGE_RATIO }} resizeMode="contain" accessibilityLabel={t.viewer.zoomed(t.doc[active.kind])} />
           </ScrollView>
         ) : (
-          <Image source={{ uri: image }} style={styles.page} resizeMode="contain" accessibilityLabel={DOCUMENT_LABEL[active.kind]} />
+          <Image source={{ uri: image }} style={styles.page} resizeMode="contain" accessibilityLabel={t.doc[active.kind]} />
         )}
       </View>
     </Card>

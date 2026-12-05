@@ -328,7 +328,7 @@ export function ReviewScreen({ navigation, route }: Props) {
               </Text>
             ))}
             {checkFor(checks, "documents") ? <CheckLine check={checkFor(checks, "documents")!} /> : null}
-            <AppButton label="Add documents" icon="document-attach-outline" variant="secondary" style={styles.alignStart} onPress={() => navigation.replace("Capture", { shipmentId })} />
+            <AppButton label={t.review.addDocuments} icon="document-attach-outline" variant="secondary" style={styles.alignStart} onPress={() => navigation.replace("Capture", { shipmentId })} />
           </Card>
 
           <TransportEmailBox shipment={shipment} onSaved={apply} />

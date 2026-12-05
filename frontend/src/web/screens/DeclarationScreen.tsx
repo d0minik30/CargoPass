@@ -17,6 +17,7 @@ import type { OperatorStackParamList } from "../../navigation/types";
 import { ApiError, errorMessage } from "../../services/apiClient";
 import { getShipment, getXml, submitShipment } from "../services/shipments";
 import { useTheme } from "../../theme/ThemeContext";
+import { useWebStrings } from "../i18n/useWebStrings";
 import { fontFamily, fontSize, iconSize, lineHeight, radius, spacing } from "../../theme/tokens";
 import type { Shipment } from "../../types";
 
@@ -28,6 +29,7 @@ const MONO = Platform.select({ ios: "Menlo", default: "monospace" });
 
 export function DeclarationScreen({ navigation, route }: Props) {
   const { colors } = useTheme();
+  const t = useWebStrings();
   const { shipmentId } = route.params;
   const [shipment, setShipment] = useState<Shipment | null>(null);
   const [xml, setXml] = useState<Xml | null>(null);
@@ -70,7 +72,7 @@ export function DeclarationScreen({ navigation, route }: Props) {
   };
 
   if (loadError && !shipment) return <ErrorView message={loadError} onRetry={() => void load()} />;
-  if (!shipment) return <LoadingView label="Loading declaration..." />;
+  if (!shipment) return <LoadingView label={t.declaration.loading} />;
 
   const open = (screen: "ShipmentDetail" | "Review") => () => navigation.replace(screen, { shipmentId });
 
@@ -79,22 +81,22 @@ export function DeclarationScreen({ navigation, route }: Props) {
   if (notNeeded) {
     next = (
       <>
-        <Banner tone="info" title="No UIT needed" message={notNeeded} />
-        <AppButton label="Open shipment" icon="open-outline" onPress={open("ShipmentDetail")} style={styles.alignStart} />
+        <Banner tone="info" title={t.common.noUitNeeded} message={notNeeded} />
+        <AppButton label={t.common.openShipment} icon="open-outline" onPress={open("ShipmentDetail")} style={styles.alignStart} />
       </>
     );
   } else if (refused || shipment.status === "needs_review" || shipment.status === "draft") {
     next = (
       <>
-        {refused ? <Banner tone="danger" title="ANAF refused the declaration" message="Its reasons are listed at the top of the review. Fix them, then approve again." /> : null}
-        {!refused ? <Text style={[styles.body, { color: colors.textMuted }]}>This shipment is not approved yet.</Text> : null}
-        <AppButton label="Back to review" icon="arrow-back" onPress={open("Review")} style={styles.alignStart} />
+        {refused ? <Banner tone="danger" title={t.common.anafRefused} message={t.declaration.refusedText} /> : null}
+        {!refused ? <Text style={[styles.body, { color: colors.textMuted }]}>{t.declaration.notApproved}</Text> : null}
+        <AppButton label={t.declaration.backToReview} icon="arrow-back" onPress={open("Review")} style={styles.alignStart} />
       </>
     );
   } else if (shipment.status === "submitted") {
-    next = <Text style={[styles.body, { color: colors.textMuted }]}>ANAF is processing this declaration. Open the shipment to follow it.</Text>;
+    next = <Text style={[styles.body, { color: colors.textMuted }]}>{t.declaration.processing}</Text>;
   } else if (shipment.status !== "ready") {
-    next = <Text style={[styles.body, { color: colors.textMuted }]}>This declaration is already with ANAF.</Text>;
+    next = <Text style={[styles.body, { color: colors.textMuted }]}>{t.declaration.alreadyWithAnaf}</Text>;
   }
   const showXml = xml && !refused && !notNeeded;
 
@@ -107,27 +109,27 @@ export function DeclarationScreen({ navigation, route }: Props) {
             <View style={styles.row} accessibilityRole="text">
               <Ionicons name={xml.valid ? "checkmark-circle" : "close-circle"} size={iconSize.md} color={xml.valid ? colors.success : colors.danger} />
               <Text style={[styles.body, { color: xml.valid ? colors.success : colors.danger, fontFamily: fontFamily.semibold }]}>
-                {xml.valid ? "Valid against ANAF schema v2" : "Not valid against ANAF schema v2"}
+                {xml.valid ? t.declaration.valid : t.declaration.invalid}
               </Text>
             </View>
             {xml.errors.map((e, i) => <Banner key={i} tone="danger" message={e} />)}
-            <Card title="Declaration XML">
+            <Card title={t.declaration.xml}>
               <Text selectable style={[styles.xml, { color: colors.text, backgroundColor: colors.background }]}>{xml.xml}</Text>
             </Card>
             {sendError ? (
-              <Banner tone="danger" title={sendError.anafDown ? "Could not reach ANAF" : "Could not send"} message={sendError.anafDown ? `${sendError.message} The shipment is still ready to send.` : sendError.message} />
+              <Banner tone="danger" title={sendError.anafDown ? t.declaration.cannotReach : t.declaration.couldNotSend} message={sendError.anafDown ? t.declaration.stillReady(sendError.message) : sendError.message} />
             ) : null}
-            {sending ? <Text style={[styles.body, { color: colors.textMuted }]} accessibilityLiveRegion="polite">Sending to ANAF… In processing</Text> : null}
+            {sending ? <Text style={[styles.body, { color: colors.textMuted }]} accessibilityLiveRegion="polite">{t.declaration.sendingProcessing}</Text> : null}
             <View style={styles.row}>
-              <AppButton label={sendError ? "Try again" : "Send to ANAF"} icon="send" loading={sending} disabled={!xml.valid} onPress={() => void send()} />
-              <Text style={[styles.note, { color: colors.textMuted }]}>Simulated ANAF</Text>
+              <AppButton label={sendError ? t.common.tryAgain : t.declaration.send} icon="send" loading={sending} disabled={!xml.valid} onPress={() => void send()} />
+              <Text style={[styles.note, { color: colors.textMuted }]}>{t.common.simulatedAnaf}</Text>
             </View>
           </>
         ) : (
           next
         )}
         {!notNeeded && shipment.status !== "ready" && shipment.status !== "needs_review" && shipment.status !== "draft" ? (
-          <AppButton label="Open shipment" icon="open-outline" variant="secondary" onPress={open("ShipmentDetail")} style={styles.alignStart} />
+          <AppButton label={t.common.openShipment} icon="open-outline" variant="secondary" onPress={open("ShipmentDetail")} style={styles.alignStart} />
         ) : null}
       </View>
     </Screen>

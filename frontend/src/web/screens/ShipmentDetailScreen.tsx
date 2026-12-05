@@ -12,7 +12,6 @@ import { StyleSheet, Text, View } from "react-native";
 import { AppButton } from "../../components/AppButton";
 import { AppTextField } from "../../components/AppTextField";
 import { Card } from "../../components/Card";
-import { DOCUMENT_LABEL } from "../components/DocumentViewer";
 import { PaperLabel } from "../components/PaperLabel";
 import { Screen } from "../../components/Screen";
 import { Banner, ErrorView, LoadingView } from "../../components/StateViews";
@@ -28,6 +27,7 @@ import { useTheme } from "../../theme/ThemeContext";
 import { fontFamily, fontSize, iconSize, lineHeight, spacing } from "../../theme/tokens";
 import type { Driver, Shipment, ShipmentStatus } from "../../types";
 import { uitValidity } from "../../utils/uitValidity";
+import { useWebStrings } from "../i18n/useWebStrings";
 
 type Props = NativeStackScreenProps<OperatorStackParamList, "ShipmentDetail">;
 
@@ -40,6 +40,7 @@ const CONFIRMED = { full: "full delivery", partial: "partial delivery", rejected
 
 export function ShipmentDetailScreen({ route }: Props) {
   const { colors } = useTheme();
+  const t = useWebStrings();
   const { shipmentId } = route.params;
   const [shipment, setShipment] = useState<Shipment | null>(null);
   const [drivers, setDrivers] = useState<Driver[]>([]);
@@ -98,7 +99,7 @@ export function ShipmentDetailScreen({ route }: Props) {
   };
 
   if (loadError && !shipment) return <ErrorView message={loadError} onRetry={() => void load()} />;
-  if (!shipment) return <LoadingView label="Loading shipment..." />;
+  if (!shipment) return <LoadingView label={t.common.loadingShipment} />;
 
   const validity = shipment.uitStartDate && shipment.uitValidityDays ? uitValidity(shipment.uitStartDate, shipment.uitValidityDays) : null;
   const expired = shipment.status === "declared" && !!validity?.expired;
@@ -106,11 +107,12 @@ export function ShipmentDetailScreen({ route }: Props) {
   const driver = drivers.find((d) => d.id === shipment.driverId);
   const canConfirm = shipment.status === "delivered";
   const noUit = !needsUit(shipment);
-  const timeline = noUit ? TIMELINE.filter(([s]) => s !== "submitted" && s !== "declared").map(([s, l]): [ShipmentStatus, string] => [s, s === "ready" ? "With the driver" : l]) : TIMELINE; // nothing is sent to ANAF
+  const named = TIMELINE.map(([s]): [ShipmentStatus, string] => [s, t.status[s]]);
+  const timeline = noUit ? named.filter(([s]) => s !== "submitted" && s !== "declared").map(([s, l]): [ShipmentStatus, string] => [s, s === "ready" ? t.common.withTheDriver : l]) : named; // nothing is sent to ANAF
   const reached = timeline.findIndex(([s]) => s === shipment.status);
   const audit = [...shipment.audit].sort((a, b) => b.at.localeCompare(a.at));
   const buttons: [string, "full" | "partial" | "rejected", "primary" | "secondary" | "danger"][] = [
-    ["Confirm full delivery", "full", "primary"], ["Confirm partial delivery", "partial", "secondary"], ["Reject delivery", "rejected", "danger"],
+    [t.detail.confirmFull, "full", "primary"], [t.detail.confirmPartial, "partial", "secondary"], [t.detail.reject, "rejected", "danger"],
   ];
 
   return (
@@ -120,90 +122,90 @@ export function ShipmentDetailScreen({ route }: Props) {
           <StatusBadge status={noUit && shipment.status === "ready" ? "noUit" : expired ? "expired" : shipment.status} />
           <Text style={[styles.title, { color: colors.text }]}>{shipment.partner.name ?? shipment.id}</Text>
         </View>
-        {loadError ? <Banner tone="warning" title="Could not refresh" message={loadError} /> : null}
+        {loadError ? <Banner tone="warning" title={t.common.couldNotRefresh} message={loadError} /> : null}
 
         {shipment.uit ? (
-          <Card title="UIT">
+          <Card title={t.detail.uit}>
             <Text selectable style={[styles.uit, { color: colors.text }]}>{formatUit(shipment.uit)}</Text>
             {validity && shipment.uitStartDate && shipment.uitValidityDays && shipment.status !== "closed" ? <UitCountdown startDate={shipment.uitStartDate} validityDays={shipment.uitValidityDays} /> : null}
           </Card>
         ) : null}
-        {expired ? <Banner tone="danger" title="The UIT expired" message="The goods were never confirmed as delivered. Reject it and declare it again." /> : null}
+        {expired ? <Banner tone="danger" title={t.detail.expiredTitle} message={t.detail.expiredText} /> : null}
         {noUit ? (
           <>
-            <Banner tone="info" title="No UIT needed" message={shipment.declarationNeeded?.reason ?? "This load is below the ANAF thresholds."} />
-            {shipment.status === "ready" ? <Text style={[styles.body, { color: colors.textMuted }]}>On the driver's phone, no UIT needed</Text> : null}
+            <Banner tone="info" title={t.common.noUitNeeded} message={shipment.declarationNeeded?.reason ?? t.detail.belowThresholds} />
+            {shipment.status === "ready" ? <Text style={[styles.body, { color: colors.textMuted }]}>{t.detail.onPhoneNoUit}</Text> : null}
           </>
         ) : null}
-        {endsSoon ? <Banner tone="warning" message="The UIT ends tomorrow. Ask the driver to report the delivery." /> : null}
+        {endsSoon ? <Banner tone="warning" message={t.detail.endsTomorrow} /> : null}
 
         {shipment.truckChange ? (
-          <Card title="Truck change">
+          <Card title={t.detail.truckChange}>
             <View style={styles.row} accessibilityRole="text">
               <Ionicons name="swap-horizontal" size={iconSize.md} color={colors.warning} />
               <Text style={[styles.body, { color: colors.text }]}>The driver reports a new truck: {shipment.transport.plate ?? "no plate"} → {shipment.truckChange.plate}</Text>
             </View>
-            <AppTextField label="Note for ANAF (optional)" placeholder="Why the truck changed" value={anafNote} onChangeText={setAnafNote} maxLength={200} showCounter />
-            {changeError ? <Banner tone="danger" title="Could not change the truck" message={changeError} /> : null}
+            <AppTextField label={t.detail.noteAnaf} placeholder={t.detail.noteAnafPlaceholder} value={anafNote} onChangeText={setAnafNote} maxLength={200} showCounter />
+            {changeError ? <Banner tone="danger" title={t.detail.couldNotChange} message={changeError} /> : null}
             <View style={styles.buttons}>
-              <AppButton label="Approve vehicle change" loading={changing === "approve"} disabled={!!changing} onPress={() => void decideTruck("approve", shipment.truckChange!.plate)} />
-              <AppButton label="Refuse change" variant="secondary" loading={changing === "refuse"} disabled={!!changing} onPress={() => void decideTruck("refuse", shipment.truckChange!.plate)} />
+              <AppButton label={t.detail.approveChange} loading={changing === "approve"} disabled={!!changing} onPress={() => void decideTruck("approve", shipment.truckChange!.plate)} />
+              <AppButton label={t.detail.refuseChange} variant="secondary" loading={changing === "refuse"} disabled={!!changing} onPress={() => void decideTruck("refuse", shipment.truckChange!.plate)} />
             </View>
-            {changing === "approve" ? <Text style={[styles.body, { color: colors.textMuted }]} accessibilityLiveRegion="polite">Sending to ANAF…</Text> : null}
+            {changing === "approve" ? <Text style={[styles.body, { color: colors.textMuted }]} accessibilityLiveRegion="polite">{t.common.sendingToAnaf}</Text> : null}
           </Card>
         ) : null}
 
-        <Card title="Driver and truck">
-          <Text style={[styles.body, { color: colors.text }]}>{driver?.name ?? (shipment.driverId ? "Driver" : "No driver assigned")}</Text>
-          <Text style={[styles.plate, { color: colors.text }]}>{shipment.transport.plate ?? "No plate"}</Text>
+        <Card title={t.detail.driverAndTruck}>
+          <Text style={[styles.body, { color: colors.text }]}>{driver?.name ?? (shipment.driverId ? t.detail.driver : t.detail.noDriver)}</Text>
+          <Text style={[styles.plate, { color: colors.text }]}>{shipment.transport.plate ?? t.detail.noPlate}</Text>
         </Card>
 
-        <Card title="Confirm delivery">
+        <Card title={t.detail.confirmDelivery}>
           {shipment.confirmation ? (
             <Text style={[styles.body, { color: colors.text }]}>You confirmed this shipment: {CONFIRMED[shipment.confirmation]}.</Text>
           ) : (
-            <Text style={[styles.body, { color: colors.textMuted }]}>{canConfirm ? "The driver reported the delivery. Confirm what arrived." : "Available once the driver reports the delivery."}</Text>
+            <Text style={[styles.body, { color: colors.textMuted }]}>{canConfirm ? t.detail.reported : t.detail.notReported}</Text>
           )}
-          {noUit && canConfirm ? <Text style={[styles.body, { color: colors.textMuted }]}>No ANAF confirmation needed</Text> : null}
-          {confirmError ? <Banner tone="danger" title="Could not confirm" message={confirmError} /> : null}
+          {noUit && canConfirm ? <Text style={[styles.body, { color: colors.textMuted }]}>{t.detail.noAnafConfirm}</Text> : null}
+          {confirmError ? <Banner tone="danger" title={t.detail.couldNotConfirm} message={confirmError} /> : null}
           <View style={styles.buttons}>
             {buttons.map(([label, kind, variant]) => (
               <AppButton key={kind} label={label} variant={variant} loading={confirming === kind} disabled={!canConfirm || !!confirming} onPress={() => void confirm(kind)} />
             ))}
           </View>
           {canConfirm ? (
-            <AppTextField label="Note for a partial or rejected delivery (optional)" placeholder="What was missing or refused" value={note} onChangeText={setNote} maxLength={200} showCounter multiline />
+            <AppTextField label={t.detail.noteDelivery} placeholder={t.detail.noteDeliveryPlaceholder} value={note} onChangeText={setNote} maxLength={200} showCounter multiline />
           ) : null}
         </Card>
 
-        <Card title="Documents">
+        <Card title={t.detail.documents}>
           {shipment.documents.length ? [...shipment.documents].reverse().map((d) => (
             <View key={d.id} style={styles.entry}>
               <View style={styles.row}>
                 <Ionicons name="document-text-outline" size={iconSize.md} color={colors.text} />
-                <Text style={[styles.body, { color: colors.text }]}>{DOCUMENT_LABEL[d.kind]}</Text>
+                <Text style={[styles.body, { color: colors.text }]}>{t.doc[d.kind]}</Text>
               </View>
               <PaperLabel document={d} />
             </View>
-          )) : <Text style={[styles.body, { color: colors.textMuted }]}>No documents yet.</Text>}
+          )) : <Text style={[styles.body, { color: colors.textMuted }]}>{t.detail.noDocuments}</Text>}
         </Card>
 
-        <Card title="Timeline">
+        <Card title={t.detail.timeline}>
           {timeline.map(([status, label], i) => (
-            <View key={status} style={styles.row} accessibilityRole="text" accessibilityLabel={`${label}: ${i <= reached ? "reached" : "not yet"}`}>
+            <View key={status} style={styles.row} accessibilityRole="text" accessibilityLabel={t.detail.reached(label, i <= reached)}>
               <Ionicons name={i <= reached ? "checkmark-circle" : "ellipse-outline"} size={iconSize.md} color={i <= reached ? colors.success : colors.textMuted} />
               <Text style={[styles.body, { color: i <= reached ? colors.text : colors.textMuted }]}>{label}</Text>
             </View>
           ))}
         </Card>
 
-        <Card title="Audit log">
+        <Card title={t.detail.audit}>
           {audit.length ? audit.map((e, i) => (
             <View key={i} style={styles.entry}>
               <Text style={[styles.note, { color: colors.textMuted }]}>{new Date(e.at).toLocaleString("en-GB")} · {e.who}</Text>
               <Text style={[styles.body, { color: colors.text }]}>{e.what}</Text>
             </View>
-          )) : <Text style={[styles.body, { color: colors.textMuted }]}>Nothing recorded yet.</Text>}
+          )) : <Text style={[styles.body, { color: colors.textMuted }]}>{t.detail.nothingRecorded}</Text>}
         </Card>
       </View>
     </Screen>
