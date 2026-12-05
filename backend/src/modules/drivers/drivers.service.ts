@@ -17,6 +17,7 @@ import { findShipment, insertShipment, listDriverShipments, saveShipment } from 
 import { AppError, notFound } from "../../middleware/errors";
 import { toModelImage } from "../ai/image";
 import { BORDER_CROSSINGS, COMPANY_NAME, splitAddress } from "../shipments/declaration";
+import { noUitNeeded } from "../shipments/declarationRule";
 import { blankShipment } from "../shipments/shipments.service";
 import type { DocumentKind, Shipment, ShipmentStatus } from "../shipments/shipments.types";
 
@@ -39,6 +40,12 @@ export interface DriverTrip {
   documentCount: number;
   /** The new truck the driver reported, until the office sends it to ANAF (or refuses it). */
   truckChange: { plate: string } | null;
+  /**
+   * Does this load need a UIT? `required: false` = no UIT (below 500 kg and 10,000 lei): the
+   * trip is ready to drive once approved (`ready`), and Delivered works without a UIT.
+   * null = not worked out yet (papers still in the office).
+   */
+  declarationNeeded: { required: boolean; reason: string } | null;
 }
 
 /** Built field by field, so nothing else of the shipment (prices, supplier) can leak. */
@@ -55,6 +62,7 @@ export function toDriverTrip(s: Shipment): DriverTrip {
     uitValidityDays: s.uitValidityDays,
     documentCount: s.documents.filter((d) => d.byDriver).length,
     truckChange: s.truckChange,
+    declarationNeeded: s.declarationNeeded,
   };
 }
 
@@ -135,12 +143,13 @@ export function reportTruckChange(ctx: AppContext, driverId: string, tripId: str
   return toDriverTrip(s);
 }
 
-/** declared → delivered. Tapping again on a delivered trip changes nothing. */
+/** declared → delivered; with no UIT needed, ready → delivered. Tapping again changes nothing. */
 export function markDelivered(ctx: AppContext, driverId: string, tripId: string): DriverTrip {
   const driver = driverOr404(ctx, driverId);
   const s = driverTripOr404(ctx, driverId, tripId);
   if (s.status === "delivered") return toDriverTrip(s);
-  if (s.status !== "declared") throw new AppError(409, "WRONG_STATUS", "Only a trip with a UIT can be marked delivered");
+  const drivable = s.status === "declared" || (s.status === "ready" && noUitNeeded(s));
+  if (!drivable) throw new AppError(409, "WRONG_STATUS", "Only a trip with a UIT (or one that needs none) can be marked delivered");
   s.status = "delivered";
   s.audit.push({ at: new Date().toISOString(), who: `Driver ${driver.name}`, what: "Delivered" });
   saveShipment(ctx.db, s);

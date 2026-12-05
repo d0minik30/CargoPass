@@ -17,6 +17,7 @@ import type { Stare } from "../anaf/anafClient";
 import { DECLARANT_CUI, buildXml } from "./declaration";
 import { runChecks } from "./runChecks";
 import type { Shipment } from "./shipments.types";
+import { noUitNeeded } from "./declarationRule";
 
 /** UIT validity for operation 10 (intra-EU acquisition), in calendar days. */
 const UIT_DAYS_OP10 = 15;
@@ -56,6 +57,11 @@ export async function submitShipment(ctx: AppContext, user: AuthUser, id: string
   if (s.checks.some((c) => c.level === "error")) {
     saveShipment(ctx.db, s);
     throw new AppError(409, "HAS_ERRORS", "Fix the errors before sending");
+  }
+  // Below 500 kg and 10,000 lei: no declaration, so no UIT is wasted. The driver already has the trip.
+  if (noUitNeeded(s)) {
+    saveShipment(ctx.db, s);
+    throw new AppError(409, "NOT_NEEDED", `No UIT needed (${s.declarationNeeded!.reason}): nothing to send to ANAF`);
   }
 
   // Claim it before the first await, so a double click cannot upload twice.

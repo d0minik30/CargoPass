@@ -52,3 +52,10 @@ export function declarationNeeded(s: Shipment): { required: boolean; reason: str
   // shortcut: the vehicle is assumed to be ≥ 2.5 t (below that no declaration is needed).
   return { required: false, reason: `${n(gross)} kg, ${n(value)} lei: below both thresholds${riskNote}` };
 }
+
+/**
+ * "No UIT needed": the trip runs without a declaration. Approve puts it on the driver's phone
+ * (status `ready`), the driver taps Delivered, the operator closes it; nothing goes to ANAF.
+ * Unknown (null) is NOT "no UIT": it still needs the goods worked out.
+ */
+export const noUitNeeded = (s: Pick<Shipment, "declarationNeeded">): boolean => s.declarationNeeded?.required === false;
