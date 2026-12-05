@@ -15,7 +15,7 @@ import { useDriver } from "../services/DriverContext";
 import { listDrivers } from "../services/driver";
 import { useStrings } from "../../i18n/LanguageContext";
 import { useTheme } from "../../theme/ThemeContext";
-import { MIN_TOUCH_SIZE, fontFamily, fontSize, iconSize, lineHeight, pressed as pressedStyle, radius, spacing } from "../../theme/tokens";
+import { LARGE_TOUCH_SIZE, MIN_TOUCH_SIZE, fontFamily, fontSize, iconSize, lineHeight, pressed as pressedStyle, radius, spacing } from "../../theme/tokens";
 import type { Driver } from "../../types";
 import { DRIVER_MAX_WIDTH } from "./MyTripsScreen";
 
@@ -109,7 +109,7 @@ const styles = StyleSheet.create({
   list: { padding: spacing.lg, gap: spacing.md, width: "100%", maxWidth: DRIVER_MAX_WIDTH, alignSelf: "center", flexGrow: 1 },
   header: { gap: spacing.sm, marginBottom: spacing.sm },
   hint: { fontFamily: fontFamily.medium, fontSize: fontSize.body, lineHeight: lineHeight.body },
-  row: { minHeight: MIN_TOUCH_SIZE + spacing.lg, flexDirection: "row", alignItems: "center", gap: spacing.md, borderWidth: 1, borderRadius: radius.md, padding: spacing.lg },
+  row: { minHeight: LARGE_TOUCH_SIZE, flexDirection: "row", alignItems: "center", gap: spacing.md, borderWidth: 1, borderRadius: radius.md, padding: spacing.lg },
   avatar: { width: MIN_TOUCH_SIZE, height: MIN_TOUCH_SIZE, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },
   name: { flex: 1, fontFamily: fontFamily.condensedBold, fontSize: fontSize.title + 2, lineHeight: lineHeight.title },
 });

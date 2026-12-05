@@ -115,3 +115,5 @@ export const disabledOpacity = 0.45;
 
 /** Accessibility: tappable things are at least 48 dp high (Android guideline). */
 export const MIN_TOUCH_SIZE = 48;
+/** The driver's main action on a screen: 76 dp, for gloved hands in a cab (taste audit). */
+export const LARGE_TOUCH_SIZE = 76;
