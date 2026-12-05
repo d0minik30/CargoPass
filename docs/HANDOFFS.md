@@ -136,10 +136,15 @@ Details: Dávid's and Aron's sections in `PROGRESS.md`.
       `http://<IP>:3000` using Roby's current Wi-Fi IPv4 address. See `docs/SHARED-BACKEND.md`.
       Keep your local backend for building and tests (from Dominik, 12-05)
 
-- [ ] Replace the "From git log" line in your `PROGRESS.md` section with your own report
-      (from Dominik, 12-04)
+- [x] Replace the "From git log" line in your `PROGRESS.md` section with your own report
+      (from Dominik, 12-04) (done in this push)
 
 ## For Dávid (operator web)
+
+- [ ] "Read documents" gives up after 60 s (`readDocuments`, `web/services/shipments.ts:108`), but in Dominik's
+      Qwen 3.5 9B run one document took 21-74 s (`benchmark/photos/`), so invoice + CMR + e-mail is about 60 s
+      and a 2-page invoice alone is 74 s. Raise the limit to match the backend's `AI_TIMEOUT_MS`, or time it on
+      the demo laptop first (from Krisztian, 12-05)
 
 - [ ] "Add driver" form: the app has no demo drivers any more; `POST /drivers { name }` (FRONTEND-CHANGES §8).
       I also removed Capture's "Use demo document" buttons and Settings' "Reset demo data" in your area,

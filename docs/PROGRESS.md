@@ -18,8 +18,8 @@ Report template (keep it short):
 | Who | Area | Current phase |
 |---|---|---|
 | Dominik (captain) | Backend: shipments, declaration, driver routes | No mock data: app starts empty, real model required, `POST /drivers`; next: Roby's LM Studio on the shared backend |
-| Roby | AI extraction (`backend/src/modules/ai`) | Shared backend and LM Studio running on Roby's laptop. Phone check pending. |
-| Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator, research numbers and 6 test cases done; next: simulator shortcuts in GAPS |
+| Roby | AI extraction (`backend/src/modules/ai`) | Shared backend and LM Studio running on Roby's laptop; ten multilingual mock invoices cover 18 quantity-unit codes. Phone check pending. |
+| Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator, research numbers, 6 test cases, pitch text and slides done (99.7% accuracy, empty-app demo); next: backup video, app name |
 | Dávid | Operator web app (Expo web) | Remove page + Romanian check done (by Aron); next: mono font polish; open: BNR lookup for typed EUR |
 | Aron | Driver Android app | Driver app in Romanian + English (RO / EN switch); next: ask Robi about the UIT expiry day |
 
@@ -496,6 +496,17 @@ Ran `npm.cmd run ai:accuracy` from `backend/` with LM Studio, provider `openai-c
 
 ## Krisztian: ANAF simulator
 
+### 2026-12-05 22:30 · Pitch: accuracy and the empty-app demo
+- **Done:** `docs/PITCH.md`: accuracy is now Qwen 3.5 9B on a laptop, 634/636 fields (99.7%) on 23
+  documents in 11 languages, 5 of them real, 0 wrong (Dominik's run, `benchmark/photos/`); the live demo
+  starts from an empty app (add a driver → upload invoice + CMR, paste the e-mail → Read → Review →
+  ANAF simulator → UIT → Delivered → confirm). The slides (white version, not in the repo) say the same.
+- **Changed:** docs only.
+- **Others must do:** Dávid: `readDocuments` gives up after 60 s, and Qwen took 21-74 s per document in
+  that run (invoice + CMR + e-mail is about 60 s); time "Read documents" on the demo laptop before the demo.
+- **Next:** backup video; the app name.
+- **Blocked by:** the app name (team decision).
+
 ### 2026-12-05 · Pitch text
 - **Done:** slide-by-slide pitch text in `docs/PITCH.md`: the problem (research numbers), then
   the app. BMW research removed from `research-numbers.md` and `PROJECT.md`.
@@ -524,7 +535,7 @@ Ran `npm.cmd run ai:accuracy` from `backend/` with LM Studio, provider `openai-c
 - **Next:** test cases.
 - **Blocked by:** nothing.
 
-### 2026-12-04 23:09 · ANAF simulator on main (from Krisztian's handover)
+### 2026-12-04 23:09 · ANAF simulator on main
 - **Done:** local stand-in for ANAF e-Transport. Checks the XML against ANAF's official XSD and
   Schematron, answers in ANAF's JSON shapes, returns a UIT when valid.
 - **Changed:** `backend/src/modules/anaf/` (validator, uit, simulatedAnafClient, anafClient,
