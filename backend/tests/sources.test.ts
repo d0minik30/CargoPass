@@ -51,7 +51,7 @@ describe("where papers and fields come from", () => {
     });
 
     // The operator fixes the plate (the whole transport part is sent): only the plate becomes theirs.
-    const edited = (await call("PATCH", `/shipments/${s.id}`, { transport: { ...read.transport, plate: "HUABC123" } })).json<Shipment>();
+    const edited = (await call("PATCH", `/shipments/${s.id}`, { transport: { ...read.transport, plate: "HUABC124" } })).json<Shipment>();
     expect(edited.fieldSources?.["transport.plate"]).toMatchObject({ from: "operator", documentId: null, by });
     expect(edited.fieldSources?.["transport.carrier"]).toMatchObject({ from: "cmr" });
   });

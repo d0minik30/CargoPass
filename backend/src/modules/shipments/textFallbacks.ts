@@ -12,7 +12,9 @@
  *       so the result stops depending on the model's luck. Text only: a photo has none.
  */
 import { vatCountry, vatLooksValid, type DocumentReading, type ReadKind } from "./extraction";
-import { totalWeight } from "./pdfText";
+import { parseAmount, totalWeight } from "./pdfText";
+import { unitCode } from "./declaration";
+import { matchBorderCrossing } from "./borderCrossing";
 
 /** A filled field, for the operator's notes. */
 export interface TextFill {
@@ -123,13 +125,49 @@ const DATE_LINE = /(?<!\p{L})(?:data|date|datum|[iî]nc[aă]rcare|loading|verlad
 export function emailDate(text: string): string | null {
   const found = new Set<string>();
   for (const line of text.split("\n")) {
-    if (!DATE_LINE.test(line)) continue;
+    if (/^\s*Date\s*:/i.test(line) || !DATE_LINE.test(line)) continue;
     for (const m of line.matchAll(/\b(\d{1,2})[./](\d{1,2})[./](\d{4})\b/g)) {
       const [d, mo] = [Number(m[1]), Number(m[2])];
       if (d >= 1 && d <= 31 && mo >= 1 && mo <= 12) found.add(`${m[3]}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}`);
     }
   }
   return found.size === 1 ? [...found][0]! : null;
+}
+
+const GERMAN_ITEM = /^\d+\s+[^|]+\|\s*([^|]+?)\s*\|\s*(\d{4}\s*\d{4})\s*\|\s*(.+)$/;
+const ITEM_VALUES = /^([\d.,]+)\s+(\p{L}+\.?)\s+([\d.,]+)\s+([\d.,]+)\s+([\d.,]+)$/u;
+
+/** Read the labelled German table only when every amount reconciles to the printed net total. */
+function germanInvoiceGoods(text: string): { goods: DocumentReading["goods"]; total: number } | null {
+  const subtotal = /^Warenwert netto\s*\|?\s*([\d.,]+)\s*(€|EUR)\s*$/im.exec(text);
+  if (!subtotal || !/Zolltarif-?/i.test(text) || !/Menge\s+ME\b/i.test(text) || !/\bNetto\b/i.test(text)) return null;
+  const total = parseAmount(subtotal[1]!);
+  if (total === null || total <= 0) return null;
+  const goods: DocumentReading["goods"] = [];
+  for (const row of text.slice(0, subtotal.index).split("\n")) {
+    const item = GERMAN_ITEM.exec(row);
+    if (!item) continue;
+    const values = ITEM_VALUES.exec(item[3]!.replace(/\s*\|\s*/g, " ").trim());
+    if (!values) return null;
+    const unit = unitCode(values[2]!);
+    const quantity = parseAmount(values[1]!);
+    const netKg = parseAmount(values[3]!);
+    const unitPrice = parseAmount(values[4]!);
+    const value = parseAmount(values[5]!);
+    if (!unit || quantity === null || netKg === null || unitPrice === null || value === null ||
+      quantity <= 0 || netKg <= 0 || Math.abs(quantity * unitPrice - value) > 0.011) return null;
+    goods.push({ description: item[1]!.trim(), ncCode: item[2]!.replace(/\s/g, ""), quantity, unit, netKg, grossKg: null, unitPrice, value, currency: "EUR" });
+  }
+  const cents = goods.reduce((sum, line) => sum + Math.round((line.value ?? 0) * 100), 0);
+  return goods.length > 0 && goods.length <= 50 && cents === Math.round(total * 100) ? { goods, total } : null;
+}
+
+function printedDate(raw: string | undefined): string | null {
+  const parts = /\b(\d{2})\.(\d{2})\.(\d{4})\b/.exec(raw ?? "");
+  if (!parts) return null;
+  const iso = `${parts[3]}-${parts[2]}-${parts[1]}`;
+  const date = new Date(iso);
+  return Number.isNaN(date.valueOf()) || date.toISOString().slice(0, 10) !== iso ? null : iso;
 }
 
 /** Fills the reading's empty fields from its text (changes `reading`); returns what it filled. */
@@ -139,6 +177,39 @@ export function fillFromText(reading: DocumentReading, kind: ReadKind, text: str
     fills.push({ field, message: `${label} ${value} found in ${name}'s text: check it` });
 
   if (kind !== "request") {
+    if (kind === "invoice") {
+      const table = germanInvoiceGoods(text);
+      if (table) {
+        reading.goods = table.goods;
+        reading.totalValue = table.total;
+        reading.totalGrossKg = totalWeight(text) ?? reading.totalGrossKg;
+        fill("goods", "Reconciled invoice lines", table.goods.length);
+      }
+      const shippingDate = printedDate(/\bVersand\s*\|?\s*(\d{2}\.\d{2}\.\d{4})/i.exec(text)?.[1]);
+      if (shippingDate) reading.transport.date = shippingDate;
+    }
+    if (kind === "cmr") {
+      const vehicle = /^.*\b25\s+[^\n]*Kennzeichen[^\n]*\n([^\n]+)/im.exec(text);
+      const plates = vehicle?.[1]?.split("|").at(-1)?.match(PLATE);
+      if (plates?.length === 2 && vehicle?.[1]?.includes("/")) {
+        reading.transport.plate = plates[0]!;
+        reading.transport.trailerPlate = plates[1]!;
+      }
+      const takingOver = /^4\s+[^\n]*(?:Taking over|Übernahme)[^\n]*\n([^|\n]+)/im.exec(text);
+      const date = printedDate(takingOver?.[1]);
+      if (date) reading.transport.date = date;
+      const delivery = /^3\s+[^\n]*(?:Place of delivery|Auslieferungsort)[^\n]*\n([^|\n]+)/im.exec(text)?.[1]?.trim();
+      if (delivery?.includes(",")) reading.deliveryAddress = delivery;
+      const carrierBlock = /^.*\b16\s+[^\n]*(?:Carrier|Frachtführer)[^\n]*\n([^\n]+)\n([^\n]+)/im.exec(text);
+      const carrierId = /\|\s*R[O0]\s*(\d{2,10})\b/i.exec(carrierBlock?.[2] ?? "")?.[1];
+      if (carrierId) {
+        reading.transport.carrierCode = `RO${carrierId}`;
+        reading.transport.carrierCountry = "RO";
+        reading.transport.carrierName = carrierBlock?.[1]?.split("|")[1]?.trim() || reading.transport.carrierName;
+      }
+      const total = /\b11 Brutto kg\s*\|\s*12 m[³3][^\n]*\n[\s\S]*?^Summe\s*\/\s*Total\s*\|\s*([\d.,]+)\s*\|/im.exec(text);
+      if (total) reading.totalGrossKg = parseAmount(total[1]!) ?? reading.totalGrossKg;
+    }
     const kg = reading.totalGrossKg === null ? totalWeight(text) : null;
     if (kg !== null) {
       reading.totalGrossKg = kg;
@@ -164,6 +235,8 @@ export function fillFromText(reading: DocumentReading, kind: ReadKind, text: str
   }
 
   const t = reading.transport;
+  const crossing = /^.*(?:intrare prin|(?:PTF|vama)\s*:)\s*([^\n]+)$/im.exec(text)?.[1];
+  if (crossing && matchBorderCrossing(crossing).kind === "found") reading.borderCrossing = crossing;
   const { plate, trailer } = emailPlates(text);
   if (!t.plate && plate) {
     t.plate = plate;
@@ -184,7 +257,7 @@ export function fillFromText(reading: DocumentReading, kind: ReadKind, text: str
     t.carrierName = carrierName;
     fill("transport.carrierName", "Carrier", carrierName);
   }
-  const date = t.date ? null : emailDate(text);
+  const date = emailDate(text);
   if (date) {
     t.date = date;
     fill("transport.date", "Transport date", date);

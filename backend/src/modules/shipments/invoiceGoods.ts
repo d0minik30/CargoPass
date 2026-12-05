@@ -134,7 +134,20 @@ export function invoiceGoods(pages: DocumentReading[]): InvoiceGoods {
   // 3. Weights.
   const totalKg = pages.map((p) => p.totalGrossKg).find((v) => v !== null) ?? null;
   if (goods.every((g) => g.grossKg === null) && totalKg !== null) {
+    const net = sum(goods.map((g) => g.netKg));
     if (goods.length === 1) goods[0]!.grossKg = totalKg;
+    else if (net !== null && net > 0 && totalKg >= net && goods.every((g) => (g.netKg ?? 0) > 0)) {
+      const packingGrams = Math.round((totalKg - net) * 1000);
+      let netSoFar = 0;
+      let assignedGrams = 0;
+      for (const g of goods) {
+        netSoFar += g.netKg!;
+        const nextGrams = Math.round(packingGrams * netSoFar / net);
+        g.grossKg = Math.round(g.netKg! * 1000 + nextGrams - assignedGrams) / 1000;
+        assignedGrams = nextGrams;
+      }
+      note("Gross weight allocated in proportion to each row's net weight: check it");
+    }
     else note(`The invoice gives only a total weight (${totalKg} kg): enter each row's weight`);
   }
   const assumed = goods.filter((g) => g.netKg === null && g.grossKg !== null);

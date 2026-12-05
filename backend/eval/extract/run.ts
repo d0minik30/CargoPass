@@ -9,6 +9,7 @@
  * Run:  cd backend && npm run ai:accuracy            (all samples)
  *       npm run ai:accuracy -- --case PDF            (samples whose name contains "PDF")
  *       npm run ai:accuracy -- --all                 (also print the right fields)
+ *       npm run ai:accuracy -- --raw                 (validated model output, no code corrections or derived fields)
  *       npm run ai:accuracy -- --local               (only your own samples in eval/extract/local/)
  *       npm run ai:accuracy -- --real                (only Robi's real papers in eval/extract/real/)
  *       Your own samples (real papers): eval/extract/local/cases.json, same format, file paths
@@ -43,14 +44,15 @@ const here = __dirname;
 const args = process.argv.slice(2);
 const only = args.includes("--case") ? args[args.indexOf("--case") + 1] ?? "" : "";
 const showAll = args.includes("--all");
+const rawOnly = args.includes("--raw");
 const localOnly = args.includes("--local");
 const realOnly = args.includes("--real");
 const LOCAL = join(here, "local");
 /** Robi's real case papers, committed with the team's agreement until the demo (WORKFLOW.md §0). */
 const REAL = join(here, "real");
 
-const loadCases = (dir: string): Case[] =>
-  (JSON.parse(readFileSync(join(dir, "cases.json"), "utf8")) as { cases: Case[] }).cases.map((c) => ({ ...c, dir }));
+const loadCases = (dir: string, file = "cases.json"): Case[] =>
+  (JSON.parse(readFileSync(join(dir, file), "utf8")) as { cases: Case[] }).cases.map((c) => ({ ...c, dir }));
 const silent = { info: () => {}, warn: () => {} };
 
 async function input(c: Case): Promise<{ imageBase64: string } | { text: string }> {
@@ -72,8 +74,12 @@ async function main(): Promise<void> {
   const local = existsSync(join(LOCAL, "cases.json")) ? loadCases(LOCAL) : [];
   const real = existsSync(join(REAL, "cases.json")) ? loadCases(REAL) : [];
   if (localOnly && local.length === 0) throw new Error("no eval/extract/local/cases.json: see the example in eval/extract/README.md");
-  const cases = localOnly ? local : realOnly ? real : [...loadCases(here), ...real, ...local];
+  const cases = localOnly ? local : realOnly ? real : [...loadCases(here), ...loadCases(here, "case-02.json"), ...real, ...local];
   const picked = cases.filter((c) => c.name.toLowerCase().includes(only.toLowerCase()));
+  if (picked.length === 0) throw new Error("No samples match --case");
+  // Keep the same request and retry policy, but bypass the task's output transform in raw mode.
+  const task = rawOnly ? { ...shipmentExtractTask, outputSchema: () => documentReadingSchema } : shipmentExtractTask;
+  console.log(rawOnly ? "Mode: raw model reading (no transforms, fills or derived fields)" : "Mode: app reading (with code corrections and derived fields)");
   console.log(`Reading ${picked.length} sample(s) with ${provider.name} (${provider.model})\n`);
 
   const all: FieldScore[] = [];
@@ -83,20 +89,25 @@ async function main(): Promise<void> {
     const started = Date.now();
     try {
       const sent = await input(c);
-      const { output } = await runTask(provider, shipmentExtractTask, { kind: c.kind, ...sent }, silent);
+      const { output } = await runTask(provider, task, { kind: c.kind, ...sent }, silent);
       const reading = documentReadingSchema.parse(output);
-      // As the app does: code fills what the model left empty and the text says plainly
-      // (weight, VAT numbers, e-mail plates...). Scored as the app delivers it.
-      if ("text" in sent) fillFromText(reading, c.kind, sent.text, c.name);
-      const forRows = reading;
-      const border = matchBorderCrossing(reading.borderCrossing);
-      const derived = {
-        rows: forRows.goods.length > 0 ? invoiceGoods([forRows]).goods : [],
-        border: border.kind === "found" ? border.code : border.kind === "ambiguous" ? `one of ${border.codes.join(", ")}` : null,
-        // The supplier's country as the merge sets it: read, else from the VAT number.
-        supplierCountry: reading.supplier.country ?? vatCountry(reading.supplier.taxId),
-      };
-      scores = scoreReading(c.expected, reading, derived);
+      if (rawOnly) {
+        const expected = Object.fromEntries(Object.entries(c.expected).filter(([path]) => !path.startsWith("@")));
+        scores = scoreReading(expected, reading);
+      } else {
+        // As the app does: code fills what the model left empty and the text says plainly
+        // (weight, VAT numbers, e-mail plates...). Scored as the app delivers it.
+        if ("text" in sent) fillFromText(reading, c.kind, sent.text, c.name);
+        const forRows = reading;
+        const border = matchBorderCrossing(reading.borderCrossing);
+        const derived = {
+          rows: forRows.goods.length > 0 ? invoiceGoods([forRows]).goods : [],
+          border: border.kind === "found" ? border.code : border.kind === "ambiguous" ? `one of ${border.codes.join(", ")}` : null,
+          // The supplier's country as the merge sets it: read, else from the VAT number.
+          supplierCountry: reading.supplier.country ?? vatCountry(reading.supplier.taxId),
+        };
+        scores = scoreReading(c.expected, reading, derived);
+      }
     } catch (error) {
       failed++;
       console.log(`✗ ${c.name}: ${error instanceof Error ? error.message : String(error)}\n`);
@@ -115,7 +126,7 @@ async function main(): Promise<void> {
   const t = tally(all);
   const total = all.length || 1;
   console.log(`All: ${t.right}/${all.length} right (${Math.round((t.right / total) * 100)}%), ${t.empty} empty, ${t.wrong} wrong${failed ? `, ${failed} sample(s) failed` : ""}`);
-  process.exitCode = t.wrong > 0 || failed > 0 ? 1 : 0;
+  process.exitCode = t.wrong > 0 || failed > 0 || (rawOnly && t.empty > 0) ? 1 : 0;
 }
 
 main().catch((error: unknown) => {

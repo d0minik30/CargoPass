@@ -42,6 +42,7 @@ const UNIT_ALIASES: Record<string, string> = {
   kg: "KGM", kilo: "KGM", kilogramm: "KGM", t: "TNE", to: "TNE", "tonă": "TNE", tonne: "TNE", g: "GRM", gr: "GRM",
   buc: "H87", "bucăți": "H87", pcs: "H87", pc: "H87", stk: "H87", "stück": "H87", "st.": "H87", db: "H87", szt: "H87",
   unit: "C62", ea: "C62", set: "SET", satz: "SET", pereche: "PR", paar: "PR", pair: "PR",
+  pak: "XPK", paket: "XPK",
   pièce: "H87", pièces: "H87", unité: "C62", unités: "C62",
   l: "LTR", ltr: "LTR", litru: "LTR", liter: "LTR", m3: "MTQ", "m³": "MTQ", cbm: "MTQ", mc: "MTQ",
   m2: "MTK", "m²": "MTK", qm: "MTK", mp: "MTK", m: "MTR", ml: "MTR", metru: "MTR", meter: "MTR", lfm: "MTR",
@@ -77,6 +78,13 @@ const COUNTY_BY_SEAT: Record<string, string> = Object.fromEntries(
 /** "Str. Fabricii 12, Cluj-Napoca" → street, town and ANAF county code (null when unknown). */
 export function splitAddress(endAddress: string): { street: string; town: string; county: string | null } {
   const parts = endAddress.split(",").map((p) => p.trim()).filter(Boolean);
+  while (parts.length > 2 && /^(?:RO|ROU|Rom[aâ]nia|Rumänien|jud(?:e[țt]ul)?\.?\s+.+)$/i.test(parts.at(-1)!)) parts.pop();
+  const known = parts.map((p) => p.replace(/^\d{6}\s+/, "")).filter((p) => COUNTY_BY_SEAT[plain(p)]);
+  if (known.length === 1) {
+    const town = known[0]!;
+    const street = parts.filter((p) => p.replace(/^\d{6}\s+/, "") !== town).join(", ");
+    if (street) return { street, town, county: COUNTY_BY_SEAT[plain(town)]! };
+  }
   const town = parts.length > 1 ? parts.pop()! : "";
   return { street: parts.join(", "), town, county: COUNTY_BY_SEAT[plain(town)] ?? null };
 }
