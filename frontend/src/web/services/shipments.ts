@@ -116,6 +116,11 @@ export async function listDrivers(): Promise<Driver[]> {
   return apiRequest<Driver[]>("GET", "/drivers");
 }
 
+/** The office adds a driver by name (2-80 characters); 400 on a bad name. */
+export async function createDriver(name: string): Promise<Driver> {
+  return apiRequest<Driver>("POST", "/drivers", { body: { name: name.trim() } });
+}
+
 export async function approveShipment(id: string): Promise<Shipment> {
   return apiRequest<Shipment>("POST", path(id, "/approve"));
 }

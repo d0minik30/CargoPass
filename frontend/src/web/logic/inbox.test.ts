@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { deriveInbox, isClean, needsUit } from "./inbox.ts";
+import { deriveInbox, inboxColumns, isClean, lastChange, needsUit, timeTag } from "./inbox.ts";
 import { seedData } from "./inbox.fixtures.ts";
 import type { Shipment } from "../../types";
 
@@ -55,11 +55,15 @@ test("not-needed shipment is in running.notNeeded, not in needsYou", () => {
   assert.deepEqual(inbox.running.onTheRoad.map((s) => s.id).sort(), ["s-road-1", "s-road-2"]);
 });
 
-test("truck change card, check card and ordering", () => {
+test("truck change card, check card and their columns", () => {
   const warn = { ...byId("s-clean-1"), id: "w", checks: [{ field: "goods", level: "warning" as const, message: "Weight differs" }] };
   const truck = { ...byId("s-road-1"), truckChange: { plate: "CJ 99 NEW" } };
-  const kinds = deriveInbox(seed().concat(warn, truck), NOW).needsYou.map((c) => c.kind);
-  assert.deepEqual(kinds, ["fix", "expiring", "truck", "check", "clean"]);
+  const cols = inboxColumns(deriveInbox(seed().concat(warn, truck), NOW).needsYou);
+  const kinds = (id: keyof typeof cols) => cols[id].map((c) => c.kind).sort();
+  assert.deepEqual(kinds("papers"), []);
+  assert.deepEqual(kinds("fix"), ["check", "fix"]);
+  assert.deepEqual(kinds("road"), ["expiring", "truck"]);
+  assert.deepEqual(kinds("ready"), ["clean"]);
 });
 
 test("approved (ready) shipment with plate and driver is in the clean card", () => {
@@ -83,22 +87,22 @@ const driverDraft = (documents: Shipment["documents"]): Shipment => {
   return { ...s, status: "draft", driverId: "d-1", checks: [], transport: { ...s.transport, plate: "AR21MKT" }, documents };
 };
 
-test("driver photos on a draft make a papers card first", () => {
+test("driver photos on a draft make a papers card: driver · plate, photo count", () => {
   const s = driverDraft([photo("a", "cmr", true), photo("b", "aviz", true)]);
-  const cards = deriveInbox([...seed(), s], NOW, () => "Kovács István").needsYou;
-  assert.equal(cards[0].kind, "papers");
-  assert.equal(cards[0].title, "New papers from Kovács István · AR21MKT");
-  assert.equal(cards[0].reason, "2 photos from the driver");
+  const papers = inboxColumns(deriveInbox([...seed(), s], NOW, () => "Kovács István").needsYou).papers;
+  assert.equal(papers.length, 1);
+  assert.equal(papers[0].title, "Kovács István · AR21MKT");
+  assert.equal(papers[0].reason, "2 photos");
 });
 
 test("one driver photo reads singular", () => {
   const s = driverDraft([photo("a", "cmr", true), photo("b", "invoice")]);
-  assert.equal(deriveInbox([s], NOW).needsYou[0].reason, "1 photo from the driver");
+  assert.equal(deriveInbox([s], NOW).needsYou[0].reason, "1 photo");
 });
 
 test("unknown driver name falls back to the plate", () => {
   const s = driverDraft([photo("a", "cmr", true)]);
-  assert.equal(deriveInbox([s], NOW).needsYou[0].title, "New papers · AR21MKT");
+  assert.equal(deriveInbox([s], NOW).needsYou[0].title, "AR21MKT");
 });
 
 test("a draft without driver photos has no card", () => {
@@ -135,7 +139,7 @@ test("a document with source driver_loading (no byDriver) makes a papers card, c
   const s = driverDraft([loading, both, photo("c", "invoice")]);
   const card = deriveInbox([s], NOW).needsYou[0];
   assert.equal(card.kind, "papers");
-  assert.equal(card.reason, "2 photos from the driver");
+  assert.equal(card.reason, "2 photos");
 });
 
 test("approved (ready) no-UIT shipment has no card and is in running.notNeeded", () => {
@@ -160,14 +164,14 @@ test("a needs_review no-UIT shipment is not listed in running.notNeeded", () => 
 test("papers count uses one rule: a driver_road source counts", () => {
   const road = { ...photo("a", "cmr"), source: "driver_road" as const };
   const card = deriveInbox([driverDraft([road])], NOW).needsYou[0];
-  assert.equal(card.reason, "1 photo from the driver");
+  assert.equal(card.reason, "1 photo");
 });
 
 test("a driver's papers draft with no photo yet shows a waiting papers card", () => {
   const s = { ...driverDraft([]), fromDriver: true };
   const cards = deriveInbox([s], NOW, () => "Kovács István").needsYou;
   assert.equal(cards[0].kind, "papers");
-  assert.equal(cards[0].title, "Papers coming from Kovács István · AR21MKT");
+  assert.equal(cards[0].title, "Kovács István · AR21MKT");
   assert.equal(cards[0].reason, "Waiting for the photos");
 });
 
@@ -181,4 +185,25 @@ test("an office draft left in Capture is listed under running.drafts", () => {
 test("a driver's papers draft is not listed under running.drafts", () => {
   const s = driverDraft([photo("a", "cmr", true)]);
   assert.equal(deriveInbox([s], NOW).running.drafts.length, 0);
+});
+
+test("a card's time is the newest audit entry, else when the shipment was made", () => {
+  const s = { ...byId("s-clean-1"), createdAt: "2026-12-01T08:00:00.000Z", audit: [{ at: "2026-12-03T09:00:00.000Z", who: "a", what: "x" }, { at: "2026-12-04T17:00:00.000Z", who: "b", what: "y" }] };
+  assert.equal(lastChange(s), "2026-12-04T17:00:00.000Z");
+  assert.equal(lastChange({ ...s, audit: [] }), "2026-12-01T08:00:00.000Z");
+});
+
+test("each column lists the newest change first; the ready card takes its newest shipment", () => {
+  const at = (id: string, iso: string): Shipment => ({ ...byId("s-demo"), id, createdAt: "2026-11-01T00:00:00Z", audit: [{ at: iso, who: "a", what: "x" }] });
+  const ready = (id: string, iso: string): Shipment => ({ ...byId("s-clean-1"), id, createdAt: "2026-11-01T00:00:00Z", audit: [{ at: iso, who: "a", what: "x" }] });
+  const cols = inboxColumns(deriveInbox([at("old", "2026-12-01T10:00:00Z"), at("new", "2026-12-04T10:00:00Z"), at("mid", "2026-12-02T10:00:00Z"), ready("r1", "2026-12-03T10:00:00Z"), ready("r2", "2026-12-04T12:00:00Z")], NOW).needsYou);
+  assert.deepEqual(cols.fix.map((c) => c.shipmentIds[0]), ["new", "mid", "old"]);
+  assert.equal(cols.ready[0].at, "2026-12-04T12:00:00Z");
+});
+
+test("the time tag: the clock today, day and month on other days", () => {
+  const now = new Date(2026, 11, 5, 20, 0);
+  assert.equal(timeTag(new Date(2026, 11, 5, 18, 23).toISOString(), now), "18:23");
+  assert.equal(timeTag(new Date(2026, 11, 4, 18, 23).toISOString(), now, "ro"), "4 dec., 18:23");
+  assert.equal(timeTag(new Date(2026, 4, 4, 8, 5).toISOString(), now, "ro"), "4 mai, 08:05");
 });

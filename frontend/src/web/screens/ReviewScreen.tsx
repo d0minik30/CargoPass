@@ -12,6 +12,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type ViewStyle } from "react-native";
 import { AppButton } from "../../components/AppButton";
 import { Card } from "../../components/Card";
+import { AddDriverForm } from "../components/AddDriverForm";
 import { CheckSummary } from "../components/CheckSummary";
 import { TransportEmailBox } from "../components/TransportEmailBox";
 import { DocumentViewer } from "../components/DocumentViewer";
@@ -116,7 +117,8 @@ export function ReviewScreen({ navigation, route }: Props) {
   const { shipmentId } = route.params;
   const [shipment, setShipment] = useState<Shipment | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [drivers, setDrivers] = useState<Driver[]>([]);
+  const [drivers, setDrivers] = useState<Driver[] | null>(null); // null: still loading
+  const [addingDriver, setAddingDriver] = useState(false);
   const [allCrossings, setAllCrossings] = useState(false);
   const [driversError, setDriversError] = useState<string | null>(null);
   const [saveState, setSaveState] = useState<"saving" | "done" | null>(null);
@@ -333,8 +335,19 @@ export function ReviewScreen({ navigation, route }: Props) {
               {row("transport.carrierCountry", transport.carrierCountry ?? "", setTransport("carrierCountry", true), "2-letter code, for example RO")}
               {row("transport.carrierCode", transport.carrierCode ?? "", setTransport("carrierCode"), t.review.hintCarrierCode)}
               {row("transport.date", transport.date ?? "", setTransport("date"), "YYYY-MM-DD")}
-              <FieldRow label={t.review.driver} value={shipment.driverId ?? ""} check={checkFor(shown, "driverId")} options={drivers.map((d) => ({ value: d.id, label: d.name }))}
-                onChange={(id) => save("driverId", () => ({ driverId: id }))} hint={drivers.length ? undefined : driversError ? t.review.driversError(driversError) : t.review.loadingDrivers} />
+              <FieldRow label={t.review.driver} value={shipment.driverId ?? ""} check={checkFor(shown, "driverId")} options={(drivers ?? []).map((d) => ({ value: d.id, label: d.name }))}
+                onChange={(id) => save("driverId", () => ({ driverId: id }))}
+                hint={driversError ? t.review.driversError(driversError) : drivers === null ? t.review.loadingDrivers : drivers.length ? undefined : t.drivers.none} />
+              {addingDriver ? (
+                <AddDriverForm onCancel={() => setAddingDriver(false)} onAdded={(d) => {
+                  setAddingDriver(false);
+                  setDrivers((all) => [...(all ?? []), d]);
+                  listDrivers().then(setDrivers).catch(() => undefined); // the added one is already listed
+                  save("driverId", () => ({ driverId: d.id }));
+                }} />
+              ) : (
+                <AppButton label={t.drivers.add} icon="person-add-outline" variant="ghost" onPress={() => setAddingDriver(true)} style={styles.alignStart} />
+              )}
             </Card>
 
             <Card style={across(2)} title={t.review.cardRoute}>

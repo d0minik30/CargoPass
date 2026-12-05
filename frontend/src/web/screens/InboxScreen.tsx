@@ -17,7 +17,7 @@ import { Banner, EmptyView, ErrorView, LoadingView } from "../../components/Stat
 import { StatusBadge } from "../../components/StatusBadge";
 import { UitCountdown } from "../../components/UitCountdown";
 import type { OperatorStackParamList } from "../../navigation/types";
-import { deriveInbox, needsUit, type InboxCard, type InboxKind } from "../logic/inbox";
+import { COLUMNS, deriveInbox, inboxColumns, needsUit, timeTag, type InboxCard, type InboxKind } from "../logic/inbox";
 import { errorMessage } from "../../services/apiClient";
 import { approveAll, createShipment, listDrivers, listShipments, submitShipment } from "../services/shipments";
 import { usePoll } from "../../services/usePoll";
@@ -27,7 +27,7 @@ import type { Driver, Shipment } from "../../types";
 import { uitValidity } from "../../utils/uitValidity";
 import { useWebStrings } from "../i18n/useWebStrings";
 import type { WebStrings } from "../i18n/strings";
-import { LanguageSwitch } from "../../i18n/LanguageContext";
+import { LanguageSwitch, useLang } from "../../i18n/LanguageContext";
 
 type Props = NativeStackScreenProps<OperatorStackParamList, "Inbox">;
 type Tab = "needs" | "running";
@@ -154,9 +154,7 @@ export function InboxScreen({ navigation }: Props) {
 
   const { needsYou, running } = inbox;
   const runningCount = running.onTheRoad.length + running.notNeeded.length + running.closed.length + running.drafts.length;
-  const columns = wide ? 2 : 1;
-  const rows: InboxCard[][] = [];
-  for (let i = 0; i < needsYou.length; i += columns) rows.push(needsYou.slice(i, i + columns));
+  const columns = inboxColumns(needsYou);
 
   return (
     <Screen scroll>
@@ -183,14 +181,17 @@ export function InboxScreen({ navigation }: Props) {
             {needsYou.length === 0 ? (
               <EmptyView icon="checkmark-done-outline" title={t.inbox.nothingTitle} hint={t.inbox.nothingHint} />
             ) : (
-              rows.map((row) => (
-                <View key={row.map((c) => c.kind + c.shipmentIds.join()).join()} style={[styles.row, wide && styles.rowWide]}>
-                  {row.map((card) => (
-                    <InboxCardView key={card.kind + card.shipmentIds.join()} card={card} shipments={card.shipmentIds.map((id) => byId.get(id)).filter((s): s is Shipment => !!s)} busy={card.kind === "clean" && sending} onPress={() => open(card)} />
-                  ))}
-                  {row.length < columns ? <View style={styles.cell} /> : null}
-                </View>
-              ))
+              <View style={[styles.row, wide && styles.rowWide]}>
+                {COLUMNS.map(({ id }) => (
+                  <View key={id} style={[styles.column, wide && styles.cell]} accessibilityRole="list" accessibilityLabel={`${t.inbox.column[id]} ${columns[id].length}`}>
+                    <Text style={[styles.sectionTitle, { color: colors.text }]}>{t.inbox.column[id]} {columns[id].length}</Text>
+                    {columns[id].length === 0 ? <Text style={[styles.reason, { color: colors.textMuted }]}>{t.inbox.nothingHere}</Text> : null}
+                    {columns[id].map((card) => (
+                      <InboxCardView key={card.kind + card.shipmentIds.join()} card={card} shipments={card.shipmentIds.map((sid) => byId.get(sid)).filter((s): s is Shipment => !!s)} busy={card.kind === "clean" && sending} onPress={() => open(card)} />
+                    ))}
+                  </View>
+                ))}
+              </View>
             )}
           </>
         ) : runningCount === 0 ? (
@@ -236,6 +237,7 @@ function TabButton({ label, active, onPress }: { label: string; active: boolean;
 function InboxCardView({ card, shipments, busy, onPress }: { card: InboxCard; shipments: Shipment[]; busy: boolean; onPress: () => void }) {
   const { colors } = useTheme();
   const t = useWebStrings();
+  const lang = useLang();
   const { icon, tone } = KIND[card.kind];
   const action = t.inbox.action[card.kind];
   const { bg, fg } = toneColours(colors, tone);
@@ -243,10 +245,13 @@ function InboxCardView({ card, shipments, busy, onPress }: { card: InboxCard; sh
   // A driver's draft has no supplier yet, so its card names the driver and the plate instead.
   const heading = card.kind === "clean" || card.kind === "papers" || !shipments[0] ? card.title : whoToWhom(shipments[0], t.cards.newShipment);
   return (
-    <Card style={styles.cell}>
-      <View style={[styles.tag, { backgroundColor: bg }]} accessibilityRole="text" accessibilityLabel={label}>
-        <Ionicons name={icon} size={iconSize.sm} color={fg} />
-        <Text style={[styles.tagLabel, { color: fg }]}>{label}</Text>
+    <Card>
+      <View style={styles.inline}>
+        <View style={[styles.tag, { backgroundColor: bg }]} accessibilityRole="text" accessibilityLabel={label}>
+          <Ionicons name={icon} size={iconSize.sm} color={fg} />
+          <Text style={[styles.tagLabel, { color: fg }]}>{label}</Text>
+        </View>
+        <Text style={[styles.time, { color: colors.textMuted }]}>{timeTag(card.at, new Date(), lang)}</Text>
       </View>
       <Text style={[styles.heading, { color: colors.text }]}>{heading}</Text>
       {card.kind === "clean" ? <Text style={[styles.reason, { color: colors.textMuted }]}>{shipments.map((s) => whoToWhom(s, t.cards.newShipment)).join(" · ")}</Text> : null}
@@ -295,6 +300,8 @@ const styles = StyleSheet.create({
   row: { gap: spacing.lg },
   rowWide: { flexDirection: "row" },
   cell: { flex: 1 },
+  column: { gap: spacing.md },
+  time: { fontFamily: fontFamily.mono, fontSize: fontSize.small },
   tag: { flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: spacing.xs, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, borderRadius: radius.sm },
   tagLabel: { fontFamily: fontFamily.condensedBold, fontSize: fontSize.small + 1, letterSpacing: 0.6, textTransform: "uppercase" },
   heading: { fontFamily: fontFamily.semibold, fontSize: fontSize.title, lineHeight: lineHeight.title },
