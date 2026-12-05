@@ -184,6 +184,8 @@ export const webEn = {
     couldNotApprove: "Could not approve",
     trySaving: "Try saving again",
     approve: "Approve declaration",
+    notes: (n: number) => enPlural(n, "note", "notes"),
+    change: "Change",
     paper: "Show paper",
     hidePaper: "Hide paper",
   },
@@ -298,6 +300,7 @@ export const webEn = {
     text: "E-mail text",
     placeholder: "Paste the e-mail here",
     save: "Save e-mail",
+    add: "Add transport e-mail",
     about: "e-mail",
   },
 };
@@ -475,6 +478,8 @@ export const webRo: WebStrings = {
     couldNotApprove: "Nu s-a putut aproba",
     trySaving: "Încearcă din nou să salvezi",
     approve: "Aprobă declarația",
+    notes: (n) => roPlural(n, "notă", "note"),
+    change: "Schimbă",
     paper: "Arată documentul",
     hidePaper: "Ascunde documentul",
   },
@@ -589,6 +594,7 @@ export const webRo: WebStrings = {
     text: "Textul e-mailului",
     placeholder: "Lipește e-mailul aici",
     save: "Salvează e-mailul",
+    add: "Adaugă e-mailul de transport",
     about: "e-mailul",
   },
 };

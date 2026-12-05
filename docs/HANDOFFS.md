@@ -147,6 +147,10 @@ Details: Dávid's and Aron's sections in `PROGRESS.md`.
 
 ## For Dávid (operator web)
 
+- [ ] **Review is more compact** (Aron, 12-05 ~23:45): hints and OK notes only on focus/problem, source on the
+      label line, folded goods notes, no Operation card, border crossing summary + "Change", e-mail as a button.
+      Pull before you touch `ReviewScreen.tsx`, `FieldRow.tsx` or `TransportEmailBox.tsx` (from Aron, 12-05)
+
 - [x] (done by Krisztian in your file: `readDocuments` now waits 180 s, `MODEL_READ_TIMEOUT_MS` in
       `services/apiClient.ts`) "Read documents" gives up after 60 s (`readDocuments`, `web/services/shipments.ts:108`), but in Dominik's
       Qwen 3.5 9B run one document took 21-74 s (`benchmark/photos/`), so invoice + CMR + e-mail is about 60 s

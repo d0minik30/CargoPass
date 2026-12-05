@@ -572,6 +572,20 @@ Ran `npm.cmd run ai:accuracy` from `backend/` with LM Studio, provider `openai-c
 
 ## Dávid: operator web app
 
+### 2026-12-05 23:45 · Review with less text (done by Aron)
+- **Done:** hints under fields ("2-letter code…", "YYYY-MM-DD"…) and OK notes at fields show only while the
+  field is focused or has an error/warning; where a value came from ("from the CMR", "typed by …") sits on the
+  field's label line and still opens the paper; goods OK notes fold into "N notes"; the fixed Operation card is
+  gone (the summary says intra-EU acquisition); a chosen border crossing shows as one line with "Change"; the
+  transport e-mail is an "Add transport e-mail" button on Review until used (Capture unchanged); Documents sits
+  next to Partner. Checked in the browser at 1440 px (focus hint, Change, folded list, sources).
+- **Changed:** `web/screens/ReviewScreen.tsx` (SourceLines → SourceTag), `web/components/FieldRow.tsx`,
+  `web/components/TransportEmailBox.tsx` (`collapsible`), shared `components/AppTextField.tsx`
+  (optional `labelAccessory`, additive), strings (`review.notes`, `review.change`, `email.add`).
+- **Others must do:** Dávid: pull before editing Review / FieldRow (HANDOFFS).
+- **Next:** nothing.
+- **Blocked by:** nothing.
+
 ### 2026-12-05 23:20 · Calm Workspace colours for the office web (done by Aron)
 - **Done:** the operator web app has its own look: ~90% white and cool gray, one blue (`#2563EB`) for actions,
   category badges (Papers, To fix, Check, Truck, column headers, tabs, "UIT required") in a soft blue, status

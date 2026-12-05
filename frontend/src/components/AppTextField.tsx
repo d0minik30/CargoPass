@@ -14,15 +14,24 @@ interface AppTextFieldProps extends TextInputProps {
   label: string;
   /** Shows "12 / 200" under the field when set together with maxLength. */
   showCounter?: boolean;
+  /** Small extra next to the label, e.g. where the value came from. */
+  labelAccessory?: React.ReactNode;
 }
 
-export function AppTextField({ label, showCounter = false, style, multiline, value, maxLength, onFocus, onBlur, ...inputProps }: AppTextFieldProps) {
+export function AppTextField({ label, labelAccessory, showCounter = false, style, multiline, value, maxLength, onFocus, onBlur, ...inputProps }: AppTextFieldProps) {
   const { colors } = useTheme();
   const [focused, setFocused] = useState(false);
 
   return (
     <View style={styles.wrapper}>
-      <Text style={[styles.label, { color: colors.textMuted }]}>{label}</Text>
+      {labelAccessory ? (
+        <View style={styles.labelRow}>
+          <Text style={[styles.label, { color: colors.textMuted }]}>{label}</Text>
+          {labelAccessory}
+        </View>
+      ) : (
+        <Text style={[styles.label, { color: colors.textMuted }]}>{label}</Text>
+      )}
       <TextInput
         accessibilityLabel={label}
         placeholderTextColor={colors.textMuted}
@@ -57,6 +66,7 @@ export function AppTextField({ label, showCounter = false, style, multiline, val
 
 const styles = StyleSheet.create({
   wrapper: { gap: spacing.xs },
+  labelRow: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", columnGap: spacing.sm },
   label: { fontSize: fontSize.small, fontWeight: fontWeight.semibold },
   input: {
     minHeight: MIN_TOUCH_SIZE,
