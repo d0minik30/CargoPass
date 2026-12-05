@@ -50,6 +50,12 @@ export function ShipmentDetailScreen({ route }: Props) {
   const [changing, setChanging] = useState<"approve" | "refuse" | null>(null);
   const [changeError, setChangeError] = useState<string | null>(null);
   const [anafNote, setAnafNote] = useState("");
+  // A new truck report starts clean: no error or note left over from the previous one.
+  const reportedPlate = shipment?.truckChange?.plate;
+  useEffect(() => {
+    setChangeError(null);
+    setAnafNote("");
+  }, [reportedPlate]);
 
   const load = useCallback(async () => {
     try {
@@ -119,7 +125,7 @@ export function ShipmentDetailScreen({ route }: Props) {
         {shipment.uit ? (
           <Card title="UIT">
             <Text selectable style={[styles.uit, { color: colors.text }]}>{formatUit(shipment.uit)}</Text>
-            {validity && shipment.uitStartDate && shipment.uitValidityDays ? <UitCountdown startDate={shipment.uitStartDate} validityDays={shipment.uitValidityDays} /> : null}
+            {validity && shipment.uitStartDate && shipment.uitValidityDays && shipment.status !== "closed" ? <UitCountdown startDate={shipment.uitStartDate} validityDays={shipment.uitValidityDays} /> : null}
           </Card>
         ) : null}
         {expired ? <Banner tone="danger" title="The UIT expired" message="The goods were never confirmed as delivered. Reject it and declare it again." /> : null}
@@ -134,7 +140,7 @@ export function ShipmentDetailScreen({ route }: Props) {
         {shipment.truckChange ? (
           <Card title="Truck change">
             <View style={styles.row} accessibilityRole="text">
-              <Ionicons name="swap-horizontal" size={iconSize.md} color={colors.text} />
+              <Ionicons name="swap-horizontal" size={iconSize.md} color={colors.warning} />
               <Text style={[styles.body, { color: colors.text }]}>The driver reports a new truck: {shipment.transport.plate ?? "no plate"} → {shipment.truckChange.plate}</Text>
             </View>
             <AppTextField label="Note for ANAF (optional)" placeholder="Why the truck changed" value={anafNote} onChangeText={setAnafNote} maxLength={200} showCounter />
