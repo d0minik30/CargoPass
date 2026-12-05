@@ -1,0 +1,13 @@
+TEST DATA (fictitious people and companies)
+
+Subject: piese Italia - trebuie UIT?
+Date: Tue, 01 Dec 2026 12:20:15 +0200
+From: Demo Service <service@example.invalid>
+To: Demo Contabil <contabil@example.invalid>
+
+Buna ziua,
+
+Vin 3 colete de la Esempio Ricambi (factura atasata), cu o duba de 3,5 t a curierului.
+Trebuie sa facem cod UIT pentru asta?
+
+Multumesc

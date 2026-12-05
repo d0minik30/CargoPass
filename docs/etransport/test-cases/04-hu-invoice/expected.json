@@ -1,0 +1,30 @@
+{
+ "what": "Ground truth for case 04: Hungarian invoice in EUR, one CN code on two lines, no trailer. TEST DATA, all companies fictitious.",
+ "label": "DEMO",
+ "documents": ["invoice.pdf", "invoice.png", "email.txt"],
+ "rate": { "currency": "EUR", "ron": 5.085, "note": "APPROXIMATED placeholder, not a real BNR rate" },
+ "on_paper": {
+  "supplier": { "name": "Példa Bútor Kft.", "vat_id": "HU00000000", "country": "HU" },
+  "buyer": { "name": "DEMO MOBILIER SRL", "cui": "90000650" },
+  "transport_from_email": { "carrier": "TRANSCLUJ DEMO LOGISTIC SRL", "carrier_cui": "90000669", "plate": "AR00TST", "trailer": null, "border": "NADLAC 2", "date": "2026-12-04" },
+  "invoices": [
+   { "number": "PB-2026-00871", "date": "2026-12-02", "deliver_to": "arad", "printed_total": 4560.00, "printed_total_kg": 880.00, "printed_net_kg": 828.00,
+     "lines": [
+      { "description": "Tömörfa étkezőasztal, tölgy", "cn_code": "94036010", "quantity": 12, "unit_text": "db", "net_kg": 456.00, "amount": 2520.00, "goods": true },
+      { "description": "Tömörfa ruhásszekrény, tölgy", "cn_code": "94036010", "quantity": 6, "unit_text": "db", "net_kg": 372.00, "amount": 2040.00, "goods": true } ] }
+  ]
+ },
+ "traps": [
+  "Hungarian labels (Számla, Eladó, Vevő, VTSZ = CN code, db = pieces) and dates '2026.12.02.'.",
+  "Two lines with the same CN code: one notification line, 12 + 6 = 18 pieces.",
+  "Teljesítés (2026.12.04.) is the transport date, Kelte (2026.12.02.) the invoice date.",
+  "No trailer: nrRemorca1 stays empty."
+ ],
+ "declarationNeeded": true,
+ "notifications": [
+  { "file": "expected-declaration.xml", "deliver_to": "arad",
+    "route_end": { "county": "2", "town": "Arad", "street": "Str. Exemplului", "number": "7", "postal_code": "310000" },
+    "documents": ["PB-2026-00871"],
+    "lines": [ { "cn_code": "94036010", "quantity": 18, "unit": "H87", "net_kg": 828.00, "gross_kg": 880.00, "value_lei": 23187.60 } ] }
+ ]
+}

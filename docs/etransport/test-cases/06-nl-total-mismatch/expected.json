@@ -1,0 +1,25 @@
+{
+ "what": "Ground truth for case 06: Dutch invoice whose lines (2,450.00) do not add up to the printed total (2,540.00). TEST DATA, all companies fictitious.",
+ "label": "DEMO",
+ "documents": ["invoice.pdf", "invoice.png", "email.txt"],
+ "rate": { "currency": "EUR", "ron": 5.085, "note": "APPROXIMATED placeholder, not a real BNR rate" },
+ "on_paper": {
+  "supplier": { "name": "Voorbeeld Packaging B.V.", "vat_id": "NL000000000B01", "country": "NL" },
+  "buyer": { "name": "DEMO DISTRIBUTIE SRL", "cui": "90000650" },
+  "transport_from_email": { "carrier": "TRANSCLUJ DEMO LOGISTIC SRL", "carrier_cui": "90000669", "plate": "TM00TST", "trailer": "TM01TST", "border": "NADLAC 2", "date": "2026-12-05" },
+  "invoices": [
+   { "number": "2026-3391", "date": "2026-12-02", "deliver_to": "timisoara", "printed_total": 2540.00, "printed_total_kg": 1150.00,
+     "lines": [
+      { "description": "Stretch film 500 mm, 23 µm", "cn_code": "39201089", "quantity": 120, "unit_text": "rolls", "amount": 1500.00, "goods": true },
+      { "description": "Corrugated boxes 600x400x400", "cn_code": "48191000", "quantity": 500, "unit_text": "pcs", "amount": 950.00, "goods": true } ] }
+  ]
+ },
+ "traps": [
+  "Lines sum to 2,450.00 EUR but the invoice prints 2,540.00 (transposed digits): a red error, the operator must ask the supplier before anything is declared.",
+  "English number format '1,500.00' (comma = thousands).",
+  "Date written '02-12-2026' (day first)."
+ ],
+ "declarationNeeded": true,
+ "expected_error": "Invoice 2026-3391: lines add up to 2,450.00 EUR, the printed total is 2,540.00 EUR",
+ "notifications": []
+}

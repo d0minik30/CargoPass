@@ -1,0 +1,15 @@
+TEST DATA (fictitious people and companies)
+
+Subject: UIT Stuttgart -> Oradea
+Date: Fri, 04 Dec 2026 15:12:40 +0200
+From: Demo Achizitii <achizitii@example.invalid>
+To: Demo Expeditii <expeditii@example.invalid>
+
+Buna ziua,
+
+Va rog cod UIT pentru marfa de la Beispiel Walzlager (factura si CMR atasate).
+Incarcare luni 07.12 la Stuttgart, intrare prin Bors 2.
+Camion BH 00 TST, remorca BH 01 TST (TRANSCLUJ DEMO).
+
+Multumesc,
+Demo Achizitii

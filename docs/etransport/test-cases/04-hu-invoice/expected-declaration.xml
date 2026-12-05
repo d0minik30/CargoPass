@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TEST DATA. Case 04: Hungarian invoice, one CN code. Fictitious companies; CUIs are ANAF's test ids. -->
+<eTransport xmlns="mfp:anaf:dgti:eTransport:declaratie:v2" codDeclarant="90000650">
+  <notificare codTipOperatiune="10">
+    <bunuriTransportate codScopOperatiune="101" codTarifar="94036010" denumireMarfa="Mobilier din lemn masiv (mese, dulapuri)" cantitate="18" codUnitateMasura="H87" greutateNeta="828" greutateBruta="880" valoareLeiFaraTva="23187.60"/>
+    <partenerComercial codTara="HU" cod="HU00000000" denumire="Példa Bútor Kft."/>
+    <dateTransport nrVehicul="AR00TST" codTaraOrgTransport="RO" codOrgTransport="90000669" denumireOrgTransport="TRANSCLUJ DEMO LOGISTIC SRL" dataTransport="2026-12-04"/>
+    <locStartTraseuRutier codPtf="37"/>
+    <locFinalTraseuRutier>
+      <locatie codJudet="2" denumireLocalitate="Arad" denumireStrada="Str. Exemplului" numar="7" codPostal="310000"/>
+    </locFinalTraseuRutier>
+    <documenteTransport tipDocument="20" numarDocument="PB-2026-00871" dataDocument="2026-12-02"/>
+  </notificare>
+</eTransport>

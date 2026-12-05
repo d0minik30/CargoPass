@@ -1,0 +1,12 @@
+TEST DATA (fictitious people and companies)
+
+Subject: UIT ambalaje Olanda
+Date: Wed, 02 Dec 2026 09:31:57 +0200
+From: Demo Distributie <logistica@example.invalid>
+To: Demo Expeditii <expeditii@example.invalid>
+
+Salut,
+
+Factura Voorbeeld atasata. Plecare 05.12, intrare Nadlac 2.
+Camion TM 00 TST / TM 01 TST, TRANSCLUJ DEMO LOGISTIC SRL.
+Livrare in Timisoara.

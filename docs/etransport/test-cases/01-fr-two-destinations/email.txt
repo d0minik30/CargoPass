@@ -1,0 +1,22 @@
+TEST DATA (fictitious people and companies; anonymised from a real request)
+
+Subject: FW: UIT kod BRASOV SIBIU
+-------- Forwarded Message --------
+Subject: UIT kod
+Date: Wed, 02 Dec 2026 17:40:12 +0200
+From: Demo Client <client@example.invalid>
+To: Demo Contabil <contabil@example.invalid>
+
+Szia,
+
+Szuksegem lenne ket UIT kodra (Brasov es Sibiu), a szamlak csatolva.
+
+Mai jos detalii pt cod UIT :
+
+TRANSCLUJ DEMO LOGISTIC SRL
+RO90000669
+Auto : CJ 00 TST / CJ 01 TST
+Vama intrare RO : NADLAC 2
+Data emitere UIT : 04.12.2026
+
+Attachments: inv brasov 021226.pdf, inv sibiu 021226.pdf

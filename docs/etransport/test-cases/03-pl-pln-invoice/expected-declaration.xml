@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TEST DATA. Case 03: Polish invoice in PLN, Polish carrier. Fictitious companies; declarant CUI is ANAF's test id. -->
+<eTransport xmlns="mfp:anaf:dgti:eTransport:declaratie:v2" codDeclarant="90000650">
+  <notificare codTipOperatiune="10">
+    <bunuriTransportate codScopOperatiune="101" codTarifar="72166110" denumireMarfa="Profile din otel formate la rece C100" cantitate="2400" codUnitateMasura="KGM" greutateNeta="2400" greutateBruta="2502.86" valoareLeiFaraTva="17707.20"/>
+    <bunuriTransportate codScopOperatiune="101" codTarifar="72104900" denumireMarfa="Tabla de otel zincata 1,0 mm" cantitate="1800" codUnitateMasura="KGM" greutateNeta="1800" greutateBruta="1877.14" valoareLeiFaraTva="11566.80"/>
+    <partenerComercial codTara="PL" cod="PL0000000000" denumire="Przykładowa Stal Sp. z o.o."/>
+    <dateTransport nrVehicul="SK00TST" nrRemorca1="SK01TST" codTaraOrgTransport="PL" codOrgTransport="PL0000000001" denumireOrgTransport="PRZYKŁAD TRANS Sp. z o.o." dataTransport="2026-12-03"/>
+    <locStartTraseuRutier codPtf="37"/>
+    <locFinalTraseuRutier>
+      <locatie codJudet="26" denumireLocalitate="Târgu Mureș" denumireStrada="Str. Exemplului" numar="8" codPostal="540000"/>
+    </locFinalTraseuRutier>
+    <documenteTransport tipDocument="20" numarDocument="FV/2026/12/0042" dataDocument="2026-12-01"/>
+  </notificare>
+</eTransport>

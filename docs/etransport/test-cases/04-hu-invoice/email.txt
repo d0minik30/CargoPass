@@ -1,0 +1,12 @@
+TEST DATA (fictitious people and companies)
+
+Subject: Re: mobila Kecskemet
+Date: Wed, 02 Dec 2026 16:48:02 +0200
+From: Demo Mobilier <office@example.invalid>
+To: Demo Expeditii <expeditii@example.invalid>
+
+Buna,
+
+Factura de la Pelda Butor in atasament. Marfa pleaca joi 04.12, intra prin Nadlac 2.
+Masina AR 00 TST, transportator TRANSCLUJ DEMO LOGISTIC SRL (RO90000669).
+Livrare la sediul nostru din Arad.

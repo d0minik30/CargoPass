@@ -1,0 +1,15 @@
+TEST DATA (fictitious people and companies)
+
+Subject: UIT tabla + profile Polonia
+Date: Tue, 01 Dec 2026 10:05:33 +0200
+From: Demo Aprovizionare <aprovizionare@example.invalid>
+To: Demo Expeditii <expeditii@example.invalid>
+
+Salut,
+
+Avem marfa din Polonia, factura in PLN atasata.
+Transportator polonez: PRZYKLAD TRANS Sp. z o.o., VAT PL0000000001
+Auto SK 00 TST / SK 01 TST, intrare pe la Nadlac 2, plecare 03.12.2026.
+Livrare la noi in Targu Mures.
+
+Mersi!

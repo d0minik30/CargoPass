@@ -1,0 +1,34 @@
+{
+ "what": "Ground truth for case 03: Polish/English invoice in PLN, two CN codes, foreign (Polish) carrier. TEST DATA, all companies fictitious.",
+ "label": "DEMO",
+ "documents": ["invoice.pdf", "invoice.png", "email.txt"],
+ "rate": { "currency": "PLN", "ron": 1.19, "note": "APPROXIMATED placeholder, not a real BNR rate" },
+ "on_paper": {
+  "supplier": { "name": "Przykładowa Stal Sp. z o.o.", "vat_id": "PL0000000000", "country": "PL" },
+  "buyer": { "name": "DEMO CONSTRUCT METAL SRL", "cui": "90000650" },
+  "transport_from_email": { "carrier": "PRZYKŁAD TRANS Sp. z o.o.", "carrier_country": "PL", "carrier_vat": "PL0000000001", "plate": "SK00TST", "trailer": "SK01TST", "border": "NADLAC 2", "date": "2026-12-03" },
+  "invoices": [
+   { "number": "FV/2026/12/0042", "date": "2026-12-01", "currency": "PLN", "deliver_to": "targu-mures", "printed_total": 24600.00, "printed_total_kg": 4380.00, "printed_net_kg": 4200.00,
+     "lines": [
+      { "description": "Profil stalowy zimnogięty C100", "cn_code": "72166110", "quantity": 2400, "unit_text": "kg", "net_kg": 2400, "amount": 14880.00, "goods": true },
+      { "description": "Blacha stalowa ocynkowana 1,0 mm", "cn_code": "72104900", "quantity": 1800, "unit_text": "kg", "net_kg": 1800, "amount": 9720.00, "goods": true } ] }
+  ]
+ },
+ "traps": [
+  "Currency is PLN, not EUR: convert with the BNR PLN rate (here a placeholder 1.19).",
+  "Quantities are in kg with three decimals and a space as thousands separator ('2 400,000').",
+  "Carrier is Polish: codTaraOrgTransport PL and its EU VAT id, not a Romanian CUI.",
+  "Delivery date (2026-12-03) is the transport date; issue date is 2026-12-01.",
+  "Gross weight only in total (4 380 kg): split per line in proportion to net weight.",
+  "No CMR: transport details come from the invoice footer and the email."
+ ],
+ "declarationNeeded": true,
+ "notifications": [
+  { "file": "expected-declaration.xml", "deliver_to": "targu-mures",
+    "route_end": { "county": "26", "town": "Târgu Mureș", "street": "Str. Exemplului", "number": "8", "postal_code": "540000" },
+    "documents": ["FV/2026/12/0042"],
+    "lines": [
+     { "cn_code": "72166110", "quantity": 2400, "unit": "KGM", "net_kg": 2400.00, "gross_kg": 2502.86, "value_lei": 17707.20 },
+     { "cn_code": "72104900", "quantity": 1800, "unit": "KGM", "net_kg": 1800.00, "gross_kg": 1877.14, "value_lei": 11566.80 } ] }
+ ]
+}

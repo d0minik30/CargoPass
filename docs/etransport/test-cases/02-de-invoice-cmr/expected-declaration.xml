@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TEST DATA. Case 02: German invoice + CMR, two CN codes. Fictitious companies; CUIs are ANAF's test ids. -->
+<eTransport xmlns="mfp:anaf:dgti:eTransport:declaratie:v2" codDeclarant="90000650">
+  <notificare codTipOperatiune="10">
+    <bunuriTransportate codScopOperatiune="101" codTarifar="84821010" denumireMarfa="Rulmenti cu bile 6205-2RS" cantitate="400" codUnitateMasura="H87" greutateNeta="52" greutateBruta="55.84" valoareLeiFaraTva="5796.90"/>
+    <bunuriTransportate codScopOperatiune="101" codTarifar="73181595" denumireMarfa="Suruburi cu cap hexagonal DIN 933, pachete de 50" cantitate="200" codUnitateMasura="XPK" greutateNeta="544" greutateBruta="584.16" valoareLeiFaraTva="5573.16"/>
+    <partenerComercial codTara="DE" cod="DE000000001" denumire="Beispiel Wälzlager GmbH"/>
+    <dateTransport nrVehicul="BH00TST" nrRemorca1="BH01TST" codTaraOrgTransport="RO" codOrgTransport="90000669" denumireOrgTransport="TRANSCLUJ DEMO LOGISTIC SRL" dataTransport="2026-12-07"/>
+    <locStartTraseuRutier codPtf="38"/>
+    <locFinalTraseuRutier>
+      <locatie codJudet="5" denumireLocalitate="Oradea" denumireStrada="Str. Exemplului" numar="3" codPostal="410000"/>
+    </locFinalTraseuRutier>
+    <documenteTransport tipDocument="10" numarDocument="0091544" dataDocument="2026-12-07"/>
+    <documenteTransport tipDocument="20" numarDocument="2026-10877" dataDocument="2026-12-04"/>
+  </notificare>
+</eTransport>

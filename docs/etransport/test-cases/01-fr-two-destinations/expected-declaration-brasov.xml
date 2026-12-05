@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TEST DATA (DERIVED, anonymised). Case 01, notification 1 of 2: goods for the Brașov delivery address. -->
+<eTransport xmlns="mfp:anaf:dgti:eTransport:declaratie:v2" codDeclarant="90000650">
+  <notificare codTipOperatiune="10">
+    <bunuriTransportate codScopOperatiune="101" codTarifar="94054239" denumireMarfa="DECORATIUNI LUMINOASE LED CRACIUN" cantitate="41" codUnitateMasura="XPP" greutateNeta="630" greutateBruta="630" valoareLeiFaraTva="34886.66"/>
+    <partenerComercial codTara="FR" cod="FR00123456789" denumire="Lumière Festive SAS"/>
+    <dateTransport nrVehicul="CJ00TST" nrRemorca1="CJ01TST" codTaraOrgTransport="RO" codOrgTransport="90000669" denumireOrgTransport="TRANSCLUJ DEMO LOGISTIC SRL" dataTransport="2026-12-04"/>
+    <locStartTraseuRutier codPtf="37"/>
+    <locFinalTraseuRutier>
+      <locatie codJudet="8" denumireLocalitate="Brașov" denumireStrada="Str. Exemplului" numar="10"/>
+    </locFinalTraseuRutier>
+    <documenteTransport tipDocument="20" numarDocument="26204112" dataDocument="2026-12-02"/>
+    <documenteTransport tipDocument="20" numarDocument="26204113" dataDocument="2026-12-02"/>
+  </notificare>
+</eTransport>

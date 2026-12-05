@@ -1,0 +1,65 @@
+{
+ "what": "Ground truth for case 01: 4 French invoices in 2 PDFs, 2 delivery addresses, so 2 UITs. TEST DATA: anonymised from a real case (names, ids, products, amounts, weights and dates all changed; structure and traps kept).",
+ "label": "DERIVED",
+ "documents": ["invoices-brasov.pdf", "invoices-sibiu.pdf", "email.txt"],
+ "rate": { "currency": "EUR", "ron": 5.085, "note": "APPROXIMATED placeholder, not a real BNR rate" },
+ "on_paper": {
+  "supplier": { "name": "Lumière Festive SAS", "vat_id": "FR00123456789", "country": "FR", "address": "1 Rue de l'Exemple, 84000 Avignon" },
+  "buyer": { "name": "DEMO ILUMINAT FESTIV SRL", "printed_vat_id": "RO90000650XX", "cui": "90000650" },
+  "transport_from_email": { "carrier": "TRANSCLUJ DEMO LOGISTIC SRL", "carrier_cui": "90000669", "plate": "CJ00TST", "trailer": "CJ01TST", "border": "NADLAC 2", "date": "2026-12-04" },
+  "invoices": [
+   { "number": "26204112", "date": "2026-12-02", "deliver_to": "brasov", "printed_total": 960.00, "printed_total_kg": 40.00,
+     "lines": [
+      { "ref": "LF201W", "description": "SAPIN/FL fir tree warm white LED", "legend": "A", "cn_code": "9405423990", "quantity": 2, "amount": 960.00, "goods": true },
+      { "ref": "KPREP201", "description": "Préparation en atelier (service, no price)", "legend": "A", "cn_code": "9405423990", "quantity": 2, "amount": 0, "goods": false },
+      { "ref": "PORT", "description": "transport, carriage forward", "legend": "X", "cn_code": null, "quantity": null, "amount": 0, "goods": false },
+      { "ref": "REGL60", "description": "payment terms", "legend": "X", "cn_code": null, "quantity": null, "amount": 0, "goods": false } ] },
+   { "number": "26204113", "date": "2026-12-02", "deliver_to": "brasov", "printed_total": 5900.70, "printed_total_kg": 590.00,
+     "lines": [
+      { "ref": "IPL101W", "description": "ETOILE/FL", "legend": "A", "cn_code": "9405423990", "quantity": 6, "amount": 710.40, "goods": true },
+      { "ref": "IPL102R", "description": "COMETE/FL", "legend": "A", "cn_code": "9405423990", "quantity": 8, "amount": 380.00, "goods": true },
+      { "ref": "IPL103W", "description": "ORION/FC", "legend": "A", "cn_code": "9405423990", "quantity": 5, "amount": 290.00, "goods": true },
+      { "ref": "IPL104W", "description": "ASTRE/FL", "legend": "A", "cn_code": "9405423990", "quantity": 7, "amount": 1049.30, "goods": true },
+      { "ref": "ITL105B", "description": "NEIGE DOUBLE/FT", "legend": "A", "cn_code": "9405423990", "quantity": 4, "amount": 780.00, "goods": true },
+      { "ref": "ITL106W", "description": "LIGNE GRANDE/FT", "legend": "A", "cn_code": "9405423990", "quantity": 9, "amount": 2691.00, "goods": true },
+      { "ref": "PORT", "description": "transport", "legend": "X", "cn_code": null, "quantity": null, "amount": 0, "goods": false },
+      { "ref": "REGL60", "description": "payment terms", "legend": "X", "cn_code": null, "quantity": null, "amount": 0, "goods": false } ] },
+   { "number": "26204098", "date": "2026-12-02", "deliver_to": "sibiu", "printed_total": 4560.00, "printed_total_kg": 120.00,
+     "lines": [
+      { "ref": "GX301W", "description": "BOULE/FL", "legend": "A", "cn_code": "9405423990", "quantity": 1, "amount": 410.00, "goods": true },
+      { "ref": "LF201W", "description": "SAPIN/FL", "legend": "A", "cn_code": "9405423990", "quantity": 2, "amount": 960.00, "goods": true },
+      { "ref": "KPREP201", "description": "Préparation en atelier (service, no price)", "legend": "A", "cn_code": "9405423990", "quantity": 2, "amount": 0, "goods": false },
+      { "ref": "GX310", "description": "OURS CRISTAL", "legend": "A", "cn_code": "9405423990", "quantity": 1, "amount": 3190.00, "goods": true },
+      { "ref": "PORT", "description": "transport", "legend": "X", "cn_code": null, "quantity": null, "amount": 0, "goods": false } ] },
+   { "number": "26204097", "date": "2026-12-02", "deliver_to": "sibiu", "printed_total": 1240.00, "printed_total_kg": 48.00,
+     "lines": [
+      { "ref": "GX090W", "description": "PETIT OURS/FL", "legend": "A", "cn_code": "9405423990", "quantity": 1, "amount": 1240.00, "goods": true },
+      { "ref": "PORT", "description": "transport", "legend": "X", "cn_code": null, "quantity": null, "amount": 0, "goods": false } ] }
+  ]
+ },
+ "traps": [
+  "Two delivery addresses in one truck: one UIT per address, not one per truck or per invoice.",
+  "Buyer VAT id printed as RO90000650XX: the CUI is 90000650.",
+  "CN code is not on the line: letter A in the first column points to the legend at the bottom (A -> 94 05 42 39 90).",
+  "Lines marked X (PORT, REGL60, bank) are not goods.",
+  "KPREP201 has a quantity but no price: a workshop service, not goods; its quantity must not be added.",
+  "French number format: '1 049,30', '5 900,70'.",
+  "Invoice 26204113 spans 2 pages; its total and weight are on page 2. The last page of the Brașov PDF is terms and conditions.",
+  "No CMR: weight comes only from 'Poids total' per invoice; net weight = gross weight (as the real filing did).",
+  "Same Brașov address printed with postal code '500' and '500123': leave the postal code out or ask.",
+  "'TRANSPORT ... AVIGNON --) EXEMPLU' names the buyer's seat, but the route ends at the delivery address.",
+  "Transport details (carrier, plates, border, date) come from the email, not from the invoices.",
+  "All lines share one CN code: the notification has ONE goods line per destination, quantities summed. The real filing used unit 'Bucăți (XPP)'."
+ ],
+ "declarationNeeded": true,
+ "notifications": [
+  { "file": "expected-declaration-brasov.xml", "deliver_to": "brasov",
+    "route_end": { "county": "8", "town": "Brașov", "street": "Str. Exemplului", "number": "10" },
+    "documents": ["26204112", "26204113"],
+    "lines": [ { "cn_code": "94054239", "quantity": 41, "unit": "XPP", "net_kg": 630.00, "gross_kg": 630.00, "value_lei": 34886.66 } ] },
+  { "file": "expected-declaration-sibiu.xml", "deliver_to": "sibiu",
+    "route_end": { "county": "32", "town": "Sibiu", "street": "Calea Exemplului", "number": "5" },
+    "documents": ["26204098", "26204097"],
+    "lines": [ { "cn_code": "94054239", "quantity": 5, "unit": "XPP", "net_kg": 168.00, "gross_kg": 168.00, "value_lei": 29493.00 } ] }
+ ]
+}
