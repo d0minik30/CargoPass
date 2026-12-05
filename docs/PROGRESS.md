@@ -372,6 +372,13 @@ Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 
 ## Roby: AI
 
+### 2026-12-05 - Reconcile the original invoice PDFs
+
+- The Craiova and Targoviste PDFs contain two invoices each. Verified that the pages in all four existing invoice fixtures match the extracted text of the originals. The filed notices are outcome references and the invoice run uses only invoice inputs.
+- Local Ministral 3B invoice checks went from 141/148 to 148/148 in the final run. The intermediate run with a looser reconciliation check scored 145/148. These invoices informed the changes.
+- Read a unique labelled French VAT ID directly from invoice text. Drop clearly unpriced preparation or duplicate total rows when the remaining priced lines reconcile to the printed EX WORKS total. Added French quantity aliases using the supplied ANAF references.
+- The backend still reads one invoice per extraction. The score covers fields and per-invoice derived goods rows. It does not cover combining two invoices into one final notice.
+
 ### 2026-12-05 17:48 – Add fictitious lighting invoices
 - **Done:** Four mock PDF invoices with answer keys cover supplier VAT in the footer, NC legends, unpriced services, and totals on continuation pages. Ministral 3B scored 132/148 (89%, 0 empty, 16 wrong). It included the Intracom label in four VAT IDs and returned the full NC code on all 12 goods lines. The derived NC rows all passed.
 - **Changed:** Extraction fixtures and their PDF generator.
