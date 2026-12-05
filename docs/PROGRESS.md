@@ -30,7 +30,7 @@ Report template (keep it short):
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 
 ### 2026-12-05 22:00 · No mock data in the app
-- **Done** (`8036d65`, team decision: backend + Roby's LM Studio + frontend tied together for real):
+- **Done** (`dc95833`, team decision: backend + Roby's LM Studio + frontend tied together for real):
   - the backend no longer inserts the 8 demo shipments or the 2 demo drivers; it starts empty. A
     database from before loses those demo rows once on start (a driver with a real shipment is kept)
   - `AI_PROVIDER=mock` is gone: Read documents needs the model. Tests have their own test AI

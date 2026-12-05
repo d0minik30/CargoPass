@@ -183,7 +183,7 @@ intra-EU purchases need. Switching to real ANAF = a qualified certificate + OAut
 
 ## 3. Built
 
-- [x] Shipments table (8 demo shipments until `8036d65`, now test data only): `21fef56`
+- [x] Shipments table (8 demo shipments until `dc95833`, now test data only): `21fef56`
 - [x] Routes: list, read, create, edit, documents, approve: `a6f3f27`
 - [x] Removed template leftovers (items, agent): `30ba6d3`
 - [x] ANAF XML + check of every declaration field: `6e4ade4`
@@ -224,7 +224,7 @@ intra-EU purchases need. Switching to real ANAF = a qualified certificate + OAut
 - [x] Code fills empty fields from the text: weight (12 languages), supplier VAT, e-mail plates,
       carrier, date: `7dd3961`, `72910dc`
 - [x] No mock data: no demo shipments / drivers seeded (old ones removed on start), no `AI_PROVIDER=mock`,
-      `POST /drivers` + `seed -- --driver`: `8036d65`
+      `POST /drivers` + `seed -- --driver`: `dc95833`
 - [x] Delivered refused while a truck change waits for the office (409 `TRUCK_CHANGE_PENDING`): `0fd4c79`
 - [x] Remove one wrong page (draft / in review) with its stored file: `b35796e`
 - [x] Team tracking files (PROGRESS, HANDOFFS, GAPS): `7ce77f9`, `a11fb76`, `d66cf64`
