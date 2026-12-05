@@ -20,7 +20,7 @@ import { StatusBadge } from "../../components/StatusBadge";
 import { UitCountdown } from "../../components/UitCountdown";
 import type { OperatorStackParamList } from "../../navigation/types";
 import { errorMessage } from "../../services/apiClient";
-import { confirmDelivery, getShipment, listDrivers } from "../../services/shipments";
+import { approveVehicleChange, confirmDelivery, getShipment, listDrivers, refuseVehicleChange } from "../../services/shipments";
 import { usePoll } from "../../services/usePoll";
 import { useTheme } from "../../theme/ThemeContext";
 import { fontFamily, fontSize, iconSize, lineHeight, spacing } from "../../theme/tokens";
@@ -45,6 +45,9 @@ export function ShipmentDetailScreen({ route }: Props) {
   const [confirming, setConfirming] = useState<"full" | "partial" | "rejected" | null>(null);
   const [confirmError, setConfirmError] = useState<string | null>(null);
   const [note, setNote] = useState("");
+  const [changing, setChanging] = useState<"approve" | "refuse" | null>(null);
+  const [changeError, setChangeError] = useState<string | null>(null);
+  const [anafNote, setAnafNote] = useState("");
 
   const load = useCallback(async () => {
     try {
@@ -68,6 +71,21 @@ export function ShipmentDetailScreen({ route }: Props) {
       setConfirmError(errorMessage(caught));
     } finally {
       setConfirming(null);
+    }
+  };
+
+  /** Approve sends ANAF the new truck for the same UIT; refuse only drops the driver's request. */
+  const decideTruck = async (decision: "approve" | "refuse") => {
+    if (changing) return;
+    setChanging(decision);
+    setChangeError(null);
+    try {
+      setShipment(decision === "approve" ? await approveVehicleChange(shipmentId, anafNote.trim() || undefined) : await refuseVehicleChange(shipmentId));
+      setAnafNote("");
+    } catch (caught) {
+      setChangeError(errorMessage(caught));
+    } finally {
+      setChanging(null);
     }
   };
 
@@ -102,6 +120,22 @@ export function ShipmentDetailScreen({ route }: Props) {
         ) : null}
         {expired ? <Banner tone="danger" title="The UIT expired" message="The goods were never confirmed as delivered. Start a new shipment to declare it again." /> : null}
         {endsSoon ? <Banner tone="warning" message="The UIT ends tomorrow. Ask the driver to report the delivery." /> : null}
+
+        {shipment.truckChange ? (
+          <Card title="Truck change">
+            <View style={styles.row} accessibilityRole="text">
+              <Ionicons name="swap-horizontal" size={iconSize.md} color={colors.text} />
+              <Text style={[styles.body, { color: colors.text }]}>The driver reports a new truck: {shipment.transport.plate ?? "no plate"} → {shipment.truckChange.plate}</Text>
+            </View>
+            <AppTextField label="Note for ANAF (optional)" placeholder="Why the truck changed" value={anafNote} onChangeText={setAnafNote} maxLength={200} showCounter />
+            {changeError ? <Banner tone="danger" title="Could not change the truck" message={changeError} /> : null}
+            <View style={styles.buttons}>
+              <AppButton label="Approve vehicle change" loading={changing === "approve"} disabled={!!changing} onPress={() => void decideTruck("approve")} />
+              <AppButton label="Refuse change" variant="secondary" loading={changing === "refuse"} disabled={!!changing} onPress={() => void decideTruck("refuse")} />
+            </View>
+            {changing === "approve" ? <Text style={[styles.body, { color: colors.textMuted }]} accessibilityLiveRegion="polite">Sending to ANAF…</Text> : null}
+          </Card>
+        ) : null}
 
         <Card title="Driver and truck">
           <Text style={[styles.body, { color: colors.text }]}>{driver?.name ?? (shipment.driverId ? "Driver" : "No driver assigned")}</Text>

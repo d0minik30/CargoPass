@@ -102,6 +102,16 @@ export async function submitShipment(id: string): Promise<Shipment> {
   return apiRequest<Shipment>("POST", path(id, "/submit"), { timeoutMs: 30_000 });
 }
 
+/** Sends ANAF the driver's new truck for the same UIT (~2 s); `note` (max 200 characters) goes with it. */
+export async function approveVehicleChange(id: string, note?: string): Promise<Shipment> {
+  return apiRequest<Shipment>("POST", path(id, "/vehicle"), { body: note ? { note } : {}, timeoutMs: 30_000 });
+}
+
+/** Drops the driver's truck change request; nothing goes to ANAF. */
+export async function refuseVehicleChange(id: string): Promise<Shipment> {
+  return apiRequest<Shipment>("DELETE", path(id, "/truck-change"));
+}
+
 /** `note` (max 200 characters) is sent to ANAF with a partial or rejected delivery. */
 export async function confirmDelivery(id: string, kind: "full" | "partial" | "rejected", note?: string): Promise<Shipment> {
   return apiRequest<Shipment>("POST", path(id, "/confirm"), { body: { kind, note } });
