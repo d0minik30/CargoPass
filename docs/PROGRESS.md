@@ -29,6 +29,18 @@ Report template (keep it short):
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 
+### 2026-12-05 09:50 · Driver app offline (UIT without internet)
+- **Done:** the app already opened offline (saved driver, QR drawn on the phone); now the trip list
+  is saved after every good load, and with no internet MyTrips / TripDetail show the saved copy
+  with a "No internet · saved at 09:42" banner. Checked in the browser (`?pane=driver`) with the
+  backend stopped: UIT code, QR and countdown all show. 4 new mobile tests (`2c81e00`).
+- **Changed:** Aron's area (asked by the team): new `mobile/src/services/savedTrips.ts`,
+  `loadMyTrips` in `services/driver.ts`, banner on MyTrips + TripDetail, "Not you?" forgets the copy.
+  No backend or shared-file change.
+- **Others must do:** Aron: pull before editing those screens (`HANDOFFS.md`).
+- **Next:** demo support.
+- **Blocked by:** nothing.
+
 ### 2026-12-05 09:00 · Driver papers (Dávid's design)
 - **Done:** `POST /drivers/:driverId/shipments { plate }` starts a draft with the driver and truck;
   the photo route takes invoice / CMR / aviz on it; the driver sees it on their trips from `draft`

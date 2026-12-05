@@ -77,6 +77,12 @@ Rules (`AGENTS.md` → "Handoffs"):
 
 ## For Aron (driver Android)
 
+- [x] FYI, Dominik changed your files (`2c81e00`): the driver app works offline. `services/savedTrips.ts`
+      (new, tested) keeps the last trip list per driver; `loadMyTrips()` in `services/driver.ts` returns
+      it with `offlineSince` when the server can't be reached; MyTrips and TripDetail show a "No
+      internet" banner and the saved UIT + QR; "Not you?" forgets the saved trips. Checked in the
+      browser with the backend stopped. Pull before you edit those screens (from Dominik, 12-05)
+
 - [x] Backend ready (`cd82ad7`): `POST /drivers/:driverId/shipments { plate }` → 201 `DriverTrip`
       (`status: "draft"`); then `POST .../trips/:tripId/documents { kind: "invoice"|"cmr"|"aviz", imageBase64 }`
       per photo. The trip stays on `GET /drivers/:driverId/trips` as `draft` → `needs_review` → `ready`

@@ -108,6 +108,9 @@ From the `// shortcut:` comments in `mobile/src` (12-05):
 - [ ] shortcut · trip detail filters the list (no single-trip route) · `TripDetailScreen.tsx`
 - [x] missing · CMR / papers photo upload from the driver app (decided 12-05; route asked of Dominik in `HANDOFFS.md`) (Aron, 12-05) (`9b2a608`)
 - [x] missing · CMR / aviz photo from the road on an existing trip (route is live, no button on Trip yet) (Aron, 12-05) (`e58fedf`)
+- [x] missing · UIT visible without internet: saved trip list on the phone (Dominik, `2c81e00`)
+- [ ] later · offline taps (Delivered, Truck changed, Send papers) fail with "Not saved"; a queue
+      that sends them when back online would help · `services/driver.ts` (Dominik, 12-05)
 - [ ] shortcut · a saved driver the server no longer knows shows "Not found" until the driver taps "Not you?" · `MyTripsScreen.tsx` (Aron, 12-05)
 
 ## Nobody yet
