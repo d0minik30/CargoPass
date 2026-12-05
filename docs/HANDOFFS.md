@@ -68,6 +68,8 @@ Rules (`AGENTS.md` → "Handoffs"):
 
 ## For Dávid (operator web)
 
+- [ ] `StatusBadge` has `noUit` ("No UIT needed", check icon, success tone) since `43b9c2d`: use it on no-UIT loads instead of hiding the badge (from Aron, 12-05)
+
 - [ ] Read `docs/FRONTEND-CHANGES.md` §3 "Extractor" (`0cec0b1`): PDF upload (`pdfBase64`) and viewer,
       the transport e-mail box (`POST /shipments/:id/request`), the trailer plate field, `from: "request"`,
       the new border warnings, 409 `NO_TEXT`. Your checklist is there (from Dominik, 12-05)
@@ -117,13 +119,13 @@ Rules (`AGENTS.md` → "Handoffs"):
 
 ## For Aron (driver Android)
 
-- [ ] FYI: the mobile test script from `199067a` used single quotes; on Windows they matched no files, so `npm test` ran 0 tests and still passed. Now `node --test \"src/**/*.test.ts\"` (`26168d7`), 48 tests run on Windows and Unix; please keep the double quotes (from Dávid, 12-05)
+- [x] FYI: the mobile test script from `199067a` used single quotes; on Windows they matched no files, so `npm test` ran 0 tests and still passed. Now `node --test \"src/**/*.test.ts\"` (`26168d7`), 48 tests run on Windows and Unix; please keep the double quotes (from Dávid, 12-05): read; keeping the double quotes
 
-- [ ] `StatusBadge`: a "No UIT needed" variant (e.g. status `noUit`) for a `ready` load with `declarationNeeded.required === false`; today it can only say "Ready to send", which is false for these loads, so the operator screens hide the badge (from Dávid, 12-05)
+- [x] `StatusBadge`: a "No UIT needed" variant (e.g. status `noUit`) for a `ready` load with `declarationNeeded.required === false`; today it can only say "Ready to send", which is false for these loads, so the operator screens hide the badge (from Dávid, 12-05): done in `43b9c2d` (`noUit`: "No UIT needed", check icon, success tone); you can show it instead of hiding the badge
 
-- [ ] Read `docs/FRONTEND-CHANGES.md` §1 "No UIT needed" (`b7b954e`): new `DriverTrip.declarationNeeded`,
+- [x] Read `docs/FRONTEND-CHANGES.md` §1 "No UIT needed" (`b7b954e`): new `DriverTrip.declarationNeeded`,
       submit 409 `NOT_NEEDED`, Delivered / confirm without a UIT. Your checklist is there; tick it in
-      that file (from Dominik, 12-05)
+      that file (from Dominik, 12-05): done, ticked there (`43b9c2d`, `3642933`)
 
 - [x] FYI, Dominik changed your files (`2c81e00`): the driver app works offline. `services/savedTrips.ts`
       (new, tested) keeps the last trip list per driver; `loadMyTrips()` in `services/driver.ts` returns

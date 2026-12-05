@@ -55,7 +55,7 @@ Details: `docs/etransport/WORKFLOW.md` §7.
 - [ ] Handle 409 `NO_TEXT` on Read documents (show its message).
 
 ### Aron (driver app)
-- [ ] Nothing to change. (`DriverTrip` does not carry the trailer plate; ask Dominik if the driver should see it.)
+- [x] Nothing to change. (`DriverTrip` does not carry the trailer plate; ask Dominik if the driver should see it.) (checked; trailer plate on the phone is open: Aron decides)
 
 ### Roby (AI)
 - [ ] `npm run ai:accuracy` (see `HANDOFFS.md`).
@@ -109,7 +109,7 @@ Where each value comes from:
 - [x] (05b5e89) Inbox papers card: can use `source === "driver_loading"` (or the old rule).
 
 ### Aron (driver app)
-- [ ] Nothing to change: the driver routes fill `source` and `addedBy` themselves.
+- [x] Nothing to change: the driver routes fill `source` and `addedBy` themselves. (checked)
 
 ---
 
