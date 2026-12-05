@@ -7,7 +7,7 @@
 import type { DriverTrip } from "../../types";
 import { uitValidity } from "../../utils/uitValidity";
 
-export type TripState = "waiting" | "declared" | "expired" | "delivered" | "closed";
+export type TripState = "papers" | "waiting" | "declared" | "expired" | "delivered" | "closed";
 
 export function tripState(trip: DriverTrip): TripState {
   if (trip.status === "closed") return "closed";
@@ -15,8 +15,15 @@ export function tripState(trip: DriverTrip): TripState {
   if (trip.status === "declared" && trip.uit && trip.uitStartDate && trip.uitValidityDays) {
     return uitValidity(trip.uitStartDate, trip.uitValidityDays).expired ? "expired" : "declared";
   }
+  // The office's own drafts never reach the driver, so a draft here is papers this driver sent.
+  if (trip.status === "draft" || trip.status === "needs_review") return "papers";
   return "waiting";
 }
 
+/** "Petea → Cluj-Napoca"; papers show no route while the office is still reading and fixing it. */
+export function tripTitle(trip: DriverTrip): string {
+  return tripState(trip) === "papers" || !trip.routeTo ? "Papers for the office" : `${trip.routeFrom} → ${trip.routeTo}`;
+}
+
 /** Active trips first: what the driver needs on the road now. */
-export const TRIP_ORDER: Record<TripState, number> = { declared: 0, expired: 1, waiting: 2, delivered: 3, closed: 4 };
+export const TRIP_ORDER: Record<TripState, number> = { declared: 0, expired: 1, papers: 2, waiting: 2, delivered: 3, closed: 4 };

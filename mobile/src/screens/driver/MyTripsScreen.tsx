@@ -20,7 +20,7 @@ import { usePoll } from "../../services/usePoll";
 import { useTheme } from "../../theme/ThemeContext";
 import { MIN_TOUCH_SIZE, fontFamily, fontSize, iconSize, lineHeight, pressed as pressedStyle, radius, spacing } from "../../theme/tokens";
 import type { DriverTrip } from "../../types";
-import { TRIP_ORDER, tripState } from "./tripState";
+import { TRIP_ORDER, tripState, tripTitle } from "./tripState";
 
 /** Phone width, also inside the narrow pane of the web presentation. */
 export const DRIVER_MAX_WIDTH = 480;
@@ -70,6 +70,14 @@ export function MyTripsScreen({ navigation }: MyTripsProps) {
       data={trips}
       keyExtractor={(trip) => trip.id}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} tintColor={colors.primary} />}
+      ListHeaderComponent={
+        <AppButton
+          label="Send papers"
+          icon="camera"
+          accessibilityHint="Photograph the CMR, invoice and aviz for the office"
+          onPress={() => navigation.navigate("SendPapers", { plate: trips.find((t) => t.plate)?.plate ?? null })}
+        />
+      }
       ListEmptyComponent={<EmptyView icon="car-outline" title="No trips yet" hint="The office assigns trips to you. Pull down to check again." />}
       renderItem={({ item }) => <TripCard trip={item} onPress={() => navigation.navigate("TripDetail", { tripId: item.id })} />}
     />
@@ -85,7 +93,7 @@ function TripCard({ trip, onPress }: { trip: DriverTrip; onPress: () => void }) 
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`Trip ${trip.routeFrom} to ${trip.routeTo}, ${trip.clientName}, truck ${trip.plate}`}
+      accessibilityLabel={`${tripTitle(trip)}, ${trip.clientName}, truck ${trip.plate}`}
       accessibilityHint="Opens the trip"
       style={({ pressed }) => [
         styles.card,
@@ -99,17 +107,20 @@ function TripCard({ trip, onPress }: { trip: DriverTrip; onPress: () => void }) 
       </View>
       <View style={styles.routeRow}>
         <Text style={[styles.route, { color: colors.text }]} numberOfLines={2}>
-          {trip.routeFrom} → {trip.routeTo}
+          {tripTitle(trip)}
         </Text>
         <Ionicons name="chevron-forward" size={iconSize.md} color={colors.textMuted} />
       </View>
       <Text style={[styles.client, { color: colors.textMuted }]}>{trip.clientName}</Text>
+      {trip.documentCount > 0 ? <Text style={[styles.client, { color: colors.textMuted }]}>{photosSent(trip.documentCount)}</Text> : null}
       {state === "declared" && trip.uitStartDate && trip.uitValidityDays ? (
         <UitCountdown startDate={trip.uitStartDate} validityDays={trip.uitValidityDays} />
       ) : null}
     </Pressable>
   );
 }
+
+export const photosSent = (n: number) => (n === 1 ? "1 photo sent" : `${n} photos sent`);
 
 const styles = StyleSheet.create({
   list: { padding: spacing.lg, gap: spacing.md, width: "100%", maxWidth: DRIVER_MAX_WIDTH, alignSelf: "center", flexGrow: 1 },

@@ -5,7 +5,7 @@
  *
  *         not logged in  ->  auth stack: Login
  *         logged in      ->  tabs: Shipments (inbox -> capture, review, declaration, detail) | Settings (-> AI Playground)
- *         driver side    ->  no driver picked: DriverPicker; picked: MyTrips -> TripDetail
+ *         driver side    ->  no driver picked: DriverPicker; picked: MyTrips -> TripDetail, SendPapers
  *                           (the Android app, and the web page ?pane=driver; no login)
  *
  * Why:  one small file to change when the app's structure changes on theme day.
@@ -28,6 +28,7 @@ import { ReviewScreen } from "../screens/operator/ReviewScreen";
 import { ShipmentDetailScreen } from "../screens/operator/ShipmentDetailScreen";
 import { DriverPickerScreen } from "../screens/driver/DriverPickerScreen";
 import { MyTripsScreen } from "../screens/driver/MyTripsScreen";
+import { SendPapersScreen } from "../screens/driver/SendPapersScreen";
 import { TripDetailScreen } from "../screens/driver/TripDetailScreen";
 import { useAuth } from "../services/AuthContext";
 import { DriverProvider, useDriver } from "../services/DriverContext";
@@ -51,6 +52,7 @@ function DriverNavigator() {
     <DriverStack.Navigator screenOptions={{ headerTitleStyle: { fontFamily: fontFamily.condensedBold, fontSize: fontSize.title + 2 } }}>
       <DriverStack.Screen name="MyTrips" component={MyTripsScreen} options={{ title: "My trips" }} />
       <DriverStack.Screen name="TripDetail" component={TripDetailScreen} options={{ title: "Trip" }} />
+      <DriverStack.Screen name="SendPapers" component={SendPapersScreen} options={{ title: "Send papers" }} />
     </DriverStack.Navigator>
   );
 }

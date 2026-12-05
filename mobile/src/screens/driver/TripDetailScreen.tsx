@@ -25,8 +25,8 @@ import { usePoll } from "../../services/usePoll";
 import { useTheme } from "../../theme/ThemeContext";
 import { fontFamily, fontSize, iconSize, lineHeight, qrColors, radius, spacing } from "../../theme/tokens";
 import type { DriverTrip } from "../../types";
-import { DRIVER_MAX_WIDTH } from "./MyTripsScreen";
-import { tripState } from "./tripState";
+import { DRIVER_MAX_WIDTH, photosSent } from "./MyTripsScreen";
+import { tripState, tripTitle } from "./tripState";
 
 const QR_SIZE = 200;
 /** "8K3MXT6W2Q9D4F12" -> "8K3M XT6W 2Q9D 4F12": easier to read out to a police officer. */
@@ -90,9 +90,10 @@ export function TripDetailScreen({ route, navigation }: TripDetailProps) {
       <View style={styles.head}>
         <StatusBadge status={state} />
         <Text accessibilityRole="header" style={[styles.route, { color: colors.text }]}>
-          {trip.routeFrom} → {trip.routeTo}
+          {tripTitle(trip)}
         </Text>
         <Text style={[styles.client, { color: colors.textMuted }]}>{trip.clientName}</Text>
+        {trip.documentCount > 0 ? <Text style={[styles.client, { color: colors.textMuted }]}>{photosSent(trip.documentCount)}</Text> : null}
         <Text style={[styles.plate, { color: colors.text, borderColor: colors.text }]} accessibilityLabel={`Truck ${trip.plate}`}>
           {trip.plate}
         </Text>
@@ -100,8 +101,12 @@ export function TripDetailScreen({ route, navigation }: TripDetailProps) {
 
       {saveError ? <Banner tone="danger" title="Not saved" message={saveError} /> : null}
 
+      {state === "papers" ? (
+        <Notice icon="paper-plane-outline" title="Papers sent, waiting for the office" text="The office reads your photos and sends the declaration. The UIT code appears here by itself." />
+      ) : null}
+
       {state === "waiting" ? (
-        <Notice icon="hourglass-outline" title="Waiting for the office" text="The UIT code appears here as soon as ANAF issues it. Pull down to check again." />
+        <Notice icon="hourglass-outline" title="Waiting for the office" text="The UIT code appears here as soon as ANAF issues it." />
       ) : null}
 
       {(state === "declared" || state === "expired") && trip.uit && trip.uitStartDate && trip.uitValidityDays ? (

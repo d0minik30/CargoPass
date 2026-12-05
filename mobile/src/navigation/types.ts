@@ -36,6 +36,8 @@ export type DriverPickerStackParamList = {
 export type DriverStackParamList = {
   MyTrips: undefined;
   TripDetail: { tripId: string };
+  /** Plate prefilled from the driver's last trip, if any. */
+  SendPapers: { plate: string | null };
 };
 
 /** The bottom tabs after login. */
@@ -47,3 +49,4 @@ export type MainTabParamList = {
 export type SettingsProps = NativeStackScreenProps<SettingsStackParamList, "SettingsHome">;
 export type MyTripsProps = NativeStackScreenProps<DriverStackParamList, "MyTrips">;
 export type TripDetailProps = NativeStackScreenProps<DriverStackParamList, "TripDetail">;
+export type SendPapersProps = NativeStackScreenProps<DriverStackParamList, "SendPapers">;

@@ -13,8 +13,8 @@ import type { ShipmentStatus } from "../types";
 
 type Tone = "neutral" | "info" | "warning" | "success" | "danger";
 
-/** `expired` is derived from the UIT; `waiting` is the driver's view of anything before "declared". */
-export type BadgeStatus = ShipmentStatus | "expired" | "waiting";
+/** `expired` is derived from the UIT; `waiting` / `papers` are the driver's view of anything before "declared". */
+export type BadgeStatus = ShipmentStatus | "expired" | "waiting" | "papers";
 
 const STATUS: Record<BadgeStatus, { label: string; icon: keyof typeof Ionicons.glyphMap; tone: Tone }> = {
   draft: { label: "Draft", icon: "document-outline", tone: "neutral" },
@@ -26,6 +26,7 @@ const STATUS: Record<BadgeStatus, { label: string; icon: keyof typeof Ionicons.g
   closed: { label: "Closed", icon: "lock-closed", tone: "neutral" },
   expired: { label: "UIT expired", icon: "close-circle", tone: "danger" },
   waiting: { label: "Waiting for UIT", icon: "hourglass-outline", tone: "neutral" },
+  papers: { label: "Papers sent", icon: "paper-plane-outline", tone: "info" },
 };
 
 const toneColours = (c: Palette, tone: Tone) =>
