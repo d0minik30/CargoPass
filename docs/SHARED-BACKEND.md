@@ -67,5 +67,5 @@ database and its matching `DATA_KEY` with Dominik before switching to it.
 
 Run the LM Studio server on port 1234 with **"Serve on Local Network"** off. In `backend/.env`, set
 `AI_PROVIDER=openai-compatible`, `AI_BASE_URL=http://127.0.0.1:1234/v1`,
-`AI_MODEL=mistralai/ministral-3-3b`, and `AI_TIMEOUT_MS=300000`. If LM Studio requires authentication,
+`AI_MODEL=mistralai/ministral-3-3b`, and `AI_TIMEOUT_MS=120000` (the app waits 180 s; keep this below it). If LM Studio requires authentication,
 set `AI_API_KEY` to its token in the same file. Check `GET /ai/health` after login.

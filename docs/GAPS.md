@@ -118,6 +118,10 @@ From his handover (12-04):
 - [ ] shortcut · `confirmare`, `modifVehicul`, `stergere` do not look up the referenced UIT
 - [ ] shortcut · guessed: 2 s "in prelucrare", index from 5000000001, 60/min, 5 MB, `dateResponse` format
 
+From the read timeout (12-05):
+- [ ] later · a document whose model answer fails validation is read twice (2 × `AI_TIMEOUT_MS`), so 3 slow documents can still pass the app's 180 s
+- [ ] missing · no test for the `TIMEOUT` error: `apiClient.ts` imports Expo modules, which `node --test` cannot load
+
 From the test cases (12-05):
 - [ ] shortcut · test-case rates are placeholders (EUR 5.085, PLN 1.19), not real BNR rates · `docs/etransport/test-cases/*/expected.json`
 

@@ -72,7 +72,7 @@ const envSchema = z
     AI_MODEL: z.string().min(1).max(200).optional(),
     AI_API_KEY: z.string().min(1).optional(),
     ANTHROPIC_API_KEY: z.string().min(10).optional(),
-    AI_TIMEOUT_MS: z.coerce.number().int().min(1000).max(600_000).default(60_000),
+    AI_TIMEOUT_MS: z.coerce.number().int().min(1000).max(600_000).default(120_000),
     AI_MAX_TOKENS: z.coerce.number().int().min(16).max(32_000).default(1024),
     AI_TEMPERATURE: z.coerce.number().min(0).max(2).default(0.2),
     AI_MAX_BODY_BYTES: z.coerce.number().int().min(65_536).max(20_971_520).default(6_291_456),

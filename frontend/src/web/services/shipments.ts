@@ -6,7 +6,7 @@
  */
 import type { Driver, DocumentKind, Shipment } from "../../types";
 import { API_BASE_URL } from "../../config/api";
-import { ApiError, apiRequest } from "../../services/apiClient";
+import { ApiError, MODEL_READ_TIMEOUT_MS, apiRequest } from "../../services/apiClient";
 import { getAccessToken } from "../../services/tokenStorage";
 import { isClean } from "../logic/inbox";
 
@@ -105,7 +105,7 @@ export async function readDocuments(id: string, opts: { failOnce?: boolean } = {
     failedOnce.add(id);
     throw new Error("Could not read the documents. Try again.");
   }
-  return apiRequest<Shipment>("POST", path(id, "/extract"), { timeoutMs: 60_000 });
+  return apiRequest<Shipment>("POST", path(id, "/extract"), { timeoutMs: MODEL_READ_TIMEOUT_MS });
 }
 
 export async function updateShipment(id: string, patch: Patch): Promise<Shipment> {

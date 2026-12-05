@@ -9,7 +9,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { DocumentKind, Driver, DriverTrip } from "../../types";
 import type { Strings } from "../i18n/strings";
-import { ApiError, apiRequest } from "../../services/apiClient";
+import { ApiError, MODEL_READ_TIMEOUT_MS, apiRequest } from "../../services/apiClient";
 import { createSavedTrips } from "./savedTrips";
 
 const saved = createSavedTrips(AsyncStorage);
@@ -64,8 +64,8 @@ export function startPapers(driverId: string, plate: string): Promise<DriverTrip
 
 /** One photo for a trip; an invoice only on papers that are still in the office. */
 export function sendTripPhoto(driverId: string, tripId: string, kind: DocumentKind, imageBase64: string): Promise<DriverTrip> {
-  // Photos are a few MB on a mobile connection: allow more than the default 15 s.
-  return apiRequest<DriverTrip>("POST", `${trips(driverId)}/${encodeURIComponent(tripId)}/documents`, { auth: false, body: { kind, imageBase64 }, timeoutMs: 60_000 });
+  // A few MB on a mobile connection, and the server reads the photo with the model before saving it.
+  return apiRequest<DriverTrip>("POST", `${trips(driverId)}/${encodeURIComponent(tripId)}/documents`, { auth: false, body: { kind, imageBase64 }, timeoutMs: MODEL_READ_TIMEOUT_MS });
 }
 
 /** TRUCK CHANGED on a declared trip: waits as `truckChange` until the office tells ANAF. 409 SAME_PLATE. */

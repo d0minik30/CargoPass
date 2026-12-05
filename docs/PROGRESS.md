@@ -503,6 +503,17 @@ Ran `npm.cmd run ai:accuracy` from `backend/` with LM Studio, provider `openai-c
 
 ## Krisztian: ANAF simulator
 
+### 2026-12-05 23:00 · Document reading waits 180 s
+- **Done:** "Read documents" (web) and the driver's photo upload wait 180 s instead of 60 s; the backend's
+  per-call model limit is 120 s by default (was 60 s). A timeout now shows "The server is taking long to answer"
+  (code `TIMEOUT`, still status 0) instead of "Cannot reach the server". Design: `docs/superpowers/specs/2026-12-05-read-timeout-design.md`.
+- **Changed:** shared `frontend/src/services/apiClient.ts` (+`MODEL_READ_TIMEOUT_MS`, `TIMEOUT` code);
+  `web/services/shipments.ts` (Dávid), `app/services/driver.ts` (Aron); `backend/src/config/env.ts` and
+  `.env.example` (`AI_TIMEOUT_MS` 120000); `SHARED-BACKEND.md`.
+- **Others must do:** everyone: set `AI_TIMEOUT_MS=120000` in your `backend/.env` (or delete the line). Roby: the same on the shared laptop.
+- **Next:** backup video, app name.
+- **Blocked by:** nothing.
+
 ### 2026-12-05 22:30 · Pitch: accuracy and the empty-app demo
 - **Done:** `docs/PITCH.md`: accuracy is now Qwen 3.5 9B on a laptop, 634/636 fields (99.7%) on 23
   documents in 11 languages, 5 of them real, 0 wrong (Dominik's run, `benchmark/photos/`); the live demo

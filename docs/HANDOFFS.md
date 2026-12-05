@@ -69,6 +69,10 @@ Details: Dávid's and Aron's sections in `PROGRESS.md`.
 
 ## For Roby (AI)
 
+- [ ] On the shared laptop set `AI_TIMEOUT_MS=120000` in `backend/.env` (SHARED-BACKEND.md said 300000). The app now
+      waits 180 s for document reading and must outlast the backend. Your driver photo check runs a full reading
+      (21-74 s), so the driver upload uses the same 180 s (from Krisztian, 12-05)
+
 - [ ] FYI, I changed your cases: ML-HU-401 and ML-PL-405 `goods.0.netKg` now accept the kg quantity
       (`[null, 625.5]`, `[null, 780.25]`): the line is sold in kg, so it is the net weight. Revert if you disagree.
       Code now also fixes a supplier read as the Romanian buyer (from Dominik, 12-05)
@@ -143,7 +147,8 @@ Details: Dávid's and Aron's sections in `PROGRESS.md`.
 
 ## For Dávid (operator web)
 
-- [ ] "Read documents" gives up after 60 s (`readDocuments`, `web/services/shipments.ts:108`), but in Dominik's
+- [x] (done by Krisztian in your file: `readDocuments` now waits 180 s, `MODEL_READ_TIMEOUT_MS` in
+      `services/apiClient.ts`) "Read documents" gives up after 60 s (`readDocuments`, `web/services/shipments.ts:108`), but in Dominik's
       Qwen 3.5 9B run one document took 21-74 s (`benchmark/photos/`), so invoice + CMR + e-mail is about 60 s
       and a 2-page invoice alone is 74 s. Raise the limit to match the backend's `AI_TIMEOUT_MS`, or time it on
       the demo laptop first (from Krisztian, 12-05)
