@@ -32,11 +32,7 @@ import { useWebStrings } from "../i18n/useWebStrings";
 type Props = NativeStackScreenProps<OperatorStackParamList, "ShipmentDetail">;
 
 /** PROJECT.md §2.5 order. */
-const TIMELINE: [ShipmentStatus, string][] = [
-  ["draft", "Draft"], ["needs_review", "Needs review"], ["ready", "Ready to send"], ["submitted", "Sent to ANAF"],
-  ["declared", "Declared"], ["delivered", "Delivered"], ["closed", "Closed"],
-];
-const CONFIRMED = { full: "full delivery", partial: "partial delivery", rejected: "rejection" } as const;
+const TIMELINE: ShipmentStatus[] = ["draft", "needs_review", "ready", "submitted", "declared", "delivered", "closed"];
 
 export function ShipmentDetailScreen({ route }: Props) {
   const { colors } = useTheme();
@@ -107,7 +103,7 @@ export function ShipmentDetailScreen({ route }: Props) {
   const driver = drivers.find((d) => d.id === shipment.driverId);
   const canConfirm = shipment.status === "delivered";
   const noUit = !needsUit(shipment);
-  const named = TIMELINE.map(([s]): [ShipmentStatus, string] => [s, t.status[s]]);
+  const named = TIMELINE.map((s): [ShipmentStatus, string] => [s, t.status[s]]);
   const timeline = noUit ? named.filter(([s]) => s !== "submitted" && s !== "declared").map(([s, l]): [ShipmentStatus, string] => [s, s === "ready" ? t.common.withTheDriver : l]) : named; // nothing is sent to ANAF
   const reached = timeline.findIndex(([s]) => s === shipment.status);
   const audit = [...shipment.audit].sort((a, b) => b.at.localeCompare(a.at));
@@ -143,7 +139,7 @@ export function ShipmentDetailScreen({ route }: Props) {
           <Card title={t.detail.truckChange}>
             <View style={styles.row} accessibilityRole="text">
               <Ionicons name="swap-horizontal" size={iconSize.md} color={colors.warning} />
-              <Text style={[styles.body, { color: colors.text }]}>The driver reports a new truck: {shipment.transport.plate ?? "no plate"} → {shipment.truckChange.plate}</Text>
+              <Text style={[styles.body, { color: colors.text }]}>{t.detail.newTruck(shipment.transport.plate ?? t.detail.noPlate, shipment.truckChange.plate)}</Text>
             </View>
             <AppTextField label={t.detail.noteAnaf} placeholder={t.detail.noteAnafPlaceholder} value={anafNote} onChangeText={setAnafNote} maxLength={200} showCounter />
             {changeError ? <Banner tone="danger" title={t.detail.couldNotChange} message={changeError} /> : null}
@@ -162,7 +158,7 @@ export function ShipmentDetailScreen({ route }: Props) {
 
         <Card title={t.detail.confirmDelivery}>
           {shipment.confirmation ? (
-            <Text style={[styles.body, { color: colors.text }]}>You confirmed this shipment: {CONFIRMED[shipment.confirmation]}.</Text>
+            <Text style={[styles.body, { color: colors.text }]}>{t.detail.confirmed[shipment.confirmation]}</Text>
           ) : (
             <Text style={[styles.body, { color: colors.textMuted }]}>{canConfirm ? t.detail.reported : t.detail.notReported}</Text>
           )}

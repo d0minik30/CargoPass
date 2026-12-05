@@ -18,7 +18,6 @@ import { Card } from "../../components/Card";
 import { focusRing } from "../../components/focusRing";
 import { PaperLabel } from "./PaperLabel";
 
-export const DOCUMENT_LABEL: Record<DocumentKind, string> = { invoice: "Invoice · Factură", cmr: "CMR", aviz: "Delivery note · Aviz" };
 const KINDS: DocumentKind[] = ["invoice", "cmr", "aviz"];
 const PAGE_RATIO = 3 / 4; // portrait A4-ish frame
 

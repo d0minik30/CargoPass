@@ -14,7 +14,7 @@ import { AppButton } from "../../components/AppButton";
 import { Card } from "../../components/Card";
 import { CheckSummary } from "../components/CheckSummary";
 import { TransportEmailBox } from "../components/TransportEmailBox";
-import { DOCUMENT_LABEL, DocumentViewer } from "../components/DocumentViewer";
+import { DocumentViewer } from "../components/DocumentViewer";
 import { CheckLine, FieldRow, checkFor } from "../components/FieldRow";
 import { focusRing } from "../../components/focusRing";
 import { GOODS_FIELDS, GoodsLineCard } from "../components/GoodsLineCard";

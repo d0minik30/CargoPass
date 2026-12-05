@@ -20,7 +20,7 @@ Report template (keep it short):
 | Dominik (captain) | Backend: shipments, declaration, driver routes | Extractor fixes from Roby's run (PDF columns, NC recovery, unit price, currency, VAT country); next: help with the demo |
 | Roby | AI extraction (`backend/src/modules/ai`) | Two full Ministral 3B runs logged (59/69 and 60/69). Next up is invoice accuracy. |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator, research numbers and 6 test cases done; next: simulator shortcuts in GAPS |
-| Dávid | Operator web app (Expo web) | PDF flow + noUit badge checked live, polish done (by Aron); open: BNR lookup for typed EUR |
+| Dávid | Operator web app (Expo web) | Romanian checked on all screens (by Aron); next: Remove page; open: BNR lookup for typed EUR |
 | Aron | Driver Android app | Driver app in Romanian + English (RO / EN switch); next: ask Robi about the UIT expiry day |
 
 ---
@@ -415,6 +415,20 @@ Ran `npm.cmd run ai:accuracy` from `backend/` with LM Studio, provider `openai-c
 - **Blocked by:** nothing.
 
 ## Dávid: operator web app
+
+### 2026-12-05 17:10 · Romanian checked on the remaining screens (done by Aron, covering until 19:40)
+- **Done:** read the shipment screen, Declaration, document viewer and e-mail box in Romanian and English,
+  and looked at them in the browser at laptop width (shipment, viewer, Capture + e-mail box: nothing cut
+  off; Declaration not opened, it needs an approved shipment). Fixed: two English sentences left on the
+  shipment screen ("The driver reports a new truck", "You confirmed this shipment"), now in both lists;
+  Romanian grammar ("Factură adăugat", "Respinge-o" pointing at the goods, "Valid" for a declaration,
+  "atinsă" on every timeline step, "Camion schimbat pe"); English "Transport · Transport" and
+  "In processing". Removed the unused `DOCUMENT_LABEL` and the unused timeline labels.
+- **Changed:** `web/i18n/strings.ts` (new `detail.newTruck`, `detail.confirmed`), `ShipmentDetailScreen`,
+  `DocumentViewer`, `ReviewScreen` (import only).
+- **Others must do:** nothing. Server check messages still English (Dominik, GAPS).
+- **Next:** "Remove page" on Capture and Review.
+- **Blocked by:** nothing.
 
 ### 2026-12-05 16:30 · Operator app in Romanian (done by Aron, Dávid approved)
 - **Done:** every operator text in English and Romanian (`web/i18n/strings.ts`, typed): Inbox and its
