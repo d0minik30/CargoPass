@@ -10,7 +10,7 @@ import { randomUUID } from "node:crypto";
 import type { AppContext } from "../../context";
 import { deleteDocumentImage, findDocumentImage, insertDocumentImage, type DocumentImage } from "../../db/documentImages.repo";
 import { driverExists } from "../../db/drivers.repo";
-import { findShipment, insertShipment, listShipments as listRows, saveShipment } from "../../db/shipments.repo";
+import { deleteShipment, findShipment, insertShipment, listShipments as listRows, saveShipment } from "../../db/shipments.repo";
 import type { AuthUser } from "../../middleware/authGuard";
 import { AppError, notFound } from "../../middleware/errors";
 import { toModelImage } from "../ai/image";
@@ -140,6 +140,12 @@ export function removeDocument(ctx: AppContext, user: AuthUser, id: string, docu
     save(ctx, user, s, `Document removed (${doc.kind})`);
   })();
   return s;
+}
+
+/** A draft the office does not keep ("Discard" on Capture, "Delete draft"): gone with its papers. Only drafts: nothing read or sent is lost. */
+export function deleteDraft(ctx: AppContext, id: string): void {
+  mustBeIn(load(ctx, id), ["draft"], "Only a draft can be deleted");
+  deleteShipment(ctx.db, id);
 }
 
 /** Stores (or, with empty text, removes) the buyer's transport e-mail; Read documents reads it. */

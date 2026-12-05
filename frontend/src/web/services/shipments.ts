@@ -26,6 +26,11 @@ export async function createShipment(): Promise<Shipment> {
   return apiRequest<Shipment>("POST", "/shipments");
 }
 
+/** Deletes a draft with its papers (only drafts: 409 otherwise). */
+export async function deleteShipment(id: string): Promise<void> {
+  await apiRequest<unknown>("DELETE", path(id));
+}
+
 export type OfficeSource = "buyer" | "supplier" | "carrier" | "office";
 
 /** A photo or a PDF, as base64 or a data: URL; the backend takes exactly one of the two. */
@@ -119,6 +124,16 @@ export async function listDrivers(): Promise<Driver[]> {
 /** The office adds a driver by name (2-80 characters); 400 on a bad name. */
 export async function createDriver(name: string): Promise<Driver> {
   return apiRequest<Driver>("POST", "/drivers", { body: { name: name.trim() } });
+}
+
+/** The office corrects a driver's name (2-80 characters). */
+export async function renameDriver(id: string, name: string): Promise<Driver> {
+  return apiRequest<Driver>("PATCH", `/drivers/${encodeURIComponent(id)}`, { body: { name: name.trim() } });
+}
+
+/** Removes a driver; 409 DRIVER_BUSY while the driver is on an open shipment. */
+export async function deleteDriver(id: string): Promise<void> {
+  await apiRequest<unknown>("DELETE", `/drivers/${encodeURIComponent(id)}`);
 }
 
 export async function approveShipment(id: string): Promise<Shipment> {

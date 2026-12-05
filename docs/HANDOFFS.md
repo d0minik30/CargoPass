@@ -10,6 +10,10 @@ Rules (`AGENTS.md` → "Handoffs"):
 
 ## For Dominik (backend)
 
+- [ ] FYI: `PATCH /drivers/:driverId { name }` and `DELETE /drivers/:driverId` in your drivers module (`647799a`), office only. Delete answers 409 `DRIVER_BUSY` while the driver is on a shipment that is not closed; closed ones get `driverId: null` and an audit line "Driver <name> deleted". Tests: `tests/driverManage.test.ts` (from Dávid, 12-06)
+
+- [ ] FYI: I added `DELETE /shipments/:id` in your shipments module (`797a014`): drafts only (409 WRONG_STATUS otherwise), office only, 204; the stored papers go by ON DELETE CASCADE; test `tests/deleteDraft.test.ts`. Pull and restart the shared backend so Save draft / Delete draft work there (from Dávid, 12-06)
+
 - [x] (Validate driver document photos before saving) With Roby: on the driver's photo route (`POST /drivers/:id/trips/:tripId/documents`) refuse a blurry or empty photo with **422 `PHOTO_UNREADABLE`** + a message; you decide what counts. Other errors stay as they are. The driver app already shows it (`d65531d`): the app matches the code `PHOTO_UNREADABLE` only, so please use exactly that (from Dávid, 12-05)
 
 **Frontend briefing (from Aron, 12-05 17:45; Aron covered Dávid's area until 19:40).** All your
@@ -152,6 +156,10 @@ Details: Dávid's and Aron's sections in `PROGRESS.md`.
 
 ## For Dávid (operator web)
 
+- [ ] **New shipment is created at the first save now** (Dominik, 12-06, on top of your `757f4fb`): "New shipment"
+      only opens Capture (`Capture: { shipmentId?, fresh? }`); the draft is created when a paper is chosen or the
+      e-mail is saved (`ensureShipment` in CaptureScreen, `TransportEmailBox` takes `shipment: null` + `ensureShipment`).
+      Your ask-before-discard and Save draft stay; Save draft is off until something is added. Pull before touching Capture (from Dominik, 12-06)
 - [ ] **New office look + simpler Capture** (Dominik, 12-05): white, Inter, small corners; one "Add photo or PDF"
       button, folded "Sent by", delivery note behind a link. Run `npm install` after pulling. See
       `docs/FRONTEND-CHANGES.md` §10 (from Dominik, 12-05)
@@ -237,6 +245,8 @@ Details: Dávid's and Aron's sections in `PROGRESS.md`.
       `byDriver: true` (show them on ShipmentDetail) (from Dominik, 12-05)
 
 ## For Aron (driver Android)
+
+- [ ] FYI: the office can now rename and delete drivers (Settings, `15fc5a2`). A deleted driver's saved choice on a phone gets 404 on trips: your "forget a driver the server no longer knows" (571ec61) covers it (from Dávid, 12-06)
 
 - [x] (d65531d, done by Dávid with his OK; FYI it is in your SendPapersScreen + word list) Send papers: when a photo upload answers 422 `PHOTO_UNREADABLE`, stop on that slot, say in RO/EN "This photo is blurry or shows nothing. Take it again.", clear that photo, keep the ones already sent; other errors as now. Backend: Dominik + Roby (from Dávid, 12-05)
 

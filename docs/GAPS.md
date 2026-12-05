@@ -130,6 +130,7 @@ From the test cases (12-05):
 
 ## Dávid (operator web)
 
+- [ ] shortcut · a new shipment left by closing the browser tab (not the app's back) stays as an empty draft; Delete draft in Running removes it; a failed quiet delete does the same · `web/screens/CaptureScreen.tsx` (Dávid, 12-06)
 - [ ] shortcut · "Add photo or PDF" shrinks photos in the browser (longest side 2000 px, JPEG 0.7); an iPhone HEIC photo cannot be opened there and shows an error · `web/services/pickFile.ts` (Dominik, 12-05)
 From the `// shortcut:` comments in `frontend/src` (12-05):
 - [ ] shortcut · PDF upload and "Open PDF" are web only (the operator app runs in the browser); on Android the office adds photos and sees "Open the PDF in the web app" · `web/services/pickFile.ts`, `DocumentViewer.tsx` (Dávid, 12-05)

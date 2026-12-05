@@ -14,7 +14,8 @@ import { fontFamily, fontSize, lineHeight, spacing } from "../../theme/tokens";
 import { AppButton } from "../../components/AppButton";
 import { Banner } from "../../components/StateViews";
 
-export function RemovePageButton({ label, onRemove, disabled = false }: { label: string; onRemove: () => Promise<void>; disabled?: boolean }) {
+/** `confirmText` / `confirmLabel` / `errorTitle`: the same two-step confirm for another thing to delete (a draft). */
+export function RemovePageButton({ label, onRemove, disabled = false, confirmText, confirmLabel, errorTitle }: { label: string; onRemove: () => Promise<void>; disabled?: boolean; confirmText?: string; confirmLabel?: string; errorTitle?: string }) {
   const { colors } = useTheme();
   const t = useWebStrings();
   const [asking, setAsking] = useState(false);
@@ -39,16 +40,16 @@ export function RemovePageButton({ label, onRemove, disabled = false }: { label:
     <View style={styles.gap}>
       {asking ? (
         <View style={styles.gap}>
-          <Text style={[styles.text, { color: colors.text }]}>{t.pages.confirm}</Text>
+          <Text style={[styles.text, { color: colors.text }]}>{confirmText ?? t.pages.confirm}</Text>
           <View style={styles.actions}>
-            <AppButton label={t.pages.remove} icon="trash-outline" variant="danger" loading={busy} disabled={busy} onPress={() => void confirm()} />
+            <AppButton label={confirmLabel ?? t.pages.remove} icon="trash-outline" variant="danger" loading={busy} disabled={busy} onPress={() => void confirm()} />
             <AppButton label={t.common.cancel} variant="ghost" disabled={busy} onPress={() => { setAsking(false); setError(null); }} />
           </View>
         </View>
       ) : (
         <AppButton label={label} icon="trash-outline" variant="secondary" disabled={disabled} onPress={() => setAsking(true)} />
       )}
-      {error ? <Banner tone="danger" title={t.pages.couldNotRemove} message={error} /> : null}
+      {error ? <Banner tone="danger" title={errorTitle ?? t.pages.couldNotRemove} message={error} /> : null}
     </View>
   );
 }

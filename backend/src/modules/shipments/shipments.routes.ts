@@ -15,7 +15,7 @@ import { confirmDelivery } from "./confirm";
 import { changeVehicle, refuseTruckChange } from "./vehicle";
 import { extractShipment } from "./extract";
 import { submitShipment } from "./submit";
-import { addDocument, approveShipment, removeDocument, getDocumentImage, createShipment, getShipment, getXml, listShipments, setTransportRequest, updateShipment } from "./shipments.service";
+import { addDocument, approveShipment, deleteDraft, removeDocument, getDocumentImage, createShipment, getShipment, getXml, listShipments, setTransportRequest, updateShipment } from "./shipments.service";
 
 export function registerShipmentRoutes(app: FastifyInstance, deps: RouteDeps): void {
   const { ctx, requireAuth, requireRole } = deps;
@@ -55,6 +55,12 @@ export function registerShipmentRoutes(app: FastifyInstance, deps: RouteDeps): v
     const { id, documentId } = parseInput(documentParamsSchema, request.params);
     const image = getDocumentImage(ctx, id, documentId);
     return reply.type(image.mediaType).send(image.data);
+  });
+
+  app.delete("/shipments/:id", operators, async (request, reply) => {
+    const { id } = parseInput(shipmentIdParamSchema, request.params);
+    deleteDraft(ctx, id);
+    return reply.code(204).send();
   });
 
   app.delete("/shipments/:id/documents/:documentId", operators, async (request) => {

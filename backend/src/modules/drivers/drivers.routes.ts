@@ -1,7 +1,8 @@
 /**
  * modules/drivers/drivers.routes.ts
  *
- * What: GET /drivers (the driver list), POST /drivers { name } (office adds a driver), and the
+ * What: GET /drivers (the driver list), POST /drivers { name } (office adds a driver),
+ *       PATCH /drivers/:driverId { name } and DELETE /drivers/:driverId (office), and the
  *       driver app's routes:
  *       GET  /drivers/:driverId/trips                        (approved trips + papers they sent)
  *       POST /drivers/:driverId/shipments                    { plate } (Send papers: starts a draft)
@@ -22,7 +23,8 @@ import { parseInput } from "../../middleware/errors";
 import { imageBase64Schema } from "../ai/image";
 import { plateSchema } from "../shipments/shipments.schema";
 import { DOCUMENT_KINDS } from "../shipments/shipments.types";
-import { addTripPhoto, listTrips, markDelivered, reportTruckChange, startPapers } from "./drivers.service";
+import { currentUser } from "../../middleware/authGuard";
+import { addTripPhoto, deleteDriver, listTrips, markDelivered, renameDriver, reportTruckChange, startPapers } from "./drivers.service";
 
 const id = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/);
 const driverParams = z.object({ driverId: id });
@@ -42,6 +44,18 @@ export function registerDriverRoutes(app: FastifyInstance, deps: RouteDeps): voi
     const driver = { id: `d-${randomUUID().slice(0, 8)}`, name };
     insertDriver(ctx.db, driver);
     return reply.code(201).send(driver);
+  });
+
+  // The office corrects a name or removes a driver (not while on an open shipment: 409 DRIVER_BUSY).
+  const office = { preHandler: [requireAuth, requireRole("user", "admin")] };
+  app.patch("/drivers/:driverId", office, async (request) => {
+    const { driverId } = parseInput(driverParams, request.params);
+    return renameDriver(ctx, driverId, parseInput(newDriverBody, request.body).name);
+  });
+  app.delete("/drivers/:driverId", office, async (request, reply) => {
+    const { driverId } = parseInput(driverParams, request.params);
+    deleteDriver(ctx, currentUser(request), driverId);
+    return reply.code(204).send();
   });
 
   app.get("/drivers/:driverId/trips", async (request) => {

@@ -29,6 +29,32 @@ Report template (keep it short):
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 
+### 2026-12-06 · Home button in the office header
+- **Done:** "Home" text button (house icon, RO "Acasă") top left on every office screen: on the Inbox it brings back
+  "Needs you", elsewhere it goes back to the Inbox (on web it takes the back arrow's place). Checked in the browser
+- **Changed (shared):** `navigation/RootNavigator.tsx` (operator stack `headerLeft`). Dávid's files: new `web/components/HomeButton.tsx`,
+  `InboxScreen.tsx`, `web/i18n/strings.ts` (`common.home`)
+- **Others must do:** Dávid: pull before touching the header or the Inbox
+- **Next:** second full run, then the declaration
+- **Blocked by:** nothing
+
+### 2026-12-06 · Fuller office Inbox
+- **Done:** Inbox shows five count tiles (Need you, On the road, No UIT needed, Closed, Drafts; a tap switches tab),
+  columns start open, a hint line under each column, dashed "Nothing here" boxes in empty columns. RO + EN. Checked in the browser
+- **Changed:** Dávid's files: `web/screens/InboxScreen.tsx`, `web/i18n/strings.ts` (`inbox.columnHint`, `inbox.stat`)
+- **Others must do:** Dávid: pull before touching the Inbox
+- **Next:** second full run, then the declaration
+- **Blocked by:** nothing
+
+### 2026-12-06 01:00 · No empty drafts
+- **Done:** "New shipment" stores nothing. The draft is created at the first save (a paper chosen, the e-mail
+  saved); opening Capture and leaving, refreshing, or cancelling the file picker leaves no draft. Checked in the
+  browser (0, 0, 0 drafts; 1 after adding an invoice; Save draft keeps it). Builds on Dávid's `757f4fb`
+- **Changed (shared):** `navigation/types.ts` (`Capture.shipmentId` optional). Dávid's `CaptureScreen`, `InboxScreen`, `TransportEmailBox`
+- **Others must do:** Dávid: pull before touching Capture (HANDOFFS)
+- **Next:** second full run, then the declaration
+- **Blocked by:** nothing
+
 ### 2026-12-06 00:40 · Fewer false errors after reading (first full run)
 - **Done:** first real run (Lumière PDF + e-mail, Qwen) read everything right but left 7 errors. Now:
   no unit printed + whole-number quantities → H87 (pieces) with a note; only a total weight → split across
@@ -612,6 +638,26 @@ Ran `npm.cmd run ai:accuracy` from `backend/` with LM Studio, provider `openai-c
 - **Blocked by:** nothing.
 
 ## Dávid: operator web app
+
+### 2026-12-06 01:00 · Manage drivers in Settings
+- **Done:** Settings → Drivers lists every driver with "Edit name" (in place) and "Delete driver" (asks
+  first; refused while the driver is on an open shipment, the server says which); adding, renaming and
+  deleting show a short note at the bottom ("Kovács István added"). Checked live on the local backend.
+- **Changed:** backend `PATCH` / `DELETE /drivers/:driverId` (`647799a`, Dominik told); frontend `15fc5a2`: new
+  `web/components/DriversCard.tsx`, `web/components/Toast.tsx`, `screens/SettingsScreen.tsx` (shared), word list.
+- **Others must do:** Dominik: pull and restart the shared backend (both new routes).
+- **Next:** run the test invoice again on the shared backend.
+- **Blocked by:** nothing.
+
+### 2026-12-06 00:40 · Save draft; discard what was not saved
+- **Done:** New shipment is kept only when the operator taps "Save draft" or reads it. Leaving an empty new
+  one discards it quietly; with papers or an e-mail a dialog asks Discard / Save draft / Keep editing.
+  Running → Drafts has "Delete draft" (with a confirm). Checked live: empty leave, discard, save, delete.
+- **Changed:** backend `DELETE /shipments/:id` (drafts only, `797a014`, Dominik told); frontend `757f4fb`:
+  `navigation/types.ts` (shared: `Capture.fresh`), Capture, Inbox, `RemovePageButton` (own texts), word list.
+- **Others must do:** Dominik: pull and restart the shared backend.
+- **Next:** driver management in Settings (edit, delete, "added" toast).
+- **Blocked by:** nothing.
 
 ### 2026-12-05 23:55 · Border crossing as a searchable dropdown (done by Aron)
 - **Done:** the border crossing on Review is one field with a dropdown and a search box (name without diacritics,
