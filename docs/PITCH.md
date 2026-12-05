@@ -57,7 +57,7 @@ Invoice + CMR  →  AI reads  →  ANAF rules check  →  Approve  →  ANAF  �
 5. **Driver's phone:** large UIT, QR code, "15 days left". Works **offline**, reminds the driver before expiry, and has **Truck changed** and **Delivered** buttons.
 
 **8. Why you can trust it: the AI reads, the code decides**
-- AI reading accuracy: **86% (local Ministral 3B, our test documents)**, and we keep improving it.
+- AI reading accuracy: **86% (Ministral 3B, our test documents)**, and we keep improving it.
 - The AI never declares. **Plain code checks every field** against ANAF's official schema and rules, the CUI check digit, the weight and value limits, and the sums.
 - If something is missing or does not match (e.g. invoice total vs. lines), it **says so instead of guessing**.
 - Audit log: what the AI read, who changed what, who approved.
