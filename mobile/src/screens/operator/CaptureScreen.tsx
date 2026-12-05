@@ -9,10 +9,11 @@ import { Ionicons } from "@expo/vector-icons";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { Asset } from "expo-asset";
 import React, { useEffect, useRef, useState } from "react";
-import { Image, Platform, StyleSheet, Text, View } from "react-native";
+import { Image, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { AppButton } from "../../components/AppButton";
 import { Card } from "../../components/Card";
-import { FromDriver } from "../../components/FromDriver";
+import { focusRing } from "../../components/focusRing";
+import { PaperLabel } from "../../components/PaperLabel";
 import { Screen } from "../../components/Screen";
 import { Banner, LoadingView } from "../../components/StateViews";
 import type { OperatorStackParamList } from "../../navigation/types";
@@ -20,11 +21,19 @@ import { errorMessage } from "../../services/apiClient";
 import { pickImageBase64 } from "../../services/imagePicker";
 import { addDocument, fetchDocumentImage, getShipment, readDocuments, urlToDataUrl } from "../../services/shipments";
 import { useTheme } from "../../theme/ThemeContext";
-import { fontFamily, fontSize, iconSize, lineHeight, radius, spacing } from "../../theme/tokens";
+import { MIN_TOUCH_SIZE, fontFamily, fontSize, iconSize, lineHeight, radius, spacing } from "../../theme/tokens";
 import type { Shipment } from "../../types";
 
 type Props = NativeStackScreenProps<OperatorStackParamList, "Capture">;
 type Kind = "invoice" | "cmr" | "aviz";
+type Source = "office" | "buyer" | "supplier" | "carrier";
+
+const SOURCES: { value: Source; label: string }[] = [
+  { value: "office", label: "Office" },
+  { value: "buyer", label: "Buyer" },
+  { value: "supplier", label: "Supplier" },
+  { value: "carrier", label: "Carrier" },
+];
 
 const SLOTS: { kind: Kind; label: string; demo?: number }[] = [
   { kind: "invoice", label: "Invoice · Factură", demo: require("../../../assets/demo/invoice-fliesen-weber.png") },
@@ -44,6 +53,7 @@ export function CaptureScreen({ navigation, route }: Props) {
   const [addError, setAddError] = useState<string | null>(null);
   const [readError, setReadError] = useState<string | null>(null);
   const [thumbs, setThumbs] = useState<Record<string, string>>({});
+  const [sources, setSources] = useState<Partial<Record<Kind, Source>>>({}); // who sent the slot's next upload
   const requested = useRef(new Set<string>());
 
   useEffect(() => {
@@ -59,8 +69,9 @@ export function CaptureScreen({ navigation, route }: Props) {
     }
   }, [shipment]);
 
-  // shortcut: adding to a filled slot appends another document; the slot shows the newest one.
-  const newestOf = (kind: Kind) => shipment?.documents.filter((d) => d.kind === kind).pop();
+  // Adding to a filled slot appends another page; the slot shows the newest one.
+  const pagesOf = (kind: Kind) => shipment?.documents.filter((d) => d.kind === kind) ?? [];
+  const newestOf = (kind: Kind) => pagesOf(kind).pop();
   const uriOf = (kind: Kind) => newestOf(kind)?.uri;
   const hasDocument = (shipment?.documents.length ?? 0) > 0;
 
@@ -70,7 +81,7 @@ export function CaptureScreen({ navigation, route }: Props) {
     setAddError(null);
     try {
       const image = await getImage();
-      if (image) setShipment(await addDocument(shipmentId, kind, image));
+      if (image) setShipment(await addDocument(shipmentId, kind, image, sources[kind] ?? "office"));
     } catch (caught) {
       setAddError(errorMessage(caught));
     } finally {
@@ -105,6 +116,9 @@ export function CaptureScreen({ navigation, route }: Props) {
       <View style={styles.page}>
         {SLOTS.map(({ kind, label, demo: asset }) => {
           const uri = uriOf(kind);
+          const newest = newestOf(kind);
+          const pages = pagesOf(kind).length;
+          const source = sources[kind] ?? "office";
           const busy = busyKind === kind;
           return (
             <Card key={kind}>
@@ -114,10 +128,22 @@ export function CaptureScreen({ navigation, route }: Props) {
                 </View>
                 <View style={styles.slotMain}>
                   <Text style={[styles.label, { color: colors.text }]}>{label}</Text>
-                  <Text style={[styles.hint, { color: colors.textMuted }]}>{uri ? "Added" : "Not added yet"}</Text>
-                  {newestOf(kind)?.byDriver ? <FromDriver /> : null}
+                  <Text style={[styles.hint, { color: colors.textMuted }]}>{pages ? `${pages} ${pages === 1 ? "page" : "pages"}` : "Not added yet"}</Text>
+                  {newest ? <PaperLabel document={newest} /> : null}
+                  <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel={`Who sent the ${label}?`}>
+                    <Text style={[styles.hint, { color: colors.text }]}>Who sent it?</Text>
+                    {SOURCES.map((o) => {
+                      const on = o.value === source;
+                      return (
+                        <Pressable key={o.value} onPress={() => setSources((all) => ({ ...all, [kind]: o.value }))} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={o.label}
+                          style={(state) => [styles.chip, on ? { backgroundColor: colors.primary, borderColor: colors.primary } : { backgroundColor: colors.surface, borderColor: colors.border }, focusRing(state, colors.text)]}>
+                          <Text style={[styles.chipLabel, { color: on ? colors.onPrimary : colors.text }]}>{o.label}</Text>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
                   <View style={styles.actions}>
-                    <AppButton label={uri ? "Replace photo or file" : "Add photo or file"} icon="image-outline" variant="secondary" loading={busy} disabled={!!busyKind && !busy} onPress={() => void add(kind, pick())} />
+                    <AppButton label={uri ? "Add page" : "Add photo or file"} icon="image-outline" variant="secondary" loading={busy} disabled={!!busyKind && !busy} onPress={() => void add(kind, pick())} />
                     {asset ? <AppButton label="Use demo document" icon="document-text-outline" variant="ghost" disabled={!!busyKind} onPress={() => void add(kind, demo(asset))} /> : null}
                   </View>
                 </View>
@@ -148,6 +174,9 @@ const styles = StyleSheet.create({
   slotMain: { flex: 1, gap: spacing.sm },
   label: { fontFamily: fontFamily.semibold, fontSize: fontSize.title, lineHeight: lineHeight.title },
   hint: { fontFamily: fontFamily.regular, fontSize: fontSize.body, lineHeight: lineHeight.body },
+  chips: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: spacing.sm },
+  chip: { minHeight: MIN_TOUCH_SIZE, justifyContent: "center", paddingHorizontal: spacing.md, borderRadius: radius.md, borderWidth: 1 },
+  chipLabel: { fontFamily: fontFamily.medium, fontSize: fontSize.body },
   actions: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   gap: { gap: spacing.md },
   alignStart: { alignSelf: "flex-start" },

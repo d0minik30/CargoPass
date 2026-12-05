@@ -27,8 +27,8 @@ export async function createShipment(): Promise<Shipment> {
 }
 
 /** `image` is the photo as base64 or a data: URL. */
-export async function addDocument(id: string, kind: DocumentKind, image: string): Promise<Shipment> {
-  return apiRequest<Shipment>("POST", path(id, "/documents"), { body: { kind, imageBase64: image }, timeoutMs: 30_000 });
+export async function addDocument(id: string, kind: DocumentKind, image: string, source?: "buyer" | "supplier" | "carrier" | "office"): Promise<Shipment> {
+  return apiRequest<Shipment>("POST", path(id, "/documents"), { body: { kind, imageBase64: image, ...(source ? { source } : {}) }, timeoutMs: 30_000 });
 }
 
 /**

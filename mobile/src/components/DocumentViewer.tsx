@@ -1,8 +1,8 @@
 /**
  * components/DocumentViewer.tsx
  *
- * What: the shipment's documents beside the fields: newest invoice, CMR and delivery note,
- *       one at a time, with a switch between them and a 2x zoom.
+ * What: the shipment's documents beside the fields: one paper type at a time (invoice, CMR,
+ *       delivery note), page by page, with a 2x zoom and where each photo came from.
  * Why:  the operator checks each field against the paper without leaving the Review screen.
  */
 import { Ionicons } from "@expo/vector-icons";
@@ -15,31 +15,45 @@ import type { DocumentKind, ShipmentDocument } from "../types";
 import { AppButton } from "./AppButton";
 import { Card } from "./Card";
 import { focusRing } from "./focusRing";
-import { FromDriver } from "./FromDriver";
+import { PaperLabel } from "./PaperLabel";
 
 export const DOCUMENT_LABEL: Record<DocumentKind, string> = { invoice: "Invoice · Factură", cmr: "CMR", aviz: "Delivery note · Aviz" };
 const KINDS: DocumentKind[] = ["invoice", "cmr", "aviz"];
 const PAGE_RATIO = 3 / 4; // portrait A4-ish frame
 
-export function DocumentViewer({ documents }: { documents: ShipmentDocument[] }) {
+export function DocumentViewer({ documents, focusId }: { documents: ShipmentDocument[]; focusId?: string }) {
   const { colors } = useTheme();
-  const newest = KINDS.map((kind) => documents.filter((d) => d.kind === kind).pop()).filter((d): d is ShipmentDocument => !!d);
+  const kinds = KINDS.filter((k) => documents.some((d) => d.kind === k));
   const [kind, setKind] = useState<DocumentKind | null>(null);
+  const [page, setPage] = useState(0);
   const [images, setImages] = useState<Record<string, string | "error">>({});
   const [zoomed, setZoomed] = useState(false);
   const [frameWidth, setFrameWidth] = useState(0);
   const requested = useRef(new Set<string>());
-  const active = newest.find((d) => d.kind === kind) ?? newest[0];
+  const activeKind = kind && kinds.includes(kind) ? kind : kinds[0]; // invoice first, else the first paper type that has pages
+  const pages = documents.filter((d) => d.kind === activeKind);
+  const index = Math.min(page, pages.length - 1);
+  const active = pages[index];
 
-  // The photos need the login header, so each is fetched once and shown as a data URL.
+  const chooseKind = (k: DocumentKind) => { setKind(k); setPage(0); };
+
+  // Jump to the paper and page the caller points at.
   useEffect(() => {
-    for (const { uri } of newest) {
-      if (!uri || requested.current.has(uri)) continue;
-      requested.current.add(uri);
-      fetchDocumentImage(uri)
-        .then((url) => setImages((all) => ({ ...all, [uri]: url })))
-        .catch(() => setImages((all) => ({ ...all, [uri]: "error" })));
-    }
+    const target = documents.find((d) => d.id === focusId);
+    if (!target) return;
+    setKind(target.kind);
+    setPage(documents.filter((d) => d.kind === target.kind).indexOf(target));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focusId]);
+
+  // The photos need the login header, so the shown page is fetched once and shown as a data URL.
+  useEffect(() => {
+    const uri = active?.uri;
+    if (!uri || requested.current.has(uri)) return;
+    requested.current.add(uri);
+    fetchDocumentImage(uri)
+      .then((url) => setImages((all) => ({ ...all, [uri]: url })))
+      .catch(() => setImages((all) => ({ ...all, [uri]: "error" })));
   });
 
   const retry = (uri: string) => {
@@ -60,19 +74,26 @@ export function DocumentViewer({ documents }: { documents: ShipmentDocument[] })
     <Card>
       <View style={styles.bar}>
         <View style={styles.tabs} accessibilityRole="tablist">
-          {newest.map((d) => {
-            const on = d === active;
+          {kinds.map((k) => {
+            const on = k === activeKind;
             return (
-              <Pressable key={d.kind} onPress={() => setKind(d.kind)} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={DOCUMENT_LABEL[d.kind]}
+              <Pressable key={k} onPress={() => chooseKind(k)} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={DOCUMENT_LABEL[k]}
                 style={(state) => [styles.tab, on ? { backgroundColor: colors.accent, borderColor: colors.accent } : { backgroundColor: colors.surface, borderColor: colors.border }, focusRing(state, colors.text)]}>
-                <Text style={[styles.tabLabel, { color: on ? colors.onAccent : colors.text }]}>{DOCUMENT_LABEL[d.kind]}</Text>
+                <Text style={[styles.tabLabel, { color: on ? colors.onAccent : colors.text }]}>{DOCUMENT_LABEL[k]}</Text>
               </Pressable>
             );
           })}
-          {active.byDriver ? <FromDriver /> : null}
         </View>
         <AppButton label={zoomed ? "Fit page" : "Zoom in"} icon={zoomed ? "contract-outline" : "expand-outline"} variant="ghost" disabled={!image || image === "error"} onPress={() => setZoomed((z) => !z)} />
       </View>
+      <PaperLabel document={active} />
+      {pages.length > 1 ? (
+        <View style={styles.bar}>
+          <AppButton label="Previous page" icon="chevron-back" variant="secondary" disabled={index === 0} onPress={() => setPage(index - 1)} />
+          <Text style={[styles.text, { color: colors.text }]} accessibilityLiveRegion="polite">Page {index + 1} of {pages.length}</Text>
+          <AppButton label="Next page" icon="chevron-forward" variant="secondary" disabled={index === pages.length - 1} onPress={() => setPage(index + 1)} />
+        </View>
+      ) : null}
       <View style={[styles.frame, { borderColor: colors.border, backgroundColor: colors.background }]} onLayout={(e) => setFrameWidth(e.nativeEvent.layout.width)}>
         {!active.uri ? (
           <View style={styles.center}>

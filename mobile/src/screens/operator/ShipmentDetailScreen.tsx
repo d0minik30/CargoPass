@@ -13,7 +13,7 @@ import { AppButton } from "../../components/AppButton";
 import { AppTextField } from "../../components/AppTextField";
 import { Card } from "../../components/Card";
 import { DOCUMENT_LABEL } from "../../components/DocumentViewer";
-import { FromDriver } from "../../components/FromDriver";
+import { PaperLabel } from "../../components/PaperLabel";
 import { Screen } from "../../components/Screen";
 import { Banner, ErrorView, LoadingView } from "../../components/StateViews";
 import { StatusBadge } from "../../components/StatusBadge";
@@ -177,7 +177,7 @@ export function ShipmentDetailScreen({ route }: Props) {
                 <Ionicons name="document-text-outline" size={iconSize.md} color={colors.text} />
                 <Text style={[styles.body, { color: colors.text }]}>{DOCUMENT_LABEL[d.kind]}</Text>
               </View>
-              {d.byDriver ? <FromDriver /> : null}
+              <PaperLabel document={d} />
             </View>
           )) : <Text style={[styles.body, { color: colors.textMuted }]}>No documents yet.</Text>}
         </Card>
