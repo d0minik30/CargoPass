@@ -29,6 +29,14 @@ Report template (keep it short):
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 
+### 2026-12-06 · Round RO/EN switch on Android
+- **Done:** the selected RO/EN pill showed as a square on Android (radius 999 on a small view). The pill now has a
+  fixed height with a radius of half of it. Checked round in the browser at phone width; not yet on a phone
+- **Changed:** `i18n/LanguageContext.tsx` (`LanguageSwitch` styles)
+- **Others must do:** Aron: in your next APK build, check the switch on the phone
+- **Next:** the real-model run on the demo laptop
+- **Blocked by:** nothing
+
 ### 2026-12-06 · Review: problems first, the rest short
 - **Done:** Review now opens with the UIT tag, the counts and Approve (with what still blocks it). Under it,
   "To fix or check" lists one input per field with an error or warning (errors first), so the operator fixes it

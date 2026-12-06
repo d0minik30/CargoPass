@@ -12,7 +12,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { paneFromSearch, storageKey } from "../services/pane";
 import { useTheme } from "../theme/ThemeContext";
-import { MIN_TOUCH_SIZE, fontFamily, fontSize, radius, spacing } from "../theme/tokens";
+import { MIN_TOUCH_SIZE, fontFamily, fontSize, spacing } from "../theme/tokens";
 import { STRINGS, en, type Lang, type Strings } from "../app/i18n/strings";
 
 // The phone app is the driver side; on the web each pane (operator / driver) keeps its own choice.
@@ -88,8 +88,11 @@ export function LanguageSwitch() {
   );
 }
 
+// Fixed heights with a radius of half the height: Android draws radius.pill (999) on a small view as a square.
+const OPTION_HEIGHT = MIN_TOUCH_SIZE - 8;
+
 const styles = StyleSheet.create({
-  switch: { flexDirection: "row", borderWidth: 1, borderRadius: radius.pill, padding: 2, minHeight: MIN_TOUCH_SIZE, alignItems: "center", marginHorizontal: spacing.sm },
-  option: { width: spacing.xxl + spacing.xs, alignItems: "center", borderRadius: radius.pill, paddingVertical: spacing.sm }, // same width for RO and EN
+  switch: { flexDirection: "row", borderWidth: 1, borderRadius: MIN_TOUCH_SIZE / 2, padding: 3, height: MIN_TOUCH_SIZE, alignItems: "center", marginHorizontal: spacing.sm },
+  option: { width: spacing.xxl + spacing.md, height: OPTION_HEIGHT, alignItems: "center", justifyContent: "center", borderRadius: OPTION_HEIGHT / 2, overflow: "hidden" }, // same width for RO and EN
   code: { fontFamily: fontFamily.semibold, fontSize: fontSize.small },
 });
