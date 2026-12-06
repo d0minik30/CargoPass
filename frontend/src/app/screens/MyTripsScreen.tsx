@@ -35,7 +35,7 @@ export function MyTripsScreen({ navigation }: MyTripsProps) {
   const s = useStrings();
   // Android draws under the button bar: keep the last item (e.g. "Add CMR / aviz photo") above it.
   const { bottom } = useSafeAreaInsets();
-  const { forget } = useDriver();
+  const { logOut } = useDriver();
   const driver = useCurrentDriver();
   const [trips, setTrips] = useState<DriverTrip[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -50,11 +50,11 @@ export function MyTripsScreen({ navigation }: MyTripsProps) {
       setOfflineSince(since);
       setError(null);
     } catch (caught) {
-      // The server no longer knows this driver (removed, or a new database): back to "Who's driving?".
-      if (caught instanceof ApiError && caught.status === 404) return void forget();
+      // The server no longer knows this driver (removed, or a new database): back to the login.
+      if (caught instanceof ApiError && caught.status === 404) return void logOut();
       setError(errorMessage(caught));
     }
-  }, [driver.id, s, forget]);
+  }, [driver.id, s, logOut]);
 
   // On focus and every 3 s: the office's changes (new UIT, closed) show up with no pull to refresh.
   usePoll(load);
@@ -62,9 +62,9 @@ export function MyTripsScreen({ navigation }: MyTripsProps) {
   useLayoutEffect(() => {
     navigation.setOptions({
       title: driver.name,
-      headerRight: () => <AppButton label={s.trips.notYou} icon="swap-horizontal" variant="ghost" accessibilityHint={s.trips.notYouHint} onPress={() => void forget()} />,
+      headerRight: () => <AppButton label={s.trips.logOut} icon="log-out-outline" variant="ghost" accessibilityHint={s.trips.logOutHint} onPress={() => void logOut()} />,
     });
-  }, [navigation, forget, driver.name, s]);
+  }, [navigation, logOut, driver.name, s]);
 
   const refresh = async (): Promise<void> => {
     setRefreshing(true);

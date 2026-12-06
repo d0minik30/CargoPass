@@ -72,7 +72,7 @@ export async function syncExpiryReminders(trips: DriverTrip[], s: Strings): Prom
   }
 }
 
-/** "Not you?": the next driver on this phone gets none of these reminders. */
+/** Log out: the next driver on this phone gets none of these reminders. */
 export async function cancelExpiryReminders(): Promise<void> {
   if (Platform.OS === "web") return;
   scheduled = "";

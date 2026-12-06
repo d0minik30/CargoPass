@@ -55,7 +55,7 @@ export function createSavedTrips(storage: TripStorage, now: () => Date = () => n
       }
     },
 
-    /** "Not you?": the next driver on this phone does not see these trips. */
+    /** Log out: the next driver on this phone does not see these trips. */
     async forget(driverId: string): Promise<void> {
       written.delete(driverId);
       await storage.removeItem(key(driverId)).catch(() => undefined);

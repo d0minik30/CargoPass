@@ -49,7 +49,7 @@ test("unreadable or broken storage never throws", async () => {
   await broken.save("d-1", [trip("s-1", null)]); // no throw
 });
 
-test("Not you? forgets the driver's saved trips", async () => {
+test("Log out forgets the driver's saved trips", async () => {
   const saved = createSavedTrips(memory());
   await saved.save("d-1", [trip("s-1", null)]);
   await saved.forget("d-1");

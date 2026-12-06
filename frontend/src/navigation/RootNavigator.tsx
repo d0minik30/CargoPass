@@ -4,7 +4,7 @@
  * What: decides which screens exist:
  *
  *         office (no login) ->  tabs: Shipments (inbox -> capture, review, declaration, detail) | Settings (-> AI Playground)
- *         driver side    ->  no driver picked: DriverPicker; picked: MyTrips -> TripDetail, SendPapers
+ *         driver side    ->  not logged in: DriverLogin (the office's code); logged in: MyTrips -> TripDetail, SendPapers
  *                           (the Android app, and the web page ?pane=driver; no login)
  *
  * Why:  one small file to change when the app's structure changes on theme day.
@@ -25,7 +25,7 @@ import { InboxScreen } from "../web/screens/InboxScreen";
 import { HomeButton } from "../web/components/HomeButton";
 import { ReviewScreen } from "../web/screens/ReviewScreen";
 import { ShipmentDetailScreen } from "../web/screens/ShipmentDetailScreen";
-import { DriverPickerScreen } from "../app/screens/DriverPickerScreen";
+import { DriverLoginScreen } from "../app/screens/DriverLoginScreen";
 import { MyTripsScreen } from "../app/screens/MyTripsScreen";
 import { SendPapersScreen } from "../app/screens/SendPapersScreen";
 import { TripDetailScreen } from "../app/screens/TripDetailScreen";
@@ -36,13 +36,13 @@ import { useWebStrings } from "../web/i18n/useWebStrings";
 import { isDriverMode } from "../services/pane";
 import { useTheme } from "../theme/ThemeContext";
 import { fontFamily, fontSize } from "../theme/tokens";
-import type { DriverPickerStackParamList, DriverStackParamList, MainTabParamList, OperatorStackParamList, SettingsStackParamList } from "./types";
+import type { DriverLoginStackParamList, DriverStackParamList, MainTabParamList, OperatorStackParamList, SettingsStackParamList } from "./types";
 
 const OperatorStack = createNativeStackNavigator<OperatorStackParamList>();
 const SettingsStack = createNativeStackNavigator<SettingsStackParamList>();
 const Tabs = createBottomTabNavigator<MainTabParamList>();
 const DriverStack = createNativeStackNavigator<DriverStackParamList>();
-const DriverPickerStack = createNativeStackNavigator<DriverPickerStackParamList>();
+const DriverLoginStack = createNativeStackNavigator<DriverLoginStackParamList>();
 
 /** Decided once at start: the phone app, or the presentation's ?pane=driver. */
 const DRIVER_MODE = isDriverMode(Platform.OS, Platform.OS === "web" ? location.search : "");
@@ -64,9 +64,9 @@ function DriverSide() {
   if (driver === undefined) return <LoadingView label={s.common.loading} />;
   if (driver === null) {
     return (
-      <DriverPickerStack.Navigator screenOptions={{ headerTitleStyle: { fontFamily: fontFamily.condensedBold, fontSize: fontSize.title + 2 } }}>
-        <DriverPickerStack.Screen name="DriverPicker" component={DriverPickerScreen} options={{ title: s.picker.title, headerRight: () => <LanguageSwitch /> }} />
-      </DriverPickerStack.Navigator>
+      <DriverLoginStack.Navigator screenOptions={{ headerTitleStyle: { fontFamily: fontFamily.condensedBold, fontSize: fontSize.title + 2 } }}>
+        <DriverLoginStack.Screen name="DriverLogin" component={DriverLoginScreen} options={{ title: s.login.title, headerRight: () => <LanguageSwitch /> }} />
+      </DriverLoginStack.Navigator>
     );
   }
   // `key` rebuilds the stack when another driver is picked, so no trip of the previous one stays.

@@ -19,6 +19,6 @@ test("English counts stay as before", () => {
 
 test("every Romanian text differs from the English one where a translation is expected", () => {
   assert.notEqual(ro.trip.delivered, en.trip.delivered);
-  assert.notEqual(ro.picker.title, en.picker.title);
+  assert.notEqual(ro.login.title, en.login.title);
   assert.equal(ro.locale, "ro-RO");
 });

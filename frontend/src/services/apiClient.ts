@@ -55,6 +55,8 @@ interface RequestOptions {
   auth?: boolean;
   /** Milliseconds before we give up. AI calls get more time. */
   timeoutMs?: number;
+  /** A token other than the office session (the driver's): sent as is, never refreshed. */
+  bearer?: string;
 }
 
 // --- session-expired notification -----------------------------------------
@@ -140,9 +142,9 @@ function refreshSession(): Promise<boolean> {
 // --- public function ---------------------------------------------------------
 
 export async function apiRequest<T>(method: "GET" | "POST" | "PATCH" | "DELETE", path: string, options: RequestOptions = {}): Promise<T> {
-  const needsAuth = options.auth !== false;
+  const needsAuth = options.auth !== false && options.bearer === undefined;
 
-  let response = await send(method, path, options, needsAuth ? await getAccessToken() : null);
+  let response = await send(method, path, options, options.bearer ?? (needsAuth ? await getAccessToken() : null));
 
   if (response.status === 401 && needsAuth) {
     const refreshed = await refreshSession();

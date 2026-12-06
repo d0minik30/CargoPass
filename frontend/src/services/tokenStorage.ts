@@ -18,6 +18,7 @@ const ACCESS_KEY = "accessToken";
 const REFRESH_KEY = "refreshToken";
 const USER_KEY = "user";
 const DRIVER_KEY = "driver";
+const DRIVER_TOKEN_KEY = "driverToken";
 
 /**
  * Web: one session per browser pane, so ?pane=operator and ?pane=driver can be
@@ -80,14 +81,16 @@ export async function clearSession(): Promise<void> {
   await deleteItem(USER_KEY);
 }
 
-/** The driver picked on this device (driver side, no login). Not a secret; stored next to the tokens. */
-export async function saveDriver(driver: Driver): Promise<void> {
+/** The driver logged in on this device and their session token (POST /drivers/login). */
+export async function saveDriver(driver: Driver, token: string): Promise<void> {
+  await setItem(DRIVER_TOKEN_KEY, token);
   await setItem(DRIVER_KEY, JSON.stringify({ id: driver.id, name: driver.name }));
 }
 
+/** The logged-in driver; null when nobody is, or a phone kept a driver from before codes (no token). */
 export async function getStoredDriver(): Promise<Driver | null> {
   const raw = await getItem(DRIVER_KEY);
-  if (!raw) return null;
+  if (!raw || !(await getItem(DRIVER_TOKEN_KEY))) return null;
   try {
     const parsed = JSON.parse(raw) as Partial<Driver>;
     return typeof parsed.id === "string" && typeof parsed.name === "string" ? { id: parsed.id, name: parsed.name } : null;
@@ -96,6 +99,11 @@ export async function getStoredDriver(): Promise<Driver | null> {
   }
 }
 
+export function getDriverToken(): Promise<string | null> {
+  return getItem(DRIVER_TOKEN_KEY);
+}
+
 export async function clearDriver(): Promise<void> {
+  await deleteItem(DRIVER_TOKEN_KEY);
   await deleteItem(DRIVER_KEY);
 }

@@ -24,8 +24,8 @@ export type SettingsStackParamList = {
 };
 
 /** Driver side before a name is picked (drivers have no login). */
-export type DriverPickerStackParamList = {
-  DriverPicker: undefined;
+export type DriverLoginStackParamList = {
+  DriverLogin: undefined;
 };
 
 /** Driver side once a name is picked: no tabs, just the trips. */

@@ -1,13 +1,15 @@
 /**
  * app/services/driver.ts
  *
- * What: the driver side's calls: who can drive, the driver's trips, the Delivered tap, and
- *       Send papers (a draft for the office plus its photos).
- *       These routes are public (drivers have no login), so they go without a token.
+ * What: the driver side's calls: log in with the office's code, the driver's trips, the
+ *       Delivered tap, and Send papers (a draft for the office plus its photos).
+ *       Every driver route sends that driver's own token; a 401 means the office gave a new
+ *       code (or the session ended), so the phone goes back to the login screen.
  * Why:  the driver screens never call fetch directly.
  */
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { DocumentKind, Driver, DriverTrip } from "../../types";
+import { getDriverToken } from "../../services/tokenStorage";
 import type { Strings } from "../i18n/strings";
 import { ApiError, MODEL_READ_TIMEOUT_MS, apiRequest } from "../../services/apiClient";
 import { createSavedTrips } from "./savedTrips";
@@ -16,12 +18,42 @@ const saved = createSavedTrips(AsyncStorage);
 
 const trips = (driverId: string) => `/drivers/${encodeURIComponent(driverId)}/trips`;
 
-export function listDrivers(): Promise<Driver[]> {
-  return apiRequest<Driver[]>("GET", "/drivers", { auth: false });
+let onLoggedOut: (() => void) | null = null;
+
+/** The DriverContext registers here to learn that the server no longer takes this phone's token. */
+export function setDriverLoggedOutHandler(handler: (() => void) | null): void {
+  onLoggedOut = handler;
+}
+
+type Options = { body?: unknown; timeoutMs?: number };
+
+/** A driver route with this phone's driver token. */
+async function driverRequest<T>(method: "GET" | "POST", path: string, options: Options = {}): Promise<T> {
+  const token = await getDriverToken();
+  if (!token) {
+    onLoggedOut?.();
+    throw new ApiError(401, "LOGGED_OUT", "Log in with your code again.");
+  }
+  try {
+    return await apiRequest<T>(method, path, { ...options, auth: false, bearer: token });
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) onLoggedOut?.();
+    throw error;
+  }
+}
+
+/** The code the office gave this driver ("K7QM-4TXP"); 401 WRONG_CODE when it is not valid. */
+export function loginDriver(code: string): Promise<{ driver: Driver; token: string }> {
+  return apiRequest<{ driver: Driver; token: string }>("POST", "/drivers/login", { auth: false, body: { code } });
+}
+
+/** Ends this phone's session on the server. */
+export function logoutDriver(): Promise<void> {
+  return driverRequest<void>("POST", "/drivers/logout");
 }
 
 export function listMyTrips(driverId: string): Promise<DriverTrip[]> {
-  return apiRequest<DriverTrip[]>("GET", trips(driverId), { auth: false });
+  return driverRequest<DriverTrip[]>("GET", trips(driverId));
 }
 
 /**
@@ -42,7 +74,7 @@ export async function loadMyTrips(driverId: string): Promise<{ trips: DriverTrip
   }
 }
 
-/** "Not you?": drop this driver's saved trips from the phone. */
+/** Log out: drop this driver's saved trips from the phone. */
 export const forgetSavedTrips = (driverId: string): Promise<void> => saved.forget(driverId);
 
 /** "No internet · trips saved at 14:32" (today) or "... 4 Dec, 14:32". */
@@ -54,21 +86,21 @@ export function offlineMessage(savedAt: string, s: Strings): string {
 }
 
 export async function markDelivered(driverId: string, tripId: string): Promise<void> {
-  await apiRequest<unknown>("POST", `${trips(driverId)}/${encodeURIComponent(tripId)}/delivered`, { auth: false });
+  await driverRequest<unknown>("POST", `${trips(driverId)}/${encodeURIComponent(tripId)}/delivered`);
 }
 
 /** Send papers at loading: a draft with this driver and truck. 409 TOO_MANY_PAPERS after 5 waiting. */
 export function startPapers(driverId: string, plate: string): Promise<DriverTrip> {
-  return apiRequest<DriverTrip>("POST", `/drivers/${encodeURIComponent(driverId)}/shipments`, { auth: false, body: { plate } });
+  return driverRequest<DriverTrip>("POST", `/drivers/${encodeURIComponent(driverId)}/shipments`, { body: { plate } });
 }
 
 /** One photo for a trip; an invoice only on papers that are still in the office. */
 export function sendTripPhoto(driverId: string, tripId: string, kind: DocumentKind, imageBase64: string): Promise<DriverTrip> {
   // A few MB on a mobile connection, and the server reads the photo with the model before saving it.
-  return apiRequest<DriverTrip>("POST", `${trips(driverId)}/${encodeURIComponent(tripId)}/documents`, { auth: false, body: { kind, imageBase64 }, timeoutMs: MODEL_READ_TIMEOUT_MS });
+  return driverRequest<DriverTrip>("POST", `${trips(driverId)}/${encodeURIComponent(tripId)}/documents`, { body: { kind, imageBase64 }, timeoutMs: MODEL_READ_TIMEOUT_MS });
 }
 
 /** TRUCK CHANGED on a declared trip: waits as `truckChange` until the office tells ANAF. 409 SAME_PLATE. */
 export function reportTruckChange(driverId: string, tripId: string, plate: string): Promise<DriverTrip> {
-  return apiRequest<DriverTrip>("POST", `${trips(driverId)}/${encodeURIComponent(tripId)}/truck-change`, { auth: false, body: { plate } });
+  return driverRequest<DriverTrip>("POST", `${trips(driverId)}/${encodeURIComponent(tripId)}/truck-change`, { body: { plate } });
 }
