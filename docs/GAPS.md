@@ -134,6 +134,7 @@ From the test cases (12-05):
 
 ## Dávid (operator web)
 
+- [ ] later · Inbox Drafts: the Delete draft button sits inside the row's own button (a `<button>` in a `<button>`); React logs an error on every Inbox load and screen readers may announce it wrongly. Put Delete draft beside the row, not inside it · `web/screens/InboxScreen.tsx` Section (Aron, 12-06)
 - [ ] shortcut · a new shipment left by closing the browser tab (not the app's back) stays as an empty draft; Delete draft in Running removes it; a failed quiet delete does the same · `web/screens/CaptureScreen.tsx` (Dávid, 12-06)
 - [ ] shortcut · "Add photo or PDF" shrinks photos in the browser (longest side 2000 px, JPEG 0.7); an iPhone HEIC photo cannot be opened there and shows an error · `web/services/pickFile.ts` (Dominik, 12-05)
 From the `// shortcut:` comments in `frontend/src` (12-05):
