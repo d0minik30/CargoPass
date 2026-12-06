@@ -29,6 +29,15 @@ Report template (keep it short):
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 
+### 2026-12-06 · Roby's photo OCR script in the repo
+- **Done:** Roby's `ocr.ps1` (Windows OCR) was only on his PC, so photo OCR was off for everyone else. It is now in
+  `backend/scripts/ocr` (with `ocr.cmd` and a README). Checked here: the German CMR (case 02) reads box 11 = 640 kg
+  with the default language (en-US); the Hungarian OCR pack misses it, so leave `PHOTO_OCR_LANGUAGE` empty
+- **Changed:** `backend/scripts/ocr/*` (new), `backend/.env.example` (`PHOTO_OCR_SCRIPT=scripts/ocr/ocr.ps1`)
+- **Others must do:** whoever runs the backend on Windows: add `PHOTO_OCR_SCRIPT=scripts/ocr/ocr.ps1` to `backend/.env`
+- **Next:** the real-model run on the demo laptop
+- **Blocked by:** nothing
+
 ### 2026-12-06 · Round RO/EN switch on Android
 - **Done:** the selected RO/EN pill showed as a square on Android (radius 999 on a small view). The pill now has a
   fixed height with a radius of half of it. Checked round in the browser at phone width; not yet on a phone
