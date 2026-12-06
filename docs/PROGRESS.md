@@ -29,6 +29,16 @@ Report template (keep it short):
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 
+### 2026-12-06 · Remove shipment on Review
+- **Done:** Review has a "Remove shipment" button (confirm, "cannot be undone"), then back to Inbox. Shown only
+  while the shipment can still be removed. `DELETE /shipments/:id` now accepts `draft` and `needs_review`;
+  approved or sent shipments still answer 409 `WRONG_STATUS`
+- **Changed:** `shipments.service.ts` (`deleteDraft`), `web/screens/ReviewScreen.tsx`, `web/i18n/strings.ts`
+  (RO + EN), `tests/deleteDraft.test.ts`
+- **Others must do:** nothing
+- **Next:** the real-model run on the demo laptop
+- **Blocked by:** nothing
+
 ### 2026-12-06 · Back arrow in the office header
 - **Done:** every office screen with a screen behind it shows a back arrow left of the CargoPass wordmark
   (the wordmark had taken the arrow's place); the Inbox has none. Checked: Capture → back → Inbox, shipment → back

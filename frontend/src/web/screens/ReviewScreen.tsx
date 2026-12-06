@@ -21,11 +21,12 @@ import { DocumentViewer } from "../components/DocumentViewer";
 import { CheckLine, FieldRow, checkFor } from "../components/FieldRow";
 import { focusRing } from "../../components/focusRing";
 import { GOODS_FIELDS, GoodsLineCard } from "../components/GoodsLineCard";
+import { RemovePageButton } from "../components/RemovePageButton";
 import { Screen } from "../../components/Screen";
 import { Banner, ErrorView, LoadingView } from "../../components/StateViews";
 import type { OperatorStackParamList } from "../../navigation/types";
 import { errorMessage } from "../../services/apiClient";
-import { approveShipment, getShipment, listDrivers, removeDocument, updateShipment } from "../services/shipments";
+import { approveShipment, deleteShipment, getShipment, listDrivers, removeDocument, updateShipment } from "../services/shipments";
 import { useTheme } from "../../theme/ThemeContext";
 import { MIN_TOUCH_SIZE, fontFamily, fontSize, iconSize, lineHeight, spacing } from "../../theme/tokens";
 import { needsUit } from "../logic/inbox";
@@ -371,6 +372,10 @@ export function ReviewScreen({ navigation, route }: Props) {
           {blockedBy ? <Text style={[styles.status, { color: unsavedCount ? colors.danger : colors.textMuted }]}>{blockedBy}</Text> : null}
           {[...failures.current.values()].some(Boolean) ? <AppButton label={t.review.trySaving} icon="refresh" variant="secondary" onPress={retryAll} style={styles.alignStart} /> : null}
           <AppButton label={t.review.approve} icon="checkmark-done" loading={approving} disabled={!!blockedBy} onPress={() => void approve()} style={styles.alignStart} />
+          {canRemovePages(shipment.status) ? (
+            <RemovePageButton label={t.review.removeShipment} confirmText={t.review.removeShipmentConfirm} confirmLabel={t.review.removeShipmentYes} errorTitle={t.review.couldNotRemove}
+              onRemove={async () => { await deleteShipment(shipmentId); navigation.navigate("Inbox"); }} />
+          ) : null}
       </View>
 
       <Modal visible={paperOpen} transparent animationType="fade" onRequestClose={closePaper}>

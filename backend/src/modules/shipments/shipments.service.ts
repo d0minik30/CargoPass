@@ -142,9 +142,10 @@ export function removeDocument(ctx: AppContext, user: AuthUser, id: string, docu
   return s;
 }
 
-/** A draft the office does not keep ("Discard" on Capture, "Delete draft"): gone with its papers. Only drafts: nothing read or sent is lost. */
+/** A shipment the office does not keep ("Discard" on Capture, "Delete draft", "Remove shipment" on Review): gone with its papers.
+ *  Only before approval: nothing approved or sent to ANAF is lost. */
 export function deleteDraft(ctx: AppContext, id: string): void {
-  mustBeIn(load(ctx, id), ["draft"], "Only a draft can be deleted");
+  mustBeIn(load(ctx, id), ["draft", "needs_review"], "Only a shipment not yet approved can be deleted");
   deleteShipment(ctx.db, id);
 }
 
