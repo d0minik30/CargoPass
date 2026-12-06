@@ -598,6 +598,12 @@ Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 
 ## Roby: AI
 
+### 2026-12-06 · Add local photo OCR evidence
+
+- **Done.** Optional Windows OCR sends a transcript with the existing photo. Recognizable CMR boxes 11 and 12 are separated by their positions. Verified 640 kg on the German CMR using the local OCR tool and Ministral.
+- **Changed.** Photo extraction, task input and backend tests. Hosts can configure PHOTO_OCR_SCRIPT and PHOTO_OCR_LANGUAGE.
+- **Next.** Improve recognition of faint volume cells and invoice row weights.
+
 ### 2026-12-06 00:46 · Verify extracted invoice and CMR weights
 
 - **Done.** Unverified goods weights stay empty for review. The extractor drops the NC placeholder and net weights above the document gross total. CMR photo totals must reconcile with box 11 detail cells.

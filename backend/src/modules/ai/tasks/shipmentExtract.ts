@@ -27,11 +27,13 @@ const inputSchema = z
     kind: z.enum([...DOCUMENT_KINDS, "request"]),
     /** A photo of the paper... */
     imageBase64: imageBase64Schema.optional(),
+    ocrEvidence: z.string().min(1).max(10_000).optional(),
     /** ...or its text: a PDF's text layer, or the transport e-mail. */
     text: z.string().min(1).max(MAX_PDF_TEXT + 500).optional(),
   })
   .strict()
-  .refine((v) => (v.imageBase64 === undefined) !== (v.text === undefined), { message: "send either imageBase64 or text" });
+  .refine((v) => (v.imageBase64 === undefined) !== (v.text === undefined), { message: "send either imageBase64 or text" })
+  .refine((v) => v.ocrEvidence === undefined || v.imageBase64 !== undefined, { message: "OCR evidence belongs to a photo" });
 type ShipmentExtractInput = z.infer<typeof inputSchema>;
 
 const DOCUMENT_NAMES = {
@@ -87,11 +89,13 @@ export const shipmentExtractTask = defineTask<ShipmentExtractInput, DocumentRead
   redactInput: false,
   userText: (input) =>
     input.text === undefined
-      ? `Document type: ${DOCUMENT_NAMES[input.kind]}. Read the attached photo.`
+      ? `Document type: ${DOCUMENT_NAMES[input.kind]}. Read the attached photo.` +
+        (input.ocrEvidence ? "\nOCR evidence (may contain transcription errors):\n" + input.ocrEvidence : "")
       : `Document type: ${DOCUMENT_NAMES[input.kind]}. Its text:\n${input.text}`,
   systemPrompt: (input, dataTag) =>
     [
       `You read one ${input.text === undefined ? "photographed" : "text of a"} ${DOCUMENT_NAMES[input.kind]} and answer with JSON only, in the given schema.`,
+      ...(input.ocrEvidence ? ["Use OCR evidence to locate fields, and check it against the photo. Copy only values that belong to the requested row and column."] : []),
       "Copy what is written. Use null when the document does not show a value or you are not sure. Never guess.",
       "supplier = the seller / sender (CMR box 1). country and carrierCountry = 2-letter codes (Germany DE, France FR, Greece EL).",
       "buyer = the customer billed (Client, Kunde, Cumparator; CMR box 2), often the address at the top. Supplier and buyer are two different companies.",

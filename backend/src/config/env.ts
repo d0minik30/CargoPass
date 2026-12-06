@@ -81,6 +81,9 @@ const envSchema = z
     AI_RATE_LIMIT_MAX: z.coerce.number().int().min(1).default(20),
     AI_REFUSAL_FALLBACK: z.enum(["true", "false"]).default("true"),
 
+    PHOTO_OCR_SCRIPT: z.string().optional(),
+    PHOTO_OCR_LANGUAGE: z.string().optional(),
+
     // --- ANAF e-Transport --------------------------------------------------
     ANAF_MODE: z.enum(["simulated", "real"]).default("simulated"),
     // anaf = check carrier CUIs in ANAF's public company register (internet); off = skip.
@@ -118,6 +121,8 @@ export interface AppConfig {
   /** off = no login: requests without a valid token act as the office account (db/users.repo.ts). */
   officeLogin: "on" | "off";
   ai: AiConfig;
+  photoOcrScript?: string;
+  photoOcrLanguage?: string;
   /** simulated = local ANAF stand-in (modules/anaf); real needs a qualified certificate (not built). */
   anafMode: "simulated" | "real";
   /** anaf = live CUI lookup in ANAF's public register; off = no network call. */
@@ -194,6 +199,8 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): AppConfig {
       rateLimitMax: env.AI_RATE_LIMIT_MAX,
       refusalFallback: env.AI_REFUSAL_FALLBACK === "true",
     },
+    photoOcrScript: env.PHOTO_OCR_SCRIPT,
+    photoOcrLanguage: env.PHOTO_OCR_LANGUAGE,
     anafMode: env.ANAF_MODE,
     companyLookup: env.COMPANY_LOOKUP,
     exchangeRates: env.EXCHANGE_RATES,
