@@ -15,6 +15,7 @@ import { confirmDelivery } from "./confirm";
 import { changeVehicle, refuseTruckChange } from "./vehicle";
 import { extractShipment } from "./extract";
 import { submitShipment } from "./submit";
+import { COMPANY_NAME, DECLARANT_CUI } from "./declaration";
 import { addDocument, approveShipment, deleteDraft, removeDocument, getDocumentImage, createShipment, getShipment, getXml, listShipments, setTransportRequest, updateShipment } from "./shipments.service";
 
 export function registerShipmentRoutes(app: FastifyInstance, deps: RouteDeps): void {
@@ -22,6 +23,9 @@ export function registerShipmentRoutes(app: FastifyInstance, deps: RouteDeps): v
   const operators = { preHandler: [requireAuth, requireRole("user", "admin")] };
 
   app.get("/shipments", operators, async () => listShipments(ctx));
+
+  /** Our company, as declared to ANAF (the office header shows it). */
+  app.get("/company", operators, async () => ({ name: COMPANY_NAME, cui: DECLARANT_CUI }));
 
   app.post("/shipments", operators, async (request, reply) => {
     return reply.status(201).send(createShipment(ctx, currentUser(request)));
