@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cmrOcrTotal, readPhotoOcr } from "../src/modules/shipments/photoOcr";
+import { applyPhotoOcr, cmrOcrTotal, photoOcrEvidence, readPhotoOcr, type PhotoOcr } from "../src/modules/shipments/photoOcr";
 import { createTestServer, USER_A } from "./helpers";
 import { createTestAi, testReading } from "./mockAi";
 
@@ -45,5 +45,46 @@ describe("photo OCR", () => {
     } finally {
       await server.close();
     }
+  });
+
+  describe("invoice photo checked against the OCR table", () => {
+    const row = (ncCode: string | null, netKg: number | null, grossKg: number | null) => ({
+      position: null, article: null, description: null, ncCode, quantity: null, unit: null,
+      netKg, grossKg, unitPrice: null, lineTotal: null, warnings: [],
+    });
+    const ocr = (items: ReturnType<typeof row>[], text = "RECHNUNG"): PhotoOcr => ({
+      text, cmrTotal: null, invoiceTable: { columns: [], items, warnings: [] },
+    });
+
+    it("fills what the model left empty, and empties what the two read differently", () => {
+      const reading = testReading("invoice", "2026-12-07");
+      reading.goods[0]!.ncCode = "6907";
+      reading.goods[0]!.netKg = null;
+      reading.goods[1]!.grossKg = 50;
+      const notes = applyPhotoOcr(reading, "invoice", ocr([row("69072100", 720, 740), row(null, 480, 500)]));
+      expect(reading.goods[0]).toMatchObject({ ncCode: "69072100", netKg: 720, grossKg: 740 });
+      expect(reading.goods[1]).toMatchObject({ ncCode: null, netKg: 480, grossKg: null });
+      expect(notes).toContainEqual({ field: "goods", level: "warning", message: "Line 2: the AI read 50 gross kg, OCR reads 500: check it" });
+      expect(notes.some((n) => n.level === "ok" && n.message.includes("line 1 NC code 69072100"))).toBe(true);
+    });
+
+    it("leaves the lines alone when OCR found a different number of rows", () => {
+      const reading = testReading("invoice", "2026-12-07");
+      reading.goods[0]!.netKg = null;
+      expect(applyPhotoOcr(reading, "invoice", ocr([row("69072100", 720, 740)]))).toEqual([]);
+      expect(reading.goods[0]!.netKg).toBeNull();
+    });
+
+    it("fills the supplier VAT number from the transcript, as for a PDF", () => {
+      const reading = testReading("invoice", "2026-12-07");
+      reading.supplier.taxId = null;
+      applyPhotoOcr(reading, "invoice", ocr([], "Fliesen Weber GmbH\nUSt-IdNr DE287451903"));
+      expect(reading.supplier.taxId).toBe("DE287451903");
+    });
+
+    it("sends the located rows before the transcript", () => {
+      expect(photoOcrEvidence(ocr([row("69072100", 720, 740)]), "invoice")).toMatch(/^Located invoice columns and rows[\s\S]*69072100[\s\S]*RECHNUNG$/);
+      expect(photoOcrEvidence(null, "invoice")).toBeUndefined();
+    });
   });
 });

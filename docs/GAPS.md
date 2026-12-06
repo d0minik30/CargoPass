@@ -12,6 +12,8 @@ delete ticked lines after a day.
 
 ## Dominik (backend)
 
+- [ ] shortcut · OCR table rows fill an invoice photo's goods lines only when OCR found as many rows as the model, matched in order · `modules/shipments/photoOcr.ts` (Dominik, 12-06)
+- [ ] later · the driver's photo upload check (422 `PHOTO_UNREADABLE`) reads without OCR, to stay fast; the full reading at Extract uses it · `modules/drivers/drivers.service.ts` (Dominik, 12-06)
 - [ ] shortcut · the same page added twice is read once only when it is an exact copy (same kind, same bytes); two photos of the same page are both read and their goods doubled · `modules/shipments/extract.ts` (Dominik, 12-06)
 - [ ] shortcut · an invoice with no unit and whole-number quantities gets "H87" (pieces), with a "check it" note; a line counted in kg or m with no unit printed would be wrong · `modules/shipments/invoiceGoods.ts` (Dominik, 12-06)
 - [x] A document gross total no longer fills several goods rows. Missing net and gross weights are left for operator review. See `modules/shipments/invoiceGoods.ts` (Roby, 12-06).

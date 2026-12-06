@@ -30,4 +30,17 @@ describe("invoice OCR columns", () => {
   it("returns no rows without a recognized table header", () => {
     expect(readInvoiceColumns([pass([word("Total", 80, 105), word("640", 700, 105)])])).toBeNull();
   });
+
+  it("reads a Value column, and leaves a 9,800-style amount unresolved instead of guessing", () => {
+    const rows = [
+      word("Pos.", 50, 100), word("Description", 120, 100), word("NC", 400, 100), word("code", 425, 100),
+      word("Net", 520, 100), word("kg", 550, 100), word("Gross", 620, 100), word("kg", 665, 100),
+      word("Value", 760, 100), word("lei", 800, 100),
+      word("1", 50, 140), word("Tiles", 120, 140), word("69072100", 400, 140), word("720", 520, 140), word("740", 620, 140), word("9,800", 760, 140),
+    ];
+    expect(readInvoiceColumns([pass(rows)])?.items).toMatchObject([{
+      ncCode: "69072100", netKg: 720, grossKg: 740, lineTotal: null, warnings: ["Check lineTotal."],
+    }]);
+  });
 });
+

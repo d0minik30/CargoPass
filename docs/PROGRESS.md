@@ -17,7 +17,7 @@ Report template (keep it short):
 
 | Who | Area | Current phase |
 |---|---|---|
-| Dominik (captain) | Backend: shipments, declaration, driver routes | Driver's truck plate at registration; phone Send papers in the office's layout; next: real-model run on the demo laptop |
+| Dominik (captain) | Backend: shipments, declaration, driver routes | Roby's OCR wired end to end (invoice photo rows fill and cross-check lines); next: real-model run on the demo laptop |
 | Roby | AI extraction (`backend/src/modules/ai`) | Invoice and CMR weight safeguards verified on case 02 with the local model. |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator, research numbers, 6 test cases, pitch text and slides done (99.7% accuracy, empty-app demo); next: backup video, app name |
 | Dávid | Operator web app (Expo web) | Add drivers + Inbox columns done; next: Review notes check, shared-backend run |
@@ -28,6 +28,22 @@ Report template (keep it short):
 ## Dominik: backend
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
+
+### 2026-12-06 · Roby's OCR features wired together
+- **Done:** Roby's invoice-photo OCR now runs in full, and code uses what it finds, not only the model.
+  `scripts/ocr/ocr.ps1` gained `-MinimumLongEdge` (default 2200 = as before), so the three invoice passes
+  (normal, enlarged, inverted headers) run; the repo copy had only one. The invoice column reader knows
+  "Value / Value lei / Wert" columns, and a "9,800"-style amount stays unresolved instead of becoming 9.8.
+  After the model reads an invoice photo, `applyPhotoOcr` (photoOcr.ts) fills empty NC codes and line
+  weights from the OCR table, empties a value the two read differently (warning), and fills supplier VAT /
+  total weight from the transcript as for a PDF. CMR box 11 logic moved there unchanged.
+  `npm run ai:accuracy` now sends photos through the same OCR and checks (prints "photo OCR on/off").
+  Demo photos: 35/35 with OCR on and off (ministral-3-3b), so no gain shows on them yet
+- **Changed:** `backend/scripts/ocr/ocr.ps1`, `shipments/photoOcr.ts`, `extract.ts`, `invoiceColumns.ts`,
+  `eval/extract/run.ts`, tests. No route, table or type change
+- **Others must do:** Roby: if your own `ocr.ps1` differs from the repo copy, merge it into the repo one
+- **Next:** the real-model run on the demo laptop, with a real phone photo of an invoice
+- **Blocked by:** nothing
 
 ### 2026-12-06 · Gross total shared across goods rows by net weight (team rule)
 - **Done:** when the papers give only a total gross weight and there are several goods rows, what is left of the

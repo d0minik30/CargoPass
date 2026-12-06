@@ -5,8 +5,11 @@ import { join, resolve } from "node:path";
 import { promisify } from "node:util";
 import { z } from "zod";
 import type { RunnerLog } from "../ai/runner";
+import type { DocumentReading, ReadKind } from "./extraction";
 import { readInvoiceColumns } from "./invoiceColumns";
 import { parseAmount } from "./pdfText";
+import type { FieldCheck } from "./shipments.types";
+import { fillFromText } from "./textFallbacks";
 
 const run = promisify(execFile);
 // Force UTF-8 output from Windows PowerShell, which otherwise uses the console code page.
@@ -77,6 +80,12 @@ const resultSchema = z.object({
 });
 type Word = z.infer<typeof wordSchema>;
 type CmrTotal = { grossKg: number | null; volumeM3: number | null };
+/** What local OCR found on one photo: its text, CMR boxes 11/12, the invoice's table rows. */
+export interface PhotoOcr {
+  text: string;
+  cmrTotal: CmrTotal | null;
+  invoiceTable?: ReturnType<typeof readInvoiceColumns>;
+}
 
 const midY = (w: Word) => w.y + w.height / 2;
 const midX = (w: Word) => w.x + w.width / 2;
@@ -126,7 +135,7 @@ export function cmrOcrTotal(input: Word[]): CmrTotal | null {
 /** Optional local OCR for photo uploads. */
 export async function readPhotoOcr(
   script: string | undefined, language: string | undefined, data: Buffer, mediaType: string, log: RunnerLog, invoice = false,
-): Promise<{ text: string; cmrTotal: CmrTotal | null; invoiceEvidence?: string } | null> {
+): Promise<PhotoOcr | null> {
   const suffix = extensions[mediaType];
   if (!script || process.platform !== "win32" || !suffix) return null;
 
@@ -145,12 +154,10 @@ export async function readPhotoOcr(
     const result = passes[0]!;
     const text = result.text.replace(/[\x00-\x09\x0B\x0C\x0E-\x1F]/g, " ").trim().slice(0, 8_000);
     if (!text) return null;
-    const table = invoice ? readInvoiceColumns(passes) : null;
-    const serialized = table ? JSON.stringify(table) : null;
     return {
       text,
       cmrTotal: invoice ? null : cmrOcrTotal(result.lines.flatMap((line) => line.words)),
-      ...(serialized && serialized.length <= 7_000 ? { invoiceEvidence: serialized } : {}),
+      invoiceTable: invoice ? readInvoiceColumns(passes) : null,
     };
   } catch {
     log.warn("Local photo OCR failed; using the photo without OCR evidence");
@@ -166,4 +173,91 @@ export async function readPhotoOcr(
       }
     }
   }
+}
+
+/** The OCR evidence sent to the model with the photo: located cells first, then the transcript. */
+export function photoOcrEvidence(ocr: PhotoOcr | null, kind: ReadKind): string | undefined {
+  if (!ocr) return undefined;
+  const boxes = kind === "cmr" ? ocr.cmrTotal : null;
+  if (boxes) {
+    return ["Located CMR total cells:", "Box 11 | Gross kg | " + (boxes.grossKg ?? "unreadable"),
+      "Box 12 | Volume m3 | " + (boxes.volumeM3 ?? "unreadable"), "", ocr.text].join("\n");
+  }
+  const table = kind === "invoice" && ocr.invoiceTable ? JSON.stringify(ocr.invoiceTable) : null;
+  return table && table.length <= 7_000
+    ? ("Located invoice columns and rows (null = unresolved):\n" + table + "\n\n" + ocr.text).slice(0, 9_000)
+    : ocr.text;
+}
+
+const sameNumber = (a: number, b: number) => Math.abs(a - b) <= 0.01;
+const digits = (code: string) => code.replace(/\D/g, "");
+
+/**
+ * After the model read a photo, code checks its reading against the OCR (changes `reading`):
+ *   CMR      box 11 by position wins over a model that took the volume for the weight; a
+ *            disagreement empties the weight for review
+ *   invoice  supplier VAT / total weight from the transcript when the model left them empty
+ *            (as for a PDF); each table row found by OCR fills the line's empty NC code and
+ *            weights, and a value the two read differently is emptied for review
+ * Returns the notes for the operator. Also runs without OCR: a CMR still asks to check box 11.
+ */
+export function applyPhotoOcr(reading: DocumentReading, kind: ReadKind, ocr: PhotoOcr | null): FieldCheck[] {
+  const notes: FieldCheck[] = [];
+  const boxes = kind === "cmr" ? ocr?.cmrTotal : null;
+  const modelGross = reading.totalGrossKg;
+  if (boxes?.volumeM3 != null && (boxes.volumeM3 === modelGross || boxes.volumeM3 === boxes.grossKg)) {
+    reading.totalGrossKg = null;
+  }
+  if (boxes?.grossKg != null && boxes.grossKg !== boxes.volumeM3) {
+    if (modelGross === null || modelGross === boxes.volumeM3 || Math.abs(modelGross - boxes.grossKg) <= 0.01) {
+      reading.totalGrossKg = boxes.grossKg;
+      notes.push({ field: "goods", level: "ok", message: "CMR box 11 gross weight read by OCR: " + boxes.grossKg + " kg" });
+    } else {
+      reading.totalGrossKg = null;
+      notes.push({ field: "goods", level: "warning", message: "OCR and AI disagree on the CMR gross weight: check box 11" });
+    }
+  }
+  if (kind === "cmr" && reading.totalGrossKg === null) {
+    notes.push({ field: "goods", level: "warning", message: "Verify gross weight in box 11 of the CMR photo" });
+  }
+  if (kind !== "invoice" || !ocr) return notes;
+
+  for (const f of fillFromText(reading, "invoice", ocr.text, "the invoice photo")) notes.push({ ...f, level: "ok" });
+
+  // shortcut: rows are matched in order, only when OCR found exactly as many as the model; a photo where
+  // OCR splits or merges a row gets no fills (the model's reading stands, the evidence was still sent).
+  const rows = ocr.invoiceTable?.items ?? [];
+  if (rows.length === 0 || rows.length !== reading.goods.length) return notes;
+  const filled: string[] = [];
+  reading.goods.forEach((line, i) => {
+    const row = rows[i]!;
+    const n = i + 1;
+    if (row.ncCode) {
+      const read = digits(line.ncCode ?? "").slice(0, 8);
+      if (read.length < 8 && row.ncCode.startsWith(read)) {
+        // Empty, or only the chapter/heading ("6907"): OCR has the full code of the same heading.
+        line.ncCode = row.ncCode;
+        filled.push(`line ${n} NC code ${row.ncCode}`);
+      } else if (!row.ncCode.startsWith(read)) {
+        notes.push({ field: "goods", level: "warning", message: `Line ${n}: the AI read NC code ${line.ncCode}, OCR reads ${row.ncCode}: check it` });
+        line.ncCode = null;
+      }
+    }
+    for (const [field, label] of [["netKg", "net kg"], ["grossKg", "gross kg"]] as const) {
+      const ocrValue = row[field];
+      if (ocrValue === null || ocrValue <= 0) continue;
+      const read = line[field];
+      if (read === null) {
+        line[field] = ocrValue;
+        filled.push(`line ${n} ${label} ${ocrValue}`);
+      } else if (!sameNumber(read, ocrValue)) {
+        notes.push({ field: "goods", level: "warning", message: `Line ${n}: the AI read ${read} ${label}, OCR reads ${ocrValue}: check it` });
+        line[field] = null;
+      }
+    }
+  });
+  if (filled.length > 0) {
+    notes.push({ field: "goods", level: "ok", message: `Read from the invoice table by OCR: ${filled.join(", ")} (check it)` });
+  }
+  return notes;
 }

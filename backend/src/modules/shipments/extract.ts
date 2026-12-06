@@ -20,7 +20,7 @@ import type { AnyAiTask } from "../ai/tasks/types";
 import type { ExchangeRates } from "../rates/bnrRates";
 import { romanianDate } from "./declaration";
 import { READ_TASK_ID, applyReadings, documentReadingSchema, type ReadDocument, type ReadKind } from "./extraction";
-import { readPhotoOcr } from "./photoOcr";
+import { applyPhotoOcr, photoOcrEvidence, readPhotoOcr } from "./photoOcr";
 import { PDF_MEDIA_TYPE, pdfText } from "./pdfText";
 import { runChecks } from "./runChecks";
 import { normaliseNc } from "./shipments.checks";
@@ -82,33 +82,13 @@ export async function extractShipment(
       const ocr = ctx.config.photoOcrScript
         ? await readPhotoOcr(ctx.config.photoOcrScript, ctx.config.photoOcrLanguage, file!.data, file!.mediaType, log, doc.kind === "invoice")
         : null;
-      const boxes = doc.kind === "cmr" ? ocr?.cmrTotal : null;
-      const ocrEvidence = ocr && (boxes
-        ? ["Located CMR total cells:", "Box 11 | Gross kg | " + (boxes.grossKg ?? "unreadable"),
-          "Box 12 | Volume m3 | " + (boxes.volumeM3 ?? "unreadable"), "", ocr.text].join("\n")
-        : ocr.invoiceEvidence
-          ? ("Located invoice columns and rows (null = unresolved):\n" + ocr.invoiceEvidence + "\n\n" + ocr.text).slice(0, 9_000)
-          : ocr.text);
+      const ocrEvidence = photoOcrEvidence(ocr, doc.kind);
       const read1 = await read(doc.id, doc.kind, {
         imageBase64: file!.data.toString("base64"),
         ...(ocrEvidence ? { ocrEvidence } : {}),
       });
-      const modelGross = read1.reading.totalGrossKg;
-      if (boxes?.volumeM3 != null && (boxes.volumeM3 === modelGross || boxes.volumeM3 === boxes.grossKg)) {
-        read1.reading.totalGrossKg = null;
-      }
-      if (boxes?.grossKg != null && boxes.grossKg !== boxes.volumeM3) {
-        if (modelGross === null || modelGross === boxes.volumeM3 || Math.abs(modelGross - boxes.grossKg) <= 0.01) {
-          read1.reading.totalGrossKg = boxes.grossKg;
-          notes.push({ field: "goods", level: "ok", message: "CMR box 11 gross weight read by OCR: " + boxes.grossKg + " kg" });
-        } else {
-          read1.reading.totalGrossKg = null;
-          notes.push({ field: "goods", level: "warning", message: "OCR and AI disagree on the CMR gross weight: check box 11" });
-        }
-      }
-      if (doc.kind === "cmr" && read1.reading.totalGrossKg === null) {
-        notes.push({ field: "goods", level: "warning", message: "Verify gross weight in box 11 of the CMR photo" });
-      }
+      // Code checks the reading against what OCR located (CMR box 11, the invoice's table).
+      notes.push(...applyPhotoOcr(read1.reading, doc.kind, ocr));
       return { doc: read1, notes };
     }
     const pdf = await pdfText(file!.data);

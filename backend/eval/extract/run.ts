@@ -3,7 +3,8 @@
  *
  * What: runs the real "shipment-extract" task (the provider in backend/.env: LM Studio, Claude or
  *       mock) on every sample in cases.json and prints, per field, right / empty / wrong, then a
- *       total per sample and overall. PDFs go through the same text reader as the app.
+ *       total per sample and overall. PDFs go through the same text reader as the app; photos
+ *       through the same local OCR (PHOTO_OCR_SCRIPT in backend/.env, Windows) and its checks.
  * Why:  before a demo, or after changing the model or the prompt, see what it reads well and
  *       where it fails. "empty" is safe (the operator fills it); "wrong" is what to fix.
  * Run:  cd backend && npm run ai:accuracy            (all samples)
@@ -26,6 +27,7 @@ import { matchBorderCrossing } from "../../src/modules/shipments/borderCrossing"
 import { documentReadingSchema, vatCountry } from "../../src/modules/shipments/extraction";
 import { invoiceGoods } from "../../src/modules/shipments/invoiceGoods";
 import { pdfText } from "../../src/modules/shipments/pdfText";
+import { applyPhotoOcr, photoOcrEvidence, readPhotoOcr } from "../../src/modules/shipments/photoOcr";
 import { fillFromText } from "../../src/modules/shipments/textFallbacks";
 import { scoreReading, tally, type FieldScore } from "./score";
 
@@ -55,6 +57,8 @@ const loadCases = (dir: string, file = "cases.json"): Case[] =>
   (JSON.parse(readFileSync(join(dir, file), "utf8")) as { cases: Case[] }).cases.map((c) => ({ ...c, dir }));
 const silent = { info: () => {}, warn: () => {} };
 
+const IMAGE_TYPES: Record<string, string> = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp" };
+
 async function input(c: Case): Promise<{ imageBase64: string } | { text: string }> {
   const dir = c.dir ?? here;
   if (c.image) return { imageBase64: readFileSync(join(dir, c.image)).toString("base64") };
@@ -80,7 +84,8 @@ async function main(): Promise<void> {
   // Keep the same request and retry policy, but bypass the task's output transform in raw mode.
   const task = rawOnly ? { ...shipmentExtractTask, outputSchema: () => documentReadingSchema } : shipmentExtractTask;
   console.log(rawOnly ? "Mode: raw model reading (no transforms, fills or derived fields)" : "Mode: app reading (with code corrections and derived fields)");
-  console.log(`Reading ${picked.length} sample(s) with ${provider.name} (${provider.model})\n`);
+  const ocrOn = Boolean(config.photoOcrScript) && process.platform === "win32";
+  console.log(`Reading ${picked.length} sample(s) with ${provider.name} (${provider.model}), photo OCR ${ocrOn ? "on" : "off"}\n`);
 
   const all: FieldScore[] = [];
   let failed = 0;
@@ -89,7 +94,13 @@ async function main(): Promise<void> {
     const started = Date.now();
     try {
       const sent = await input(c);
-      const { output } = await runTask(provider, task, { kind: c.kind, ...sent }, silent);
+      // A photo gets the app's local OCR evidence, when this machine has it set up.
+      const ocr = "imageBase64" in sent && c.image
+        ? await readPhotoOcr(config.photoOcrScript, config.photoOcrLanguage, Buffer.from(sent.imageBase64, "base64"),
+          IMAGE_TYPES[c.image.slice(c.image.lastIndexOf(".")).toLowerCase()] ?? "", silent, c.kind === "invoice")
+        : null;
+      const ocrEvidence = photoOcrEvidence(ocr, c.kind);
+      const { output } = await runTask(provider, task, { kind: c.kind, ...sent, ...(ocrEvidence ? { ocrEvidence } : {}) }, silent);
       const reading = documentReadingSchema.parse(output);
       if (rawOnly) {
         const expected = Object.fromEntries(Object.entries(c.expected).filter(([path]) => !path.startsWith("@")));
@@ -98,6 +109,7 @@ async function main(): Promise<void> {
         // As the app does: code fills what the model left empty and the text says plainly
         // (weight, VAT numbers, e-mail plates...). Scored as the app delivers it.
         if ("text" in sent) fillFromText(reading, c.kind, sent.text, c.name);
+        else applyPhotoOcr(reading, c.kind, ocr);
         const forRows = reading;
         const border = matchBorderCrossing(reading.borderCrossing);
         const derived = {

@@ -10,7 +10,7 @@ const aliases = {
   netKg: /^(?:netto|nettogewicht|net kg|net weight|greutate neta|masa neta)$/,
   grossKg: /^(?:brutto|bruttogewicht|gross kg|gross weight|greutate bruta|masa bruta)$/,
   unitPrice: /^(?:einzelpreis|preis|unit price|price each|pret unitar)$/,
-  lineTotal: /^(?:betrag|gesamtpreis|total|amount|line total|valoare|val neta)$/,
+  lineTotal: /^(?:betrag|gesamtpreis|wert|total|amount|line total|value|value (?:lei|ron|eur|huf)|valoare|valoare (?:lei|ron|eur)|val neta)$/,
 };
 
 type Field = keyof typeof aliases;
@@ -110,8 +110,17 @@ function cellsFor(row: Row, columns: Column[]): Cells {
   return Object.fromEntries(Object.entries(cells).map(([field, words]) => [field, join(words)]));
 }
 
+/** "9,800" or "1.240" is a thousands group or three decimals: both stay candidates, a price check may pick one. */
+function readNumbers(raw: string): number[] {
+  const text = raw.replace(/\s+/g, " ").trim();
+  const split = /^(\d{1,3})[.,](\d{3})$/.exec(text);
+  if (split) return [Number(split[1]! + "." + split[2]!), Number(split[1]! + split[2]!)];
+  const value = readNumber(text);
+  return value === null ? [] : [value];
+}
+
 function numericCandidates(samples: Cells[], field: NumericField) {
-  return unique(samples.map(sample => readNumber(sample[field] ?? "")).filter(value => value !== null));
+  return unique(samples.flatMap(sample => readNumbers(sample[field] ?? "")));
 }
 
 function outputRow(samples: Cells[], position: string | null): Item {

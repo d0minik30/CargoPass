@@ -73,6 +73,7 @@ Details: Dávid's and Aron's sections in `PROGRESS.md`.
 
 ## For Roby (AI)
 
+- [ ] Your OCR is now used end to end (Dominik's PROGRESS, 12-06): `applyPhotoOcr` in `shipments/photoOcr.ts` fills and cross-checks invoice photo lines from your column reader. The repo `scripts/ocr/ocr.ps1` got `-MinimumLongEdge`; if your local script differs, merge yours into the repo one. A real phone photo of an invoice in `eval/extract/local/` would show the gain (from Dominik, 12-06)
 - [ ] Accuracy run 12-06 (ministral-3-3b, 649/662; details in Dominik's PROGRESS): real invoice **26118459 (Craiova, 7 lines)
       gives 3 declaration rows instead of 1** (`@rows.length` 3, quantity 27 instead of 46, `@rows.0.grossKg` empty instead
       of 640). The declaration for this real case would be wrong; first, if Craiova is in the demo (from Dominik, 12-06)

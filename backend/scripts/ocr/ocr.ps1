@@ -7,6 +7,11 @@ param(
 
     [switch] $ListLanguages,
 
+    # The photo is scaled up to at least this long edge before OCR (0 = keep its size).
+    # The backend runs invoice photos at several sizes: small print reads better at some.
+    [ValidateRange(0, 10000)]
+    [int] $MinimumLongEdge = 2200,
+
     [switch] $Json
 )
 
@@ -82,7 +87,7 @@ try {
     $transform = [Windows.Graphics.Imaging.BitmapTransform]::new()
     $limit = [Windows.Media.Ocr.OcrEngine]::MaxImageDimension
     $longEdge = [Math]::Max($decoder.PixelWidth, $decoder.PixelHeight)
-    $targetEdge = [Math]::Min($limit, [Math]::Max(2200, $longEdge))
+    $targetEdge = [Math]::Min($limit, [Math]::Max($MinimumLongEdge, $longEdge))
     if ($longEdge -ne $targetEdge) {
         $ratio = $targetEdge / $longEdge
         $transform.ScaledWidth = [uint32][Math]::Max(1, [Math]::Floor($decoder.PixelWidth * $ratio))
