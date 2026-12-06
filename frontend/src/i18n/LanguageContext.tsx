@@ -80,7 +80,8 @@ export function LanguageSwitch() {
       style={({ pressed }) => [styles.switch, { borderColor: colors.border }, pressed && { opacity: 0.7 }]}
     >
       {(["ro", "en"] as const).map((code) => (
-        <View key={code} style={[styles.option, lang === code && { backgroundColor: colors.primary }]}>
+        // The key has `lang`, so a tap draws both halves anew: on Android an updated background loses its rounded corners.
+        <View key={`${code}-${lang}`} style={[styles.option, lang === code && { backgroundColor: colors.primary }]}>
           <Text style={[styles.code, { color: lang === code ? colors.onPrimary : colors.textMuted }]}>{code.toUpperCase()}</Text>
         </View>
       ))}
