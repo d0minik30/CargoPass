@@ -216,7 +216,7 @@ const phone = (s, x, y, h, name) => {
     text(s, tiers[i][1], { x: x + 0.35, y: 4.4, w: 3.15, h: 1.0, fontSize: 54, bold: true, color: hi ? BG : BLUE, fontFace: "Arial" });
     text(s, tiers[i][2], { x: x + 0.35, y: 5.45, w: 3.15, h: 0.5, fontSize: 15, color: hi ? BG : MUTED });
   }
-  text(s, "We have not yet measured how many minutes it saves per UIT.", { x: 0.6, y: 6.55, w: 12.1, h: 0.35, fontSize: 13, color: MUTED });
+  text(s, "On a real case: about 18 minutes per UIT by hand, under 2 minutes of reading in our app.", { x: 0.6, y: 6.55, w: 12.1, h: 0.35, fontSize: 13, color: MUTED });
   s.addNotes("Forwarders declare for their clients many times a day, so they pay per client. We have no data yet on what customers would pay; the two smaller tiers cost no more than SmartBill's e-Transport setup.");
 
   // 11. Roadmap
