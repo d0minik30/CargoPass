@@ -2,7 +2,7 @@
  * web/components/OfficeHeader.tsx
  *
  * What: the right side of the office header, like any desktop web app: the main menu (Shipments,
- *       Settings), our company as declared to ANAF, RO | EN, and who is signed in (an initial).
+ *       Settings), our company as declared to ANAF, RO | EN, and an "Office" label (screen readers also hear the e-mail signed in).
  *       On a narrow window the company and the menu labels make room.
  * Why:  the office runs on a laptop; a phone-style tab bar at the bottom looked out of place.
  */
@@ -81,15 +81,15 @@ export function OfficeHeaderRight({ active }: { active: keyof MainTabParamList }
       <LanguageSwitch />
 
       {email ? (
-        <View style={[styles.avatar, { backgroundColor: colors.primary }]} accessible accessibilityLabel={t.header.signedInAs(email)}>
-          <Text style={[styles.avatarText, { color: colors.onPrimary }]}>{email.charAt(0).toUpperCase()}</Text>
+        // With OFFICE_LOGIN=off everyone is the built-in office account: "Office" says more than an initial.
+        <View style={[styles.user, { borderColor: colors.border }]} accessible accessibilityLabel={t.header.signedInAs(email)}>
+          <Ionicons name="person-circle-outline" size={iconSize.md} color={colors.textMuted} />
+          <Text style={[styles.userText, { color: colors.text }]}>{t.header.office}</Text>
         </View>
       ) : null}
     </View>
   );
 }
-
-const AVATAR = 36;
 
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: spacing.md, marginRight: spacing.md },
@@ -99,6 +99,6 @@ const styles = StyleSheet.create({
   company: { flexDirection: "row", alignItems: "center", gap: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.xs, borderLeftWidth: 1, maxWidth: 260 },
   companyName: { fontFamily: fontFamily.semibold, fontSize: fontSize.small },
   companyCui: { fontFamily: fontFamily.mono, fontSize: fontSize.small - 1 },
-  avatar: { width: AVATAR, height: AVATAR, borderRadius: AVATAR / 2, alignItems: "center", justifyContent: "center" },
-  avatarText: { fontFamily: fontFamily.semibold, fontSize: fontSize.body },
+  user: { minHeight: 36, flexDirection: "row", alignItems: "center", gap: spacing.xs, paddingLeft: spacing.sm, paddingRight: spacing.md, borderWidth: 1, borderRadius: radius.pill },
+  userText: { fontFamily: fontFamily.semibold, fontSize: fontSize.body },
 });

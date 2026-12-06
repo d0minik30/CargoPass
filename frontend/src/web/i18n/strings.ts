@@ -23,6 +23,7 @@ export const webEn = {
     menu: "Main menu",
     company: (name: string, cui: string) => `Declaring company: ${name}, CUI ${cui}`,
     signedInAs: (email: string) => `Signed in as ${email}`,
+    office: "Office",
   },
   common: {
     home: "Home",
@@ -367,6 +368,7 @@ export const webRo: WebStrings = {
     menu: "Meniu principal",
     company: (name, cui) => `Firma declarantă: ${name}, CUI ${cui}`,
     signedInAs: (email) => `Autentificat ca ${email}`,
+    office: "Birou",
   },
   common: {
     home: "Acasă",
