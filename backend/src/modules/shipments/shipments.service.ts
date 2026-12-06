@@ -144,8 +144,11 @@ export function removeDocument(ctx: AppContext, user: AuthUser, id: string, docu
 
 /** A shipment the office does not keep ("Discard" on Capture, "Delete draft", "Remove shipment" on Review): gone with its papers.
  *  Only before approval: nothing approved or sent to ANAF is lost. */
-export function deleteDraft(ctx: AppContext, id: string): void {
-  mustBeIn(load(ctx, id), ["draft", "needs_review"], "Only a shipment not yet approved can be deleted");
+/** Removes a shipment in any status, with its papers and the driver's trip. A declared UIT stays
+ *  at ANAF: this only takes it out of CargoPass (the office's choice, confirmed on screen). */
+export function removeShipment(ctx: AppContext, id: string): void {
+  // shortcut: a declared UIT is not cancelled at ANAF (no cancel call in the simulator yet).
+  load(ctx, id); // 404 for an unknown id
   deleteShipment(ctx.db, id);
 }
 

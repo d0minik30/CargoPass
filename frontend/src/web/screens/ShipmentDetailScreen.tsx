@@ -14,6 +14,7 @@ import { AppTextField } from "../../components/AppTextField";
 import QRCode from "react-native-qrcode-svg";
 import { Card } from "../../components/Card";
 import { PaperLabel } from "../components/PaperLabel";
+import { RemovePageButton } from "../components/RemovePageButton";
 import { Screen } from "../../components/Screen";
 import { Banner, ErrorView, LoadingView } from "../../components/StateViews";
 import { Plate } from "../../components/Plate";
@@ -24,7 +25,7 @@ import type { OperatorStackParamList } from "../../navigation/types";
 import { needsUit } from "../logic/inbox";
 import { formatUit } from "../logic/sources";
 import { errorMessage } from "../../services/apiClient";
-import { approveVehicleChange, confirmDelivery, getShipment, listDrivers, refuseVehicleChange } from "../services/shipments";
+import { approveVehicleChange, confirmDelivery, deleteShipment, getShipment, listDrivers, refuseVehicleChange } from "../services/shipments";
 import { usePoll } from "../../services/usePoll";
 import { useTheme } from "../../theme/ThemeContext";
 import { fontFamily, fontSize, iconSize, lineHeight, qrColors, radius, roadColors, spacing } from "../../theme/tokens";
@@ -37,7 +38,7 @@ type Props = NativeStackScreenProps<OperatorStackParamList, "ShipmentDetail">;
 /** PROJECT.md §2.5 order. */
 const TIMELINE: ShipmentStatus[] = ["draft", "needs_review", "ready", "submitted", "declared", "delivered", "closed"];
 
-export function ShipmentDetailScreen({ route }: Props) {
+export function ShipmentDetailScreen({ navigation, route }: Props) {
   const { colors } = useTheme();
   const t = useWebStrings();
   const { shipmentId } = route.params;
@@ -219,6 +220,11 @@ export function ShipmentDetailScreen({ route }: Props) {
             </View>
           )) : <Text style={[styles.body, { color: colors.textMuted }]}>{t.detail.nothingRecorded}</Text>}
         </Card>
+
+        {/* Any status: a UIT still running is warned about, since removing it here does not cancel it at ANAF. */}
+        <RemovePageButton label={t.review.removeShipment} errorTitle={t.review.couldNotRemove} confirmLabel={t.review.removeShipmentYes}
+          confirmText={shipment.uit && shipment.status !== "closed" ? t.detail.removeDeclaredConfirm : t.review.removeShipmentConfirm}
+          onRemove={async () => { await deleteShipment(shipmentId); navigation.navigate("Inbox"); }} />
       </View>
     </Screen>
   );

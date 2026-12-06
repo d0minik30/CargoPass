@@ -16,7 +16,7 @@ import { changeVehicle, refuseTruckChange } from "./vehicle";
 import { extractShipment } from "./extract";
 import { submitShipment } from "./submit";
 import { COMPANY_NAME, DECLARANT_CUI } from "./declaration";
-import { addDocument, approveShipment, deleteDraft, removeDocument, getDocumentImage, createShipment, getShipment, getXml, listShipments, setTransportRequest, updateShipment } from "./shipments.service";
+import { addDocument, approveShipment, removeShipment, removeDocument, getDocumentImage, createShipment, getShipment, getXml, listShipments, setTransportRequest, updateShipment } from "./shipments.service";
 
 export function registerShipmentRoutes(app: FastifyInstance, deps: RouteDeps): void {
   const { ctx, requireAuth, requireRole } = deps;
@@ -63,7 +63,7 @@ export function registerShipmentRoutes(app: FastifyInstance, deps: RouteDeps): v
 
   app.delete("/shipments/:id", operators, async (request, reply) => {
     const { id } = parseInput(shipmentIdParamSchema, request.params);
-    deleteDraft(ctx, id);
+    removeShipment(ctx, id);
     return reply.code(204).send();
   });
 

@@ -1,8 +1,8 @@
 /**
  * tests/deleteDraft.test.ts
  *
- * Proves: the office can delete a draft or a shipment still in review, with its stored papers;
- * a shipment that was approved or sent cannot be deleted; the route needs a login.
+ * Proves: the office can delete a shipment in any status (draft, in review, closed), with its
+ * stored papers; the route needs a login.
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Shipment } from "../src/modules/shipments/shipments.types";
@@ -36,11 +36,10 @@ describe("DELETE /shipments/:id", () => {
     expect((await server.app.inject({ method: "GET", url: uri, headers: operator.auth })).statusCode).toBe(404);
   });
 
-  it("refuses a shipment that was approved or sent", async () => {
-    const response = await server.app.inject({ method: "DELETE", url: "/shipments/s-not-needed", headers: operator.auth });
-    expect(response.statusCode).toBe(409);
-    expect(response.json().error.code).toBe("WRONG_STATUS");
-    expect((await server.app.inject({ method: "GET", url: "/shipments/s-not-needed", headers: operator.auth })).statusCode).toBe(200);
+  it("deletes a closed shipment too (the office may remove any shipment)", async () => {
+    expect((await server.app.inject({ method: "GET", url: "/shipments/s-not-needed", headers: operator.auth })).json<Shipment>().status).toBe("closed");
+    expect((await server.app.inject({ method: "DELETE", url: "/shipments/s-not-needed", headers: operator.auth })).statusCode).toBe(204);
+    expect((await server.app.inject({ method: "GET", url: "/shipments/s-not-needed", headers: operator.auth })).statusCode).toBe(404);
   });
 
   it("deletes a shipment still in review (Remove shipment on Review)", async () => {

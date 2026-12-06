@@ -29,6 +29,17 @@ Report template (keep it short):
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 
+### 2026-12-06 · Remove a shipment in any status
+- **Done:** the shipment screen (on the road, delivered, closed, no UIT) has "Remove shipment" at the bottom, with
+  a confirm, then back to Inbox. While a UIT is still running the confirm says it stays valid at ANAF (cancel it
+  there) and the trip leaves the driver's phone. `DELETE /shipments/:id` now accepts every status (was draft /
+  in review only); its papers go with it. Checked in the browser: the confirm shows on a declared shipment
+- **Changed:** `shipments.service.ts` (`deleteDraft` → `removeShipment`), `shipments.routes.ts`,
+  `tests/deleteDraft.test.ts`, `web/screens/ShipmentDetailScreen.tsx`, `web/i18n/strings.ts` (EN + RO)
+- **Others must do:** Dávid: pull before editing ShipmentDetail
+- **Next:** the real-model run on the demo laptop
+- **Blocked by:** nothing
+
 ### 2026-12-06 · Roby's OCR features wired together
 - **Done:** Roby's invoice-photo OCR now runs in full, and code uses what it finds, not only the model.
   `scripts/ocr/ocr.ps1` gained `-MinimumLongEdge` (default 2200 = as before), so the three invoice passes
