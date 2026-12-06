@@ -18,6 +18,8 @@ import { seedDemoUsers } from "../src/db/seed";
 import { seedTestData } from "./fixtures";
 import { insertUser } from "../src/db/users.repo";
 import { hashPassword } from "../src/security/passwords";
+import { createRefreshToken } from "../src/security/tokens";
+import { insertDriverSession } from "../src/db/drivers.repo";
 import type { AiProvider } from "../src/modules/ai/modelCall";
 import { createTestAi } from "./mockAi";
 import { createCompanyLookup } from "../src/modules/companies/companyLookup";
@@ -68,6 +70,8 @@ export interface TestServer {
   ctx: AppContext;
   passwords: Record<string, string>;
   login: (email: string) => Promise<Session>;
+  /** Headers of a phone logged in as this driver (a session made directly, as POST /drivers/login does). */
+  driverAuth: (driverId: string) => { authorization: string };
   close: () => Promise<void>;
 }
 
@@ -99,11 +103,18 @@ export async function createTestServer(options: { env?: Record<string, string>; 
     return { ...body, auth: { authorization: `Bearer ${body.accessToken}` } };
   };
 
+  const driverAuth = (driverId: string) => {
+    const session = createRefreshToken();
+    insertDriverSession(db, { id: session.id, driverId, secretHash: session.secretHash });
+    return { authorization: `Bearer ${session.token}` };
+  };
+
   return {
     app,
     ctx,
     passwords,
     login,
+    driverAuth,
     close: async () => {
       await app.close();
       db.close();

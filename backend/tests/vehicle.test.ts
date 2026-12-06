@@ -24,7 +24,7 @@ afterAll(async () => {
 });
 
 const report = (driverId: string, tripId: string, plate: string) =>
-  server.app.inject({ method: "POST", url: `/drivers/${driverId}/trips/${tripId}/truck-change`, payload: { plate } });
+  server.app.inject({ headers: server.driverAuth(driverId), method: "POST", url: `/drivers/${driverId}/trips/${tripId}/truck-change`, payload: { plate } });
 const call = (method: "GET" | "POST" | "DELETE", url: string, payload?: object) =>
   server.app.inject({ method, url, headers: operator.auth, ...(payload ? { payload } : {}) });
 
@@ -68,7 +68,7 @@ describe("truck change", () => {
   });
 
   it("Delivered waits until the office answers the truck change", async () => {
-    const delivered = () => server.app.inject({ method: "POST", url: "/drivers/d-2/trips/s-road-1/delivered" });
+    const delivered = () => server.app.inject({ headers: server.driverAuth("d-2"), method: "POST", url: "/drivers/d-2/trips/s-road-1/delivered" });
     await report("d-2", "s-road-1", "BH55NEW");
     const held = await delivered();
     expect(held.statusCode).toBe(409);

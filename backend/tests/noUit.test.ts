@@ -48,12 +48,12 @@ describe("no UIT needed", () => {
     });
     expect(findShipment(server.ctx.db, "s-small")!.status).toBe("ready");
 
-    const trips = (await server.app.inject({ method: "GET", url: "/drivers/d-1/trips" })).json<Array<{ id: string; status: string; uit: string | null; declarationNeeded: unknown }>>();
+    const trips = (await server.app.inject({ headers: server.driverAuth("d-1"), method: "GET", url: "/drivers/d-1/trips" })).json<Array<{ id: string; status: string; uit: string | null; declarationNeeded: unknown }>>();
     expect(trips.find((t) => t.id === "s-small")).toMatchObject({
       status: "ready", uit: null, declarationNeeded: { required: false, reason: "420 kg, 6,200 lei: below both thresholds" },
     });
 
-    expect((await post("/drivers/d-1/trips/s-small/delivered", undefined, false)).json()).toMatchObject({ status: "delivered" });
+    expect((await server.app.inject({ headers: server.driverAuth("d-1"), method: "POST", url: "/drivers/d-1/trips/s-small/delivered" })).json()).toMatchObject({ status: "delivered" });
 
     const closed = (await post("/shipments/s-small/confirm", { kind: "full" })).json<Shipment>();
     expect(closed).toMatchObject({ status: "closed", confirmation: "full", uit: null });
@@ -63,7 +63,7 @@ describe("no UIT needed", () => {
   it("a load that needs a UIT cannot be delivered before it has one", async () => {
     approved("s-big", 1800, 21400);
     expect(findShipment(server.ctx.db, "s-big")!.declarationNeeded?.required).toBe(true);
-    const response = await post("/drivers/d-1/trips/s-big/delivered", undefined, false);
+    const response = await server.app.inject({ headers: server.driverAuth("d-1"), method: "POST", url: "/drivers/d-1/trips/s-big/delivered" });
     expect(response.statusCode).toBe(409);
   });
 });

@@ -33,7 +33,7 @@ afterAll(async () => {
 
 describe("a follow-up message is sent once", () => {
   it("confirm: busy → 504; the retry only polls and applies what was sent", async () => {
-    await server.app.inject({ method: "POST", url: "/drivers/d-1/trips/s-road-2/delivered" });
+    await server.app.inject({ headers: server.driverAuth("d-1"), method: "POST", url: "/drivers/d-1/trips/s-road-2/delivered" });
     uploads = 0;
     await expect(confirmDelivery(server.ctx, user, "s-road-2", { kind: "partial", note: "2 sacks torn" }, noWait)).rejects.toMatchObject({ code: "ANAF_BUSY" });
     await expect(confirmDelivery(server.ctx, user, "s-road-2", { kind: "full" }, noWait)).rejects.toMatchObject({ code: "ANAF_BUSY" });
@@ -46,7 +46,7 @@ describe("a follow-up message is sent once", () => {
   });
 
   it("vehicle change: busy → 504, refuse is blocked meanwhile, the retry sends nothing new", async () => {
-    await server.app.inject({ method: "POST", url: "/drivers/d-1/trips/s-expiring/truck-change", payload: { plate: "MM55NEW" } });
+    await server.app.inject({ headers: server.driverAuth("d-1"), method: "POST", url: "/drivers/d-1/trips/s-expiring/truck-change", payload: { plate: "MM55NEW" } });
     uploads = 0;
     await expect(changeVehicle(server.ctx, user, "s-expiring", {}, noWait)).rejects.toMatchObject({ code: "ANAF_BUSY" });
     const refuse = await server.app.inject({ method: "DELETE", url: "/shipments/s-expiring/truck-change", headers: operator.auth });
@@ -61,7 +61,7 @@ describe("a follow-up message is sent once", () => {
   it("a refusal frees the next call to send again", async () => {
     const real = server.ctx.anaf;
     server.ctx.anaf = { ...real, status: async () => ({ stare: "nok", errors: [{ errorMessage: "[BR-019] UIT" }] }) as never };
-    await server.app.inject({ method: "POST", url: "/drivers/d-1/trips/s-expiring/truck-change", payload: { plate: "MM66NEW" } });
+    await server.app.inject({ headers: server.driverAuth("d-1"), method: "POST", url: "/drivers/d-1/trips/s-expiring/truck-change", payload: { plate: "MM66NEW" } });
     uploads = 0;
     await expect(changeVehicle(server.ctx, user, "s-expiring", {}, noWait)).rejects.toMatchObject({ code: "ANAF_REFUSED" });
     await expect(changeVehicle(server.ctx, user, "s-expiring", {}, noWait)).rejects.toMatchObject({ code: "ANAF_REFUSED" });

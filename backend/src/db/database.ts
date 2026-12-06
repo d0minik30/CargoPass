@@ -24,8 +24,16 @@ export function openDatabase(path: string): Db {
   // Enforce REFERENCES between tables (off by default in SQLite).
   db.pragma("foreign_keys = ON");
   db.exec(SCHEMA_SQL);
+  addMissingColumns(db);
   removeOldDemoData(db);
   return db;
+}
+
+/** Columns added after a database was first made (CREATE TABLE IF NOT EXISTS leaves old tables as they were). */
+function addMissingColumns(db: Db): void {
+  const driverColumns = (db.prepare(`PRAGMA table_info(drivers)`).all() as Array<{ name: string }>).map((c) => c.name);
+  if (!driverColumns.includes("code_hash")) db.exec(`ALTER TABLE drivers ADD COLUMN code_hash TEXT`);
+  db.exec(`CREATE UNIQUE INDEX IF NOT EXISTS idx_drivers_code_hash ON drivers(code_hash)`);
 }
 
 /** Ids of the demo data older versions inserted at start (shipments, then their two drivers). */

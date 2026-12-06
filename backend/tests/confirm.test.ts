@@ -26,7 +26,7 @@ afterAll(async () => {
 const confirm = (id: string, payload: object) =>
   server.app.inject({ method: "POST", url: `/shipments/${id}/confirm`, headers: operator.auth, payload });
 const deliver = (driverId: string, id: string) =>
-  server.app.inject({ method: "POST", url: `/drivers/${driverId}/trips/${id}/delivered` });
+  server.app.inject({ headers: server.driverAuth(driverId), method: "POST", url: `/drivers/${driverId}/trips/${id}/delivered` });
 
 describe("confirmation XML", () => {
   it("passes ANAF's XSD and business rules", async () => {

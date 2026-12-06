@@ -22,7 +22,7 @@ afterAll(async () => {
 
 const add = async (name: string) =>
   (await server.app.inject({ method: "POST", url: "/drivers", headers: operator.auth, payload: { name } })).json<{ id: string; name: string }>();
-const names = async () => (await server.app.inject({ method: "GET", url: "/drivers" })).json<{ id: string; name: string }[]>().map((d) => d.name);
+const names = async () => (await server.app.inject({ method: "GET", url: "/drivers", headers: operator.auth })).json<{ id: string; name: string }[]>().map((d) => d.name);
 
 describe("PATCH /drivers/:driverId", () => {
   it("renames a driver", async () => {

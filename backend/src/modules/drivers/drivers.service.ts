@@ -12,7 +12,9 @@
 import { randomUUID } from "node:crypto";
 import type { AppContext } from "../../context";
 import { insertDocumentImage } from "../../db/documentImages.repo";
-import { deleteDriverRow, findDriver, renameDriverRow, type DriverRow } from "../../db/drivers.repo";
+import { deleteDriverRow, findDriver, findDriverByCodeHash, insertDriverSession, renameDriverRow, setDriverCode, type DriverRow } from "../../db/drivers.repo";
+import { driverCodeHash, newDriverCode, normaliseDriverCode } from "../../security/driverCodes";
+import { createRefreshToken } from "../../security/tokens";
 import { findShipment, insertShipment, listDriverShipments, listShipmentsOfDriver, saveShipment } from "../../db/shipments.repo";
 import type { AuthUser } from "../../middleware/authGuard";
 import { AppError, notFound } from "../../middleware/errors";
@@ -88,6 +90,24 @@ export function renameDriver(ctx: AppContext, driverId: string, name: string): D
  * The office removes a driver. Refused while the driver is on a shipment that is not closed (a
  * UIT on the road must keep its driver). Closed ones lose the link; their history says who it was.
  */
+/** The office gives the driver a new code; the old code and its phones stop working. */
+export function newCodeFor(ctx: AppContext, driverId: string): { id: string; name: string; code: string } {
+  const driver = driverOr404(ctx, driverId);
+  const code = newDriverCode();
+  setDriverCode(ctx.db, driverId, driverCodeHash(code, ctx.config.dataKey));
+  return { ...driver, code };
+}
+
+/** The phone's login: the driver's code → that driver and a token for their routes. A wrong code: 401, no hint which part. */
+export function driverLogin(ctx: AppContext, typed: string): { driver: { id: string; name: string }; token: string } {
+  const code = normaliseDriverCode(typed);
+  const driver = code ? findDriverByCodeHash(ctx.db, driverCodeHash(code, ctx.config.dataKey)) : undefined;
+  if (!driver) throw new AppError(401, "WRONG_CODE", "This code is not valid. Ask the office for your code.");
+  const session = createRefreshToken();
+  insertDriverSession(ctx.db, { id: session.id, driverId: driver.id, secretHash: session.secretHash });
+  return { driver: { id: driver.id, name: driver.name }, token: session.token };
+}
+
 export function deleteDriver(ctx: AppContext, user: AuthUser, driverId: string): void {
   const driver = driverOr404(ctx, driverId);
   const theirs = listShipmentsOfDriver(ctx.db, driverId);

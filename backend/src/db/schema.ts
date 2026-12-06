@@ -44,11 +44,23 @@ CREATE TABLE IF NOT EXISTS anaf_uploads (
 );
 CREATE INDEX IF NOT EXISTS idx_anaf_uploads_owner ON anaf_uploads(owner_id, cif);
 
--- Drivers have no login (demo shortcut): the driver app picks its driver by id.
+-- Drivers log in on their phone with a personal code the office gives them (no list of names).
+-- code_hash: HMAC of the code (security/driverCodes.ts), never the code itself; NULL = no code yet.
 CREATE TABLE IF NOT EXISTS drivers (
-  id    TEXT PRIMARY KEY,
-  name  TEXT NOT NULL
+  id         TEXT PRIMARY KEY,
+  name       TEXT NOT NULL,
+  code_hash  TEXT
 );
+
+-- One row per logged-in phone: the token is "<id>.<secret>", only the secret's SHA-256 is stored.
+-- A new code or a deleted driver removes the driver's sessions (the phone is logged out).
+CREATE TABLE IF NOT EXISTS driver_sessions (
+  id           TEXT PRIMARY KEY,
+  driver_id    TEXT NOT NULL REFERENCES drivers(id) ON DELETE CASCADE,
+  secret_hash  TEXT NOT NULL,
+  created_at   TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_driver_sessions_driver ON driver_sessions(driver_id);
 
 -- One row per import shipment (docs/PROJECT.md §2.5). Status and driver are columns
 -- (filtered on); every other field of the app's Shipment type is the JSON in data.

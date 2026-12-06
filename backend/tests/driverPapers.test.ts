@@ -26,11 +26,11 @@ afterAll(async () => {
 });
 
 const start = (driverId: string, payload: object) =>
-  server.app.inject({ method: "POST", url: `/drivers/${driverId}/shipments`, payload });
+  server.app.inject({ headers: server.driverAuth(driverId), method: "POST", url: `/drivers/${driverId}/shipments`, payload });
 const photo = (driverId: string, tripId: string, kind: string) =>
-  server.app.inject({ method: "POST", url: `/drivers/${driverId}/trips/${tripId}/documents`, payload: { kind, imageBase64: PNG } });
+  server.app.inject({ headers: server.driverAuth(driverId), method: "POST", url: `/drivers/${driverId}/trips/${tripId}/documents`, payload: { kind, imageBase64: PNG } });
 const trips = async (driverId: string) =>
-  (await server.app.inject({ method: "GET", url: `/drivers/${driverId}/trips` })).json<Array<{ id: string; status: string }>>();
+  (await server.app.inject({ headers: server.driverAuth(driverId), method: "GET", url: `/drivers/${driverId}/trips` })).json<Array<{ id: string; status: string }>>();
 const office = async (id: string) =>
   (await server.app.inject({ method: "GET", url: `/shipments/${id}`, headers: operator.auth })).json<Shipment>();
 
@@ -76,7 +76,7 @@ describe("driver sends the papers", () => {
   it("only the driver's own papers; the office's drafts stay hidden; bad input refused", async () => {
     const { id } = (await start("d-1", { plate: "CJ99NEW" })).json<{ id: string }>();
     expect((await photo("d-2", id, "cmr")).statusCode).toBe(404);
-    expect((await start("nobody", { plate: "CJ99NEW" })).statusCode).toBe(404);
+    expect((await server.app.inject({ method: "POST", url: "/drivers/d-1/shipments", payload: { plate: "CJ99NEW" } })).statusCode).toBe(401);
     expect((await start("d-1", { plate: "!" })).statusCode).toBe(400);
     expect((await start("d-1", {})).statusCode).toBe(400);
 
