@@ -41,7 +41,7 @@
 <body>
 <header>
   <h1>Lean Canvas: CargoPass</h1>
-  <p>e-Transport declarations for goods bought abroad. Team HouseOfHalTech, PoliHack v20, 5 Dec 2026</p>
+  <p>e-Transport declarations for goods bought abroad. Team HouseOfHalTech, PoliHack v20, 6 Dec 2026</p>
 </header>
 
 <div class="grid">
@@ -65,7 +65,7 @@
   <section class="cell solution">
     <h2>Solution</h2>
     <ul>
-      <li>A model on our server reads a photo or PDF of the invoice and CMR into shipment fields.</li>
+      <li>A local AI model (on a laptop today) reads a photo or PDF of the invoice and CMR into shipment fields.</li>
       <li>Code checks every field against ANAF's XSD and business rules, the CUI and the 500 kg / 10,000 lei limits. Only failing fields turn red.</li>
       <li>One tap sends the declaration. The UIT goes to the driver's app with a QR code, days left, offline use and truck change.</li>
       <li>Office and driver apps in Romanian and English.</li>
@@ -77,7 +77,7 @@
     <ul>
       <li>UITs declared per month</li>
       <li>Fields read right (98% on our 26 test documents)</li>
-      <li>Minutes from invoice to UIT, compared with SPV (not measured yet)</li>
+      <li>Minutes per UIT: ~18 by hand vs ~4–5 with us (one real case)</li>
       <li>Declarations ANAF rejects</li>
       <li>Paying client companies</li>
     </ul>
@@ -106,7 +106,7 @@
     <ul>
       <li>Accounting firms that declare for importing clients, starting with the accountant we spoke to</li>
       <li>Forwarders through transport associations such as UNTRR</li>
-      <li>Free tier up to 30 UIT a month as the way in</li>
+      <li>Free trial up to 10 UITs a month as the way in</li>
       <li>Export to Saga, so it fits the accountant's existing work</li>
     </ul>
   </section>
@@ -145,11 +145,11 @@
   <section class="cell revenue">
     <h2>Revenue streams</h2>
     <div class="tiers">
-      <div class="tier"><b>Free</b><span>up to 30 UIT a month</span></div>
-      <div class="tier"><b>€5 / month</b><span>up to 300 UIT a month</span></div>
-      <div class="tier"><b>€19 / month</b><span>per client company, for forwarders and accountants</span></div>
+      <div class="tier"><b>Free</b><span>trial, up to 10 UITs a month</span></div>
+      <div class="tier"><b>€0.50 / UIT</b><span>pay as you go, no monthly fee</span></div>
+      <div class="tier"><b>€49 / month</b><span>Pro: 150 UITs included, then €0.30 each</span></div>
     </div>
-    <p class="note">A proposal. SmartBill with e-Transport starts at about €94 a year + VAT. We have no data yet on what customers would pay.</p>
+    <p class="note">A proposal. Saves ~14 min per UIT; Pro pays for itself after ~20 UITs a month. SmartBill with e-Transport is about €94 a year + VAT, but does not read the invoice.</p>
   </section>
 </div>
 
