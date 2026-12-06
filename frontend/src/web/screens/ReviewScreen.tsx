@@ -22,13 +22,15 @@ import { CheckLine, FieldRow, checkFor } from "../components/FieldRow";
 import { focusRing } from "../../components/focusRing";
 import { GOODS_FIELDS, GoodsLineCard } from "../components/GoodsLineCard";
 import { RemovePageButton } from "../components/RemovePageButton";
+import { SummaryRows } from "../components/SummaryRows";
+import { BORDER_CROSSINGS, crossingLabel } from "../logic/borderCrossings";
 import { Screen } from "../../components/Screen";
 import { Banner, ErrorView, LoadingView } from "../../components/StateViews";
 import type { OperatorStackParamList } from "../../navigation/types";
 import { errorMessage } from "../../services/apiClient";
 import { approveShipment, deleteShipment, getShipment, listDrivers, removeDocument, updateShipment } from "../services/shipments";
 import { useTheme } from "../../theme/ThemeContext";
-import { MIN_TOUCH_SIZE, fontFamily, fontSize, iconSize, lineHeight, spacing } from "../../theme/tokens";
+import { fontFamily, fontSize, fontWeight, iconSize, lineHeight, radius, spacing } from "../../theme/tokens";
 import { needsUit } from "../logic/inbox";
 import { canRemovePages } from "../logic/pages";
 import { parseNumber } from "../logic/parseNumber";
@@ -114,6 +116,7 @@ export function ReviewScreen({ navigation, route }: Props) {
   const [addingDriver, setAddingDriver] = useState(false);
   const [newDriverCode, setNewDriverCode] = useState<DriverWithCode | null>(null); // shown once, until Done
   const [showNotes, setShowNotes] = useState(false);
+  const [editing, setEditing] = useState<Record<string, boolean>>({}); // card id → open for editing
   const [driversError, setDriversError] = useState<string | null>(null);
   const [saveState, setSaveState] = useState<"saving" | "done" | null>(null);
   /** Field id → why its change is not saved (refused by the server, or not a number). */
@@ -231,19 +234,15 @@ export function ReviewScreen({ navigation, route }: Props) {
   if (loadError && !shipment) return <ErrorView message={loadError} onRetry={() => void load()} />;
   if (!shipment) return <LoadingView label={t.common.loadingShipment} />;
 
-  const { checks, transport, route: way } = shipment;
+  const { checks, transport, route: way, partner } = shipment;
   // Unsaved changes show on their field like an error check, ahead of the server's checks.
   const shown: FieldCheck[] = [...Object.entries(unsaved).map(([field, message]) => ({ field, level: "error" as const, message })), ...checks];
+  // A missing plate or driver blocks Approve, so it is marked on its field even without a check.
+  if (!transport.plate?.trim() && !shown.some((c) => c.field === "transport.plate" && c.level !== "ok")) shown.push({ field: "transport.plate", level: "error", message: t.review.addPlate });
+  if (!shipment.driverId && !shown.some((c) => c.field === "driverId" && c.level !== "ok")) shown.push({ field: "driverId", level: "error", message: t.review.pickDriver });
   const unsavedCount = Object.keys(unsaved).length;
-  const row = (field: string, value: string, onChange?: (v: string) => void, hint?: string, from?: FieldSourceKey) => (
-    <FieldRow label={FIELDS[field][0]} roLabel={FIELDS[field][1]} value={value} check={checkFor(shown, field)} onChange={onChange} hint={hint} source={from ? tag(from) : undefined} />
-  );
-
   const anaf = checks.filter((c) => c.field === "anaf");
-  // Goods notes have their own card, so they are not listed here a second time.
-  const attention = checks.filter((c) => c.level !== "ok" && c.field !== "anaf" && c.field !== "goods");
   // shortcut: ANAF refusal messages do not block Approve; the backend clears them on the next edit or approve and re-checks.
-  // Counted from every check (goods ones included), not from the shorter attention list.
   const errors = checks.filter((c) => c.level === "error" && c.field !== "anaf").length;
   const blockedBy =
     shipment.status !== "needs_review" ? t.review.onlyReview(t.status[shipment.status])
@@ -253,8 +252,7 @@ export function ReviewScreen({ navigation, route }: Props) {
     : !shipment.driverId ? t.review.pickDriver
     : null;
 
-
-  // Cards of one band sit side by side: goods up to 3 a row, the other bands 2, one column when narrow.
+  // Cards of one band sit side by side: up to 3 a row, one column when narrow.
   const columns = (max: number) => Math.min(max, pageWidth >= 1100 ? 3 : pageWidth >= 720 ? 2 : 1);
   const across = (max: number): ViewStyle | undefined => {
     const n = columns(max);
@@ -267,111 +265,192 @@ export function ReviewScreen({ navigation, route }: Props) {
       setPaperOpen(true);
     }} />
   );
-  const goodsNotes = checks.filter((c) => c.field === "goods");
-  const goodsProblems = goodsNotes.filter((c) => c.level !== "ok");
-  const goodsOk = goodsNotes.filter((c) => c.level === "ok");
+
+  /** The plain text fields: value, how a typed change is saved, a hint and where the value came from. */
+  const TEXT: Record<string, { value: string; onChange: (v: string) => void; hint?: string; from?: FieldSourceKey }> = {
+    "partner.name": { value: partner.name ?? "", onChange: setPartner("name"), from: "partner" },
+    "partner.country": { value: partner.country ?? "", onChange: setPartner("country", true), hint: t.review.hintCountry },
+    "partner.taxId": { value: partner.taxId ?? "", onChange: setPartner("taxId") },
+    "transport.plate": { value: transport.plate ?? "", onChange: setTransport("plate"), hint: t.review.hintPlate, from: "transport.plate" },
+    "transport.trailerPlate": { value: transport.trailerPlate ?? "", onChange: setTransport("trailerPlate", true), hint: t.review.hintTrailer, from: "transport.trailerPlate" },
+    "transport.carrierName": { value: transport.carrierName ?? "", onChange: setTransport("carrierName"), from: "transport.carrier" },
+    "transport.carrierCountry": { value: transport.carrierCountry ?? "", onChange: setTransport("carrierCountry", true), hint: t.review.hintCountry },
+    "transport.carrierCode": { value: transport.carrierCode ?? "", onChange: setTransport("carrierCode"), hint: t.review.hintCarrierCode },
+    "transport.date": { value: transport.date ?? "", onChange: setTransport("date"), hint: "YYYY-MM-DD", from: "transport.date" },
+    "route.endAddress": { value: way.endAddress, onChange: (v) => save("route.endAddress", (s) => ({ route: { ...s.route, endAddress: v } })), hint: t.review.hintAddress, from: "route.endAddress" },
+  };
+
+  const driverEditor = (
+    <View key="driverId" style={styles.gapSm}>
+      <FieldRow label={t.review.driver} value={shipment.driverId ?? ""} check={checkFor(shown, "driverId")} source={tag("driverId")} options={(drivers ?? []).map((d) => ({ value: d.id, label: d.name }))}
+        onChange={(id) => save("driverId", () => ({ driverId: id }))}
+        hint={driversError ? t.review.driversError(driversError) : drivers === null ? t.review.loadingDrivers : drivers.length ? undefined : t.drivers.none} />
+      {addingDriver ? (
+        <AddDriverForm onCancel={() => setAddingDriver(false)} onAdded={(d) => {
+          setAddingDriver(false);
+          setNewDriverCode(d);
+          setDrivers((all) => [...(all ?? []), d]);
+          listDrivers().then(setDrivers).catch(() => undefined); // the added one is already listed
+          save("driverId", () => ({ driverId: d.id }));
+        }} />
+      ) : (
+        <AppButton label={t.drivers.add} icon="person-add-outline" variant="ghost" onPress={() => setAddingDriver(true)} style={styles.alignStart} />
+      )}
+      {newDriverCode ? <DriverCodeBox name={newDriverCode.name} code={newDriverCode.code} onDone={() => setNewDriverCode(null)} /> : null}
+    </View>
+  );
+
+  /** The input for one check field id, or null when the field has no input of its own (notes on all goods, documents). */
+  const editor = (field: string): React.ReactNode => {
+    const text = TEXT[field];
+    if (text) {
+      return <FieldRow key={field} label={FIELDS[field][0]} roLabel={FIELDS[field][1]} value={text.value} check={checkFor(shown, field)} onChange={text.onChange} hint={text.hint} source={text.from ? tag(text.from) : undefined} />;
+    }
+    const goods = /^goods\.(\d+)\.(\w+)$/.exec(field);
+    if (goods) {
+      const index = Number(goods[1]);
+      const f = GOODS_FIELDS.find((x) => x.key === goods[2]);
+      const line = shipment.goods[index];
+      if (!f || !line) return null;
+      return <FieldRow key={field} label={t.review.goodsLine(index + 1, f.label)} roLabel={lang === "ro" ? labelOf(field, t, lang) ?? f.ro : f.ro} value={line[f.key] === null ? "" : String(line[f.key])}
+        check={checkFor(shown, field)} onChange={(v) => setGoods(index)(f.key, v)} hint={f.hint ? t.fields.unitHint : undefined} />;
+    }
+    if (field === "route.borderCrossing") {
+      return <BorderPicker key={field} label={labelOf(field, t, lang) ?? FIELDS[field][0]} value={way.borderCrossing} check={checkFor(shown, field)}
+        source={tag("route.borderCrossing")} onChange={(n) => save(field, (s) => ({ route: { ...s.route, borderCrossing: n } }))} />;
+    }
+    if (field === "driverId") return driverEditor;
+    return null;
+  };
+
+  // The fix list: one input per field with an error or a warning (errors first), then the notes that
+  // have no single field.
+  const problems = shown.filter((c) => c.level !== "ok" && c.field !== "anaf");
+  const rank = (c: FieldCheck) => (c.level === "error" ? 0 : 1);
+  const fixFields = [...new Set(problems.filter((c) => editor(c.field) !== null).sort((a, b) => rank(a) - rank(b)).map((c) => c.field))];
+  const fixNotes = problems.filter((c) => editor(c.field) === null).sort((a, b) => rank(a) - rank(b));
+  const fixCount = fixFields.length + fixNotes.length;
+  const levelOf = (field: string) => problems.filter((c) => c.field === field).map((c) => c.level).sort()[0] as FieldCheck["level"] | undefined;
+  const okGoodsNotes = checks.filter((c) => c.field === "goods" && c.level === "ok");
+
+  const short = (field: string) => FIELDS[field][lang === "ro" ? 1 : 0];
+  const summary = (fields: string[]) => fields.map((field) => ({ label: short(field), value: TEXT[field].value, level: levelOf(field) }));
+  const crossing = BORDER_CROSSINGS.find(([code]) => code === way.borderCrossing);
+  const driverName = drivers?.find((d) => d.id === shipment.driverId)?.name ?? null;
+  const dash = (v: unknown) => (v === null || v === undefined || v === "" ? "—" : String(v));
+
+  /** A card that shows its fields short until the operator presses Edit. */
+  const section = (id: string, title: string, style: ViewStyle | undefined, brief: React.ReactNode, full: React.ReactNode) => {
+    const open = !!editing[id];
+    return (
+      <Card style={style}>
+        <View style={styles.cardHead}>
+          <Text accessibilityRole="header" style={[styles.cardTitle, { color: colors.textMuted }]}>{title}</Text>
+          <AppButton label={open ? t.review.doneEditing : t.review.edit} icon={open ? "checkmark" : "create-outline"} variant="ghost"
+            onPress={() => setEditing((all) => ({ ...all, [id]: !open }))} />
+        </View>
+        {open ? full : brief}
+      </Card>
+    );
+  };
 
   return (
     <Screen scroll>
       <View style={styles.page} onLayout={(e) => setPageWidth(e.nativeEvent.layout.width)}>
           {anaf.map((c, i) => <Banner key={i} tone="danger" title={t.common.anafRefused} message={c.message} />)}
           {loadError ? <Banner tone="warning" title={t.common.couldNotRefresh} message={loadError} /> : null}
-          {saveState || unsavedCount ? (
-            <Text style={[styles.status, { color: unsavedCount && saveState !== "saving" ? colors.danger : colors.textMuted }]} accessibilityLiveRegion="polite">
-              {saveState === "saving" ? t.review.saving : unsavedCount ? t.review.unsavedBelow(unsavedCount) : t.review.allSaved}
-            </Text>
+
+          <CheckSummary shipment={shipment}>
+            {approveError ? <Banner tone="danger" title={t.review.couldNotApprove} message={approveError} /> : null}
+            <View style={styles.approveRow}>
+              <AppButton label={t.review.approve} icon="checkmark-done" loading={approving} disabled={!!blockedBy} onPress={() => void approve()} />
+              <Text style={[styles.status, styles.flex, { color: unsavedCount ? colors.danger : blockedBy ? colors.textMuted : colors.success }]} accessibilityLiveRegion="polite">
+                {saveState === "saving" ? t.review.saving : blockedBy ?? t.review.allGood}
+              </Text>
+            </View>
+            {[...failures.current.values()].some(Boolean) ? <AppButton label={t.review.trySaving} icon="refresh" variant="secondary" onPress={retryAll} style={styles.alignStart} /> : null}
+          </CheckSummary>
+
+          {fixCount ? (
+            <View style={[styles.fix, { backgroundColor: colors.surface, borderColor: colors.border, borderLeftColor: fixFields.some((f) => levelOf(f) === "error") ? colors.danger : colors.warning }]}>
+              <Text accessibilityRole="header" style={[styles.cardTitle, { color: colors.text }]}>{t.review.fixHere(fixCount)}</Text>
+              <View style={styles.band}>
+                {fixFields.map((field) => <View key={field} style={styles.fixCell}>{editor(field)}</View>)}
+              </View>
+              {fixNotes.length ? (
+                <View style={styles.gapSm}>
+                  {fixNotes.some((c) => c.field === "goods") ? tag("goods") : null}
+                  {fixNotes.map((c, i) => <CheckLine key={i} check={c} label={c.field === "goods" ? null : labelOf(c.field, t, lang)} />)}
+                </View>
+              ) : null}
+            </View>
           ) : null}
 
           <View style={styles.band}>
-            <View style={across(attention.length ? 2 : 1)}><CheckSummary shipment={shipment} /></View>
-            {attention.length ? (
-              <Card style={across(2)} title={t.review.attention}>
-                {attention.map((c, i) => <CheckLine key={i} check={c} label={labelOf(c.field, t, lang)} />)}
-              </Card>
-            ) : null}
+            {section("partner", t.review.cardPartner, across(3),
+              <SummaryRows rows={summary(["partner.name", "partner.country", "partner.taxId"])} />,
+              <>{["partner.name", "partner.country", "partner.taxId"].map(editor)}</>)}
+            {section("transport", t.review.cardTransport, across(3),
+              <SummaryRows rows={[...summary(["transport.plate", "transport.trailerPlate", "transport.carrierName", "transport.carrierCountry", "transport.carrierCode", "transport.date"]),
+                { label: t.review.driver, value: driverName, level: levelOf("driverId") }]} />,
+              <>{["transport.plate", "transport.trailerPlate", "transport.carrierName", "transport.carrierCountry", "transport.carrierCode", "transport.date"].map(editor)}{driverEditor}</>)}
+            {section("route", t.review.cardRoute, across(3),
+              <SummaryRows rows={[{ label: short("route.borderCrossing"), value: crossing ? crossingLabel(crossing) : way.borderCrossing === null ? null : String(way.borderCrossing), level: levelOf("route.borderCrossing") },
+                ...summary(["route.endAddress"])]} />,
+              <>{editor("route.borderCrossing")}{editor("route.endAddress")}</>)}
           </View>
 
-          <View style={styles.band}>
-            <Card style={across(2)} title={t.review.cardPartner}>
-              {row("partner.name", shipment.partner.name ?? "", setPartner("name"), undefined, "partner")}
-              {row("partner.country", shipment.partner.country ?? "", setPartner("country", true), t.review.hintCountry)}
-              {row("partner.taxId", shipment.partner.taxId ?? "", setPartner("taxId"))}
-            </Card>
+          {section("goods", t.review.cardGoods, undefined,
+            shipment.goods.length ? (
+              <View style={styles.gapSm}>
+                {shipment.goods.map((g, i) => {
+                  const level = problems.filter((c) => c.field.startsWith(`goods.${i}.`)).map((c) => c.level).sort()[0];
+                  return (
+                    <View key={i} style={styles.goodsRow}>
+                      <View style={styles.valueRow}>
+                        {level ? <Ionicons name={level === "error" ? "close-circle" : "warning"} size={iconSize.sm} color={level === "error" ? colors.danger : colors.warning} accessibilityLabel={t.fields[level === "error" ? "error" : "warning"]} /> : null}
+                        <Text style={[styles.goodsName, { color: colors.text }]}>{`${i + 1}. ${dash(g.description)}`}</Text>
+                      </View>
+                      <Text style={[styles.source, { color: colors.textMuted }]}>
+                        {t.review.goodsShort(dash(g.ncCode), [g.quantity, g.unit].filter((v) => v !== null).join(" ") || "—", dash(g.netKg), dash(g.grossKg), dash(g.valueLei))}
+                      </Text>
+                    </View>
+                  );
+                })}
+              </View>
+            ) : <Text style={[styles.status, { color: colors.textMuted }]}>{t.fields.notSet}</Text>,
+            <>
+              <View style={styles.band}>
+                {shipment.goods.map((line, index) => (
+                  <GoodsLineCard key={index} line={line} index={index} checks={shown} onChange={setGoods(index)} rateDate={invoiceDate} style={styles.goodsCell} />
+                ))}
+              </View>
+              <AppButton label={t.review.addGoods} icon="add" variant="secondary" style={styles.alignStart}
+                onPress={() => save("goods.add", (s) => ({ goods: [...s.goods, { description: "", ncCode: null, quantity: null, unit: null, netKg: null, grossKg: null, valueLei: null }] }))} />
+              {okGoodsNotes.length ? (
+                <AppButton label={t.review.notes(okGoodsNotes.length)} icon={showNotes ? "chevron-up" : "chevron-down"} variant="ghost" onPress={() => setShowNotes((v) => !v)} style={styles.alignStart} />
+              ) : null}
+              {showNotes ? okGoodsNotes.map((c, i) => <CheckLine key={`ok${i}`} check={c} />) : null}
+            </>)}
 
-            <Card style={across(2)} title={t.review.cardDocuments}>
+          {section("documents", t.review.cardDocuments, undefined,
+            <View style={styles.gapXs}>
               {shipment.documents.map((d) => (
                 <Text key={d.id} style={[styles.status, { color: colors.text }]}>
                   {[t.doc[d.kind], d.number && t.review.docNo(d.number), d.date].filter(Boolean).join(" · ")}
                 </Text>
               ))}
-              {checkFor(checks, "documents") ? <CheckLine check={checkFor(checks, "documents")!} /> : null}
+            </View>,
+            <>
+              {shipment.documents.map((d) => (
+                <Text key={d.id} style={[styles.status, { color: colors.text }]}>
+                  {[t.doc[d.kind], d.number && t.review.docNo(d.number), d.date].filter(Boolean).join(" · ")}
+                </Text>
+              ))}
               <AppButton label={t.review.addDocuments} icon="document-attach-outline" variant="secondary" style={styles.alignStart} onPress={() => navigation.replace("Capture", { shipmentId })} />
-            </Card>
-          </View>
-
-          {goodsNotes.length || shipment.fieldSources?.goods ? (
-            <Card title={t.review.goodsNotes}>
-              {tag("goods")}
-              {goodsProblems.map((c, i) => <CheckLine key={i} check={c} />)}
-              {goodsOk.length ? (
-                <AppButton label={t.review.notes(goodsOk.length)} icon={showNotes ? "chevron-up" : "chevron-down"} variant="ghost" onPress={() => setShowNotes((v) => !v)} style={styles.alignStart} />
-              ) : null}
-              {showNotes ? goodsOk.map((c, i) => <CheckLine key={`ok${i}`} check={c} />) : null}
-            </Card>
-          ) : null}
-          <View style={styles.band}>
-            {shipment.goods.map((line, index) => (
-              <GoodsLineCard key={index} line={line} index={index} checks={shown} onChange={setGoods(index)} rateDate={invoiceDate} style={across(3)} />
-            ))}
-          </View>
-          <AppButton label={t.review.addGoods} icon="add" variant="secondary" style={styles.alignStart}
-            onPress={() => save("goods.add", (s) => ({ goods: [...s.goods, { description: "", ncCode: null, quantity: null, unit: null, netKg: null, grossKg: null, valueLei: null }] }))} />
-          {/* With no goods line the "add at least one" error has no field to stand under: it stands at the button. */}
-          {shipment.goods.length === 0 && checkFor(shown, "goods.0.description") ? <CheckLine check={checkFor(shown, "goods.0.description")!} /> : null}
-
-          <View style={styles.band}>
-            <Card style={across(2)} title={t.review.cardTransport}>
-              {row("transport.plate", transport.plate ?? "", setTransport("plate"), t.review.hintPlate, "transport.plate")}
-              {row("transport.trailerPlate", transport.trailerPlate ?? "", setTransport("trailerPlate", true), t.review.hintTrailer, "transport.trailerPlate")}
-              {row("transport.carrierName", transport.carrierName ?? "", setTransport("carrierName"), undefined, "transport.carrier")}
-              {row("transport.carrierCountry", transport.carrierCountry ?? "", setTransport("carrierCountry", true), "2-letter code, for example RO")}
-              {row("transport.carrierCode", transport.carrierCode ?? "", setTransport("carrierCode"), t.review.hintCarrierCode)}
-              {row("transport.date", transport.date ?? "", setTransport("date"), "YYYY-MM-DD", "transport.date")}
-              <FieldRow label={t.review.driver} value={shipment.driverId ?? ""} check={checkFor(shown, "driverId")} source={tag("driverId")} options={(drivers ?? []).map((d) => ({ value: d.id, label: d.name }))}
-                onChange={(id) => save("driverId", () => ({ driverId: id }))}
-                hint={driversError ? t.review.driversError(driversError) : drivers === null ? t.review.loadingDrivers : drivers.length ? undefined : t.drivers.none} />
-              {addingDriver ? (
-                <AddDriverForm onCancel={() => setAddingDriver(false)} onAdded={(d) => {
-                  setAddingDriver(false);
-                  setNewDriverCode(d);
-                  setDrivers((all) => [...(all ?? []), d]);
-                  listDrivers().then(setDrivers).catch(() => undefined); // the added one is already listed
-                  save("driverId", () => ({ driverId: d.id }));
-                }} />
-              ) : (
-                <AppButton label={t.drivers.add} icon="person-add-outline" variant="ghost" onPress={() => setAddingDriver(true)} style={styles.alignStart} />
-              )}
-              {newDriverCode ? <DriverCodeBox name={newDriverCode.name} code={newDriverCode.code} onDone={() => setNewDriverCode(null)} /> : null}
-            </Card>
-
-            <Card style={across(2)} title={t.review.cardRoute}>
-              <BorderPicker label={labelOf("route.borderCrossing", t, lang) ?? FIELDS["route.borderCrossing"][0]} value={way.borderCrossing} check={checkFor(shown, "route.borderCrossing")}
-                source={tag("route.borderCrossing")} onChange={(n) => save("route.borderCrossing", (s) => ({ route: { ...s.route, borderCrossing: n } }))} />
-              {row("route.endAddress", way.endAddress, (v) => save("route.endAddress", (s) => ({ route: { ...s.route, endAddress: v } })), t.review.hintAddress, "route.endAddress")}
-            </Card>
-          </View>
-
-          <View style={styles.band}>
-
-            <View style={styles.full}>
               <TransportEmailBox shipment={shipment} onSaved={apply} collapsible />
-            </View>
-          </View>
+            </>)}
 
-          {approveError ? <Banner tone="danger" title={t.review.couldNotApprove} message={approveError} /> : null}
-          {blockedBy ? <Text style={[styles.status, { color: unsavedCount ? colors.danger : colors.textMuted }]}>{blockedBy}</Text> : null}
-          {[...failures.current.values()].some(Boolean) ? <AppButton label={t.review.trySaving} icon="refresh" variant="secondary" onPress={retryAll} style={styles.alignStart} /> : null}
-          <AppButton label={t.review.approve} icon="checkmark-done" loading={approving} disabled={!!blockedBy} onPress={() => void approve()} style={styles.alignStart} />
           {canRemovePages(shipment.status) ? (
             <RemovePageButton label={t.review.removeShipment} confirmText={t.review.removeShipmentConfirm} confirmLabel={t.review.removeShipmentYes} errorTitle={t.review.couldNotRemove}
               onRemove={async () => { await deleteShipment(shipmentId); navigation.navigate("Inbox"); }} />
@@ -405,6 +484,18 @@ const styles = StyleSheet.create({
   outside: { flex: 1 },
   panel: { height: "100%", borderLeftWidth: 1, padding: spacing.lg, gap: spacing.sm },
   panelBody: { gap: spacing.lg, paddingBottom: spacing.xl },
+  gapXs: { gap: spacing.xs },
+  fixCell: { flexGrow: 1, flexBasis: 280 },
+  goodsCell: { flexGrow: 1, flexBasis: 320 },
+  goodsRow: { gap: 2 },
+  valueRow: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
+  goodsName: { flexShrink: 1, fontFamily: fontFamily.medium, fontSize: fontSize.body, lineHeight: lineHeight.body },
+  gapSm: { gap: spacing.sm },
+  flex: { flex: 1, minWidth: 200 },
+  approveRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: spacing.md },
+  cardHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.sm },
+  cardTitle: { fontSize: fontSize.small, fontWeight: fontWeight.bold, letterSpacing: 0.8, textTransform: "uppercase" },
+  fix: { borderRadius: radius.lg, borderWidth: 1, borderLeftWidth: 4, padding: spacing.lg, gap: spacing.md },
   status: { fontFamily: fontFamily.regular, fontSize: fontSize.body, lineHeight: lineHeight.body },
   alignStart: { alignSelf: "flex-start" },
   sourceRow: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
