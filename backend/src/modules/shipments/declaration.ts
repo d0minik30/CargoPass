@@ -52,6 +52,12 @@ const UNIT_ALIASES: Record<string, string> = {
 };
 
 /** A unit code ANAF accepts (XSD pattern), from a code or a known alias; null when unknown. */
+/** Units invoices really use (the aliases above and their codes). A rarer UN/ECE code read off an
+ *  invoice is more often the end of a product name ("CELESTE/FL" read as unit FL). */
+const COMMON_UNITS = new Set([...Object.values(UNIT_ALIASES), "PCE", "NAR", "NPR", "KGM", "H87", "C62"]);
+export const isCommonUnit = (unit: string): boolean =>
+  !!UNIT_ALIASES[unit.trim().toLowerCase()] || COMMON_UNITS.has(unit.trim().toUpperCase());
+
 export function unitCode(unit: string | null): string | null {
   if (!unit) return null;
   const alias = UNIT_ALIASES[unit.trim().toLowerCase()];
@@ -78,11 +84,14 @@ const COUNTY_BY_SEAT: Record<string, string> = Object.fromEntries(
 /** "Str. Fabricii 12, Cluj-Napoca" → street, town and ANAF county code (null when unknown). */
 export function splitAddress(endAddress: string): { street: string; town: string; county: string | null } {
   const parts = endAddress.split(",").map((p) => p.trim()).filter(Boolean);
-  while (parts.length > 2 && /^(?:RO|ROU|Rom[aâ]nia|Rumänien|jud(?:e[țt]ul)?\.?\s+.+)$/i.test(parts.at(-1)!)) parts.pop();
-  const known = parts.map((p) => p.replace(/^\d{6}\s+/, "")).filter((p) => COUNTY_BY_SEAT[plain(p)]);
+  const extra = /^(?:(?:RO|ROU|Rom[aâ]nia|Roumanie|Rumänien)\b.*|jud(?:e[țt]ul)?\.?\s+.+)$/i;
+  while (parts.length > 2 && extra.test(parts.at(-1)!)) parts.pop();
+  // "1100 CRAIOVA", "200111 Craiova": a postcode (even a short, wrong one) before the town.
+  const bare = (p: string) => p.replace(/^\d{4,6}\s+/, "");
+  const known = parts.map(bare).filter((p) => COUNTY_BY_SEAT[plain(p)]);
   if (known.length === 1) {
     const town = known[0]!;
-    const street = parts.filter((p) => p.replace(/^\d{6}\s+/, "") !== town).join(", ");
+    const street = parts.filter((p) => bare(p) !== town && !extra.test(p)).join(", ");
     if (street) return { street, town, county: COUNTY_BY_SEAT[plain(town)]! };
   }
   const town = parts.length > 1 ? parts.pop()! : "";

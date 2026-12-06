@@ -12,6 +12,11 @@ delete ticked lines after a day.
 
 ## Dominik (backend)
 
+- [ ] shortcut · the 2nd and later invoices of a PDF get a document of their own that shares the PDF's
+      file (its preview shows the whole PDF) · `extract.ts` (Dominik, 12-06)
+- [ ] shortcut · a rare unit code on a whole quantity (FL, FC: real UN/ECE codes, but on the real invoice
+      the end of the product name "CELESTE/FL") is counted as pieces, with a "check it" note · `invoiceGoods.ts` (Dominik, 12-06)
+
 - [ ] missing · the CMR-number-is-the-delivery-note check needs text: a CMR photo read without OCR (not Windows, or no `PHOTO_OCR_SCRIPT`) and no PDF on the shipment is not checked · `modules/shipments/extract.ts` (Dominik, 12-06)
 - [ ] shortcut · goods names come from a hand-picked table of ~150 NC headings; a code not in it keeps the invoice's text and a warning asks for the Romanian name · `modules/shipments/ncNames.ts` (Dominik, 12-06)
 - [x] (fixed: names from the NC code, `ncNames.ts`) later · a German invoice re-read from its PDF table loses the model's Romanian goods names (`nameRo`): the declaration gets the German description. Kept on purpose until the model's names are good (see Roby's handoff) · `modules/shipments/textFallbacks.ts` (Dominik, 12-06)
@@ -39,7 +44,7 @@ delete ticked lines after a day.
       `modules/shipments/extraction.ts` (Dominik, 12-05)
 - [ ] later · remove `backend/eval/extract/real/` (Robi's real papers, public repo) before the demo; the
       git history keeps them anyway · WORKFLOW.md §0 (Dominik, 12-05)
-- [ ] missing · a supplier PDF often holds several invoices (the real case: 2 per PDF); one PDF = one
+- [x] (several invoices per PDF: `splitInvoices`) missing · a supplier PDF often holds several invoices (the real case: 2 per PDF); one PDF = one
       reading, so only one invoice number is read: split the PDF or add phase 2 · `extract.ts` (Dominik, 12-05)
 - [ ] shortcut · quantity × unit price check: a discount column is not read, so a discounted line
       is flagged too · `modules/shipments/invoiceGoods.ts` (Dominik, 12-05)
@@ -96,7 +101,7 @@ delete ticked lines after a day.
       submit again · `modules/shipments/submit.ts` (Dominik, 12-05)
 - [x] (`61f3b9c`: driver token) shortcut · "Send papers" is a public route like the other driver routes: anyone with a driver id
       can start drafts (rate limit + at most 5 waiting per driver) · `modules/drivers/drivers.service.ts` (Dominik, 12-05)
-- [ ] later · extract phase 2 (`WORKFLOW.md` §7): several invoices per shipment, one notification per
+- [x] (several invoices per shipment; one shipment = one delivery address, chosen by the office) later · extract phase 2 (`WORKFLOW.md` §7): several invoices per shipment, one notification per
       delivery address, weight split over several rows. PDF input, the request e-mail, trailer plate
       and free-text border: done `0cec0b1` (Dominik, 12-05)
 - [x] shortcut · an ANAF row's goods name was the first invoice line's text: generic Romanian name from the

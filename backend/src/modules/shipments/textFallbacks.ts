@@ -229,6 +229,25 @@ export function fillCmrNumber(reading: DocumentReading, text: string): string | 
   return own;
 }
 
+/**
+ * The NC key the invoice prints on its priced lines ("A FR | GX262LW | YUMMY | 2 | 552,16 | 1 104,32")
+ * and its footer legend ("Customs code keys : A-> 94 05 42 39 90 / X->"): fills the legend and the
+ * key of the lines the model left without a code (changes `reading`), when every priced line has
+ * the same key and the legend gives it a code. Returns the key used, or null.
+ */
+export function invoiceNcKey(reading: DocumentReading, text: string): string | null {
+  const legendLine = /(?:customs code keys|code douanier|zolltarif|cod(?:ul)? vamal)[^:\n]*:\s*([^\n]+)/i.exec(text)?.[1] ?? "";
+  const legend = [...legendLine.matchAll(/(?<![A-Z0-9])([A-Z0-9]{1,3})\s*(?:->|→|=>|=)\s*(\d[\d .]{3,}\d)/g)].map((m) => ({ key: m[1]!, code: m[2]!.trim() }));
+  if (legend.length === 0) return null;
+  if (!reading.ncLegend || reading.ncLegend.length === 0) reading.ncLegend = legend;
+  const keys = new Set([...text.matchAll(/^([A-Z0-9]{1,3})\s+[A-Z]{2}\s*\|[^\n]*\|\s*[\d .,]+\|\s*[\d .,]+$/gm)].map((m) => m[1]!));
+  const key = keys.size === 1 ? [...keys][0]! : null;
+  if (!key || !legend.some((l) => l.key === key)) return null;
+  const empty = reading.goods.filter((g) => !g.ncCode?.trim() && g.value !== null);
+  for (const g of empty) g.ncCode = key;
+  return empty.length > 0 ? key : null;
+}
+
 function printedDate(raw: string | undefined): string | null {
   const parts = /\b(\d{2})\.(\d{2})\.(\d{4})\b/.exec(raw ?? "");
   if (!parts) return null;
@@ -252,6 +271,8 @@ export function fillFromText(reading: DocumentReading, kind: ReadKind, text: str
         reading.totalGrossKg = totalWeight(text) ?? reading.totalGrossKg;
         fill("goods", "Reconciled invoice lines", table.goods.length);
       }
+      const key = invoiceNcKey(reading, text);
+      if (key) fill("goods", "NC key of the priced lines", key);
       const shippingDate = printedDate(/\bVersand\s*\|?\s*(\d{2}\.\d{2}\.\d{4})/i.exec(text)?.[1]);
       if (shippingDate) reading.transport.date = shippingDate;
     }

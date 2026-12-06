@@ -134,7 +134,7 @@ export function removeDocument(ctx: AppContext, user: AuthUser, id: string, docu
   mustBeIn(s, ["draft", "needs_review"], "Remove documents from a draft or a shipment in review");
   const doc = s.documents.find((d) => d.id === documentId);
   if (!doc) throw notFound();
-  s.documents = s.documents.filter((d) => d.id !== documentId);
+  s.documents = s.documents.filter((d) => d.id !== documentId && !d.id.startsWith(`${documentId}-inv`));
   ctx.db.transaction(() => {
     deleteDocumentImage(ctx.db, s.id, documentId);
     save(ctx, user, s, `Document removed (${doc.kind})`);

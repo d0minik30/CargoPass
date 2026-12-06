@@ -27,6 +27,7 @@
  *       assumption is a warning the operator sees on Review.
  */
 import type { DocumentReading } from "./extraction";
+import { isCommonUnit } from "./declaration";
 import { goodsName } from "./ncNames";
 import type { FieldCheck, GoodsLine } from "./shipments.types";
 
@@ -188,6 +189,13 @@ export function invoiceGoods(pages: DocumentReading[], cmrGrossKg: number | null
 
   // 1c. No unit printed but whole-number quantities: count pieces (H87), so the line is not blocked.
   // shortcut: a guess the operator confirms (the note); a line counted in kg or m with no unit is wrong here.
+  // A rare unit code on a whole quantity is most often the end of the product name ("CELESTE/FL"
+  // read as unit FL): counted in pieces below, with the note to check it.
+  // shortcut: a real but rare unit (FL, FC... are UN/ECE codes too) becomes pieces; the note asks to check.
+  for (const l of lines) {
+    const u = (l.unit ?? "").trim();
+    if (u && !isCommonUnit(u) && l.quantity !== null && Number.isInteger(l.quantity)) l.unit = null;
+  }
   const pieces = lines.filter((l) => (l.unit ?? "").trim() === "" && l.quantity !== null && Number.isInteger(l.quantity));
   for (const l of pieces) l.unit = "H87";
   if (pieces.length > 0) note(`No unit on the invoice: ${pieces.length} line${pieces.length > 1 ? "s" : ""} set to pieces (H87): check it`);

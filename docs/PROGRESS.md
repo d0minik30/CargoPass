@@ -17,7 +17,7 @@ Report template (keep it short):
 
 | Who | Area | Current phase |
 |---|---|---|
-| Dominik (captain) | Backend: shipments, declaration, driver routes | Row weights from the CMR, kg quantities, "Borș II" (first APK test papers); next: real-model run on the demo laptop |
+| Dominik (captain) | Backend: shipments, declaration, driver routes | Real Craiova / Târgoviște trip matches ANAF's notifications (several invoices per shipment, 2-invoice PDFs, net = gross); next: real-model run on the demo laptop |
 | Roby | AI extraction (`backend/src/modules/ai`) | Invoice and CMR weight safeguards verified on case 02 with the local model. |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator, research numbers, 6 test cases, pitch text and slides done (accuracy now Ministral 3B 98% in PITCH.md, empty-app demo); next: backup video, app name |
 | Dávid | Operator web app (Expo web) | Driver picked on New shipment, quieter notes, 10 min AI wait; teammates' changes checked live; next: dress rehearsal on the shared backend |
@@ -28,6 +28,22 @@ Report template (keep it short):
 ## Dominik: backend
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
+
+### 2026-12-06 · Real Craiova / Târgoviște trip matches ANAF
+- **Done:** both real trips (Blachere invoices + the UIT e-mail) now give what ANAF accepted, with the local model:
+  Craiova 48 pcs, 676 kg net and gross, 45,375.16 lei, invoices 26118460 + 26118459; Târgoviște 5 pcs, 180 kg,
+  34,149.14 lei, invoices 26118448 + 26118447. Same result from the split invoice PDFs and from Robi's 2-invoice PDFs.
+  New: several invoices per shipment (phase 2; each invoice's weight and total checked on its own lines); a PDF
+  holding several invoices is cut by invoice number and each is read; net = gross when no net weight is printed
+  (WORKFLOW 3.4, warning); a priced line without a price is left out when the rest makes the total; the NC key
+  "A" comes from the priced lines + footer legend when the model misses it; "1100 Craiova" (postcode first) is
+  Craiova; a product-name suffix read as unit ("CELESTE/FL") counts as pieces
+- **Changed:** `shipments/invoiceGoods.ts`, `extraction.ts`, `extract.ts` (`splitInvoices`), `textFallbacks.ts`
+  (`invoiceNcKey`), `declaration.ts` (`splitAddress`, `isCommonUnit`), `shipments.service.ts` (removing a PDF
+  removes its extra invoices), tests. No route, table or type change
+- **Others must do:** nothing (the office makes one shipment per delivery address, as before)
+- **Next:** the real-model run on the demo laptop
+- **Blocked by:** nothing
 
 ### 2026-12-06 · First APK test: CMR row weights, kg quantities, "Borș II"
 - **Done:** the driver's French test papers (TEST-INV-26-01 + TEST-CMR-26-01, PDFs from the phone) left 5 fields

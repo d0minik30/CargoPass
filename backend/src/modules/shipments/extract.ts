@@ -38,6 +38,27 @@ function load(ctx: AppContext, id: string): Shipment {
   return s;
 }
 
+const INVOICE_NUMBER = /\b(?:INVOICE|FACTURE|RECHNUNG|FACTURA|FATTURA|FAKTURA)\s*(?:N[°ºo]\.?|Nr\.?|No\.?|Number|Num[eé]ro)?\s*:?\s*([A-Z0-9][A-Z0-9\-/]{3,})/i;
+
+/**
+ * A PDF's text cut into its invoices: pages are grouped by the invoice number printed on them
+ * ("INVOICE N° 26118460"); a page without one belongs to the invoice before it. One part when
+ * the PDF holds one invoice (or none is found).
+ */
+export function splitInvoices(text: string): { number: string | null; text: string }[] {
+  const pages = text.split(/(?=^--- page \d+ ---$)/m).filter((p) => p.trim() !== "");
+  const parts: { number: string | null; text: string }[] = [];
+  for (const page of pages) {
+    const number = INVOICE_NUMBER.exec(page)?.[1] ?? null;
+    const last = parts.at(-1);
+    if (last && (!number || last.number === number || last.number === null)) {
+      last.number ??= number;
+      last.text += page;
+    } else parts.push({ number, text: page });
+  }
+  return parts.length > 1 && parts.every((p) => p.number) ? parts : [{ number: parts[0]?.number ?? null, text }];
+}
+
 /** `task` is looked up in the registry; tests pass their own. */
 export async function extractShipment(
   ctx: AppContext,
@@ -71,7 +92,7 @@ export async function extractShipment(
     if (!parsed.success) throw new AppError(502, "AI_OUTPUT_INVALID", "The AI did not return a valid result. Please try again.");
     return { documentId, kind, reading: parsed.data };
   };
-  type Result = { doc: ReadDocument | null; notes: FieldCheck[]; text?: string };
+  type Result = { doc: ReadDocument | null; more?: ReadDocument[]; notes: FieldCheck[]; text?: string };
 
   // All papers and the e-mail are sent to the model at once: a local server that serves requests in
   // parallel (LM Studio: "Max Concurrent Predictions") answers in about the time of the slowest one,
@@ -98,10 +119,17 @@ export async function extractShipment(
       return { doc: null, notes };
     }
     if (pdf.cut) notes.push({ field: "documents", level: "warning", message: `${name} is long (${pdf.pages} pages): only the first pages were read` });
-    const read1 = await read(doc.id, doc.kind, { text: pdf.text });
-    // What the model left empty and the text says plainly (weight, supplier VAT): code fills it.
-    for (const f of fillFromText(read1.reading, doc.kind, pdf.text, name.replace(/^The /, "the "))) notes.push({ ...f, level: "ok" });
-    return { doc: read1, notes, text: pdf.text };
+    // A supplier PDF often holds several invoices: each is read on its own; the second and later
+    // get a document of their own (same file), so the declaration lists every invoice number.
+    const parts = doc.kind === "invoice" ? splitInvoices(pdf.text) : [{ number: null, text: pdf.text }];
+    if (parts.length > 1) notes.push({ field: "documents", level: "ok", message: `${name} holds ${parts.length} invoices (${parts.map((p) => p.number).join(", ")}): each read on its own` });
+    const readings = await Promise.all(parts.map(async (part, i) => {
+      const read1 = await read(i === 0 ? doc.id : `${doc.id}-inv${i + 1}`, doc.kind, { text: part.text });
+      // What the model left empty and the text says plainly (weight, supplier VAT): code fills it.
+      for (const f of fillFromText(read1.reading, doc.kind, part.text, name.replace(/^The /, "the "))) notes.push({ ...f, level: "ok" });
+      return read1;
+    }));
+    return { doc: readings[0]!, more: readings.slice(1), notes, text: pdf.text };
   });
   if (request) {
     jobs.push((async (): Promise<Result> => {
@@ -115,7 +143,7 @@ export async function extractShipment(
   const texts: string[] = [];
   for (const r of await Promise.all(jobs)) {
     notes.push(...r.notes);
-    if (r.doc) docs.push(r.doc);
+    if (r.doc) docs.push(r.doc, ...(r.more ?? []));
     if (r.text) texts.push(r.text);
   }
   // A CMR prints the delivery note's number in its boxes; a model may take it for the CMR's own.
@@ -132,6 +160,13 @@ export async function extractShipment(
 
   // The model can take seconds: work on the shipment as it is now, not as it was before.
   const s = load(ctx, id);
+  // The extra invoices of a PDF: their documents are made again from this reading.
+  s.documents = s.documents.filter((d) => !/-inv\d+$/.test(d.id) || !stored.some((p) => d.id.startsWith(`${p.doc.id}-inv`)));
+  for (const d of docs) {
+    const parent = /-inv\d+$/.test(d.documentId) ? s.documents.find((x) => d.documentId.startsWith(`${x.id}-inv`)) : undefined;
+    // shortcut: the extra invoice's document shares the PDF's file (its preview is the whole PDF).
+    if (parent) s.documents.push({ ...parent, id: d.documentId, number: null, date: null });
+  }
   const warnings = [...notes, ...converted, ...applyReadings(s, docs, user.email)];
   for (const g of s.goods) if (g.ncCode) g.ncCode = normaliseNc(g.ncCode);
   // The reading's own warnings replace the ones from an earlier reading.
