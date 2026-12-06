@@ -1070,6 +1070,14 @@ Ran `npm.cmd run ai:accuracy` from `backend/` with LM Studio, provider `openai-c
 
 ## Dávid: operator web app
 
+### 2026-12-06 13:30 · Lean Canvas matches the corrected pitch
+- **Done:** canvas grid and text follow Krisztian's corrections (`92fef20`, `742c1c6`): new UVP line, fine
+  20,000-100,000 lei with 12-month repeat confiscation, "typed in by hand" instead of "nobody declares purchases".
+- **Changed:** `docs/LEAN_CANVAS.md` only.
+- **Others must do:** nothing
+- **Next:** dress rehearsal on the shared backend (`REHEARSAL.md`).
+- **Blocked by:** nothing
+
 ### 2026-12-06 13:00 · Lean Canvas for the pitch
 - **Done:** `docs/LEAN_CANVAS.md`: 9-box Lean Canvas (slide-ready grid plus box-by-box text), built from
   PITCH.md and research-numbers.md. Channels, Costs and Key metrics are marked *(proposal)*.
