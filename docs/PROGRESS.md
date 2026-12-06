@@ -17,7 +17,7 @@ Report template (keep it short):
 
 | Who | Area | Current phase |
 |---|---|---|
-| Dominik (captain) | Backend: shipments, declaration, driver routes | Broken plates give way to valid ones; CMR number vs delivery note warned; next: real-model run on the demo laptop |
+| Dominik (captain) | Backend: shipments, declaration, driver routes | Case 02 checked on the Review screen; CMR number filled from the CMR's title when the model leaves it empty; next: real-model run on the demo laptop |
 | Roby | AI extraction (`backend/src/modules/ai`) | Invoice and CMR weight safeguards verified on case 02 with the local model. |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator, research numbers, 6 test cases, pitch text and slides done (99.7% accuracy, empty-app demo); next: backup video, app name |
 | Dávid | Operator web app (Expo web) | Add drivers + Inbox columns done; next: Review notes check, shared-backend run |
@@ -28,6 +28,17 @@ Report template (keep it short):
 ## Dominik: backend
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
+
+### 2026-12-06 · Case 02 checked on the Review screen; CMR number from the CMR's title
+- **Done:** case 02 (invoice PDF, CMR PDF, e-mail) read with the local model and opened on the Review screen: no plate
+  error (truck BH00TST, trailer BH01TST), goods "RULMENTI CU BILE 6205-2RS 25X52X15" and "SURUBURI SI BULOANE DIN 933",
+  640 kg shared by net weight, 11,960 lei. Only "pick a driver" and the two usual warnings remain. One miss found: the
+  model left the CMR number empty (no warning). Code now takes the CMR's own number from its title ("CMR ... Nr. 0091544")
+  when the model leaves it empty or took the delivery note's; the Review shows CMR no. 0091544 with an ok note
+- **Changed:** `shipments/textFallbacks.ts` (CMR PDF branch of `fillFromText`), test. No route, table or type change
+- **Others must do:** nothing
+- **Next:** the real-model run on the demo laptop
+- **Blocked by:** nothing
 
 ### 2026-12-06 · Broken plates give way; CMR number taken from the delivery note is flagged
 - **Done:** a plate that is not a plate (both in one field, garbled: case 02's CMR gave trailer "TSTBH00/TSTBE01" and,

@@ -80,6 +80,26 @@ describe("CMR number taken from the delivery note", () => {
     expect(deliveryNoteNumber("LS-2026-SS2L", [invoiceText])).toBe("LS-2026-5521");
     expect(deliveryNoteNumber("LS 2026 5521", ["Rechnung 2026-10877 vom 04.12.2026, Lieferschein LS-2026-5521"])).toBe("LS-2026-5521");
   });
+  it("fills the CMR's own number from its title when empty or the delivery note's", () => {
+    const cmr =
+      "1 Absender / Sender | CMR INTERNATIONALER FRACHTBRIEF\nBeispiel GmbH | LETTRE DE VOITURE INTERNATIONALE\n" +
+      "Industriestraße 40 | Nr. 0091544\n2 Empfänger / Consignee\nStr. Exemplului nr. 3\n" +
+      "5 Beigefügte Dokumente\nRechnung 2026-10877 vom 04.12.2026, Lieferschein LS-2026-5521";
+    for (const read of [null, "LS-2026-5521"]) {
+      const reading = empty();
+      reading.document.number = read;
+      expect(fillFromText(reading, "cmr", cmr, "the CMR PDF").map((f) => f.field)).toContain("documents");
+      expect(reading.document.number).toBe("0091544");
+    }
+    const kept = empty();
+    kept.document.number = "A-77";
+    fillFromText(kept, "cmr", cmr, "the CMR PDF");
+    expect(kept.document.number).toBe("A-77");
+    // No number by the title (only an address's "nr. 3"): nothing filled.
+    const none = empty();
+    fillFromText(none, "cmr", "CMR\nStr. Exemplului nr. 3456", "the CMR PDF");
+    expect(none.document.number).toBeNull();
+  });
   it("leaves the CMR's own number alone", () => {
     expect(deliveryNoteNumber("0091544", [invoiceText])).toBeNull();
     expect(deliveryNoteNumber("LS-2026-5521", ["no delivery note here"])).toBeNull();

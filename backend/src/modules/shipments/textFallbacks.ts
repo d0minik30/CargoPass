@@ -226,6 +226,14 @@ export function fillFromText(reading: DocumentReading, kind: ReadKind, text: str
         reading.transport.carrierCountry = "RO";
         reading.transport.carrierName = carrierBlock?.[1]?.split("|")[1]?.trim() || reading.transport.carrierName;
       }
+      // The form's own number, printed by its title ("CMR ... Nr. 0091544"). Capital "Nr"/"No" only:
+      // an address's "nr. 3" is not it. Filled when the model left it empty or took the delivery note's.
+      const own = /\bCMR\b[^\n]{0,120}(?:\n[^\n]{0,120}){0,3}?(?<![\p{L}\d])(?:Nr|No|NO|N°|Nº)\.?\s*:?\s*([A-Z0-9][A-Z0-9\-/]{3,19})\b/u.exec(text)?.[1];
+      const number = reading.document.number;
+      if (own && /\d{3}/.test(own) && (!number || deliveryNoteNumber(number, [text]))) {
+        reading.document.number = own;
+        fill("documents", "CMR number", own);
+      }
       const total = /\b11 Brutto kg\s*\|\s*12 m[³3][^\n]*\n[\s\S]*?^Summe\s*\/\s*Total\s*\|\s*([\d.,]+)\s*\|/im.exec(text);
       if (total) reading.totalGrossKg = parseAmount(total[1]!) ?? reading.totalGrossKg;
     }
