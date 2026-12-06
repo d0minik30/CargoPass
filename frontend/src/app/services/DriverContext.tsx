@@ -6,11 +6,11 @@
  *       until the server refuses the token (the office gave a new code).
  * Why:  the driver screens read the id from here to call /drivers/:id/... with that driver's token.
  */
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { Driver } from "../../types";
-import { forgetSavedTrips, loginDriver, logoutDriver, setDriverLoggedOutHandler } from "./driver";
+import { fetchMe, forgetSavedTrips, loginDriver, logoutDriver, setDriverLoggedOutHandler } from "./driver";
 import { cancelExpiryReminders } from "./expiryNotifications";
-import { clearDriver, getStoredDriver, saveDriver } from "../../services/tokenStorage";
+import { clearDriver, getDriverToken, getStoredDriver, saveDriver } from "../../services/tokenStorage";
 
 interface DriverContextValue {
   /** undefined = still reading storage, null = nobody logged in. */
@@ -24,14 +24,29 @@ const DriverContext = createContext<DriverContextValue | null>(null);
 
 export function DriverProvider({ children }: { children: React.ReactNode }) {
   const [driver, setDriver] = useState<Driver | null | undefined>(undefined);
+  // The logged-out handler can fire from any request: it reads the driver of now, not of its render.
+  const current = useRef(driver);
+  current.current = driver;
 
   useEffect(() => {
     let cancelled = false;
-    getStoredDriver()
-      .catch(() => null) // unreadable storage: just ask again
-      .then((saved) => {
-        if (!cancelled) setDriver(saved);
-      });
+    void (async () => {
+      const saved = await getStoredDriver().catch(() => null); // unreadable storage: just ask again
+      if (cancelled) return;
+      setDriver(saved);
+      if (!saved) return;
+      // Ask the server who this token is: a new name from the office is saved; a refused token (new
+      // code, driver removed) logs out through the 401 handler; no internet keeps the saved driver.
+      try {
+        const me = await fetchMe();
+        const token = await getDriverToken();
+        if (cancelled || !token || me.id !== saved.id || me.name === saved.name) return;
+        await saveDriver(me, token);
+        if (!cancelled) setDriver(me);
+      } catch {
+        // offline or a server error: keep the saved driver
+      }
+    })();
     return () => {
       cancelled = true;
     };
@@ -44,19 +59,17 @@ export function DriverProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   /** Clears this phone; `tellServer` false when the server already refused the token. */
-  const leave = useCallback(
-    async (tellServer: boolean) => {
-      try {
-        if (tellServer) await logoutDriver().catch(() => undefined); // offline: the phone still logs out
-        await cancelExpiryReminders(); // the next driver gets none of these UIT reminders (never throws)
-        if (driver) await forgetSavedTrips(driver.id); // nor sees these trips
-        await clearDriver();
-      } finally {
-        setDriver(null); // never leave the driver stuck on a dead "Log out"
-      }
-    },
-    [driver],
-  );
+  const leave = useCallback(async (tellServer: boolean) => {
+    const leaving = current.current;
+    try {
+      if (tellServer) await logoutDriver().catch(() => undefined); // offline: the phone still logs out
+      await cancelExpiryReminders(); // the next driver gets none of these UIT reminders (never throws)
+      if (leaving) await forgetSavedTrips(leaving.id); // nor sees these trips
+      await clearDriver();
+    } finally {
+      setDriver(null); // never leave the driver stuck on a dead "Log out"
+    }
+  }, []);
 
   const logOut = useCallback(() => leave(true), [leave]);
 

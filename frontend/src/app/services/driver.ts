@@ -47,6 +47,11 @@ export function loginDriver(code: string): Promise<{ driver: Driver; token: stri
   return apiRequest<{ driver: Driver; token: string }>("POST", "/drivers/login", { auth: false, body: { code } });
 }
 
+/** Who this phone's token belongs to now (the office may have renamed the driver). */
+export function fetchMe(): Promise<Driver> {
+  return driverRequest<Driver>("GET", "/drivers/me");
+}
+
 /** Ends this phone's session on the server. */
 export function logoutDriver(): Promise<void> {
   return driverRequest<void>("POST", "/drivers/logout");

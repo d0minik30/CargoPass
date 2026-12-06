@@ -29,6 +29,15 @@ Report template (keep it short):
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 
+### 2026-12-06 · Driver login: name kept in step
+- **Done:** at start the phone asks `GET /drivers/me`: a name the office changed shows at once, a refused token
+  (new code, driver deleted) goes straight to Log in, offline keeps the saved driver. The driver token is read
+  from secure storage once, not on every 3 s poll. Checked in the browser: rename → new name, delete → Log in
+- **Changed:** `app/services/DriverContext.tsx`, `app/services/driver.ts` (`fetchMe`), `services/tokenStorage.ts`
+- **Others must do:** Aron: in your next APK build
+- **Next:** the real-model run on the demo laptop
+- **Blocked by:** nothing
+
 ### 2026-12-06 · Drivers log in with a code, no names on the phone
 - **Done:** the office adds a driver and gets a login code once (`K7QM-4TXP`, yellow box, "Done, I gave it");
   the phone opens on one code field, never a list of names, and shows only that driver's trips. Every

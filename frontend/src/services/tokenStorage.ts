@@ -81,8 +81,12 @@ export async function clearSession(): Promise<void> {
   await deleteItem(USER_KEY);
 }
 
+/** The driver token, kept in memory: the trip list polls every 3 s. undefined = not read yet. */
+let cachedDriverToken: string | null | undefined;
+
 /** The driver logged in on this device and their session token (POST /drivers/login). */
 export async function saveDriver(driver: Driver, token: string): Promise<void> {
+  cachedDriverToken = token;
   await setItem(DRIVER_TOKEN_KEY, token);
   await setItem(DRIVER_KEY, JSON.stringify({ id: driver.id, name: driver.name }));
 }
@@ -99,11 +103,13 @@ export async function getStoredDriver(): Promise<Driver | null> {
   }
 }
 
-export function getDriverToken(): Promise<string | null> {
-  return getItem(DRIVER_TOKEN_KEY);
+export async function getDriverToken(): Promise<string | null> {
+  if (cachedDriverToken === undefined) cachedDriverToken = await getItem(DRIVER_TOKEN_KEY);
+  return cachedDriverToken;
 }
 
 export async function clearDriver(): Promise<void> {
+  cachedDriverToken = null;
   await deleteItem(DRIVER_TOKEN_KEY);
   await deleteItem(DRIVER_KEY);
 }
