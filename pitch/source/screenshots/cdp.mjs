@@ -15,9 +15,16 @@ export async function open({ width, height, mobile = false, port = 9333 }) {
   const ws = new WebSocket(page.webSocketDebuggerUrl);
   await new Promise((r) => ws.addEventListener("open", r));
   let id = 0; const pending = new Map();
-  ws.addEventListener("message", (e) => { const m = JSON.parse(e.data); if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); } });
+  const listeners = [];
+  ws.addEventListener("message", (e) => { const m = JSON.parse(e.data); if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); } else if (m.method) listeners.forEach((f) => f(m)); });
   const send = (method, params = {}) => new Promise((res, rej) => { const i = ++id; pending.set(i, (m) => (m.error ? rej(new Error(method + ": " + m.error.message)) : res(m.result))); ws.send(JSON.stringify({ id: i, method, params })); });
   await send("Page.enable"); await send("Runtime.enable");
+  // The web app may have an old LAN API address baked in: SHOT_API_FROM=http://10.x.x.x:3000 sends it to SHOT_API_TO.
+  const from = process.env.SHOT_API_FROM, to = process.env.SHOT_API_TO ?? "http://localhost:3000";
+  if (from) {
+    listeners.push((m) => { if (m.method === "Fetch.requestPaused") send("Fetch.continueRequest", { requestId: m.params.requestId, url: m.params.request.url.replace(from, to) }).catch(() => {}); });
+    await send("Fetch.enable", { patterns: [{ urlPattern: `${from}/*` }] });
+  }
   await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 2, mobile });
   await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "light" }] });
   const evaluate = async (expr) => { const r = await send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value; };

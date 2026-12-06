@@ -26,3 +26,6 @@ The deck and what builds it. The pitch text is `docs/PITCH.md`; every number's s
   `SHOT_PASSWORD` to a test account on your own backend, then `node declared.mjs` / `node review.mjs review`.
   They click through the Fliesen Weber shipment, which the app no longer seeds (`dc95833` removed the demo
   data), so create that shipment first or change the names in the scripts.
+  `node review-flags.mjs` takes the Review slide's screenshot: the demo shipment from
+  `docs/etransport/demo-shipment` with line 2's NC code missing and its gross weight misread (27.5 kg
+  instead of 275). If the web app was started with an old LAN API address, set `SHOT_API_FROM` to it.
