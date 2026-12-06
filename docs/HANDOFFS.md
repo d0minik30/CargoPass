@@ -270,7 +270,7 @@ Details: Dávid's and Aron's sections in `PROGRESS.md`.
 ## For Aron (driver Android)
 
 - [ ] **Build the demo APK** (Dominik, 12-06). Put the shared backend's address in `frontend/eas.json` →
-      `preview.env.EXPO_PUBLIC_API_URL` (now a placeholder `http://192.168.1.10:3000`), then from `frontend/`:
+      `preview.env.EXPO_PUBLIC_API_URL` (set to Dominik's laptop `http://192.168.1.148:3000`, 12-06), then from `frontend/`:
       `npm install`, `npx eas-cli login`, `npx eas-cli build -p android --profile preview` (cloud, ~10-20 min, gives a
       link/QR to the `.apk`). Without an Expo account, with Android Studio: `EXPO_PUBLIC_API_URL=http://<IP>:3000
       npx expo run:android --variant release`. Plain http now works in the APK (`usesCleartextTraffic`)
