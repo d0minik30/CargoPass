@@ -66,8 +66,9 @@ export interface InvoiceGoods {
 }
 
 /** `pages`: the invoice readings (photos / pages / PDFs), in order; several invoices are grouped by
- *  number. `cmrGrossKg`: the CMR's gross total (box 11), used when no invoice prints one. */
-export function invoiceGoods(pages: DocumentReading[], cmrGrossKg: number | null = null): InvoiceGoods {
+ *  number. `cmrGrossKg`: the CMR's gross total (box 11), used when no invoice prints one.
+ *  `cmrLines`: the CMR's goods rows; a row's box 11 weight fills the invoice line it matches. */
+export function invoiceGoods(pages: DocumentReading[], cmrGrossKg: number | null = null, cmrLines: ReadLine[] = []): InvoiceGoods {
   const warnings: FieldCheck[] = [];
   const note = (message: string, level: FieldCheck["level"] = "warning") => warnings.push({ field: "goods", level, message });
   const invoices = byInvoice(pages);
@@ -128,6 +129,27 @@ export function invoiceGoods(pages: DocumentReading[], cmrGrossKg: number | null
       return { ...line, ncCode: code, inv };
     });
   });
+  // 1d. Gross weight per line from the CMR (box 11 of each row): matched by NC code, else by the
+  // same description, only when one CMR row and one invoice line share it.
+  const nc8 = (code: string | null) => { const d = digits(code ?? ""); return /^\d{4,}$/.test(d) ? d.slice(0, 8) : null; };
+  const text = (d: string | null) => (d ?? "").toLowerCase().replace(/\s+/g, " ").trim();
+  const matchKey = (l: ReadLine): string | null => { const c = nc8(l.ncCode); return c ? `nc:${c}` : text(l.description) ? `d:${text(l.description)}` : null; };
+  const cmrRows = cmrLines.filter((l) => l.grossKg !== null && l.grossKg > 0);
+  let fromCmr = 0;
+  for (const l of readLines) {
+    const key = l.grossKg === null ? matchKey(l) : null;
+    if (!key) continue;
+    const found = cmrRows.filter((c) => matchKey(c) === key || (key.startsWith("d:") && `d:${text(c.description)}` === key));
+    if (found.length === 1 && readLines.filter((o) => matchKey(o) === key).length === 1) {
+      l.grossKg = found[0]!.grossKg;
+      fromCmr++;
+    }
+  }
+  if (fromCmr > 0) note(`Gross weight of ${fromCmr} line${fromCmr > 1 ? "s" : ""} taken from the CMR's rows: check it`, "ok");
+  // A line counted in kg: its quantity is its net weight ("7 kg" read as net 7, no quantity).
+  const kgLines = readLines.filter((l) => /^(kg|kgm|kgs)$/i.test((l.unit ?? "").trim()) && l.quantity === null && l.netKg !== null && l.netKg > 0);
+  for (const l of kgLines) l.quantity = l.netKg;
+  if (kgLines.length > 0) note(`Quantity of ${kgLines.length} line${kgLines.length > 1 ? "s" : ""} in kg set to the net weight: check it`, "ok");
   if (fromLegend > 0) note(`NC codes of ${fromLegend} line${fromLegend > 1 ? "s" : ""} taken from the invoice's legend`, "ok");
   if (unknownKeys.size > 0) note(`NC key ${[...unknownKeys].join(", ")} is not in the invoice's legend: enter the NC code`);
   if (copied.size > 0) note(`NC code "${[...copied].join('", "')}" does not match the invoice's legend: enter the NC code`);

@@ -29,6 +29,26 @@ const invoice = (goods: Line[], extra: Partial<DocumentReading> = {}): DocumentR
 const messages = (r: ReturnType<typeof invoiceGoods>) => r.warnings.map((w) => w.message);
 
 describe("invoice lines → ANAF rows", () => {
+  it("takes each row's gross weight from the CMR row with the same NC code; kg lines get quantity = net (TEST-CMR-26-01)", () => {
+    const cmrRow = (description: string, ncCode: string, grossKg: number): Line => ({
+      description, ncCode, quantity: 1, unit: "XCT", netKg: null, grossKg, value: null, currency: null,
+    });
+    const r = invoiceGoods(
+      [invoice([
+        line("rideau lumineux à LED", "9405423990", 2, 249.54, { unit: null }),
+        line("support de montage en aluminium", "7616999099", 7, 243.67, { quantity: null, unit: "kg", netKg: 7 }),
+      ], { totalGrossKg: 19.21, ncLegend: [] })],
+      19.21,
+      [cmrRow("rideau lumineux à LED", "9405423990", 11.67), cmrRow("support de montage en aluminium", "7616999099", 7.54)],
+    );
+    expect(r.goods.map((g) => [g.ncCode, g.quantity, g.unit, g.netKg, g.grossKg])).toEqual([
+      ["94054239", 2, "H87", 11.67, 11.67],
+      ["76169990", 7, "kg", 7, 7.54],
+    ]);
+    expect(messages(r)).toContain("Gross weight of 2 lines taken from the CMR's rows: check it");
+    expect(messages(r).some((m) => m.includes("no net weight for every row"))).toBe(false);
+  });
+
   it("names each row from its NC code + the sizes on the invoice (case 02)", () => {
     const r = invoiceGoods([invoice([
       line("Rillenkugellager 6205-2RS, 25x52x15", "84821010", 400, 1140),

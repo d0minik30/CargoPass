@@ -10,9 +10,9 @@
  */
 import { BORDER_CROSSINGS } from "./declaration";
 
-/** "Vama Borș 2 (A3)" → "vama bors 2 a3". */
+/** "Vama Borș 2 (A3)" → "vama bors 2 a3"; a Roman "II" is 2 ("Borș II" = Borș 2). */
 const plain = (text: string): string =>
-  text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").replace(/\bii\b/g, "2").trim();
 
 /** Each crossing's names: the official one, and without the motorway suffix ("Borș 2 - A3" → "Borș 2"). */
 const NAMES: Array<{ code: number; name: string }> = Object.entries(BORDER_CROSSINGS).flatMap(([code, name]) =>

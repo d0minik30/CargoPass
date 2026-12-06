@@ -255,6 +255,8 @@ describe("border crossing names → ANAF codes", () => {
   it.each([
     ["Borș 2 (A3)", { kind: "found", code: 38 }],
     ["vama Bors 2", { kind: "found", code: 38 }],
+    ["Point d’entrée en Roumanie · Borș II", { kind: "found", code: 38 }],
+    ["Nădlac II", { kind: "found", code: 37 }],
     ["PTF Nădlac 2 - A1", { kind: "found", code: 37 }],
     ["Turnu Magurele", { kind: "found", code: 7 }],
     ["Petea", { kind: "found", code: 1 }],

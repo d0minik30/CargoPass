@@ -178,7 +178,11 @@ export function applyReadings(s: Shipment, docs: ReadDocument[], by = "AI readin
   }
   // The invoice's lines; only when it has none, the first CMR / aviz that lists goods.
   const goodsPages = invoice.some((r) => r.goods.length > 0) ? invoice : cmr.filter((r) => r.goods.length > 0).slice(0, 1);
-  const rows = goodsPages.length > 0 ? invoiceGoods(goodsPages, cmr.map((r) => r.totalGrossKg).find((v) => v !== null) ?? null) : null;
+  const rows = goodsPages.length > 0 ? invoiceGoods(
+    goodsPages,
+    cmr.map((r) => r.totalGrossKg).find((v) => v !== null) ?? null,
+    cmr.find((r) => r.goods.some((g) => g.grossKg !== null))?.goods ?? [],
+  ) : null;
   if (rows) s.goods = rows.goods;
   // Valid plates first; a broken one is kept only when no paper has a valid one (its error shows).
   const cmrTruck = first((r) => validPlate(r.transport.plate), cmr);

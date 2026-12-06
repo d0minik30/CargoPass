@@ -17,7 +17,7 @@ Report template (keep it short):
 
 | Who | Area | Current phase |
 |---|---|---|
-| Dominik (captain) | Backend: shipments, declaration, driver routes | CMR number read from any CMR (PDF or photo, many languages); warning when a CMR has no number; next: real-model run on the demo laptop |
+| Dominik (captain) | Backend: shipments, declaration, driver routes | Row weights from the CMR, kg quantities, "Borș II" (first APK test papers); next: real-model run on the demo laptop |
 | Roby | AI extraction (`backend/src/modules/ai`) | Invoice and CMR weight safeguards verified on case 02 with the local model. |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator, research numbers, 6 test cases, pitch text and slides done (accuracy now Ministral 3B 98% in PITCH.md, empty-app demo); next: backup video, app name |
 | Dávid | Operator web app (Expo web) | Driver picked on New shipment, quieter notes, 10 min AI wait; teammates' changes checked live; next: dress rehearsal on the shared backend |
@@ -28,6 +28,19 @@ Report template (keep it short):
 ## Dominik: backend
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
+
+### 2026-12-06 · First APK test: CMR row weights, kg quantities, "Borș II"
+- **Done:** the driver's French test papers (TEST-INV-26-01 + TEST-CMR-26-01, PDFs from the phone) left 5 fields
+  empty although the model read them right. Now: each invoice line takes its gross weight from the CMR row with the
+  same NC code (else the same description), so a CMR that prints box 11 per row fills every row; a line in kg with
+  no quantity ("7 kg" read as net 7) gets quantity = net weight; a Roman "II" in a border name counts as 2
+  ("Borș II" = 38 Borș 2 - A3, "Nădlac II" = 37). The carrier CUI error stays: RO90020001 in the test CMR has a
+  wrong check digit (a valid fictive one is 90020003)
+- **Changed:** `shipments/invoiceGoods.ts` (new optional `cmrLines` argument), `extraction.ts`, `borderCrossing.ts`, tests.
+  No route, table or type change
+- **Others must do:** nothing (test papers: use a CUI with a valid check digit)
+- **Next:** the real-model run on the demo laptop
+- **Blocked by:** nothing
 
 ### 2026-12-06 · Office menu: Drivers section, parcel and truck icons
 - **Done:** the office menu reads Shipments · Drivers · Settings. Shipments has a taped parcel box icon, Drivers a
