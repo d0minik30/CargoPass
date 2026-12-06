@@ -76,6 +76,8 @@ Invoice + CMR  →  AI reads  →  ANAF rules check  →  Approve  →  ANAF  �
 
 *Value:* minutes of clerk time saved on every UIT. *(We still have to measure it exactly.)*
 
+**9b. Lean Canvas** *(optional slide)*: see `docs/LEAN_CANVAS.md`.
+
 **10. Roadmap**
 - **Now:** invoice → checked XML → ANAF simulator → UIT → driver.
 - **Next:** real ANAF filing with the company certificate, email inbox capture, Saga export.

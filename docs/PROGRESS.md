@@ -1061,6 +1061,14 @@ Ran `npm.cmd run ai:accuracy` from `backend/` with LM Studio, provider `openai-c
 
 ## Dávid: operator web app
 
+### 2026-12-06 13:00 · Lean Canvas for the pitch
+- **Done:** `docs/LEAN_CANVAS.md`: 9-box Lean Canvas (slide-ready grid plus box-by-box text), built from
+  PITCH.md and research-numbers.md. Channels, Costs and Key metrics are marked *(proposal)*.
+- **Changed:** `docs/PITCH.md` gets one line: optional slide 9b points to the canvas.
+- **Others must do:** Krisztian: check the proposal boxes and put the canvas into the slides if we use it.
+- **Next:** dress rehearsal on the shared backend (`REHEARSAL.md`).
+- **Blocked by:** nothing
+
 ### 2026-12-06 12:00 · Driver plate required, kept in sync with the phone
 - **Done:** adding a driver needs a truck plate (office form and backend); Edit cannot clear it; old drivers
   without one show "No truck plate: press Edit and add one". The phone re-reads its driver on every My trips

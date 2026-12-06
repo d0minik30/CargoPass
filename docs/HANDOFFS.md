@@ -161,6 +161,8 @@ Details: Dávid's and Aron's sections in `PROGRESS.md`.
 
 ## For Krisztian (ANAF simulator)
 
+- [ ] Lean Canvas ready in `docs/LEAN_CANVAS.md` (optional slide 9b, pointer in PITCH.md). Check the *(proposal)* boxes (Channels, Costs, Key metrics) and add it to the slides if we use it (from Dávid, 12-06)
+
 - [ ] Pitch slide 7 step 6 says "15 days left": with the demo papers the transport date is 7 Dec, so before that day the phone shows "Starts 7 Dec 2026 · valid until 21 Dec". Say "valid 15 days from the transport date" (`docs/REHEARSAL.md` §2) (from Dominik, 12-06)
 - [ ] **`mobile/` is now `frontend/`, split into `src/web/` (operator) and `src/app/` (driver)** (`9d4c9fc`, `c3ab456`, agreed by the team). After pulling: `cd frontend && npm ci`; start Expo from `frontend/`; point your agent's notes and launch configs at the new paths. File map: `frontend/README.md` (from Aron, 12-05)
 
