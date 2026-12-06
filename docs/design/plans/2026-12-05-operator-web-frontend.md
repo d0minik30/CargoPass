@@ -1,14 +1,12 @@
 # Operator Web Frontend Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
-
 **Goal:** The operator side of e-Transport Copilot running as an Expo web app (inbox → capture → review → declaration → detail) on mock data, plus the layout-A presentation page showing operator and driver side by side, live.
 
 **Architecture:** Same Expo codebase as Aron's Android driver app. Pure logic (inbox rules, mock store, pane-scoped token keys) lives in small framework-free `.ts` modules with Node tests; screens are thin React Native views over `web/services/shipments.ts`, which runs on a shared `mockStore` until the backend routes land. The presentation page is a static web page with two frames (`?pane=operator`, `?pane=driver`).
 
 **Tech Stack:** Expo SDK 58, React Native + react-native-web, React Navigation 7, TypeScript (strict), Node 24 built-in test runner (`node --test`, type stripping), existing `apiRequest`, `tokens.ts` (look C), Barlow fonts (already loaded in `App.tsx`).
 
-**Spec:** `docs/superpowers/specs/2026-12-05-frontend-design.md` (read it with this plan; product context `docs/PROJECT.md` §2.5-2.7).
+**Spec:** `docs/design/specs/2026-12-05-frontend-design.md` (read it with this plan; product context `docs/PROJECT.md` §2.5-2.7).
 
 ## Global Constraints
 

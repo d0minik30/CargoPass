@@ -1,14 +1,12 @@
 # Driver picker Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
-
 **Goal:** The driver app opens on "Who's driving?", the driver picks their name, and My trips uses the real `/drivers/:id/...` routes.
 
 **Architecture:** A pure `isDriverMode(os, search)` decides driver vs operator. A small `DriverContext` holds the picked `{ id, name }` (saved via the same per-pane storage as the tokens). `RootNavigator` shows the picker or the driver stack in driver mode.
 
 **Tech Stack:** Expo / React Native (+ web), React Navigation, expo-secure-store, node --test.
 
-**Spec:** `docs/superpowers/specs/2026-12-05-driver-picker-design.md`
+**Spec:** `docs/design/specs/2026-12-05-driver-picker-design.md`
 
 ## Global Constraints
 

@@ -1,4 +1,4 @@
-# Research: the numbers (draft, not committed)
+# Research: the numbers
 
 Collected 2026-12-05. Tags: **[official]** = ANAF text, **[secondary]** = press citing ANAF,
 **[estimate]** = our own arithmetic, label it as such on any slide.

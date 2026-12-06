@@ -1,14 +1,12 @@
 # Truck Change (operator side) Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
-
 **Goal:** The operator approves (ANAF `modifVehicul`, same UIT) or refuses the driver's reported truck change from ShipmentDetail.
 
 **Architecture:** Two thin service calls in `web/services/shipments.ts` over Dominik's routes, and one card on ShipmentDetail. No pure logic is added, so there is no new node test; the proof is the type check and a live browser run against the local backend.
 
 **Tech Stack:** Expo SDK 58 (web + Android), React Native, TypeScript strict, tokens from `frontend/src/theme/tokens.ts`.
 
-**Spec:** `docs/superpowers/specs/2026-12-05-truck-change-design.md`
+**Spec:** `docs/design/specs/2026-12-05-truck-change-design.md`
 
 ## Global Constraints
 

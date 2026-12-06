@@ -6,13 +6,9 @@ The deck and what builds it. The pitch text is `docs/PITCH.md`; every number's s
 | File | What |
 |---|---|
 | `pitch-white.pptx` | The deck, white version (14 slides: 13 sources and thanks, 14 Lean Canvas as backup) |
-| `pitch-dark.pptx` | The earlier dark version |
-| `solution-slides.pptx` | Two draft Solution slides (A: three steps, B: today vs CargoPass), not in the deck yet |
-| `template-CarrotFinder.pptx` | Standard pitch template (Intro, Problem, Solution, Product, Validation, Market, Competition, Go-to-market, Business model, Ask, Team, Thanks) to compare our deck against |
 | `pipeline-mono.png` | "How it works" diagram (slide 6) |
 | `lean-canvas.png` | Lean Canvas |
 | `ui-light/` | Light-mode app screenshots used in the deck, and the demo invoice |
-| `session-summary.md` | Notes from the first pitch session (5 Dec, partly out of date) |
 | `source/` | What builds the files above |
 
 ## Rebuild

@@ -1,14 +1,12 @@
 # No-UIT Loads, Sources and Goods Notes (operator side) Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
-
 **Goal:** The operator app follows backend `b7b954e` (no-UIT loads), `9c381c1` (paper and field sources) and `5d88e80` (goods notes), and handles multi-page papers (WORKFLOW §7 phase 1).
 
 **Architecture:** Rules live in two pure, node-tested modules (`web/logic/sources.ts`, `web/logic/inbox.ts`); screens stay thin. The backend contract is `docs/FRONTEND-CHANGES.md` §1-§2.
 
 **Tech Stack:** Expo SDK 58 (web + Android), React Native, TypeScript strict, `node --test`, tokens from `frontend/src/theme/tokens.ts`.
 
-**Spec:** `docs/superpowers/specs/2026-12-05-sources-no-uit-design.md`
+**Spec:** `docs/design/specs/2026-12-05-sources-no-uit-design.md`
 
 ## Global Constraints
 

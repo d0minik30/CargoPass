@@ -1,14 +1,12 @@
 # Extractor Inputs (operator side) Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
-
 **Goal:** The operator app uploads PDF invoices, takes the buyer's transport e-mail, shows the trailer plate and the e-mail as a source, and surfaces the extractor's new messages (backend `0cec0b1`).
 
 **Architecture:** Thin service calls over Dominik's routes; one new shared component (`TransportEmailBox`); the pure source wording stays in `web/logic/sources.ts` (tested). Contract: `docs/FRONTEND-CHANGES.md` §3.
 
 **Tech Stack:** Expo SDK 58 (web + Android), React Native, TypeScript strict, `node --test`, tokens from `frontend/src/theme/tokens.ts`.
 
-**Spec:** `docs/superpowers/specs/2026-12-05-extractor-frontend-design.md`
+**Spec:** `docs/design/specs/2026-12-05-extractor-frontend-design.md`
 
 ## Global Constraints
 

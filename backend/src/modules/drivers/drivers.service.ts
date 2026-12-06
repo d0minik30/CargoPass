@@ -5,7 +5,7 @@
  * Why:  the driver sees only what they need on the road. Drivers log in with a code from the
  *       office (driverLogin); the route guard lets a token reach only its own driver's id, and
  *       a trip of another driver answers 404, like a missing one.
- *       Driver papers (docs/superpowers/specs/2026-12-05-driver-papers-design.md): at loading the
+ *       Driver papers (docs/design/specs/2026-12-05-driver-papers-design.md): at loading the
  *       driver starts a draft with their plate and sends the invoice / CMR / aviz photos; when all
  *       are sent the server reads them on its own (shipments/autoRead.ts), the office only steps in
  *       when a check fails and gives the final okay; the UIT reaches the same trip.

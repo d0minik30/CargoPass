@@ -1,6 +1,6 @@
 # HouseOfHalTech
 
-**e-Transport Copilot** (working name). PoliHack v.20, AppDev category. Theme: **Zero-Friction
+**CargoPass** (e-Transport Copilot). PoliHack v.20, AppDev category. Theme: **Zero-Friction
 Living - Smart Tools for Everyday Problems**.
 
 **The problem.** Every truck bringing goods into Romania needs an RO e-Transport declaration and
@@ -38,7 +38,7 @@ Built on the template:
 |---|---|
 | Mobile | Expo SDK 58, React Native, TypeScript, React Navigation, expo-secure-store, expo-image-picker |
 | Backend | Node.js 20+, TypeScript, Fastify, SQLite (better-sqlite3), zod, argon2, Vitest |
-| AI | OpenAI-compatible API (LM Studio / Ollama / llama.cpp / OpenRouter), Anthropic SDK, mock |
+| AI | OpenAI-compatible API (LM Studio / Ollama / llama.cpp / OpenRouter), Anthropic SDK |
 
 ## Run it on Windows
 

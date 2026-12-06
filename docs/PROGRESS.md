@@ -29,6 +29,12 @@ Report template (keep it short):
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 
+### 2026-12-06 · Repo tidy before hand-in
+- **Done:** design notes moved `docs/superpowers/` → `docs/design/` (all links updated); old pitch files removed
+  (`pitch-dark.pptx`, `solution-slides.pptx`, `template-CarrotFinder.pptx`, `session-summary.md`); benchmark
+  screenshot renamed `accuracy-run-2026-12-05.jpeg`; README names the app CargoPass; venue IP out of `eas.json`.
+- **For everyone:** before an APK build, put the backend address in `frontend/eas.json` (now an example IP).
+
 ### 2026-12-06 · Lines in metres keep their unit and quantity; both plates in one field split
 - **Done:** on TEST-INV-26-02 (cable "10 m") the model left the quantity or the unit empty, changing run to run,
   and code guessed pieces (H87). Now: (1) a line missing its unit or quantity takes them from the invoice row
@@ -1018,7 +1024,7 @@ Ran `npm.cmd run ai:accuracy` from `backend/` with LM Studio, provider `openai-c
 ### 2026-12-05 23:00 · Document reading waits 180 s
 - **Done:** "Read documents" (web) and the driver's photo upload wait 180 s instead of 60 s; the backend's
   per-call model limit is 120 s by default (was 60 s). A timeout now shows "The server is taking long to answer"
-  (code `TIMEOUT`, still status 0) instead of "Cannot reach the server". Design: `docs/superpowers/specs/2026-12-05-read-timeout-design.md`.
+  (code `TIMEOUT`, still status 0) instead of "Cannot reach the server". Design: `docs/design/specs/2026-12-05-read-timeout-design.md`.
 - **Changed:** shared `frontend/src/services/apiClient.ts` (+`MODEL_READ_TIMEOUT_MS`, `TIMEOUT` code);
   `web/services/shipments.ts` (Dávid), `app/services/driver.ts` (Aron); `backend/src/config/env.ts` and
   `.env.example` (`AI_TIMEOUT_MS` 120000); `SHARED-BACKEND.md`.
@@ -1232,7 +1238,7 @@ Ran `npm.cmd run ai:accuracy` from `backend/` with LM Studio, provider `openai-c
   in the browser at 1440×900 and 390×844 (no sideways scroll; panel, Esc and the CMR link work).
   Also found: a duplicate goods row comes from the same invoice photo read twice (asked Dominik, HANDOFFS).
 - **Changed:** `ReviewScreen.tsx` (layout, panel, header button), `GoodsLineCard` (`style`, two fields a row,
-  converter line), strings (`review.paper`, `review.hidePaper`, EN + RO). Design in `docs/superpowers/specs/`.
+  converter line), strings (`review.paper`, `review.hidePaper`, EN + RO). Design in `docs/design/specs/`.
 - **Others must do:** Dávid: pull before editing Review (HANDOFFS).
 - **Next:** nothing open in Dávid's list.
 - **Blocked by:** nothing.
@@ -1267,7 +1273,7 @@ Ran `npm.cmd run ai:accuracy` from `backend/` with LM Studio, provider `openai-c
   them, or read the documents again." A 409 shows the server's message in a red banner. In Review the
   remove waits behind field saves still being sent. Checked in the browser on a new draft: Cancel,
   remove on Capture (2 → 1 page, note in the slot), Read documents, remove page 2 of 2 in Review
-  (viewer back on page 1). Design + plan in `docs/superpowers/` (`7a87fca`..`91d425f`).
+  (viewer back on page 1). Design + plan in `docs/design/` (`7a87fca`..`91d425f`).
 - **Changed:** `web/services/shipments.ts` (`removeDocument`), new `web/logic/pages.ts` (+ test),
   new `web/components/RemovePageButton.tsx`, `DocumentViewer` (`onRemove` prop), `ReviewScreen`,
   `CaptureScreen`, `web/i18n/strings.ts` (`pages` group, EN + RO).
@@ -1415,7 +1421,7 @@ Ran `npm.cmd run ai:accuracy` from `backend/` with LM Studio, provider `openai-c
   the plate the operator saw, so a newer report from the driver is never sent unseen. Checked live
   with Kovács on the local backend: double click = one upload; refuse clears the request.
 - **Changed:** `web/services/shipments.ts` (`approveVehicleChange`, `refuseVehicleChange`),
-  `ShipmentDetailScreen.tsx`; design and plan in `docs/superpowers/`.
+  `ShipmentDetailScreen.tsx`; design and plan in `docs/design/`.
 - **Others must do:** Dominik: see your `GAPS.md` section (an approval clears a newer driver report).
 - **Next:** nothing planned on the operator side; open items are in my `GAPS.md` section.
 - **Blocked by:** nothing.
@@ -1437,7 +1443,7 @@ Ran `npm.cmd run ai:accuracy` from `backend/` with LM Studio, provider `openai-c
 ### 2026-12-05 05:45 · Design: driver sends the papers (operator side)
 - **Done:** brainstormed and approved the operator side of Aron's idea, grounded in how Romanian
   buyers really declare (the papers exist only at loading; today they travel by chat):
-  `docs/superpowers/specs/2026-12-05-driver-papers-design.md`. Picked: driver photos create a
+  `docs/design/specs/2026-12-05-driver-papers-design.md`. Picked: driver photos create a
   draft; a new Inbox card "New papers from <driver> · <plate>" opens Capture with the photos in
   place; the operator reads, reviews and sends; the UIT goes back to the phone.
 - **Changed:** docs only (design + handoffs).

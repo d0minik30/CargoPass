@@ -1,14 +1,12 @@
 # Driver Papers (operator side) Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
-
 **Goal:** When a driver's photos start a draft, the operator sees a "New papers" card, opens Capture with the photos in place, reads, reviews and sends; driver photos are labelled "From the driver" everywhere the operator sees documents.
 
 **Architecture:** One pure rule in `web/logic/inbox.ts` (new card kind `papers`, node-tested), thin screen changes in Inbox, Capture, DocumentViewer and ShipmentDetail. The backend route that creates the draft is Dominik's (`HANDOFFS.md`); until it lands, the rule is proven by tests and the screens by a draft built through the existing routes.
 
 **Tech Stack:** Expo SDK 58 (web + Android), React Native, TypeScript strict, `node --test`, tokens from `frontend/src/theme/tokens.ts`.
 
-**Spec:** `docs/superpowers/specs/2026-12-05-driver-papers-design.md`
+**Spec:** `docs/design/specs/2026-12-05-driver-papers-design.md`
 
 ## Global Constraints
 

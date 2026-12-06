@@ -1,7 +1,5 @@
 # "No UIT needed" on the driver app Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
-
 **Goal:** A ready trip whose load needs no declaration shows "No UIT needed" with the reason and can be marked Delivered, instead of "Waiting for the office" forever.
 
 **Architecture:** `DriverTrip` mirrors the backend's `declarationNeeded`; `tripState` gains a `noUit` state that the badge, My trips card and Trip screen render. Delivered reuses `markDelivered`. Expiry reminders need nothing (they only plan trips with status `declared`).

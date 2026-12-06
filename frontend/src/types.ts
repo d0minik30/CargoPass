@@ -85,7 +85,7 @@ export interface DriverTrip {
   declarationNeeded: { required: boolean; reason: string; grossKg?: number } | null;
 }
 
-// --- Operator web: shipment as the operator sees it (docs/superpowers/specs/2026-12-05-frontend-design.md) ---
+// --- Operator web: shipment as the operator sees it (docs/design/specs/2026-12-05-frontend-design.md) ---
 
 export type CheckLevel = "ok" | "warning" | "error";
 /** `field` is a path such as "transport.plate" or "goods.1.ncCode". */

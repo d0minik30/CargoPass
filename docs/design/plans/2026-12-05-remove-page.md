@@ -1,7 +1,5 @@
 # Remove page Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
-
 **Goal:** the office removes a wrong page from a draft / in-review shipment, from Review's viewer or Capture.
 
 **Architecture:** one service call, one shared confirm button component, used by `DocumentViewer` (page on
@@ -10,7 +8,7 @@ screen) and `CaptureScreen` (newest page of a paper). Screens own the refreshed 
 
 **Tech Stack:** Expo / React Native web, TypeScript, `node --test`.
 
-**Spec:** `docs/superpowers/specs/2026-12-05-remove-page-design.md`
+**Spec:** `docs/design/specs/2026-12-05-remove-page-design.md`
 
 ## Global Constraints
 - Route: `DELETE /shipments/:id/documents/:documentId`, answers the `Shipment`; 409 `WRONG_STATUS` outside draft / needs_review.

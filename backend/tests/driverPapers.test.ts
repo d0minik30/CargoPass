@@ -1,7 +1,7 @@
 /**
  * tests/driverPapers.test.ts
  *
- * Proves the driver papers flow (docs/superpowers/specs/2026-12-05-driver-papers-design.md):
+ * Proves the driver papers flow (docs/design/specs/2026-12-05-driver-papers-design.md):
  * a driver starts a draft with their truck, sends invoice + CMR photos, sees it on their trips;
  * the office reads them (the CMR's plate wins, with a warning when it differs), and the photos
  * are declared documents in the XML. Other drivers get 404, the office's own drafts stay hidden,

@@ -1,14 +1,12 @@
 # Test cases Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
-
 **Goal:** 1 anonymised real case + 5 invented cases in `docs/etransport/test-cases/`, each with documents, request email, ground truth and XSD + Schematron-valid XML.
 
 **Architecture:** Hand-written HTML per document (each supplier looks different), rendered to PDF/PNG by headless Edge (`render.ps1`). Ground truth in `expected.json`; one XML per expected UIT. A backend vitest file checks every XML with the existing `validateDeclaration` and checks that `expected.json` adds up.
 
 **Tech Stack:** HTML/CSS, Edge headless, vitest, `backend/src/modules/anaf/validator.ts`.
 
-**Spec:** `docs/superpowers/specs/2026-12-05-test-cases-design.md`
+**Spec:** `docs/design/specs/2026-12-05-test-cases-design.md`
 
 ## Global Constraints
 
