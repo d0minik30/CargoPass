@@ -35,12 +35,12 @@ export function DriverProvider({ children }: { children: React.ReactNode }) {
       if (cancelled) return;
       setDriver(saved);
       if (!saved) return;
-      // Ask the server who this token is: a new name from the office is saved; a refused token (new
+      // Ask the server who this token is: a new name or truck plate from the office is saved; a refused token (new
       // code, driver removed) logs out through the 401 handler; no internet keeps the saved driver.
       try {
         const me = await fetchMe();
         const token = await getDriverToken();
-        if (cancelled || !token || me.id !== saved.id || me.name === saved.name) return;
+        if (cancelled || !token || me.id !== saved.id || (me.name === saved.name && (me.plate ?? null) === (saved.plate ?? null))) return;
         await saveDriver(me, token);
         if (!cancelled) setDriver(me);
       } catch {

@@ -46,10 +46,13 @@ CREATE INDEX IF NOT EXISTS idx_anaf_uploads_owner ON anaf_uploads(owner_id, cif)
 
 -- Drivers log in on their phone with a personal code the office gives them (no list of names).
 -- code_hash: HMAC of the code (security/driverCodes.ts), never the code itself; NULL = no code yet.
+-- plate: the driver's usual truck, set by the office (ANAF form, e.g. CJ12ABC); the phone fills it in
+-- on Send papers. NULL = none given: the phone uses the last trip's plate.
 CREATE TABLE IF NOT EXISTS drivers (
   id         TEXT PRIMARY KEY,
   name       TEXT NOT NULL,
-  code_hash  TEXT
+  code_hash  TEXT,
+  plate      TEXT
 );
 
 -- One row per logged-in phone: the token is "<id>.<secret>", only the secret's SHA-256 is stored.

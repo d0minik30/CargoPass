@@ -13,7 +13,7 @@ import { randomUUID } from "node:crypto";
 import type { AppContext } from "../../context";
 import { insertDocumentImage, type DocumentImage } from "../../db/documentImages.repo";
 import { PDF_MEDIA_TYPE, pdfText, toPdf } from "../shipments/pdfText";
-import { deleteDriverRow, findDriver, findDriverByCodeHash, insertDriverSession, renameDriverRow, setDriverCode, type DriverRow } from "../../db/drivers.repo";
+import { deleteDriverRow, findDriver, findDriverByCodeHash, insertDriverSession, setDriverCode, updateDriverRow, type DriverRow } from "../../db/drivers.repo";
 import { driverCodeHash, newDriverCode, normaliseDriverCode } from "../../security/driverCodes";
 import { createRefreshToken } from "../../security/tokens";
 import { findShipment, insertShipment, listDriverShipments, listShipmentsOfDriver, saveShipment } from "../../db/shipments.repo";
@@ -80,11 +80,12 @@ function driverOr404(ctx: AppContext, driverId: string) {
   return driver;
 }
 
-/** The office corrects a driver's name. */
-export function renameDriver(ctx: AppContext, driverId: string, name: string): DriverRow {
-  driverOr404(ctx, driverId);
-  renameDriverRow(ctx.db, driverId, name);
-  return { id: driverId, name };
+/** The office corrects a driver's name or usual truck; a plate left out stays as it was, null clears it. */
+export function updateDriver(ctx: AppContext, driverId: string, changes: { name: string; plate?: string | null }): DriverRow {
+  const driver = driverOr404(ctx, driverId);
+  const plate = changes.plate === undefined ? driver.plate : changes.plate;
+  updateDriverRow(ctx.db, driverId, changes.name, plate);
+  return { id: driverId, name: changes.name, plate };
 }
 
 /**
@@ -92,7 +93,7 @@ export function renameDriver(ctx: AppContext, driverId: string, name: string): D
  * UIT on the road must keep its driver). Closed ones lose the link; their history says who it was.
  */
 /** The office gives the driver a new code; the old code and its phones stop working. */
-export function newCodeFor(ctx: AppContext, driverId: string): { id: string; name: string; code: string } {
+export function newCodeFor(ctx: AppContext, driverId: string): DriverRow & { code: string } {
   const driver = driverOr404(ctx, driverId);
   const code = newDriverCode();
   setDriverCode(ctx.db, driverId, driverCodeHash(code, ctx.config.dataKey));
@@ -100,13 +101,13 @@ export function newCodeFor(ctx: AppContext, driverId: string): { id: string; nam
 }
 
 /** The phone's login: the driver's code → that driver and a token for their routes. A wrong code: 401, no hint which part. */
-export function driverLogin(ctx: AppContext, typed: string): { driver: { id: string; name: string }; token: string } {
+export function driverLogin(ctx: AppContext, typed: string): { driver: DriverRow; token: string } {
   const code = normaliseDriverCode(typed);
   const driver = code ? findDriverByCodeHash(ctx.db, driverCodeHash(code, ctx.config.dataKey)) : undefined;
   if (!driver) throw new AppError(401, "WRONG_CODE", "This code is not valid. Ask the office for your code.");
   const session = createRefreshToken();
   insertDriverSession(ctx.db, { id: session.id, driverId: driver.id, secretHash: session.secretHash });
-  return { driver: { id: driver.id, name: driver.name }, token: session.token };
+  return { driver: { id: driver.id, name: driver.name, plate: driver.plate }, token: session.token };
 }
 
 export function deleteDriver(ctx: AppContext, user: AuthUser, driverId: string): void {

@@ -33,6 +33,7 @@ export function openDatabase(path: string): Db {
 function addMissingColumns(db: Db): void {
   const driverColumns = (db.prepare(`PRAGMA table_info(drivers)`).all() as Array<{ name: string }>).map((c) => c.name);
   if (!driverColumns.includes("code_hash")) db.exec(`ALTER TABLE drivers ADD COLUMN code_hash TEXT`);
+  if (!driverColumns.includes("plate")) db.exec(`ALTER TABLE drivers ADD COLUMN plate TEXT`);
   db.exec(`CREATE UNIQUE INDEX IF NOT EXISTS idx_drivers_code_hash ON drivers(code_hash)`);
 }
 

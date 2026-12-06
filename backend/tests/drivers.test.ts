@@ -39,8 +39,8 @@ describe("drivers", () => {
     const response = await server.app.inject({ method: "GET", url: "/drivers", headers: operator.auth });
     expect(response.statusCode).toBe(200);
     expect(response.json()).toEqual([
-      { id: "d-1", name: "Kovács István", hasCode: false },
-      { id: "d-2", name: "Pop Andrei", hasCode: false },
+      { id: "d-1", name: "Kovács István", plate: null, hasCode: false },
+      { id: "d-2", name: "Pop Andrei", plate: null, hasCode: false },
     ]);
   });
 });
@@ -58,7 +58,7 @@ describe("driver login with a code", () => {
       const login = await own.app.inject({ method: "POST", url: "/drivers/login", payload: { code: ` ${added.code.replace("-", "").toLowerCase()} ` } });
       expect(login.statusCode).toBe(200);
       const { driver, token } = login.json<{ driver: { id: string; name: string }; token: string }>();
-      expect(driver).toEqual({ id: added.id, name: "Ionescu Mihai" });
+      expect(driver).toEqual({ id: added.id, name: "Ionescu Mihai", plate: null });
       const auth = { authorization: `Bearer ${token}` };
       expect((await own.app.inject({ method: "GET", url: "/drivers/me", headers: auth })).json()).toEqual(driver);
       expect((await own.app.inject({ method: "GET", url: `/drivers/${added.id}/trips`, headers: auth })).statusCode).toBe(200);
@@ -138,16 +138,16 @@ describe("the app starts empty; the office adds drivers", () => {
       first.close();
       const again = openDatabase(path);
       expect(countShipments(again)).toBe(0);
-      expect(listDrivers(again)).toEqual([{ id: "d-real", name: "Real Driver", hasCode: false }]);
+      expect(listDrivers(again)).toEqual([{ id: "d-real", name: "Real Driver", plate: null, hasCode: false }]);
       again.close();
 
-      // A database made before driver codes gains the column and keeps its drivers.
+      // A database made before driver codes and plates gains the columns and keeps its drivers.
       const oldPath = join(dir, "old.db");
       const old = new Database(oldPath);
       old.exec(`CREATE TABLE drivers (id TEXT PRIMARY KEY, name TEXT NOT NULL); INSERT INTO drivers VALUES ('d-old', 'Old Driver');`);
       old.close();
       const upgraded = openDatabase(oldPath);
-      expect(listDrivers(upgraded)).toEqual([{ id: "d-old", name: "Old Driver", hasCode: false }]);
+      expect(listDrivers(upgraded)).toEqual([{ id: "d-old", name: "Old Driver", plate: null, hasCode: false }]);
       upgraded.close();
     } finally {
       rmSync(dir, { recursive: true, force: true });
@@ -163,7 +163,7 @@ describe("the app starts empty; the office adds drivers", () => {
       const driver = added.json<{ id: string; name: string; code: string }>();
       expect(driver.name).toBe("Ionescu Mihai");
       expect(driver.id).toMatch(/^d-[0-9a-f]{8}$/);
-      expect((await own.app.inject({ method: "GET", url: "/drivers", headers: operator.auth })).json()).toContainEqual({ id: driver.id, name: driver.name, hasCode: true });
+      expect((await own.app.inject({ method: "GET", url: "/drivers", headers: operator.auth })).json()).toContainEqual({ id: driver.id, name: driver.name, plate: null, hasCode: true });
       expect((await own.app.inject({ method: "POST", url: "/drivers", payload: { name: "Nobody" } })).statusCode).toBe(401);
       expect((await own.app.inject({ method: "POST", url: "/drivers", headers: operator.auth, payload: { name: "X" } })).statusCode).toBe(400);
     } finally {

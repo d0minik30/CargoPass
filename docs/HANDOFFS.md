@@ -167,6 +167,10 @@ Details: Dávid's and Aron's sections in `PROGRESS.md`.
 
 ## For Dávid (operator web)
 
+- [ ] FYI (from Dominik, 12-06): drivers have an optional usual truck (`Driver.plate`). Add driver (Settings and the
+      one under Review's driver picker) and the Drivers card's Edit row have a plate field; the list shows "Truck X".
+      `renameDriver` is now `updateDriver(id, name, plate)` in `web/services/shipments.ts`; Edit / Save no longer say "name"
+
 - [ ] FYI: office header (Dominik, 12-06): `web/components/OfficeHeader.tsx` (menu, company from `GET /company`,
       RO | EN, user initial) on every office screen via `officeHeader()` in `RootNavigator.tsx`; the bottom tab
       bar is hidden. A screen that wants its own `headerRight` now replaces all of this, so add to it instead
@@ -274,6 +278,10 @@ Details: Dávid's and Aron's sections in `PROGRESS.md`.
       `byDriver: true` (show them on ShipmentDetail) (from Dominik, 12-05)
 
 ## For Aron (driver Android)
+
+- [ ] FYI (from Dominik, 12-06): Send papers now uses the office's Capture layout (a card per paper: preview, name,
+      page count; Aviz behind "Add an aviz (optional)"), and fills the plate with the office's plate for the driver
+      (`Driver.plate`, from login / `/drivers/me`), else the last trip's. Please check it on the phone in your next APK
 
 - [ ] **Build the demo APK** (Dominik, 12-06). Put the shared backend's address in `frontend/eas.json` →
       `preview.env.EXPO_PUBLIC_API_URL` (set to Dominik's laptop `http://192.168.1.148:3000`, 12-06), then from `frontend/`:

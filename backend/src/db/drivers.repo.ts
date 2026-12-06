@@ -9,6 +9,8 @@ import type { Db } from "./database";
 export interface DriverRow {
   id: string;
   name: string;
+  /** The driver's usual truck, set by the office; null = none given. */
+  plate: string | null;
 }
 
 export interface DriverSessionRow {
@@ -18,12 +20,12 @@ export interface DriverSessionRow {
 }
 
 export function listDrivers(db: Db): Array<DriverRow & { hasCode: boolean }> {
-  const rows = db.prepare(`SELECT id, name, code_hash IS NOT NULL AS hasCode FROM drivers ORDER BY name`).all() as Array<DriverRow & { hasCode: number }>;
-  return rows.map((r) => ({ id: r.id, name: r.name, hasCode: r.hasCode === 1 }));
+  const rows = db.prepare(`SELECT id, name, plate, code_hash IS NOT NULL AS hasCode FROM drivers ORDER BY name`).all() as Array<DriverRow & { hasCode: number }>;
+  return rows.map((r) => ({ id: r.id, name: r.name, plate: r.plate, hasCode: r.hasCode === 1 }));
 }
 
-export function insertDriver(db: Db, driver: DriverRow, codeHash: string | null = null): void {
-  db.prepare(`INSERT INTO drivers (id, name, code_hash) VALUES (?, ?, ?)`).run(driver.id, driver.name, codeHash);
+export function insertDriver(db: Db, driver: Omit<DriverRow, "plate"> & { plate?: string | null }, codeHash: string | null = null): void {
+  db.prepare(`INSERT INTO drivers (id, name, code_hash, plate) VALUES (?, ?, ?, ?)`).run(driver.id, driver.name, codeHash, driver.plate ?? null);
 }
 
 export function driverExists(db: Db, id: string): boolean {
@@ -31,11 +33,11 @@ export function driverExists(db: Db, id: string): boolean {
 }
 
 export function findDriver(db: Db, id: string): DriverRow | undefined {
-  return db.prepare(`SELECT id, name FROM drivers WHERE id = ?`).get(id) as DriverRow | undefined;
+  return db.prepare(`SELECT id, name, plate FROM drivers WHERE id = ?`).get(id) as DriverRow | undefined;
 }
 
 export function findDriverByCodeHash(db: Db, codeHash: string): DriverRow | undefined {
-  return db.prepare(`SELECT id, name FROM drivers WHERE code_hash = ?`).get(codeHash) as DriverRow | undefined;
+  return db.prepare(`SELECT id, name, plate FROM drivers WHERE code_hash = ?`).get(codeHash) as DriverRow | undefined;
 }
 
 /** A new code: the old one stops working and every phone logged in with it is logged out. */
@@ -46,8 +48,8 @@ export function setDriverCode(db: Db, id: string, codeHash: string): void {
   })();
 }
 
-export function renameDriverRow(db: Db, id: string, name: string): void {
-  db.prepare(`UPDATE drivers SET name = ? WHERE id = ?`).run(name, id);
+export function updateDriverRow(db: Db, id: string, name: string, plate: string | null): void {
+  db.prepare(`UPDATE drivers SET name = ?, plate = ? WHERE id = ?`).run(name, plate, id);
 }
 
 export function deleteDriverRow(db: Db, id: string): void {

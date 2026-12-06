@@ -1,9 +1,10 @@
 /**
  * modules/drivers/drivers.routes.ts
  *
- * What: the office's routes: GET /drivers (the list), POST /drivers { name } (adds a driver, answers
+ * What: the office's routes: GET /drivers (the list), POST /drivers { name, plate? } (adds a driver, answers
  *       its login code once), POST /drivers/:driverId/code (a new code: the phone is logged out),
- *       PATCH /drivers/:driverId { name }, DELETE /drivers/:driverId;
+ *       PATCH /drivers/:driverId { name, plate? }, DELETE /drivers/:driverId. A driver may have a usual
+ *       truck (`plate`, optional): the phone fills it in on Send papers;
  *       the phone's login: POST /drivers/login { code } → { driver, token }, GET /drivers/me,
  *       POST /drivers/logout; and the driver app's routes (token of that driver only):
  *       GET  /drivers/:driverId/trips                        (approved trips + papers they sent)
@@ -28,12 +29,14 @@ import { imageBase64Schema } from "../ai/image";
 import { pdfBase64Schema, plateSchema } from "../shipments/shipments.schema";
 import { DOCUMENT_KINDS } from "../shipments/shipments.types";
 import { currentUser } from "../../middleware/authGuard";
-import { addTripPhoto, deleteDriver, driverLogin, listTrips, markDelivered, newCodeFor, renameDriver, reportTruckChange, startPapers } from "./drivers.service";
+import { addTripPhoto, deleteDriver, driverLogin, listTrips, markDelivered, newCodeFor, reportTruckChange, startPapers, updateDriver } from "./drivers.service";
 
 const id = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/);
 const driverParams = z.object({ driverId: id });
 const tripParams = z.object({ driverId: id, tripId: id });
-const newDriverBody = z.object({ name: z.string().trim().min(2).max(80) }).strict();
+/** The driver's usual truck: optional; empty or null = none. */
+const driverPlate = z.preprocess((v) => (typeof v === "string" && v.trim() === "" ? null : v), plateSchema.nullable()).optional();
+const newDriverBody = z.object({ name: z.string().trim().min(2).max(80), plate: driverPlate }).strict();
 const plateBody = z.object({ plate: plateSchema }).strict();
 /** One page: a photo, or a PDF (the same files the office can add). */
 const tripPhotoSchema = z
@@ -53,8 +56,8 @@ export function registerDriverRoutes(app: FastifyInstance, deps: RouteDeps): voi
 
   // The app starts with no drivers: the office adds them and gets each one's login code, once.
   app.post("/drivers", office, async (request, reply) => {
-    const { name } = parseInput(newDriverBody, request.body);
-    const driver = { id: `d-${randomUUID().slice(0, 8)}`, name };
+    const { name, plate } = parseInput(newDriverBody, request.body);
+    const driver = { id: `d-${randomUUID().slice(0, 8)}`, name, plate: plate ?? null };
     const code = newDriverCode();
     insertDriver(ctx.db, driver, driverCodeHash(code, ctx.config.dataKey));
     return reply.code(201).send({ ...driver, code });
@@ -70,7 +73,7 @@ export function registerDriverRoutes(app: FastifyInstance, deps: RouteDeps): voi
   app.post("/drivers/login", loginLimit, async (request) => driverLogin(ctx, parseInput(loginBody, request.body).code));
   app.get("/drivers/me", driverOnly, async (request) => {
     const me = listDrivers(ctx.db).find((d) => d.id === request.driverSession!.driverId);
-    return { id: me!.id, name: me!.name };
+    return { id: me!.id, name: me!.name, plate: me!.plate };
   });
   app.post("/drivers/logout", async (request, reply) => {
     const session = driverSessionOf(ctx, request);
@@ -78,10 +81,10 @@ export function registerDriverRoutes(app: FastifyInstance, deps: RouteDeps): voi
     return reply.code(204).send();
   });
 
-  // The office corrects a name or removes a driver (not while on an open shipment: 409 DRIVER_BUSY).
+  // The office corrects a name or the usual truck, or removes a driver (not while on an open shipment: 409 DRIVER_BUSY).
   app.patch("/drivers/:driverId", office, async (request) => {
     const { driverId } = parseInput(driverParams, request.params);
-    return renameDriver(ctx, driverId, parseInput(newDriverBody, request.body).name);
+    return updateDriver(ctx, driverId, parseInput(newDriverBody, request.body));
   });
   app.delete("/drivers/:driverId", office, async (request, reply) => {
     const { driverId } = parseInput(driverParams, request.params);

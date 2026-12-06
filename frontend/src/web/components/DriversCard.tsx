@@ -1,7 +1,7 @@
 /**
  * web/components/DriversCard.tsx
  *
- * What: Settings' "Drivers" card: the list, rename a driver in place, delete one (asks first; the
+ * What: Settings' "Drivers" card: the list, edit a driver's name and truck plate in place, delete one (asks first; the
  *       server refuses while the driver is on an open shipment), give a new login code (the old
  *       phone is logged out), and add a new one. A new code is shown once, in a DriverCodeBox.
  * Why:  the backend starts with no drivers; the office keeps the list right. `onNotice` shows the
@@ -20,7 +20,7 @@ import { MIN_TOUCH_SIZE, fontFamily, fontSize, iconSize, lineHeight, radius, spa
 import { focusRing } from "../../components/focusRing";
 import type { Driver, DriverWithCode } from "../../types";
 import { useWebStrings } from "../i18n/useWebStrings";
-import { deleteDriver, listDrivers, renameDriver, renewDriverCode } from "../services/shipments";
+import { deleteDriver, listDrivers, renewDriverCode, updateDriver } from "../services/shipments";
 import { DriverCodeBox } from "./DriverCodeBox";
 import { AddDriverForm } from "./AddDriverForm";
 import { RemovePageButton } from "./RemovePageButton";
@@ -30,7 +30,7 @@ export function DriversCard({ onNotice }: { onNotice: (message: string) => void 
   const t = useWebStrings().drivers;
   const [drivers, setDrivers] = useState<Driver[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [editing, setEditing] = useState<string | null>(null); // driver id being renamed
+  const [editing, setEditing] = useState<string | null>(null); // driver id being edited
   const [open, setOpen] = useState(false); // the list drops down from its button; adding stays below
   const [shownCode, setShownCode] = useState<DriverWithCode | null>(null); // shown once, until Done
   const [codeError, setCodeError] = useState<string | null>(null);
@@ -65,6 +65,7 @@ export function DriversCard({ onNotice }: { onNotice: (message: string) => void 
         ) : (
           <View key={d.id} style={[styles.row, { borderColor: colors.border }]}>
             <Text style={[styles.name, { color: colors.text }]}>{d.name}</Text>
+            {d.plate ? <Text style={[styles.text, { color: colors.textMuted }]}>{t.truck(d.plate)}</Text> : null}
             {d.hasCode === false ? <Text style={[styles.text, { color: colors.warning }]}>{t.noCode}</Text> : null}
             <View style={styles.actions}>
               <AppButton label={t.edit} icon="create-outline" variant="ghost" onPress={() => setEditing(d.id)} accessibilityHint={d.name} />
@@ -86,6 +87,7 @@ function RenameRow({ driver, onSaved, onCancel }: { driver: Driver; onSaved: (d:
   const { colors } = useTheme();
   const t = useWebStrings().drivers;
   const [name, setName] = useState(driver.name);
+  const [plate, setPlate] = useState(driver.plate ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const length = name.trim().length;
@@ -96,7 +98,7 @@ function RenameRow({ driver, onSaved, onCancel }: { driver: Driver; onSaved: (d:
     setBusy(true);
     setError(null);
     try {
-      onSaved(await renameDriver(driver.id, name));
+      onSaved(await updateDriver(driver.id, name, plate));
     } catch (caught) {
       setError(`${t.couldNotSave}: ${errorMessage(caught)}`);
       setBusy(false);
@@ -106,6 +108,7 @@ function RenameRow({ driver, onSaved, onCancel }: { driver: Driver; onSaved: (d:
   return (
     <View style={styles.gap}>
       <AppTextField label={t.name} value={name} onChangeText={(v) => { setName(v); setError(null); }} maxLength={80} autoFocus onSubmitEditing={() => void save()} />
+      <AppTextField label={t.plate} value={plate} onChangeText={(v) => { setPlate(v); setError(null); }} maxLength={30} autoCapitalize="characters" autoCorrect={false} autoComplete="off" placeholder="CJ12ABC" onSubmitEditing={() => void save()} />
       {error ? <Text style={[styles.text, { color: colors.danger }]} accessibilityLiveRegion="polite">{error}</Text> : null}
       <View style={styles.actions}>
         <AppButton label={t.saveName} icon="save-outline" loading={busy} disabled={!length || busy} onPress={() => void save()} />

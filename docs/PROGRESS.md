@@ -17,7 +17,7 @@ Report template (keep it short):
 
 | Who | Area | Current phase |
 |---|---|---|
-| Dominik (captain) | Backend: shipments, declaration, driver routes | Review shows problems first, the rest short; next: real-model run on the demo laptop |
+| Dominik (captain) | Backend: shipments, declaration, driver routes | Driver's truck plate at registration; phone Send papers in the office's layout; next: real-model run on the demo laptop |
 | Roby | AI extraction (`backend/src/modules/ai`) | Invoice and CMR weight safeguards verified on case 02 with the local model. |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator, research numbers, 6 test cases, pitch text and slides done (99.7% accuracy, empty-app demo); next: backup video, app name |
 | Dávid | Operator web app (Expo web) | Add drivers + Inbox columns done; next: Review notes check, shared-backend run |
@@ -28,6 +28,21 @@ Report template (keep it short):
 ## Dominik: backend
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
+
+### 2026-12-06 · Driver's truck plate at registration; Send papers like the office's Capture
+- **Done:** the office can give a driver their usual truck when adding them, or later with Edit (optional; stored in
+  ANAF's form, "cj 77 tst" → CJ77TST). The phone fills it in on Send papers; with none, the last trip's plate as
+  before, and the driver can still change it. Phone Send papers now looks like the office's Capture: one card per
+  paper (preview, name, "Not added yet" / "N pages"), Aviz behind "Add an aviz (optional)". Checked in the browser:
+  added a driver with a plate in Settings, logged in on the phone view, the plate was filled in (test driver deleted)
+- **Changed:** shared `backend/src/db/schema.ts` (`drivers.plate`, added to old databases at start) and
+  `frontend/src/types.ts` (`Driver.plate`); `POST /drivers` and `PATCH /drivers/:id` take an optional `plate`
+  (left out on PATCH = unchanged, null or empty = none); `GET /drivers`, `/drivers/login`, `/drivers/me` return it.
+  Office: `AddDriverForm`, `DriversCard` (plate field, "Truck X" in the list; Edit / Save no longer say "name").
+  Phone: `SendPapersScreen`, `MyTripsScreen`, `DriverContext`
+- **Others must do:** pull and restart the backend (the column is added by itself). Dávid, Aron: see your HANDOFFS
+- **Next:** the real-model run on the demo laptop
+- **Blocked by:** nothing
 
 ### 2026-12-06 · Accuracy run: carrier CUI scored with or without RO
 - **Done:** full `npm run ai:accuracy` on LM Studio (ministral-3-3b), 26 samples. Dominik's run: **649/662 right

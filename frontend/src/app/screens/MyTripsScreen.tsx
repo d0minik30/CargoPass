@@ -94,7 +94,7 @@ export function MyTripsScreen({ navigation }: MyTripsProps) {
             icon="camera"
             accessibilityHint={s.trips.sendPapersHint}
             size="large"
-            onPress={() => navigation.navigate("SendPapers", { plate: trips.find((t) => t.plate)?.plate ?? null })}
+            onPress={() => navigation.navigate("SendPapers", { plate: driver.plate || trips.find((t) => t.plate)?.plate || null })}
           />
         </View>
       }

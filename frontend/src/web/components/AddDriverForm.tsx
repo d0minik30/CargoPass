@@ -1,7 +1,8 @@
 /**
  * web/components/AddDriverForm.tsx
  *
- * What: a name field and "Add driver": the office adds a driver (POST /drivers), errors under the field;
+ * What: a name field, an optional truck plate and "Add driver": the office adds a driver (POST /drivers),
+ *       errors under the fields;
  *       `onAdded` gets the driver's login code, for the parent to show once (DriverCodeBox).
  * Why:  the backend starts with no drivers (FRONTEND-CHANGES §8); without one nothing can be approved.
  *       Settings shows it on the Drivers card, Review opens it under the driver picker.
@@ -21,6 +22,7 @@ export function AddDriverForm({ onAdded, onCancel }: { onAdded: (driver: DriverW
   const { colors } = useTheme();
   const t = useWebStrings().drivers;
   const [name, setName] = useState("");
+  const [plate, setPlate] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const length = name.trim().length;
@@ -31,8 +33,9 @@ export function AddDriverForm({ onAdded, onCancel }: { onAdded: (driver: DriverW
     setBusy(true);
     setError(null);
     try {
-      const driver = await createDriver(name);
+      const driver = await createDriver(name, plate);
       setName("");
+      setPlate("");
       onAdded(driver);
     } catch (caught) {
       setError(`${t.couldNotAdd}: ${errorMessage(caught)}`);
@@ -44,6 +47,8 @@ export function AddDriverForm({ onAdded, onCancel }: { onAdded: (driver: DriverW
   return (
     <View style={styles.gap}>
       <AppTextField label={t.name} value={name} onChangeText={(v) => { setName(v); setError(null); }} maxLength={80} autoComplete="off" onSubmitEditing={() => void add()} />
+      <AppTextField label={t.plate} value={plate} onChangeText={(v) => { setPlate(v); setError(null); }} maxLength={30} autoCapitalize="characters" autoCorrect={false} autoComplete="off" placeholder="CJ12ABC" onSubmitEditing={() => void add()} />
+      <Text style={[styles.hint, { color: colors.textMuted }]}>{t.plateHint}</Text>
       {error ? <Text style={[styles.error, { color: colors.danger }]} accessibilityLiveRegion="polite">{error}</Text> : null}
       <View style={styles.actions}>
         <AppButton label={t.add} icon="person-add-outline" loading={busy} disabled={!length || busy} onPress={() => void add()} />
@@ -57,4 +62,5 @@ const styles = StyleSheet.create({
   gap: { gap: spacing.sm },
   actions: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   error: { fontFamily: fontFamily.regular, fontSize: fontSize.body, lineHeight: lineHeight.body },
+  hint: { fontFamily: fontFamily.regular, fontSize: fontSize.small, lineHeight: lineHeight.small, marginTop: -spacing.xs },
 });
