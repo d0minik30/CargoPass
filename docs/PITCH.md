@@ -59,7 +59,8 @@ Invoice + CMR  →  AI reads  →  ANAF rules check  →  Approve  →  ANAF  �
 7. **Office:** confirms the delivery.
 
 **8. Why you can trust it: the AI reads, the code decides**
-- AI reading accuracy: **99.7% of fields right (634 of 636)** on 23 documents in 11 languages, including 5 real papers, **0 wrong values**. Qwen 3.5 9B on a laptop, 5 December 2026. The prompt and the code were tuned on these documents.
+- AI reading accuracy: **98% of fields right (649 of 662)** on 26 documents in 11 languages, including 5 real papers. **Ministral 3B**, running locally on a laptop, 6 December 2026. The prompt and the code were tuned on these documents.
+- Why Ministral 3B: **3x faster** (seconds per paper instead of 21-74 s), **3 GB instead of 6.5 GB**, runs on an ordinary office laptop with no API bill, and the invoices never leave the machine. The bigger Qwen 3.5 9B scored 99.7% (634 of 636), under 2 points more. Switching to it is one setting.
 - The AI never declares. **Plain code double-checks every number and field** against ANAF's official schema and rules, the CUI check digit, the weight and value limits, and the sums.
 - If something is missing or does not match (e.g. invoice total vs. lines), it **says so instead of guessing**.
 - Audit log: what the AI read, who changed what, who approved.

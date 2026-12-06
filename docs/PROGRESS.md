@@ -19,7 +19,7 @@ Report template (keep it short):
 |---|---|---|
 | Dominik (captain) | Backend: shipments, declaration, driver routes | Case 02 checked on the Review screen; CMR number filled from the CMR's title when the model leaves it empty; next: real-model run on the demo laptop |
 | Roby | AI extraction (`backend/src/modules/ai`) | Invoice and CMR weight safeguards verified on case 02 with the local model. |
-| Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator, research numbers, 6 test cases, pitch text and slides done (99.7% accuracy, empty-app demo); next: backup video, app name |
+| Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator, research numbers, 6 test cases, pitch text and slides done (accuracy now Ministral 3B 98% in PITCH.md, empty-app demo); next: backup video, app name |
 | Dávid | Operator web app (Expo web) | Add drivers + Inbox columns done; next: Review notes check, shared-backend run |
 | Aron | Driver Android app | Tested on the Android emulator; RO/EN switch stays rounded on Android; next: driver flow on the shared backend |
 
@@ -28,6 +28,16 @@ Report template (keep it short):
 ## Dominik: backend
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
+
+### 2026-12-06 · One document for the AI: usage, accuracy history, Qwen vs Ministral
+- **Done:** `docs/AI-MODEL.md` gathers every logged accuracy run (86% baseline → 649/662 Ministral, 634/636
+  Qwen), what improved the scores, Qwen 3.5 9B vs Ministral 3B (3.0 vs 6.5 GB, ~3x faster, 98% vs 99.7%) and
+  why we run Ministral; linked from the README. `docs/PITCH.md` accuracy line now quotes Ministral 3B
+  (649/662, 98%) and why, with Qwen's 99.7% as the bigger option
+- **Changed:** docs only (`docs/AI-MODEL.md`, `docs/PITCH.md`, README docs table)
+- **Others must do:** Krisztian: the slides (not in the repo) still say Qwen 99.7%; match PITCH.md
+- **Next:** the real-model run on the demo laptop
+- **Blocked by:** nothing
 
 ### 2026-12-06 · Case 02 checked on the Review screen; CMR number from the CMR's title
 - **Done:** case 02 (invoice PDF, CMR PDF, e-mail) read with the local model and opened on the Review screen: no plate
