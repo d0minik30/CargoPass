@@ -8,7 +8,7 @@ test("Romanian counts: 1, 2-19, then 'de' from 20", () => {
   assert.equal(ro.countdown.daysLeft(20), "20 de zile rămase");
   assert.equal(ro.trips.photosSent(1), "1 fotografie trimisă");
   assert.equal(ro.trips.photosSent(3), "3 fotografii trimise");
-  assert.equal(ro.papers.sendN(2), "Trimite 2 fotografii");
+  assert.equal(ro.papers.sendN(2), "Trimite 2 pagini");
 });
 
 test("English counts stay as before", () => {

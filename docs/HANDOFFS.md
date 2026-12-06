@@ -269,6 +269,11 @@ Details: Dávid's and Aron's sections in `PROGRESS.md`.
 
 ## For Aron (driver Android)
 
+- [ ] **Send papers = the office's Capture** (Dominik, 12-06): invoice, CMR, aviz in that order, several pages each,
+      each page a photo or a PDF (`app/services/pickPdf.ts`, `expo-document-picker` + `expo-file-system`: run
+      `npm install`, then rebuild the APK). Strings `papers.page`, `pageOf`, `addPage`, `pdf`, `unreadablePdf`;
+      `sendN` now counts pages. `sendTripPhoto` → `sendTripPage(driverId, tripId, kind, {imageBase64} | {pdfBase64})`
+
 - [ ] **Drivers log in with a code now** (Dominik, 12-06, `38601fd`): "Who's driving?" is gone. The first screen is
       `DriverLoginScreen` (one code field, `K7QM-4TXP`, from the office's Settings); `DriverContext` has `logIn(code)` /
       `logOut()` (was `pick` / `forget`), "Not you?" is "Log out". Every call in `app/services/driver.ts` sends the

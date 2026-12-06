@@ -1,14 +1,18 @@
 /**
  * app/screens/SendPapersScreen.tsx
  *
- * What: "Send papers" at loading: the truck plate (prefilled from the last trip) and photos of
- *       the CMR, invoice and aviz. Sending starts a draft for the office (POST /drivers/:id/shipments)
- *       and uploads each photo; the trip then waits in My trips until the UIT arrives.
- *       With a `tripId` it only adds photos to that trip (a CMR / aviz from the road).
+ * What: "Send papers" at loading: the truck plate (prefilled from the last trip) and the papers, in
+ *       the same order and with the same choices as the office's Capture: invoice, CMR, aviz, each
+ *       with as many pages as needed, each page a photo (camera or gallery) or a PDF.
+ *       Sending starts a draft for the office (POST /drivers/:id/shipments) and uploads each page;
+ *       the trip then waits in My trips until the UIT arrives.
+ *       With a `tripId` it only adds pages to that trip (a CMR / aviz from the road).
+ *       The transport e-mail stays an office input: the driver does not get it.
  * Why:  the papers only exist in the truck; this replaces photographing them into a chat.
  */
+import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
-import React, { useLayoutEffect, useState } from "react";
+import React, { useLayoutEffect, useRef, useState } from "react";
 import { Image, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppButton } from "../../components/AppButton";
@@ -17,19 +21,27 @@ import { Banner } from "../../components/StateViews";
 import type { SendPapersProps } from "../../navigation/types";
 import { ApiError, errorMessage } from "../../services/apiClient";
 import { useCurrentDriver } from "../services/DriverContext";
-import { sendTripPhoto, startPapers } from "../services/driver";
+import { sendTripPage, startPapers } from "../services/driver";
+import { PdfTooLargeError, pickPdf } from "../services/pickPdf";
 import { ImageTooLargeError, pickImageBase64, type PickedImage } from "../../services/imagePicker";
 import { useTheme } from "../../theme/ThemeContext";
-import { fontFamily, fontSize, lineHeight, radius, spacing } from "../../theme/tokens";
+import { fontFamily, fontSize, iconSize, lineHeight, radius, spacing } from "../../theme/tokens";
 import type { DocumentKind } from "../../types";
 import { DRIVER_MAX_WIDTH } from "./MyTripsScreen";
 import { isPlate, normalisePlate } from "./tripState";
 import { useStrings } from "../../i18n/LanguageContext";
 
-const SLOTS: { kind: DocumentKind }[] = [{ kind: "cmr" }, { kind: "invoice" }, { kind: "aviz" }];
+/** The office's Capture order. */
+const SLOTS: { kind: DocumentKind }[] = [{ kind: "invoice" }, { kind: "cmr" }, { kind: "aviz" }];
+
+/** Enough for a long invoice; keeps one send under a few minutes on a mobile connection. */
+const MAX_PAGES = 6;
 
 /** Same limit as services/imagePicker.ts, below the backend's 6 MB photo body limit. */
 const MAX_BASE64_CHARS = 5_500_000;
+
+/** One page waiting to go: a photo (with a preview) or a PDF (with its file name). */
+type Page = { id: number; kind: DocumentKind; base64: string } & ({ type: "photo"; uri: string } | { type: "pdf"; name: string });
 
 /** The camera, for the papers in the cab. Returns null when cancelled or the permission is refused. */
 async function takePhoto(): Promise<PickedImage | null> {
@@ -49,44 +61,48 @@ export function SendPapersScreen({ route, navigation }: SendPapersProps) {
   const { bottom } = useSafeAreaInsets();
   const driver = useCurrentDriver();
   const [plate, setPlate] = useState(route.params.plate ?? "");
-  const [photos, setPhotos] = useState<Partial<Record<DocumentKind, PickedImage>>>({});
-  // Kept across a failed send, so "Try again" resumes: the draft once, each photo once.
+  const [pages, setPages] = useState<Page[]>([]);
+  const nextId = useRef(1);
+  // Kept across a failed send, so "Try again" resumes: the draft once, each page once.
   const existingTrip = route.params.tripId ?? null;
   const slots = existingTrip && !route.params.withInvoice ? SLOTS.filter((s) => s.kind !== "invoice") : SLOTS;
   const [tripId, setTripId] = useState<string | null>(existingTrip);
-  const [sent, setSent] = useState<DocumentKind[]>([]);
+  const [sent, setSent] = useState<number[]>([]);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  // Slots whose photo the server refused as blurry or empty (422 PHOTO_UNREADABLE): the driver takes it again.
-  const [unreadable, setUnreadable] = useState<DocumentKind[]>([]);
+  // A page the server refused (422 PHOTO_UNREADABLE: a blurry photo, a scan PDF): the driver adds it again.
+  const [unreadable, setUnreadable] = useState<Partial<Record<DocumentKind, "photo" | "pdf">>>({});
 
   const cleanPlate = normalisePlate(plate);
   const plateOk = existingTrip !== null || isPlate(plate);
-  const photoCount = Object.keys(photos).length;
+  const toSend = pages.filter((p) => !sent.includes(p.id));
 
   useLayoutEffect(() => {
     if (existingTrip) navigation.setOptions({ title: t.papers.addTitle });
   }, [navigation, existingTrip, t]);
 
-  const addPhoto = async (kind: DocumentKind, source: () => Promise<PickedImage | null>): Promise<void> => {
+  const add = async (kind: DocumentKind, source: "camera" | "gallery" | "pdf"): Promise<void> => {
     setError(null);
     try {
-      const picked = await source();
-      if (picked) {
-        setPhotos((current) => ({ ...current, [kind]: picked }));
-        setUnreadable((all) => all.filter((k) => k !== kind));
+      let page: Page | null = null;
+      if (source === "pdf") {
+        const pdf = await pickPdf();
+        if (pdf) page = { id: nextId.current++, kind, type: "pdf", base64: pdf.base64, name: pdf.name };
+      } else {
+        const photo = await (source === "camera" ? takePhoto() : pickImageBase64());
+        if (photo) page = { id: nextId.current++, kind, type: "photo", base64: photo.base64, uri: photo.uri };
+      }
+      if (page) {
+        const added = page;
+        setPages((all) => [...all, added]);
+        setUnreadable((all) => ({ ...all, [kind]: undefined }));
       }
     } catch (caught) {
-      setError(caught instanceof ImageTooLargeError ? caught.message : errorMessage(caught));
+      setError(caught instanceof ImageTooLargeError || caught instanceof PdfTooLargeError ? caught.message : errorMessage(caught));
     }
   };
 
-  const removePhoto = (kind: DocumentKind) =>
-    setPhotos((current) => {
-      const next = { ...current };
-      delete next[kind];
-      return next;
-    });
+  const remove = (id: number) => setPages((all) => all.filter((p) => p.id !== id));
 
   const send = async (): Promise<void> => {
     setSending(true);
@@ -95,20 +111,21 @@ export function SendPapersScreen({ route, navigation }: SendPapersProps) {
       const id = tripId ?? (await startPapers(driver.id, cleanPlate)).id;
       setTripId(id);
       const done = [...sent];
+      // Paper by paper, in the office's order, each paper's pages in the order they were added.
       for (const { kind } of slots) {
-        const photo = photos[kind];
-        if (!photo || done.includes(kind)) continue;
-        try {
-          await sendTripPhoto(driver.id, id, kind, photo.base64);
-        } catch (caught) {
-          if (!(caught instanceof ApiError && caught.code === "PHOTO_UNREADABLE")) throw caught;
-          // The server decides what a bad photo is; the driver only sees which one to take again.
-          removePhoto(kind);
-          setUnreadable((all) => [...all.filter((k) => k !== kind), kind]);
-          return;
+        for (const page of pages.filter((p) => p.kind === kind && !done.includes(p.id))) {
+          try {
+            await sendTripPage(driver.id, id, kind, page.type === "pdf" ? { pdfBase64: page.base64 } : { imageBase64: page.base64 });
+          } catch (caught) {
+            if (!(caught instanceof ApiError && caught.code === "PHOTO_UNREADABLE")) throw caught;
+            // The server decides what an unreadable page is; the driver only sees which one to add again.
+            remove(page.id);
+            setUnreadable((all) => ({ ...all, [kind]: page.type }));
+            return;
+          }
+          done.push(page.id);
+          setSent([...done]);
         }
-        done.push(kind);
-        setSent([...done]);
       }
       navigation.goBack(); // back to the trip or My trips, which show the new photo count
     } catch (caught) {
@@ -120,11 +137,7 @@ export function SendPapersScreen({ route, navigation }: SendPapersProps) {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={[styles.page, { paddingBottom: spacing.lg + bottom }]} keyboardShouldPersistTaps="handled">
-      <Text style={[styles.hint, { color: colors.textMuted }]}>
-        {existingTrip
-          ? t.papers.hintExisting
-          : t.papers.hintNew}
-      </Text>
+      <Text style={[styles.hint, { color: colors.textMuted }]}>{existingTrip ? t.papers.hintExisting : t.papers.hintNew}</Text>
 
       {existingTrip ? null : (
         <AppTextField
@@ -142,23 +155,54 @@ export function SendPapersScreen({ route, navigation }: SendPapersProps) {
 
       {slots.map(({ kind }) => {
         const label = t.papers.slot[kind];
-        const photo = photos[kind];
-        const isSent = sent.includes(kind);
+        const mine = pages.filter((p) => p.kind === kind);
+        const full = mine.length >= MAX_PAGES;
+        const refused = unreadable[kind];
         return (
           <View key={kind} style={[styles.slot, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <Text style={[styles.slotLabel, { color: colors.text }]}>{label}</Text>
-            {unreadable.includes(kind) ? <Text style={[styles.fieldError, styles.noLift, { color: colors.danger }]} accessibilityLiveRegion="polite">{t.papers.unreadable}</Text> : null}
-            {photo ? (
-              <View style={styles.slotRow}>
-                <Image source={{ uri: photo.uri }} style={[styles.thumb, { borderColor: colors.border }]} accessibilityLabel={t.papers.photoOf(label)} />
-                <Text style={[styles.slotState, { color: isSent ? colors.success : colors.textMuted }]}>{isSent ? t.papers.sent : t.papers.ready}</Text>
-                {!isSent ? <AppButton label={t.papers.remove} icon="trash-outline" variant="ghost" disabled={sending} onPress={() => removePhoto(kind)} /> : null}
-              </View>
-            ) : (
-              <View style={styles.slotRow}>
-                <AppButton label={t.papers.takePhoto} icon="camera" variant="secondary" disabled={sending} onPress={() => void addPhoto(kind, takePhoto)} style={styles.flex} size="large" />
-                <AppButton label={t.papers.choose} icon="images-outline" variant="ghost" disabled={sending} onPress={() => void addPhoto(kind, pickImageBase64)} size="large" />
-              </View>
+            {refused ? (
+              <Text style={[styles.fieldError, styles.noLift, { color: colors.danger }]} accessibilityLiveRegion="polite">
+                {refused === "pdf" ? t.papers.unreadablePdf : t.papers.unreadable}
+              </Text>
+            ) : null}
+            {mine.map((page, i) => {
+              const isSent = sent.includes(page.id);
+              return (
+                <View key={page.id} style={styles.slotRow}>
+                  {page.type === "photo" ? (
+                    <Image source={{ uri: page.uri }} style={[styles.thumb, { borderColor: colors.border }]} accessibilityLabel={t.papers.pageOf(label, i + 1)} />
+                  ) : (
+                    <View style={[styles.thumb, styles.pdfThumb, { borderColor: colors.border, backgroundColor: colors.background }]} accessibilityLabel={t.papers.pageOf(label, i + 1)}>
+                      <Ionicons name="document-text-outline" size={iconSize.md} color={colors.danger} />
+                      <Text style={[styles.pdfTag, { color: colors.danger }]}>PDF</Text>
+                    </View>
+                  )}
+                  <View style={styles.flex}>
+                    <Text style={[styles.pageName, { color: colors.text }]} numberOfLines={1}>
+                      {page.type === "pdf" ? page.name : t.papers.page(i + 1)}
+                    </Text>
+                    <Text style={[styles.slotState, { color: isSent ? colors.success : colors.textMuted }]}>{isSent ? t.papers.sent : t.papers.ready}</Text>
+                  </View>
+                  {!isSent ? <AppButton label={t.papers.remove} icon="trash-outline" variant="ghost" disabled={sending} onPress={() => remove(page.id)} /> : null}
+                </View>
+              );
+            })}
+            {full ? null : (
+              <>
+                <AppButton
+                  label={mine.length === 0 ? t.papers.takePhoto : t.papers.addPage}
+                  icon="camera"
+                  variant="secondary"
+                  disabled={sending}
+                  onPress={() => void add(kind, "camera")}
+                  size="large"
+                />
+                <View style={styles.slotRow}>
+                  <AppButton label={t.papers.choose} icon="images-outline" variant="ghost" disabled={sending} onPress={() => void add(kind, "gallery")} style={styles.flex} />
+                  <AppButton label={t.papers.pdf} icon="document-attach-outline" variant="ghost" disabled={sending} onPress={() => void add(kind, "pdf")} style={styles.flex} />
+                </View>
+              </>
             )}
           </View>
         );
@@ -167,10 +211,10 @@ export function SendPapersScreen({ route, navigation }: SendPapersProps) {
       {error ? <Banner tone="danger" title={t.papers.notSent} message={error} /> : null}
 
       <AppButton
-        label={error ? t.common.tryAgain : photoCount > 1 ? t.papers.sendN(photoCount) : existingTrip ? t.papers.sendPhoto : t.papers.title}
+        label={error ? t.common.tryAgain : toSend.length > 1 ? t.papers.sendN(toSend.length) : existingTrip ? t.papers.sendPhoto : t.papers.title}
         icon="paper-plane"
         loading={sending}
-        disabled={!plateOk || photoCount === 0}
+        disabled={!plateOk || toSend.length === 0}
         accessibilityHint={t.papers.sendHint}
         onPress={() => void send()}
         size="large"
@@ -186,8 +230,11 @@ const styles = StyleSheet.create({
   slot: { borderWidth: 1, borderRadius: radius.md, padding: spacing.lg, gap: spacing.sm },
   slotLabel: { fontFamily: fontFamily.condensedBold, fontSize: fontSize.title, lineHeight: lineHeight.title, textTransform: "uppercase" },
   slotRow: { flexDirection: "row", alignItems: "center", gap: spacing.md },
-  slotState: { flex: 1, fontFamily: fontFamily.medium, fontSize: fontSize.body },
-  thumb: { width: 64, height: 64, borderRadius: radius.sm, borderWidth: 1 },
+  slotState: { fontFamily: fontFamily.medium, fontSize: fontSize.small },
+  thumb: { width: 56, height: 56, borderRadius: radius.sm, borderWidth: 1 },
+  pdfThumb: { alignItems: "center", justifyContent: "center" },
+  pdfTag: { fontFamily: fontFamily.condensedBold, fontSize: fontSize.small - 2 },
+  pageName: { fontFamily: fontFamily.medium, fontSize: fontSize.body },
   flex: { flex: 1 },
   noLift: { marginTop: 0 },
 });

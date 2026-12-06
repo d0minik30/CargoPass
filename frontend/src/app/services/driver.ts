@@ -99,10 +99,10 @@ export function startPapers(driverId: string, plate: string): Promise<DriverTrip
   return driverRequest<DriverTrip>("POST", `/drivers/${encodeURIComponent(driverId)}/shipments`, { body: { plate } });
 }
 
-/** One photo for a trip; an invoice only on papers that are still in the office. */
-export function sendTripPhoto(driverId: string, tripId: string, kind: DocumentKind, imageBase64: string): Promise<DriverTrip> {
-  // A few MB on a mobile connection, and the server reads the photo with the model before saving it.
-  return driverRequest<DriverTrip>("POST", `${trips(driverId)}/${encodeURIComponent(tripId)}/documents`, { body: { kind, imageBase64 }, timeoutMs: MODEL_READ_TIMEOUT_MS });
+/** One page for a trip, a photo or a PDF (as on the office's Capture); an invoice only on papers still in the office. */
+export function sendTripPage(driverId: string, tripId: string, kind: DocumentKind, page: { imageBase64: string } | { pdfBase64: string }): Promise<DriverTrip> {
+  // A few MB on a mobile connection, and the server reads a photo with the model before saving it.
+  return driverRequest<DriverTrip>("POST", `${trips(driverId)}/${encodeURIComponent(tripId)}/documents`, { body: { kind, ...page }, timeoutMs: MODEL_READ_TIMEOUT_MS });
 }
 
 /** TRUCK CHANGED on a declared trip: waits as `truckChange` until the office tells ANAF. 409 SAME_PLATE. */

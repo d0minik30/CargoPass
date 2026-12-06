@@ -60,6 +60,18 @@ Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 - **Next:** the real-model run on the demo laptop
 - **Blocked by:** nothing
 
+### 2026-12-06 · Phone papers = office papers
+- **Done:** Send papers on the phone now offers what the office's Capture does: invoice, CMR, aviz in that order,
+  several pages per paper, each page a photo (camera / gallery) or a **PDF file**. The route takes a PDF too; a scan
+  PDF (no text) is refused with 422 `PHOTO_UNREADABLE` "take a photo instead". The transport e-mail stays office-only
+  (the driver does not get it). Checked in the browser: photo + PDF invoice + CMR → office got 3 pages, audit lines
+- **Changed:** `POST /drivers/:driverId/trips/:tripId/documents` body: `imageBase64` **or** `pdfBase64` (exactly one);
+  `shipments.schema.ts` exports `pdfBase64Schema`. Phone: `SendPapersScreen`, `driver.ts` (`sendTripPage`, was
+  `sendTripPhoto`), new `app/services/pickPdf.ts`; new packages `expo-document-picker`, `expo-file-system`
+- **Others must do:** Aron: `npm install`, rebuild the APK (new native module). Dávid: nothing
+- **Next:** the real-model run on the demo laptop
+- **Blocked by:** nothing
+
 ### 2026-12-06 · Office header like a desktop app
 - **Done:** the office header now holds the menu (Shipments, Settings), our company ("DEMO INDUSTRIE SRL · CUI
   90000650"), RO | EN and the signed-in user's initial; the phone-style tab bar at the bottom is gone. Settings
