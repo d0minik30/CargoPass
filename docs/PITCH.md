@@ -55,7 +55,7 @@ Invoice + CMR  →  AI reads  →  ANAF rules check  →  Approve  →  ANAF  �
 3. **Read documents:** the model fills in the shipment.
 4. **Review:** only the doubtful fields are red. "Is a declaration needed?" (500 kg / 10,000 lei) and ANAF's official XSD and business rules run here.
 5. **Send to the ANAF simulator:** the UIT comes back. *(ANAF's own rules and responses.)*
-6. **Driver app:** large UIT, QR code, "15 days left"; the driver taps **Delivered**.
+6. **Driver app:** large UIT, QR code, valid 15 days from the transport date; the driver taps **Delivered**.
 7. **Office:** confirms the delivery.
 
 **8. Why you can trust it: the AI reads, the code decides**
