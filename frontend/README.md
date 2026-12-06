@@ -57,7 +57,7 @@ frontend/
    │  └─ services/         driver (API), DriverContext, savedTrips (offline), expiry reminders (+ tests)
    ├─ components/          shared: Screen, AppButton, AppTextField, Card, StateViews, StatusBadge, UitCountdown
    ├─ services/            shared: apiClient, auth, AuthContext, tokenStorage, pane, usePoll, ai, imagePicker
-   ├─ screens/             shared: Login, Settings, AI Playground
+   ├─ screens/             shared: Login, Settings
    ├─ navigation/          RootNavigator (picks the side), route types  (shared file)
    ├─ theme/               tokens.ts: ALL colours, spacing, fonts  (shared file)
    ├─ config/              project.ts (name, ids), api.ts (backend address)  (shared file)

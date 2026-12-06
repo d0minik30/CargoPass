@@ -3,7 +3,7 @@
  *
  * What: decides which screens exist:
  *
- *         office (no login) ->  tabs: Shipments (inbox -> capture, review, declaration, detail) | Settings (-> AI Playground)
+ *         office (no login) ->  tabs: Shipments (inbox -> capture, review, declaration, detail) | Settings
  *         driver side    ->  not logged in: DriverLogin (the office's code); logged in: MyTrips -> TripDetail, SendPapers
  *                           (the Android app, and the web page ?pane=driver; no login)
  *
@@ -17,7 +17,6 @@ import React, { useMemo } from "react";
 import { Platform, StyleSheet, View } from "react-native";
 import { ErrorView, LoadingView } from "../components/StateViews";
 import { PROJECT } from "../config/project";
-import { AiPlaygroundScreen } from "../screens/AiPlaygroundScreen";
 import { SettingsScreen } from "../screens/SettingsScreen";
 import { CaptureScreen } from "../web/screens/CaptureScreen";
 import { DeclarationScreen } from "../web/screens/DeclarationScreen";
@@ -120,7 +119,6 @@ function SettingsNavigator() {
   return (
     <SettingsStack.Navigator screenOptions={({ navigation }) => officeHeader(navigation, "Settings")}>
       <SettingsStack.Screen name="SettingsHome" component={SettingsScreen} options={{ title: t.settings.title }} />
-      <SettingsStack.Screen name="AiPlayground" component={AiPlaygroundScreen} options={{ title: "AI Playground" }} />
     </SettingsStack.Navigator>
   );
 }

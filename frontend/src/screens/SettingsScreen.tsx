@@ -2,8 +2,7 @@
  * screens/SettingsScreen.tsx
  *
  * What: which account the office acts as, the drivers, which server the app uses,
- *       the light/dark choice, and a low-key link to the team's
- *       debug playground.
+ *       and the light/dark choice.
  * Why:  the first thing to check when a demo misbehaves: wrong server address.
  */
 import React, { useCallback, useState } from "react";
@@ -92,10 +91,6 @@ export function SettingsScreen({ navigation }: SettingsProps) {
         </View>
       </Card>
 
-      {/* Team debug tool, kept low-key and out of the demo. */}
-      <Pressable accessibilityRole="link" onPress={() => navigation.navigate("AiPlayground")} style={styles.debugLink}>
-        <Text style={[styles.debugText, { color: colors.textMuted }]}>{t.settings.devTools}</Text>
-      </Pressable>
     </Screen>
     <Toast message={notice} onHide={hideNotice} />
     </View>
@@ -105,8 +100,6 @@ export function SettingsScreen({ navigation }: SettingsProps) {
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   langRow: { alignItems: "flex-start" },
-  debugLink: { minHeight: MIN_TOUCH_SIZE, alignItems: "center", justifyContent: "center" },
-  debugText: { fontFamily: fontFamily.regular, fontSize: fontSize.small, lineHeight: lineHeight.small, textDecorationLine: "underline" },
   row: { gap: 2 },
   label: { fontSize: fontSize.small, lineHeight: lineHeight.small },
   value: { fontSize: fontSize.body, lineHeight: lineHeight.body },

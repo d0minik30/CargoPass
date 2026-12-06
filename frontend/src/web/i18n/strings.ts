@@ -176,7 +176,6 @@ export const webEn = {
     theme: { system: "System", light: "Light", dark: "Dark" },
     themeLabel: (name: string) => `${name} theme`,
     language: "Language",
-    devTools: "Developer tools: AI Playground",
   },
   review: {
     title: "Review",
@@ -524,7 +523,6 @@ export const webRo: WebStrings = {
     theme: { system: "Sistem", light: "Luminos", dark: "Întunecat" },
     themeLabel: (name) => `Tema ${name}`,
     language: "Limbă",
-    devTools: "Instrumente pentru dezvoltatori: AI Playground",
   },
   review: {
     title: "Verificare",

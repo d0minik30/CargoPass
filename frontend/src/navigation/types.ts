@@ -20,7 +20,6 @@ export type OperatorStackParamList = {
 /** Screens inside the "Settings" tab. */
 export type SettingsStackParamList = {
   SettingsHome: undefined;
-  AiPlayground: undefined;
 };
 
 /** Driver side before a name is picked (drivers have no login). */

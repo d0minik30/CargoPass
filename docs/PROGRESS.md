@@ -29,6 +29,13 @@ Report template (keep it short):
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 
+### 2026-12-06 · AI Playground removed
+- **Done:** the template's AI Playground (Settings → "Developer tools") is gone from the office app; the `/ai` routes and `services/ai.ts` stay
+- **Changed:** removed `screens/AiPlaygroundScreen.tsx`; shared `navigation/RootNavigator.tsx` and `navigation/types.ts` (route `AiPlayground` gone), `SettingsScreen.tsx`, web strings
+- **Others must do:** nothing
+- **Next:** the real-model run on the demo laptop
+- **Blocked by:** nothing
+
 ### 2026-12-06 · Driver app: trip notifications, reminder taps, Romanian errors
 - **Done:** the phone notifies when the office changes a trip: UIT received, no UIT needed, truck change approved or
   refused, trip closed (from the 3 s check, so while the app is open or briefly in the background; asked for the
