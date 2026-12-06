@@ -30,13 +30,16 @@ Report template (keep it short):
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 
 ### 2026-12-06 · Accuracy run: carrier CUI scored with or without RO
-- **Done:** full `npm run ai:accuracy` on LM Studio (ministral-3-3b): 650/662 right (98%), 6 empty, 6 wrong. Two of the
-  wrong were only the carrier CUI written with or without "RO" (the cases write it both ways). The scoring now
-  takes the carrier CUI either way, so the same run is 652/662; both samples rerun at 100%. Left for Roby: the
-  Targoviste invoice counts its service line as goods, the real e-mail puts both plates in one field, ML-IT-404
-  invents a gross weight, case 02 gives no Romanian goods names
+- **Done:** full `npm run ai:accuracy` on LM Studio (ministral-3-3b), 26 samples. Dominik's run: **649/662 right
+  (98%), 7 empty, 6 wrong**; an earlier run gave 650/662 (the local model varies run to run). Demo invoice photo
+  23/23 and demo CMR photo 12/12. Two of the wrong were only the carrier CUI written with or without "RO" (the
+  cases write it both ways); the scoring now takes it either way, so the same run counts 651/662.
+- **Misses that matter** (in Roby's HANDOFFS): real invoice **26118459 (Craiova, 7 lines) makes 3 declaration rows
+  instead of 1** (quantity 27 instead of 46, gross 640 kg empty); **ML-IT-404 invents a gross weight** (2009, expected
+  empty); the real e-mail puts both plates in one field ("CJ 87 PTP / CJ 89 PTP"). Small, left empty for review:
+  case 02 Romanian goods names (3), M26-303 supplier country, ML-RO-402 supplier VAT number, ML-NL-407 unit
 - **Changed:** `eval/extract/score.ts`, `tests/extractScore.test.ts`
-- **Others must do:** Roby: the four misses above, if worth it before the demo
+- **Others must do:** Roby: the three misses that matter, the Craiova grouping first if it is in the demo
 - **Next:** the real-model run on the demo laptop
 - **Blocked by:** nothing
 

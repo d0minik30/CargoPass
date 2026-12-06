@@ -73,6 +73,12 @@ Details: Dávid's and Aron's sections in `PROGRESS.md`.
 
 ## For Roby (AI)
 
+- [ ] Accuracy run 12-06 (ministral-3-3b, 649/662; details in Dominik's PROGRESS): real invoice **26118459 (Craiova, 7 lines)
+      gives 3 declaration rows instead of 1** (`@rows.length` 3, quantity 27 instead of 46, `@rows.0.grossKg` empty instead
+      of 640). The declaration for this real case would be wrong; first, if Craiova is in the demo (from Dominik, 12-06)
+- [ ] Same run: **ML-IT-404 invents `goods.0.grossKg` = 2009** (expected empty): the only made-up number in the run (from Dominik, 12-06)
+- [ ] Same run: the real transport e-mail gives `transport.plate` "CJ 87 PTP / CJ 89 PTP" (truck and trailer in one field;
+      expected "CJ 87 PTP", the second plate belongs in `trailerPlate`) (from Dominik, 12-06)
 - [ ] Case 02 rehearsal (12-06): the goods names come out as the invoice's German text from the PDF reconciliation, and line 2 is cut mid-phrase ("Sechskantschraube DIN 933 M12x60 8.8 verzinkt, Paket à"), so the model's Romanian `nameRo` is lost. Visible on Review and in the XML during the demo; your call whether to keep `nameRo` there (from Dominik, 12-06)
 - [ ] Pull and restart the shared backend (driver login codes, `61f3b9c`): drivers already in its database have no
       code, so the office presses **New code** next to each before a phone can log in (from Dominik, 12-06)
