@@ -38,4 +38,14 @@ describe("accuracy harness scoring", () => {
     expect(scores.map((s) => s.verdict)).toEqual(["right", "empty", "empty", "wrong"]);
     expect(tally(scores)).toEqual({ right: 1, empty: 2, wrong: 1 });
   });
+
+  it("takes the carrier CUI with or without RO, but not other fields", () => {
+    const verdicts = (expected: Record<string, unknown>, carrierCode: string) =>
+      scoreReading(expected, { transport: { carrierCode, plate: carrierCode } }).map((s) => s.verdict);
+    expect(verdicts({ "transport.carrierCode": "90000669" }, "RO90000669")).toEqual(["right"]);
+    expect(verdicts({ "transport.carrierCode": "RO 90000669" }, "90000669")).toEqual(["right"]);
+    expect(verdicts({ "transport.carrierCode": "90000668" }, "RO90000669")).toEqual(["wrong"]);
+    expect(verdicts({ "transport.carrierCode": null }, "RO90000669")).toEqual(["wrong"]);
+    expect(verdicts({ "transport.plate": "90000669" }, "RO90000669")).toEqual(["wrong"]);
+  });
 });

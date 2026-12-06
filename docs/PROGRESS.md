@@ -29,6 +29,17 @@ Report template (keep it short):
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 
+### 2026-12-06 · Accuracy run: carrier CUI scored with or without RO
+- **Done:** full `npm run ai:accuracy` on LM Studio (ministral-3-3b): 650/662 right (98%), 6 empty, 6 wrong. Two of the
+  wrong were only the carrier CUI written with or without "RO" (the cases write it both ways). The scoring now
+  takes the carrier CUI either way, so the same run is 652/662; both samples rerun at 100%. Left for Roby: the
+  Targoviste invoice counts its service line as goods, the real e-mail puts both plates in one field, ML-IT-404
+  invents a gross weight, case 02 gives no Romanian goods names
+- **Changed:** `eval/extract/score.ts`, `tests/extractScore.test.ts`
+- **Others must do:** Roby: the four misses above, if worth it before the demo
+- **Next:** the real-model run on the demo laptop
+- **Blocked by:** nothing
+
 ### 2026-12-06 · Roby's photo OCR script in the repo
 - **Done:** Roby's `ocr.ps1` (Windows OCR) was only on his PC, so photo OCR was off for everyone else. It is now in
   `backend/scripts/ocr` (with `ocr.cmd` and a README). Checked here: the German CMR (case 02) reads box 11 = 640 kg

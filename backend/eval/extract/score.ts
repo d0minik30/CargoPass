@@ -8,6 +8,8 @@
  *         numbers         → equal to the cent
  *         text            → equal once case, diacritics, spaces and punctuation are ignored
  *                           ("HU ABC 123" = "HUABC123", "9405 11 40 90" = "9405114090")
+ *         carrier CUI     → also with or without the "RO" prefix ("RO 90000669" = "90000669"):
+ *                           papers write it both ways, and ANAF takes the digits
  *       Paths: "goods.0.ncCode", "goods.length"; "@rows..." and "@border" are derived by code
  *       (invoiceGoods rows, the mapped border crossing code).
  * Why:  a model change or a prompt change must show, field by field, whether reading got better.
@@ -47,10 +49,15 @@ export function scoreField(expected: unknown, actual: unknown): Verdict {
   return plain(String(actual)) === plain(String(expected)) ? "right" : "wrong";
 }
 
+/** "RO 90000669" → "90000669"; anything else as it is (lists item by item). */
+const withoutRo = (v: unknown): unknown =>
+  Array.isArray(v) ? v.map(withoutRo) : typeof v === "string" && v !== "*" ? v.replace(/^\s*RO[\s-]*(?=\d)/i, "") : v;
+
 export function scoreReading(expected: Record<string, unknown>, reading: unknown, derived: Record<string, unknown> = {}): FieldScore[] {
   return Object.entries(expected).map(([path, want]) => {
     const actual = path.startsWith("@") ? valueAt(derived, path.slice(1)) : valueAt(reading, path);
-    return { path, expected: want, actual, verdict: scoreField(want, actual) };
+    const verdict = path.endsWith("carrierCode") ? scoreField(withoutRo(want), withoutRo(actual)) : scoreField(want, actual);
+    return { path, expected: want, actual, verdict };
   });
 }
 
