@@ -1,7 +1,8 @@
 # LinkedIn post draft (PoliHack v.20)
 
-Images, in this order (a carousel): `1-driver-uit.png`, `2-operator-review.png`, `3-anaf-xml.png`,
-`4-pipeline.png`, `5-lean-canvas.png`. Fill in the [brackets] before posting.
+Images, in this order (a carousel), screenshots of the final app (6 Dec 2026, English UI):
+`1-driver-uit.png`, `2-office-inbox.png`, `3-review-flags.png`, `4-anaf-xml-valid.png`,
+`5-uit-issued.png`, `6-pipeline.png`, `7-lean-canvas.png`. Fill in the [brackets] before posting.
 
 ---
 
@@ -34,7 +35,9 @@ Huge thanks to my team [@teammate1 @teammate2 @teammate3 @teammate4] and to the 
 ## Image captions (if you post them one by one)
 
 1. The driver's view: the UIT, a QR code and days left, in Romanian or English.
-2. The operator fixes only what's flagged: here a plate with spaces and a missing customs code.
-3. The declaration passes ANAF's schema before anything is sent.
-4. How it works, from invoice to the driver's phone.
-5. The Lean Canvas we had as a backup slide. In hindsight, it belonged in the main talk.
+2. The office inbox: every shipment sorted by what it needs next.
+3. The operator fixes only what's flagged, here a missing customs code and delivery address. Approve stays locked until they're fixed.
+4. The declaration passes ANAF's schema and business rules before anything is sent.
+5. UIT issued (by our ANAF simulator), with the countdown and the driver it went to.
+6. How it works, from invoice to the driver's phone.
+7. The Lean Canvas we had as a backup slide. In hindsight, it belonged in the main talk.
