@@ -39,7 +39,7 @@ const WIDE = 1024;
 
 const KIND: Record<InboxKind, { icon: keyof typeof Ionicons.glyphMap; tone: "danger" | "sign" | "success" }> = {
   papers: { icon: "camera", tone: "sign" },
-  fix: { icon: "close-circle", tone: "sign" },
+  fix: { icon: "close-circle", tone: "danger" }, // red: a problem the office must fix before sending
   check: { icon: "warning", tone: "sign" },
   clean: { icon: "checkmark-done-circle", tone: "success" },
   expiring: { icon: "time", tone: "danger" },

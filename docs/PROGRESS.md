@@ -1253,6 +1253,14 @@ Ran `npm.cmd run ai:accuracy` from `backend/` with LM Studio, provider `openai-c
 
 ## Aron: driver Android app
 
+### 2026-12-06 06:05 · Inbox Fix badge in red
+- **Done:** the Inbox "Fix N" badge is red (pale red background, red icon and text) so a shipment with errors
+  stands out; checked in light and dark mode. Other badges unchanged.
+- **Changed:** `web/screens/InboxScreen.tsx` (one line: `fix` tone `danger`).
+- **Others must do:** nothing.
+- **Next:** driver flow on the shared backend (Send papers → UIT → Delivered).
+- **Blocked by:** nothing.
+
 ### 2026-12-06 05:55 · RO | EN switch stays rounded on Android
 - **Done:** tested the driver app on the Android emulator (Expo Go): code login, My trips, Trip, Send papers
   open and work. The RO | EN switch's selected half turned square after a tap on Android (first draw was
