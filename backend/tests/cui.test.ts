@@ -26,6 +26,17 @@ describe("CUI check digit", () => {
   });
 });
 
+describe("CMR number", () => {
+  it("a CMR without a number gets a warning until the number is entered", () => {
+    const s = testShipments().find((x) => x.id === "s-clean-1")!;
+    const warning = { field: "documents", level: "warning", message: "No CMR number: enter the number printed at the top of the CMR" };
+    s.documents = [{ ...s.documents[0]!, kind: "cmr", number: null }];
+    expect(fieldChecks(s)).toContainEqual(warning);
+    s.documents[0]!.number = "0091544";
+    expect(fieldChecks(s)).not.toContainEqual(warning);
+  });
+});
+
 describe("carrier CUI in the XML", () => {
   it("is sent as digits only", () => {
     const s = testShipments().find((x) => x.id === "s-clean-1")!;

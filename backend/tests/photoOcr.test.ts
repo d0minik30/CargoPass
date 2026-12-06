@@ -82,6 +82,14 @@ describe("photo OCR", () => {
       expect(reading.supplier.taxId).toBe("DE287451903");
     });
 
+    it("fills an empty CMR number from the CMR photo's OCR text", () => {
+      const reading = testReading("cmr", "2026-12-07");
+      reading.document.number = null;
+      const notes = applyPhotoOcr(reading, "cmr", { text: "CMR\n1 Sender\nNo. CMR-26-90812", cmrTotal: null });
+      expect(reading.document.number).toBe("CMR-26-90812");
+      expect(notes).toContainEqual({ field: "documents", level: "ok", message: "CMR number CMR-26-90812 found in the CMR photo's text: check it" });
+    });
+
     it("sends the located rows before the transcript", () => {
       expect(photoOcrEvidence(ocr([row("69072100", 720, 740)]), "invoice")).toMatch(/^Located invoice columns and rows[\s\S]*69072100[\s\S]*RECHNUNG$/);
       expect(photoOcrEvidence(null, "invoice")).toBeUndefined();

@@ -17,7 +17,7 @@ Report template (keep it short):
 
 | Who | Area | Current phase |
 |---|---|---|
-| Dominik (captain) | Backend: shipments, declaration, driver routes | Case 02 checked on the Review screen; CMR number filled from the CMR's title when the model leaves it empty; next: real-model run on the demo laptop |
+| Dominik (captain) | Backend: shipments, declaration, driver routes | CMR number read from any CMR (PDF or photo, many languages); warning when a CMR has no number; next: real-model run on the demo laptop |
 | Roby | AI extraction (`backend/src/modules/ai`) | Invoice and CMR weight safeguards verified on case 02 with the local model. |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator, research numbers, 6 test cases, pitch text and slides done (accuracy now Ministral 3B 98% in PITCH.md, empty-app demo); next: backup video, app name |
 | Dávid | Operator web app (Expo web) | Add drivers + Inbox columns done; next: Review notes check, shared-backend run |
@@ -28,6 +28,19 @@ Report template (keep it short):
 ## Dominik: backend
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
+
+### 2026-12-06 · CMR number from any CMR, PDF or photo
+- **Done:** code now finds the CMR's own number in any CMR layout: "Nr.", "No.", "N°", "Nummer", "CMR 0091544",
+  by a title in DE/EN/FR/RO/PL/IT/ES/HU/NL/CZ/SE, or the only number on the paper. It skips numbers of other things
+  (box 6 and 10, plates, invoice, delivery note, phone, VAT). Works on PDF text and now also on a photo's OCR text.
+  Used only when the model left the number empty or took the delivery note's. A CMR still without a number gets a
+  warning on Review ("No CMR number: enter the number printed at the top of the CMR"); it goes away once entered.
+  Checked with the local model: case 02 CMR PDF and photo give 0091544, the Fliesen Weber photo CMR-26-90812
+- **Changed:** `shipments/textFallbacks.ts` (`cmrNumber`, `fillCmrNumber`), `photoOcr.ts`, `shipments.checks.ts`, tests.
+  No route, table or type change
+- **Others must do:** nothing
+- **Next:** the real-model run on the demo laptop
+- **Blocked by:** nothing
 
 ### 2026-12-06 · One document for the AI: usage, accuracy history, Qwen vs Ministral
 - **Done:** `docs/AI-MODEL.md` gathers every logged accuracy run (86% baseline → 649/662 Ministral, 634/636

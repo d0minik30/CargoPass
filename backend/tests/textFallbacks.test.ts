@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { DocumentReading } from "../src/modules/shipments/extraction";
-import { deliveryNoteNumber, emailCarrierCode, emailCarrierName, emailDate, emailPlates, fillFromText, foreignSupplierName, foreignVat } from "../src/modules/shipments/textFallbacks";
+import { cmrNumber, deliveryNoteNumber, emailCarrierCode, emailCarrierName, emailDate, emailPlates, fillFromText, foreignSupplierName, foreignVat } from "../src/modules/shipments/textFallbacks";
 
 const REAL_EMAIL = "PATRISTRANS VT LOGISTIC SRL\nRO15272984\nAuto : CJ 87 PTP / CJ 89 PTP\nVama intrare RO : BORS 2\nData emitere UIT : 27.11.2026";
 const DEMO_EMAIL =
@@ -103,5 +103,28 @@ describe("CMR number taken from the delivery note", () => {
   it("leaves the CMR's own number alone", () => {
     expect(deliveryNoteNumber("0091544", [invoiceText])).toBeNull();
     expect(deliveryNoteNumber("LS-2026-5521", ["no delivery note here"])).toBeNull();
+  });
+});
+
+describe("CMR number from any CMR layout", () => {
+  it("reads the number by the title in each language and layout", () => {
+    expect(cmrNumber("LETTRE DE VOITURE INTERNATIONALE\nN° 458123\n1 Expéditeur")).toBe("458123");
+    expect(cmrNumber("SCRISOARE DE TRĂSURĂ INTERNAȚIONALĂ | Nr. 7712345\n1 Expeditor\nStr. Fabricii Nr. 12")).toBe("7712345");
+    expect(cmrNumber("MIĘDZYNARODOWY LIST PRZEWOZOWY CMR\nNr: PL/2026/0042")).toBe("PL/2026/0042");
+    expect(cmrNumber("CMR 0091544\n1 Sender")).toBe("0091544");
+    expect(cmrNumber("Internationaler Frachtbrief | Nummer: A-445566")).toBe("A-445566");
+  });
+  it("reads a number far from the title when it is the only one (a photo's OCR)", () => {
+    const ocr = "CMR\n1 Sender\nFliesen Weber GmbH\n2 Consignee\nBuildCo SRL\nStr. Fabricii 12\n16 Carrier\nTranscarpat SRL\n" +
+      "Vehicle plate\nHU ABC 123\n4 Date of loading\n05.12 2026\nNo. CMR-26-90812\nGross kg\n1180 kg";
+    expect(cmrNumber(ocr)).toBe("CMR-26-90812");
+  });
+  it("skips numbers of other things and stays empty when unsure", () => {
+    const other = "CMR\n6 Zeichen u. Nr. 445\n10 Stat. Nr 8482\nTel. No 0264 123 456\nRechnung Nr. 2026-10877\n" +
+      "VAT No RO90000669\nLieferschein Nr. LS-2026-5521\nKennzeichen Nr. BH00TST";
+    expect(cmrNumber(other)).toBeNull();
+    // The one by the title wins; two different numbers away from it: no guess.
+    expect(cmrNumber("1 Sender\nNr. 123456\n\n\n\n\nCMR\n\nNo. 654321")).toBe("654321");
+    expect(cmrNumber("1 Sender\nNr. 123456\n2 Consignee\nNo. 654321")).toBeNull();
   });
 });
