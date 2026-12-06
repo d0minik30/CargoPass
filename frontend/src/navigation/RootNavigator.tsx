@@ -14,7 +14,7 @@ import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { DarkTheme, DefaultTheme, NavigationContainer, type Theme as NavigationTheme } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import React, { useMemo } from "react";
-import { Platform } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
 import { ErrorView, LoadingView } from "../components/StateViews";
 import { PROJECT } from "../config/project";
 import { AiPlaygroundScreen } from "../screens/AiPlaygroundScreen";
@@ -22,6 +22,7 @@ import { SettingsScreen } from "../screens/SettingsScreen";
 import { CaptureScreen } from "../web/screens/CaptureScreen";
 import { DeclarationScreen } from "../web/screens/DeclarationScreen";
 import { InboxScreen } from "../web/screens/InboxScreen";
+import { BackButton } from "../web/components/BackButton";
 import { HomeButton } from "../web/components/HomeButton";
 import { ReviewScreen } from "../web/screens/ReviewScreen";
 import { ShipmentDetailScreen } from "../web/screens/ShipmentDetailScreen";
@@ -79,8 +80,13 @@ function OperatorNavigator() {
     <OperatorStack.Navigator
       screenOptions={({ navigation }) => ({
         headerTitleStyle: { fontFamily: fontFamily.condensedBold, fontSize: fontSize.title + 2 },
-        // "Home" on every office screen goes back to the Inbox (on web it takes the back arrow's place).
-        headerLeft: () => <HomeButton onPress={() => navigation.popToTop()} />,
+        // A back arrow (when there is a screen behind) and "Home", which goes back to the Inbox.
+        headerLeft: () => (
+          <View style={styles.headerLeft}>
+            {navigation.canGoBack() ? <BackButton onPress={() => navigation.goBack()} /> : null}
+            <HomeButton onPress={() => navigation.popToTop()} />
+          </View>
+        ),
       })}
     >
       <OperatorStack.Screen name="Inbox" component={InboxScreen} options={{ title: t.inbox.title }} />
@@ -162,3 +168,7 @@ export function RootNavigator() {
     </NavigationContainer>
   );
 }
+
+const styles = StyleSheet.create({
+  headerLeft: { flexDirection: "row", alignItems: "center" },
+});

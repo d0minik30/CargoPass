@@ -161,6 +161,9 @@ Details: Dávid's and Aron's sections in `PROGRESS.md`.
 
 ## For Dávid (operator web)
 
+- [ ] FYI: back arrow in the office header (Dominik, 12-06): new `web/components/BackButton.tsx`, shown left of the
+      wordmark when `navigation.canGoBack()`; `RootNavigator.tsx` office `headerLeft` is now a row of both
+
 - [ ] **Driver login codes in your screens** (Dominik, 12-06, `4c9c4c7`): `POST /drivers` answers `{id, name, code}`;
       the code shows once in the new `web/components/DriverCodeBox.tsx` after Add driver (Settings and Review). Settings
       has **New code** per driver (`POST /drivers/:driverId/code`; the old phone is logged out) and a note on drivers

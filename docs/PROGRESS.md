@@ -29,6 +29,15 @@ Report template (keep it short):
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 
+### 2026-12-06 · Back arrow in the office header
+- **Done:** every office screen with a screen behind it shows a back arrow left of the CargoPass wordmark
+  (the wordmark had taken the arrow's place); the Inbox has none. Checked: Capture → back → Inbox, shipment → back
+- **Changed (shared):** `navigation/RootNavigator.tsx` (office `headerLeft`); new `web/components/BackButton.tsx`;
+  web string `common.back` (EN + RO)
+- **Others must do:** Dávid: pull before touching the header
+- **Next:** the real-model run on the demo laptop
+- **Blocked by:** nothing
+
 ### 2026-12-06 · Driver login: name kept in step
 - **Done:** at start the phone asks `GET /drivers/me`: a name the office changed shows at once, a refused token
   (new code, driver deleted) goes straight to Log in, offline keeps the saved driver. The driver token is read

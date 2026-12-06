@@ -21,6 +21,7 @@ export const webEn = {
   tabs: { shipments: "Shipments", settings: "Settings" },
   common: {
     home: "Home",
+    back: "Back",
     couldNotRefresh: "Could not refresh",
     tryAgain: "Try again",
     cancel: "Cancel",
@@ -349,6 +350,7 @@ export const webRo: WebStrings = {
   tabs: { shipments: "Transporturi", settings: "Setări" },
   common: {
     home: "Acasă",
+    back: "Înapoi",
     couldNotRefresh: "Nu s-a putut actualiza",
     tryAgain: "Încearcă din nou",
     cancel: "Anulează",
