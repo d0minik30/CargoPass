@@ -9,7 +9,7 @@ Collected 2026-12-05. Tags: **[official]** = ANAF text, **[secondary]** = press 
 
 | Period | Sanctions + warnings | Fines | Confiscations |
 |---|---|---|---|
-| 2024 (fines from Jul 2024) | 1,607 | 24.89M lei | > 180M lei |
+| 2024 | 1,607 | 24.89M lei | > 180M lei |
 | 2025 | 1,266 | 26.17M lei | 2.81M lei |
 | Q1 2026 | 484 | ~10M lei (~€2M) | 0.91M lei |
 
@@ -20,8 +20,11 @@ Collected 2026-12-05. Tags: **[official]** = ANAF text, **[secondary]** = press 
   - Q1 2026: those three = 8.23M lei fines + 0.83M lei confiscations.
 - **Q1 2026 is running at ~1,900 sanctions / ~40M lei a year** if the pace held [estimate];
   no H1 or 9-month 2026 figure is published yet (searched, none found).
-- Average fine: 2025 ≈ 20,700 lei per sanction; Q1 2026 ≈ 20,600 lei [estimate from table].
-  So almost every fine is at or near the **20,000 lei legal minimum**.
+- Fines ÷ sanctions: 2025 ≈ 20,700 lei; Q1 2026 ≈ 20,600 lei [estimate]. Not an average fine: the
+  counts include warnings, so do not put "average fine" on a slide.
+- Fines for companies: **20,000-100,000 lei** per offence (OUG 41/2022 art. 13^1). The articles
+  say fines apply since 1 January 2023 (OUG 132), not from July 2024.
+- Total confiscations 2024 to Q1 2026: **over 183M lei** (>180 + 2.81 + 0.91) [estimate].
 - 2024 confiscations were huge (>180M lei) and fell to 2.8M lei after OUG 129/2024 made
   confiscation graduated (none on the 1st offence, then 15% / 50% / 100%).
 - One roadside month for scale (March 2025) [official, ANAF release]: 13,056 vehicles
@@ -59,6 +62,10 @@ probably a subset (e.g. transports checked or flagged). Do not use it on a slide
   with Gestiune ≈ **€220/year + VAT** [estimate].
 - **The software is cheap; the labour is not.** None of these tools read a foreign invoice or
   CMR: a person still retypes the data. That is our pitch, not "SmartBill is expensive".
+- **Purchases (checked 6 Dec 2026):** Oblio declares an intra-EU acquisition from a supplier
+  document / NIR typed into the app; Saga generates it from its Intrari screens. SmartBill's public
+  pages only describe declarations from invoices the company issues. So "billing software only
+  declares sales" is wrong: the true gap is that nobody reads the foreign paper.
 
 ### SmartBill as a business [secondary]
 - Owned 100% by Visma (Norway) since founders sold last shares; CEO Alex Leca.
@@ -68,7 +75,7 @@ probably a subset (e.g. transports checked or flagged). Do not use it on a slide
   illustrative only: SmartBill does not publish add-on uptake].
 
 ### Time
-- UNTRR: carriers lose **15-60 minutes per rejected or late UIT** (already in PROJECT.md).
+- UNTRR "15-60 minutes per rejected or late UIT" (PROJECT.md): **no source found** on 6 Dec 2026; removed from the deck. Do not use.
 - UNTRR (2026) asked the Finance Ministry to fix the platform and **suspend fines** until it
   works: missing rules for some operations, unstable app and API, no English version for
   foreign drivers, OUG 129/2024 changes not yet in the system.
@@ -101,6 +108,10 @@ probably a subset (e.g. transports checked or flagged). Do not use it on a slide
 - UIT volume March 2025: https://www.cabinetexpert.ro/2025-04-09/anaf-monitorizarea-transporturilor-rutiere-de-bunuri-in-luna-martie-2025-un-numar-de-2-821-673-coduri-uit.html
 - 2024 first fines (ANAF release): https://static.anaf.ro/static/3/Anaf/20240705144148_comdgaf%205iulie.pdf
 - SmartBill prices: https://www.smartbill.ro/preturi
+- Saga e-Transport from Intrari: https://manual.sagasoft.ro/sagac/topic-81-e-transport.html
+- Fine levels and graduated confiscation: https://contabilul.manager.ro/a/29442/e-transport-tot-ce-trebuie-sa-stii-despre-confiscarea-graduala-a-bunurilor-nedeclarate.html , https://static.anaf.ro/static/10/Anaf/legislatie/OUG_129_2024.pdf
+- 500 kg / 10,000 lei rule: https://static.anaf.ro/static/10/Anaf/AsistentaContribuabili_r/Ghid_RO_e_Transport_2025.pdf
+- eFTI from 9 July 2027: https://transport.ec.europa.eu/transport-themes/logistics-and-multimodal-transport/efti-regulation_en
 - Oblio e-Transport (free): https://www.oblio.eu/integrari/e-transport
 - SmartBill revenue/customers: https://www.forbes.ro/?p=441093 , https://www.romania-insider.com/major-change-smartbill-alexandru-leca-takes-over-ceo-radu-hasan
 - UNTRR complaints 2026: https://startupcafe.ro/ro-e-transport-2026-transportatorii-se-plang-de-blocaje-in-aplicatie-si-cer-suspendarea-amenzilor-apel-catre-ministerul-finantelor-103813

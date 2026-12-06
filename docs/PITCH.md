@@ -11,8 +11,8 @@ App name: CargoPass.
 
 ## The problem
 
-**2. Every truck needs a code**
-- Every truck carrying goods into or across Romania needs a **UIT code** from ANAF's e-Transport system.
+**2. Goods from abroad need a code**
+- Goods trucked into Romania from abroad need a **UIT code** from ANAF's e-Transport system when they weigh over 500 kg or are worth over 10,000 lei.
 - **2.82 million UIT codes in a single month** (March 2025).
 - **37,011 companies** declared that month, 78% of them for international transport.
 - About **700,000 international UITs a month**. *(estimate from ANAF's numbers)*
@@ -21,23 +21,23 @@ App name: CargoPass.
 
 | | Sanctions | Fines |
 |---|---|---|
-| 2024 (from July) | 1,607 | 24.9M lei |
+| 2024 | 1,607 | 24.9M lei |
 | 2025 | 1,266 | 26.2M lei |
 | Q1 2026 | 484 | ~10M lei |
 
-- The minimum fine is **20,000 lei**, and almost every fine is at or near it. From the 2nd offence they also confiscate 15%, then 50%, then 100% of the goods.
+- A company pays **20,000 to 100,000 lei** per offence (OUG 41/2022 art. 13^1). Since OUG 129/2024 (21 Nov 2024), repeat offences within 12 months also cost 15%, then 50%, then 100% of the undeclared goods' value; the first offence has no confiscation.
+- Counts include warnings, and the 2024 confiscations are given only as "over 180M lei", so the total is **over 183M lei**.
 - **3 mistakes make ~80% of the fines:** undeclared transport, expired UIT, goods declared as transit but unloaded in Romania.
 - 2026 is running faster: Q1 alone would mean about 40M lei for the year. *(estimate)*
 
 **4. The software is cheap; the work is not**
-- SmartBill with e-Transport costs about €94 a year, and Oblio's e-Transport is free.
-- But no tool reads the **foreign** invoice and CMR. A person retypes them into SPV, then sends the UIT to the driver on WhatsApp.
+- SmartBill's cheapest plan with e-Transport starts at about €94 a year + VAT, and Oblio's e-Transport is free.
+- Oblio and Saga can declare purchases too, but no tool reads the **foreign** invoice and CMR: a person types them in, then sends the UIT to the driver on WhatsApp.
 - **A real case** (from an accountant we talked to): 4 French invoices → split by delivery address → 2 UITs. About **36 minutes** from email to UIT, with Excel and an AI helper, and still retyped by hand into SPV.
-- UNTRR, the hauliers' association: **15-60 minutes lost per rejected or late UIT**.
 
 **5. The gap**
-> SmartBill, Oblio and Saga declare what you **sell**, from their own invoice.
-> Nobody reads what you **buy**: foreign paper that arrives before anything is in the accounting software.
+> For sales, SmartBill, Oblio and Saga build the declaration from the invoice the company issued.
+> For purchases, Oblio and Saga let you declare too, but someone types the foreign invoice and CMR in. None of them reads it.
 
 ## The app
 
@@ -85,4 +85,4 @@ Invoice + CMR  →  AI reads  →  ANAF rules check  →  Approve  →  ANAF  �
 - **Later:** Hungary EKÁER, Poland SENT, and the EU **eFTI** platform (authorities must accept digital freight data from **9 July 2027**).
 
 **11. Closing**
-> **SmartBill declares what you sell. We declare what you buy, from the German invoice to the driver's phone.**
+> **The supplier's invoice goes in. The UIT comes out on the driver's phone.**
