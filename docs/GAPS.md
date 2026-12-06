@@ -74,7 +74,7 @@ delete ticked lines after a day.
       seeds s-demo without photos · `db/demoShipments.ts` (Dominik, 12-05)
 - [x] shortcut · a busy confirmation re-sent on retry: sent once now `9fed65f`
 - [ ] shortcut · company profile is constants: declarant CUI `90000650` (ANAF test CUI), name
-      "BuildCo SRL" · `modules/shipments/declaration.ts` (Dominik, 12-05)
+      "DEMO INDUSTRIE SRL" (the buyer on the demo papers; was BuildCo SRL) · `modules/shipments/declaration.ts` (Dominik, 12-05)
 - [ ] shortcut · delivery county known only for the 42 county seats · `declaration.ts` (Dominik, 12-05)
 - [ ] shortcut · drivers have no login: anyone who knows `d-1` sees that driver's trips and can
       mark them delivered · `modules/drivers` (Dominik, 12-05)

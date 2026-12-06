@@ -73,6 +73,7 @@ Details: Dávid's and Aron's sections in `PROGRESS.md`.
 
 ## For Roby (AI)
 
+- [ ] Case 02 rehearsal (12-06): the goods names come out as the invoice's German text from the PDF reconciliation, and line 2 is cut mid-phrase ("Sechskantschraube DIN 933 M12x60 8.8 verzinkt, Paket à"), so the model's Romanian `nameRo` is lost. Visible on Review and in the XML during the demo; your call whether to keep `nameRo` there (from Dominik, 12-06)
 - [ ] Pull and restart the shared backend (duplicate-page fix); check `CORS_ORIGINS` lists every web address used on stage (`DEMO-CHECKLIST.md` §2 row 6) (from Dominik, 12-06)
 - [ ] **Your `7f72534` broke 6 backend tests; fixed in Dominik's next push** (12-06): the plate tests now expect
       "HUABC123" (your no-spaces change is kept), and the warning "The shipment had truck X, the CMR names Y" was an
@@ -146,6 +147,7 @@ Details: Dávid's and Aron's sections in `PROGRESS.md`.
 
 ## For Krisztian (ANAF simulator)
 
+- [ ] Pitch slide 7 step 6 says "15 days left": with the demo papers the transport date is 7 Dec, so before that day the phone shows "Starts 7 Dec 2026 · valid until 21 Dec". Say "valid 15 days from the transport date" (`docs/REHEARSAL.md` §2) (from Dominik, 12-06)
 - [ ] **`mobile/` is now `frontend/`, split into `src/web/` (operator) and `src/app/` (driver)** (`9d4c9fc`, `c3ab456`, agreed by the team). After pulling: `cd frontend && npm ci`; start Expo from `frontend/`; point your agent's notes and launch configs at the new paths. File map: `frontend/README.md` (from Aron, 12-05)
 
 - [ ] For the demo and joint tests use **Roby's shared backend** (same Wi-Fi). Point your app at

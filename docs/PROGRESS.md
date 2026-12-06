@@ -29,6 +29,17 @@ Report template (keep it short):
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 
+### 2026-12-06 · Demo rehearsed in the browser
+- **Done:** the full pitch path on case 02 (Stuttgart → Oradea) clicked through in the office web + driver pane, with a
+  stand-in for LM Studio: add driver → upload → Read → 4 fields typed → Approve → valid XML → Send → UIT + QR on
+  the phone by itself → Delivered → confirm → closed, audit log complete, no browser errors. Step-by-step script
+  with values to type and what to do when something fails: `docs/REHEARSAL.md`. The phone now names the client
+  **DEMO INDUSTRIE SRL** (the buyer on the demo papers, CUI 90000650), was BuildCo SRL
+- **Changed:** `modules/shipments/declaration.ts` (`COMPANY_NAME`), new `docs/REHEARSAL.md`
+- **Others must do:** everyone: run `REHEARSAL.md` once on the demo laptop + phone. Roby, Krisztian: HANDOFFS
+- **Next:** the real-model run on the demo laptop
+- **Blocked by:** nothing
+
 ### 2026-12-06 · CargoPass, demo fixes
 - **Done:** the app is called **CargoPass** (Android label, browser tab, presentation page, pitch). Read documents
   reads an exact copy of a page once, with the warning "Paper 2 is the same file as paper 1" (no doubled goods).

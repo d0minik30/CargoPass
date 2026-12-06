@@ -12,7 +12,7 @@ Expo web app in Chromium:
 
 | MUST (§2.1) | Result |
 |---|---|
-| 1. Two sides, company profile | Office web opens straight on the Inbox (no login, `OFFICE_LOGIN=off`); driver side picks its name; profile = constants (declarant CUI 90000650, "BuildCo SRL") |
+| 1. Two sides, company profile | Office web opens straight on the Inbox (no login, `OFFICE_LOGIN=off`); driver side picks its name; profile = constants (declarant CUI 90000650, "DEMO INDUSTRIE SRL") |
 | 2. Papers per shipment, tagged | Invoice / CMR added; tags shown on Review |
 | 4. Declaration needed? | "740 kg > 500 kg · intra-EU acquisition · 15-day UIT" |
 | 5. Validators | Plate with spaces, missing NC code, gross < net: errors on the right field |
@@ -33,7 +33,7 @@ on 12-05/12-06 (`BACKEND.md` §4, PROGRESS "first full run"); they must pass aga
 
 | # | What | Why it is mandatory | Who |
 |---|---|---|---|
-| 1 | [ ] **Full dress rehearsal on the demo laptop**: LM Studio model loaded, shared backend, office web + presentation view + the APK on Aron's phone, the demo invoice + e-mail → Read documents → fix → Approve → Send → UIT on the phone → Delivered → confirm. Time Read documents | The only step of the live path not proven end to end on the demo machine (MUST 3) | Dominik + Roby (backend, model), Dávid (web), Aron (phone) |
+| 1 | [ ] (script: `REHEARSAL.md`; rehearsed in a browser 12-06, all steps pass) **Full dress rehearsal on the demo laptop**: LM Studio model loaded, shared backend, office web + presentation view + the APK on Aron's phone, the demo invoice + e-mail → Read documents → fix → Approve → Send → UIT on the phone → Delivered → confirm. Time Read documents | The only step of the live path not proven end to end on the demo machine (MUST 3) | Dominik + Roby (backend, model), Dávid (web), Aron (phone) |
 | 2 | [x] **CargoPass**, done (shown name + pitch; internal ids `hackapp` kept so phones and the database keep working). Was: **App name**: `frontend/src/config/project.ts` still says "HackApp" / "Hackathon template" (Android icon label, browser tab); `PITCH.md` says `[app name]` | Judges see it on the phone and the slides | Team decides; then one line each in `frontend/src/config/project.ts`, `backend/src/config/project.ts` (shared files), APK rebuilt |
 | 3 | [ ] **Real invoices in a public repo**: the GitHub repo is **public** and `backend/eval/extract/real/` holds Robi's real invoices (4 PDFs + e-mail); GAPS (Dominik) says remove before the demo | Real company data visible to anyone, judges included. Deleting the files on `main` does **not** remove them from history; only making the repo private (GitHub settings) does, short of a force-push the team rules forbid | Dominik decides with Roby: make the repo private, or move the files to the gitignored `eval/extract/local/` (then `readingChecks.test.ts` needs another sample PDF) |
 | 4 | [x] Removed from git and ignored (stays on your disk; still in history). Was: **`backend/credentials.txt`** is committed in the public repo: a test account (`user@hackapp.test`) with its password | Harmless while the login is off, but anyone can read it; remove and add to `.gitignore` | Dominik |

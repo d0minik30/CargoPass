@@ -14,7 +14,7 @@ import type { DocumentKind, Shipment } from "./shipments.types";
 export const DECLARANT_CUI = "90000650";
 
 /** Our company's name, shown to the driver as the client the goods go to. shortcut: one company per installation. */
-export const COMPANY_NAME = "BuildCo SRL";
+export const COMPANY_NAME = "DEMO INDUSTRIE SRL"; // the buyer on the demo papers (docs/etransport/test-cases)
 
 /** ANAF border crossing codes (codPtf) → names (docs/etransport/reference-data/border-crossings.json). */
 export const BORDER_CROSSINGS: Record<number, string> = {
