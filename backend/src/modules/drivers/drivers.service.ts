@@ -2,9 +2,9 @@
  * modules/drivers/drivers.service.ts
  *
  * What: the driver app's data: their trips (no prices, no supplier) and the Delivered tap.
- * Why:  the driver sees only what they need on the road. Drivers have no login (demo
- *       shortcut), so the driver id in the path decides whose trips these are; a trip of
- *       another driver answers 404, like a missing one.
+ * Why:  the driver sees only what they need on the road. Drivers log in with a code from the
+ *       office (driverLogin); the route guard lets a token reach only its own driver's id, and
+ *       a trip of another driver answers 404, like a missing one.
  *       Driver papers (docs/superpowers/specs/2026-12-05-driver-papers-design.md): at loading the
  *       driver starts a draft with their plate and sends the invoice / CMR / aviz photos; the
  *       office reads them (Read documents), reviews and declares; the UIT reaches the same trip.

@@ -10,7 +10,7 @@
  *
  * Run:  `npm run seed`            create missing users
  *       `npm run seed -- --reset` also give existing demo users new passwords
- *       `npm run seed -- --driver "Kovács István"` add a driver (the app starts with none)
+ *       `npm run seed -- --driver "Kovács István"` add a driver and print their phone login code (the app starts with none)
  */
 import "dotenv/config";
 import { randomBytes, randomUUID } from "node:crypto";
@@ -19,6 +19,7 @@ import { PROJECT_NAME } from "../config/project";
 import { MIN_PASSWORD_LENGTH, hashPassword } from "../security/passwords";
 import { openDatabase, type Db } from "./database";
 import { insertDriver } from "./drivers.repo";
+import { driverCodeHash, newDriverCode } from "../security/driverCodes";
 import { findUserByEmail, insertUser, updateUserPassword, type Role } from "./users.repo";
 
 interface DemoUser {
@@ -86,8 +87,9 @@ export async function runSeedCli(): Promise<void> {
   }
   if (driverName) {
     const driver = { id: `d-${randomUUID().slice(0, 8)}`, name: driverName };
-    insertDriver(db, driver);
-    console.log(`\nDriver added: ${driver.name} (${driver.id})`);
+    const code = newDriverCode();
+    insertDriver(db, driver, driverCodeHash(code, config.dataKey));
+    console.log(`\nDriver added: ${driver.name} (${driver.id}), login code for the phone: ${code} (shown only now)`);
   }
   db.close();
 

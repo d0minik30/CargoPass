@@ -7,6 +7,7 @@
  *         no or bad token → 401 · another driver's id → 403
  * Why:  one driver must never see or change another driver's trips; hiding names on the phone is
  *       not a security control, this is.
+ *       shortcut: a session never expires; it ends on Log out or when the office gives a new code.
  */
 import type { FastifyRequest, preHandlerAsyncHookHandler } from "fastify";
 import type { AppContext } from "../context";
