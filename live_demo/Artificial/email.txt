@@ -1,0 +1,16 @@
+Subject: UIT Stuttgart -> Oradea
+Date: Fri, 04 Dec 2026 15:12:40 +0200
+From: Demo Achizitii <achizitii@example.invalid>
+To: Demo Expeditii <expeditii@example.invalid>
+
+Buna ziua,
+
+Va rog cod UIT pentru marfa de la Beispiel Walzlager (factura si CMR atasate).
+Data transport: 07.12.2026. Incarcare la Stuttgart.
+PTF: Bors 2 - A3
+Camion BH 00 TST, remorca BH 01 TST.
+TRANSCLUJ DEMO LOGISTIC SRL, CUI RO90000669
+Adresa de livrare: Str. Exemplului nr. 3, Oradea
+
+Multumesc,
+Demo Achizitii

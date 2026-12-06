@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { DriverTrip } from "../../types";
-import { tripUpdates } from "./tripUpdates.ts";
+import { roadNotices, tripUpdates } from "./tripUpdates.ts";
 import { ro } from "../i18n/strings.ts";
 
 // A UIT started today, so it is running whenever the tests run.
@@ -29,10 +29,18 @@ test("a new trip that already has its UIT notifies; papers the driver just sent 
   assert.deepEqual(tripUpdates([], [trip({ id: "t3", status: "draft", declarationNeeded: null })]), []);
 });
 
-test("no UIT needed, truck change approved or refused, and closed each notify", () => {
-  const noUit = { status: "ready" as const, declarationNeeded: { required: false, reason: "420 kg", grossKg: 420 } };
-  assert.equal(tripUpdates([trip({ status: "needs_review", declarationNeeded: null })], [trip(noUit)])[0].title, "No UIT needed");
+const noUit = { status: "ready" as const, declarationNeeded: { required: false, reason: "420 kg", grossKg: 420 } };
 
+test("no UIT needed is a notice that stays until Delivered, not a one-off update", () => {
+  assert.deepEqual(tripUpdates([trip({ status: "needs_review", declarationNeeded: null })], [trip(noUit)]), []);
+  const notices = roadNotices([trip(noUit), declared({ id: "t2" }), trip({ ...noUit, id: "t3", status: "delivered" })]);
+  assert.deepEqual(notices.map((n) => [n.id, n.tripId, n.title]), [["road-t1", "t1", "No UIT needed"]]);
+  assert.equal(notices[0].body, "Petea → Cluj-Napoca: you can leave without a UIT. Tap here, then Delivered at unloading.");
+  assert.deepEqual(roadNotices([trip({ ...noUit, truckChange: { plate: "B99XYZ" } })]).length, 1);
+  assert.deepEqual(roadNotices([trip({ declarationNeeded: null })]), []);
+});
+
+test("truck change approved or refused, and closed each notify", () => {
   const asked = declared({ truckChange: { plate: "B99XYZ" } });
   const approved = tripUpdates([asked], [declared({ plate: "B99XYZ" })]);
   assert.deepEqual(approved.map((u) => [u.title, u.body]), [["Truck change approved", "The UIT now names truck B99XYZ."]]);
