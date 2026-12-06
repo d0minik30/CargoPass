@@ -6,16 +6,18 @@
  * Why:  one tap back to the Inbox from anywhere, and the product's own mark on every office screen.
  */
 import React from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { PROJECT } from "../../config/project";
 import { focusRing } from "../../components/focusRing";
 import { useTheme } from "../../theme/ThemeContext";
 import { MIN_TOUCH_SIZE, fontFamily, fontSize, plateColors, radius, roadColors, spacing } from "../../theme/tokens";
 import { useWebStrings } from "../i18n/useWebStrings";
+import { NARROW_HEADER } from "./OfficeHeader";
 
 export function HomeButton({ onPress }: { onPress: () => void }) {
   const { colors } = useTheme();
   const t = useWebStrings();
+  const { width } = useWindowDimensions();
   return (
     <Pressable
       onPress={onPress}
@@ -24,7 +26,8 @@ export function HomeButton({ onPress }: { onPress: () => void }) {
       style={(state) => [styles.button, { backgroundColor: state.pressed ? colors.primarySoft : "transparent" }, focusRing(state, colors.text)]}
     >
       <PassMark notchColor={colors.surface} />
-      <Text style={[styles.label, { color: colors.text }]}>{PROJECT.displayName}</Text>
+      {/* A phone-wide window keeps only the mark, so the header's menu does not run over the wordmark. */}
+      {width >= NARROW_HEADER ? <Text style={[styles.label, { color: colors.text }]}>{PROJECT.displayName}</Text> : null}
     </Pressable>
   );
 }

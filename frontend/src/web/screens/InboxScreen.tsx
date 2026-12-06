@@ -299,22 +299,22 @@ function Section({ title, items, wide, onOpen, extra, noUitBadge }: { title: str
     <View style={styles.gap}>
       <Text accessibilityRole="header" style={[styles.sectionTitle, { color: colors.textMuted }]}>{title}</Text>
       {items.map((s) => (
-        <Pressable
-          key={s.id}
-          onPress={() => onOpen(s.id)}
-          accessibilityRole="button"
-          accessibilityLabel={t.inbox.openShipmentOf(whoToWhom(s, t.cards.newShipment))}
-          style={(state) => [styles.runRow, wide && styles.runRowWide, { backgroundColor: state.pressed ? colors.primarySoft : colors.surface, borderColor: colors.border }, focusRing(state, colors.text)]}
-        >
-          <View style={[styles.runMain, styles.gapSm]}>
+        // The row is a plain box: the open button and the extra (e.g. Delete draft) sit side by side, never one inside the other.
+        <View key={s.id} style={[styles.runRow, wide && styles.runRowWide, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          <Pressable
+            onPress={() => onOpen(s.id)}
+            accessibilityRole="button"
+            accessibilityLabel={t.inbox.openShipmentOf(whoToWhom(s, t.cards.newShipment))}
+            style={(state) => [styles.runOpen, wide && styles.runMain, { backgroundColor: state.pressed ? colors.primarySoft : "transparent" }, focusRing(state, colors.text)]}
+          >
             <Text style={[styles.heading, { color: colors.text }]}>{whoToWhom(s, t.cards.newShipment)}</Text>
             <View style={styles.inline}>
               <StatusBadge status={noUitBadge && s.status === "ready" ? "noUit" : s.status} />
               {s.transport.plate ? <Plate plate={s.transport.plate} size="sm" /> : null}
             </View>
-          </View>
-          {extra ? <View style={wide ? styles.runExtra : undefined}>{extra(s)}</View> : null}
-        </Pressable>
+          </Pressable>
+          {extra ? <View style={[styles.runExtraBox, wide && styles.runExtra]}>{extra(s)}</View> : null}
+        </View>
       ))}
     </View>
   );
@@ -345,11 +345,12 @@ const styles = StyleSheet.create({
   reason: { fontFamily: fontFamily.regular, fontSize: fontSize.body, lineHeight: lineHeight.body },
   alignStart: { alignSelf: "flex-start" },
   gap: { gap: spacing.md },
-  gapSm: { gap: spacing.sm },
   sectionTitle: { fontFamily: fontFamily.condensedBold, fontSize: fontSize.body, letterSpacing: 0.8, textTransform: "uppercase" },
-  runRow: { minHeight: MIN_TOUCH_SIZE, borderWidth: 1, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.md },
+  runRow: { borderWidth: 1, borderRadius: radius.lg, overflow: "hidden" },
   runRowWide: { flexDirection: "row", alignItems: "center" },
   runMain: { flex: 1 },
-  runExtra: { width: 320 },
+  runOpen: { minHeight: MIN_TOUCH_SIZE, padding: spacing.lg, gap: spacing.sm, borderRadius: radius.lg },
+  runExtraBox: { paddingHorizontal: spacing.lg, paddingBottom: spacing.lg },
+  runExtra: { width: 320, paddingTop: spacing.lg },
   inline: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: spacing.sm },
 });

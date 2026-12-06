@@ -106,6 +106,7 @@ export function ShipmentDetailScreen({ navigation, route }: Props) {
   const endsSoon = shipment.status === "declared" && !!validity && !validity.expired && validity.daysLeft <= 1;
   const driver = drivers.find((d) => d.id === shipment.driverId);
   const canConfirm = shipment.status === "delivered";
+  const closed = shipment.status === "closed";
   const noUit = !needsUit(shipment);
   const named = TIMELINE.map((s): [ShipmentStatus, string] => [s, t.status[s]]);
   const timeline = noUit ? named.filter(([s]) => s !== "submitted" && s !== "declared").map(([s, l]): [ShipmentStatus, string] => [s, s === "ready" ? t.common.withTheDriver : l]) : named; // nothing is sent to ANAF
@@ -176,16 +177,19 @@ export function ShipmentDetailScreen({ navigation, route }: Props) {
         <Card title={t.detail.confirmDelivery}>
           {shipment.confirmation ? (
             <Text style={[styles.body, { color: colors.text }]}>{t.detail.confirmed[shipment.confirmation]}</Text>
-          ) : (
+          ) : closed ? null : (
             <Text style={[styles.body, { color: colors.textMuted }]}>{canConfirm ? t.detail.reported : t.detail.notReported}</Text>
           )}
           {noUit && canConfirm ? <Text style={[styles.body, { color: colors.textMuted }]}>{t.detail.noAnafConfirm}</Text> : null}
           {confirmError ? <Banner tone="danger" title={t.detail.couldNotConfirm} message={confirmError} /> : null}
-          <View style={styles.buttons}>
-            {buttons.map(([label, kind, variant]) => (
-              <AppButton key={kind} label={label} variant={variant} loading={confirming === kind} disabled={!canConfirm || !!confirming} onPress={() => void confirm(kind)} />
-            ))}
-          </View>
+          {closed ? null : (
+            // Once closed the answer is final: no greyed-out buttons that suggest it could still change.
+            <View style={styles.buttons}>
+              {buttons.map(([label, kind, variant]) => (
+                <AppButton key={kind} label={label} variant={variant} loading={confirming === kind} disabled={!canConfirm || !!confirming} onPress={() => void confirm(kind)} />
+              ))}
+            </View>
+          )}
           {canConfirm ? (
             <AppTextField label={t.detail.noteDelivery} placeholder={t.detail.noteDeliveryPlaceholder} value={note} onChangeText={setNote} maxLength={200} showCounter multiline />
           ) : null}

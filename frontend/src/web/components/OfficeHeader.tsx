@@ -20,6 +20,9 @@ import { useWebStrings } from "../i18n/useWebStrings";
 import { getCompany } from "../services/shipments";
 import { ParcelIcon, TruckIcon } from "./NavIcons";
 
+/** Below this window width the header drops the wordmark text and the "Office" label so nothing overlaps. */
+export const NARROW_HEADER = 600;
+
 type IconDraw = (p: { size: number; color: string }) => React.ReactElement;
 const SECTIONS: Array<{ tab: keyof MainTabParamList; Icon: IconDraw }> = [
   { tab: "Shipments", Icon: ParcelIcon },
@@ -83,7 +86,7 @@ export function OfficeHeaderRight({ active }: { active: keyof MainTabParamList }
 
       <LanguageSwitch />
 
-      {email ? (
+      {email && width >= NARROW_HEADER ? (
         // With OFFICE_LOGIN=off everyone is the built-in office account: "Office" says more than an initial.
         <View style={[styles.user, { borderColor: colors.border }]} accessible accessibilityLabel={t.header.signedInAs(email)}>
           <Ionicons name="person-circle-outline" size={iconSize.md} color={colors.textMuted} />
