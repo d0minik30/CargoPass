@@ -79,4 +79,30 @@ describe("document readings", () => {
     expect(s.transport.plate).toBe("CJ12ABC");
     expect(s.transport.date).toBeNull(); // "05.12.2026" is not YYYY-MM-DD: left for the operator
   });
+
+  it("a broken CMR trailer plate (both plates, garbled) gives way to the e-mail's", () => {
+    const s = draft();
+    const cmr = testReading("cmr", "2026-12-07");
+    cmr.transport = { ...cmr.transport, plate: "BH 00 TST", trailerPlate: "TSTBH00/TSTBE01" };
+    const request = testReading("request", "2026-12-07");
+    request.transport = { ...request.transport, plate: "BH 00 TST", trailerPlate: "BH 01 TST" };
+    applyReadings(s, [{ documentId: "cmr", kind: "cmr", reading: cmr }, { documentId: "request", kind: "request", reading: request }]);
+    expect(s.transport).toMatchObject({ plate: "BH00TST", trailerPlate: "BH01TST" });
+    expect(s.fieldSources?.["transport.trailerPlate"]?.from).toBe("request");
+  });
+
+  it("a broken plate stays when no paper has a valid one, and two different valid trailers give a warning", () => {
+    const s = draft();
+    const cmr = testReading("cmr", "2026-12-07");
+    cmr.transport = { ...cmr.transport, trailerPlate: "TSTBH00/TSTBE01" };
+    applyReadings(s, [{ documentId: "cmr", kind: "cmr", reading: cmr }]);
+    expect(s.transport.trailerPlate).toBe("TSTBH00/TSTBE01");
+
+    const garbled = testReading("cmr", "2026-12-07");
+    garbled.transport = { ...garbled.transport, trailerPlate: "TSTBE01" };
+    const request = testReading("request", "2026-12-07");
+    request.transport = { ...request.transport, trailerPlate: "BH 01 TST" };
+    const warnings = applyReadings(draft(), [{ documentId: "cmr", kind: "cmr", reading: garbled }, { documentId: "request", kind: "request", reading: request }]);
+    expect(warnings).toContainEqual({ field: "transport.trailerPlate", level: "warning", message: "The transport e-mail names trailer BH01TST, the CMR TSTBE01" });
+  });
 });

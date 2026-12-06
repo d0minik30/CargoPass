@@ -12,6 +12,7 @@ delete ticked lines after a day.
 
 ## Dominik (backend)
 
+- [ ] missing · the CMR-number-is-the-delivery-note check needs text: a CMR photo read without OCR (not Windows, or no `PHOTO_OCR_SCRIPT`) and no PDF on the shipment is not checked · `modules/shipments/extract.ts` (Dominik, 12-06)
 - [ ] shortcut · goods names come from a hand-picked table of ~150 NC headings; a code not in it keeps the invoice's text and a warning asks for the Romanian name · `modules/shipments/ncNames.ts` (Dominik, 12-06)
 - [x] (fixed: names from the NC code, `ncNames.ts`) later · a German invoice re-read from its PDF table loses the model's Romanian goods names (`nameRo`): the declaration gets the German description. Kept on purpose until the model's names are good (see Roby's handoff) · `modules/shipments/textFallbacks.ts` (Dominik, 12-06)
 - [ ] shortcut · OCR table rows fill an invoice photo's goods lines only when OCR found as many rows as the model, matched in order · `modules/shipments/photoOcr.ts` (Dominik, 12-06)

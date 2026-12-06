@@ -17,7 +17,7 @@ Report template (keep it short):
 
 | Who | Area | Current phase |
 |---|---|---|
-| Dominik (captain) | Backend: shipments, declaration, driver routes | Roby's OCR wired end to end (invoice photo rows fill and cross-check lines); next: real-model run on the demo laptop |
+| Dominik (captain) | Backend: shipments, declaration, driver routes | Broken plates give way to valid ones; CMR number vs delivery note warned; next: real-model run on the demo laptop |
 | Roby | AI extraction (`backend/src/modules/ai`) | Invoice and CMR weight safeguards verified on case 02 with the local model. |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator, research numbers, 6 test cases, pitch text and slides done (99.7% accuracy, empty-app demo); next: backup video, app name |
 | Dávid | Operator web app (Expo web) | Add drivers + Inbox columns done; next: Review notes check, shared-backend run |
@@ -28,6 +28,20 @@ Report template (keep it short):
 ## Dominik: backend
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
+
+### 2026-12-06 · Broken plates give way; CMR number taken from the delivery note is flagged
+- **Done:** a plate that is not a plate (both in one field, garbled: case 02's CMR gave trailer "TSTBH00/TSTBE01" and,
+  on the photo, truck "BH 00 TST / BE 01 TST") no longer beats a valid one from another paper: case 02 now gets truck
+  BH00TST and trailer BH01TST from the e-mail. With no valid plate anywhere, the broken one stays and its error shows.
+  New warnings: the CMR and the e-mail name different trailers; the CMR's number is the delivery note's
+  (Lieferschein LS-2026-5521, also when a photo misreads it as "LS-2026-SS2L"). A prompt hint for the CMR number was
+  tried and dropped: no gain (the model read 0091544 in every run), and its trailer sentence cost the demo CMR photo
+  its truck plate in 2 of 3 runs
+- **Changed:** `shipments/extraction.ts` (plate choice, trailer warning), `extract.ts` (keeps each paper's text),
+  `textFallbacks.ts` (`deliveryNoteNumber`), tests. No route, table or type change
+- **Others must do:** nothing
+- **Next:** the real-model run on the demo laptop
+- **Blocked by:** nothing
 
 ### 2026-12-06 · AI Playground removed
 - **Done:** the template's AI Playground (Settings → "Developer tools") is gone from the office app; the `/ai` routes and `services/ai.ts` stay

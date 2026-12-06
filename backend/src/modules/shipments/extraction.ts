@@ -89,6 +89,14 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const isoOrNull = (date: string | null): string | null => (date && ISO_DATE.test(date) ? date : null);
 const upper = (code: string | null): string | null => (code ? code.trim().toUpperCase() : null);
 
+/**
+ * A plate read as ANAF takes it (capitals and digits, as shipments.checks.ts asks, once spaces and
+ * dashes go), else null: two plates in one field or a garbled one ("TSTBH00/TSTBE01") is not a
+ * plate, so the next paper's is used instead of it.
+ */
+const validPlate = (p: string | null | undefined): string | null =>
+  p && /^[0-9A-Z]{2,20}$/.test(p.toUpperCase().replace(/[\s-]/g, "")) ? p : null;
+
 /** "RE 2026/04817" and "RE-2026-04817" are the same invoice. */
 const sameNumber = (a: string, b: string): boolean => a.replace(/[\s\-/.]/g, "").toUpperCase() === b.replace(/[\s\-/.]/g, "").toUpperCase();
 
@@ -179,11 +187,15 @@ export function applyReadings(s: Shipment, docs: ReadDocument[], by = "AI readin
   const goodsPages = invoice.some((r) => r.goods.length > 0) ? invoice : cmr.filter((r) => r.goods.length > 0).slice(0, 1);
   const rows = goodsPages.length > 0 ? invoiceGoods(goodsPages, cmr.map((r) => r.totalGrossKg).find((v) => v !== null) ?? null) : null;
   if (rows) s.goods = rows.goods;
+  // Valid plates first; a broken one is kept only when no paper has a valid one (its error shows).
+  const cmrTruck = first((r) => validPlate(r.transport.plate), cmr);
+  const validTrailer = first((r) => validPlate(r.transport.trailerPlate), cmr, request, invoice);
   s.transport = {
     // The CMR names the truck that loaded; a plate already set (the driver's, the operator's)
     // beats the e-mail's and the invoice's, which are written before loading.
-    plate: first((r) => r.transport.plate, cmr) ?? plateBefore ?? first((r) => r.transport.plate, request, invoice) ?? s.transport.plate,
-    trailerPlate: first((r) => r.transport.trailerPlate ?? null, cmr, request, invoice) ?? s.transport.trailerPlate ?? null,
+    plate: cmrTruck ?? plateBefore ?? first((r) => validPlate(r.transport.plate), request, invoice)
+      ?? first((r) => r.transport.plate, cmr, request, invoice) ?? s.transport.plate,
+    trailerPlate: validTrailer ?? first((r) => r.transport.trailerPlate ?? null, cmr, request, invoice) ?? s.transport.trailerPlate ?? null,
     carrierName: first((r) => r.transport.carrierName, cmr, request, invoice) ?? s.transport.carrierName,
     carrierCountry: upper(first((r) => r.transport.carrierCountry, cmr, request, invoice)) ?? s.transport.carrierCountry,
     carrierCode: first((r) => r.transport.carrierCode, cmr, request, invoice) ?? s.transport.carrierCode ?? null,
@@ -191,7 +203,7 @@ export function applyReadings(s: Shipment, docs: ReadDocument[], by = "AI readin
   };
   // A plate is sent to ANAF without spaces or dashes: the e-mail's "CJ 34 XYZ" is that trailer.
   const cmrPlate = first((r) => r.transport.plate, cmr);
-  if (s.transport.plate && (cmrPlate || !plateBefore)) s.transport.plate = s.transport.plate.toUpperCase().replace(/[\s-]/g, "");
+  if (s.transport.plate && (cmrTruck || !plateBefore)) s.transport.plate = s.transport.plate.toUpperCase().replace(/[\s-]/g, "");
   if (s.transport.trailerPlate) s.transport.trailerPlate = s.transport.trailerPlate.toUpperCase().replace(/[\s-]/g, "");
   if (s.transport.carrierCountry === "RO" && s.transport.carrierCode) {
     s.transport.carrierCode = s.transport.carrierCode.trim().replace(/^R[O0]\s*(?=\d)/i, "RO").replace(/\s/g, "");
@@ -211,9 +223,9 @@ export function applyReadings(s: Shipment, docs: ReadDocument[], by = "AI readin
   };
   readFrom("partner", (r) => r.supplier.name, invoice, cmr);
   if (rows) readFrom("goods", (r) => (r.goods.length > 0 ? true : null), goodsPages);
-  readFrom("transport.plate", (r) => r.transport.plate, cmr);
-  if (!plateBefore && first((r) => r.transport.plate, cmr) === null) readFrom("transport.plate", (r) => r.transport.plate, request, invoice);
-  readFrom("transport.trailerPlate", (r) => r.transport.trailerPlate, cmr, request, invoice);
+  readFrom("transport.plate", (r) => validPlate(r.transport.plate), cmr);
+  if (!plateBefore && !cmrTruck) readFrom("transport.plate", (r) => validPlate(r.transport.plate), request, invoice);
+  readFrom("transport.trailerPlate", (r) => (validTrailer ? validPlate(r.transport.trailerPlate) : r.transport.trailerPlate), cmr, request, invoice);
   readFrom("transport.carrier", (r) => r.transport.carrierName ?? r.transport.carrierCode, cmr, request, invoice);
   readFrom("transport.date", (r) => isoOrNull(r.transport.date), cmr, request, invoice);
   readFrom("route.endAddress", (r) => r.deliveryAddress, cmr, request, invoice);
@@ -276,6 +288,12 @@ if (requestPlate && normalizedCmrPlate && requestPlate !== normalizedCmrPlate) {
     message: `The transport e-mail names truck ${requestPlate}, the CMR ${normalizedCmrPlate}`
   });
 }
+  // A garbled CMR trailer can still look like a plate: the e-mail's, when different, is the check.
+  const cmrTrailer = plain(first((r) => validPlate(r.transport.trailerPlate), cmr));
+  const requestTrailer = plain(first((r) => validPlate(r.transport.trailerPlate), request));
+  if (cmrTrailer && requestTrailer && cmrTrailer !== requestTrailer) {
+    warnings.push({ field: "transport.trailerPlate", level: "warning", message: `The transport e-mail names trailer ${requestTrailer}, the CMR ${cmrTrailer}` });
+  }
   const requestDate = isoOrNull(first((r) => isoOrNull(r.transport.date), request));
   const cmrDate = isoOrNull(first((r) => isoOrNull(r.transport.date), cmr));
   if (requestDate && cmrDate && requestDate !== cmrDate) {

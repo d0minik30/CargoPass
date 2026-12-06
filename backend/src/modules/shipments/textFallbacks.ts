@@ -162,6 +162,25 @@ function germanInvoiceGoods(text: string): { goods: DocumentReading["goods"]; to
   return goods.length > 0 && goods.length <= 50 && cents === Math.round(total * 100) ? { goods, total } : null;
 }
 
+const DELIVERY_NOTE = /(?<!\p{L})(?:lieferschein|delivery note|bon de livraison|aviz de [îi]nso[țţt]ire)(?:\s*(?:nr|no)\.?)?\s*[|:]?\s*([A-Z0-9][A-Z0-9\-/.]{3,})/giu;
+/** Letters a photo reading confuses with digits ("SS2L" for "5521") count as those digits. */
+const loose = (n: string) =>
+  n.toUpperCase().replace(/[^A-Z0-9]/g, "").replace(/O/g, "0").replace(/[IL]/g, "1").replace(/S/g, "5").replace(/B/g, "8").replace(/Z/g, "2");
+
+/**
+ * The delivery note number the texts print (Lieferschein LS-2026-5521, on the invoice or the CMR)
+ * when `number` is that one, read loosely; else null. A CMR often prints the delivery note's
+ * number in its boxes, and a model takes it for the CMR's own.
+ */
+export function deliveryNoteNumber(number: string, texts: string[]): string | null {
+  const read = loose(number);
+  if (read.length < 4) return null;
+  for (const text of texts) {
+    for (const m of text.matchAll(DELIVERY_NOTE)) if (loose(m[1]!) === read) return m[1]!;
+  }
+  return null;
+}
+
 function printedDate(raw: string | undefined): string | null {
   const parts = /\b(\d{2})\.(\d{2})\.(\d{4})\b/.exec(raw ?? "");
   if (!parts) return null;

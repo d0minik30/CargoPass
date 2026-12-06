@@ -24,7 +24,7 @@ import { applyPhotoOcr, photoOcrEvidence, readPhotoOcr } from "./photoOcr";
 import { PDF_MEDIA_TYPE, pdfText } from "./pdfText";
 import { runChecks } from "./runChecks";
 import { normaliseNc } from "./shipments.checks";
-import { fillFromText } from "./textFallbacks";
+import { deliveryNoteNumber, fillFromText } from "./textFallbacks";
 import type { FieldCheck, Shipment } from "./shipments.types";
 
 const READABLE = ["draft", "needs_review"];
@@ -71,7 +71,7 @@ export async function extractShipment(
     if (!parsed.success) throw new AppError(502, "AI_OUTPUT_INVALID", "The AI did not return a valid result. Please try again.");
     return { documentId, kind, reading: parsed.data };
   };
-  type Result = { doc: ReadDocument | null; notes: FieldCheck[] };
+  type Result = { doc: ReadDocument | null; notes: FieldCheck[]; text?: string };
 
   // All papers and the e-mail are sent to the model at once: a local server that serves requests in
   // parallel (LM Studio: "Max Concurrent Predictions") answers in about the time of the slowest one,
@@ -89,7 +89,7 @@ export async function extractShipment(
       });
       // Code checks the reading against what OCR located (CMR box 11, the invoice's table).
       notes.push(...applyPhotoOcr(read1.reading, doc.kind, ocr));
-      return { doc: read1, notes };
+      return { doc: read1, notes, ...(ocr ? { text: ocr.text } : {}) };
     }
     const pdf = await pdfText(file!.data);
     const name = `The ${doc.kind === "cmr" ? "CMR" : doc.kind} PDF${doc.number ? ` ${doc.number}` : ""}`;
@@ -101,20 +101,30 @@ export async function extractShipment(
     const read1 = await read(doc.id, doc.kind, { text: pdf.text });
     // What the model left empty and the text says plainly (weight, supplier VAT): code fills it.
     for (const f of fillFromText(read1.reading, doc.kind, pdf.text, name.replace(/^The /, "the "))) notes.push({ ...f, level: "ok" });
-    return { doc: read1, notes };
+    return { doc: read1, notes, text: pdf.text };
   });
   if (request) {
     jobs.push((async (): Promise<Result> => {
       const read1 = await read("request", "request", { text: request });
       const notes = fillFromText(read1.reading, "request", request, "the transport e-mail").map((f): FieldCheck => ({ ...f, level: "ok" }));
-      return { doc: read1, notes };
+      return { doc: read1, notes, text: request };
     })());
   }
   const docs: ReadDocument[] = [];
   const notes: FieldCheck[] = [...duplicates];
+  const texts: string[] = [];
   for (const r of await Promise.all(jobs)) {
     notes.push(...r.notes);
     if (r.doc) docs.push(r.doc);
+    if (r.text) texts.push(r.text);
+  }
+  // A CMR prints the delivery note's number in its boxes; a model may take it for the CMR's own.
+  for (const d of docs) {
+    const number = d.kind === "cmr" ? d.reading.document.number : null;
+    const note = number ? deliveryNoteNumber(number, texts) : null;
+    if (note) {
+      notes.push({ field: "documents", level: "warning", message: `CMR number ${number} looks like the delivery note number (${note}): enter the CMR's own number` });
+    }
   }
   if (docs.length === 0) throw new AppError(409, "NO_TEXT", notes[0]?.message ?? "Nothing to read");
 

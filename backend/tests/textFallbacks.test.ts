@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { DocumentReading } from "../src/modules/shipments/extraction";
-import { emailCarrierCode, emailCarrierName, emailDate, emailPlates, fillFromText, foreignSupplierName, foreignVat } from "../src/modules/shipments/textFallbacks";
+import { deliveryNoteNumber, emailCarrierCode, emailCarrierName, emailDate, emailPlates, fillFromText, foreignSupplierName, foreignVat } from "../src/modules/shipments/textFallbacks";
 
 const REAL_EMAIL = "PATRISTRANS VT LOGISTIC SRL\nRO15272984\nAuto : CJ 87 PTP / CJ 89 PTP\nVama intrare RO : BORS 2\nData emitere UIT : 27.11.2026";
 const DEMO_EMAIL =
@@ -71,5 +71,17 @@ describe("code fills what the model left empty", () => {
     expect(ro.supplier.name).toBe("Atelier de Mostre SRL");
     // No foreign company named like it: nothing changes.
     expect(foreignSupplierName("Receptie Test SRL | Intracom FR 94 343 829 784", "Receptie Test SRL")).toBeNull();
+  });
+});
+
+describe("CMR number taken from the delivery note", () => {
+  const invoiceText = "RUMÄNIEN | Lieferschein | LS-2026-5521\nUSt-IdNr. RO90000650";
+  it("finds the delivery note number, also misread on a photo", () => {
+    expect(deliveryNoteNumber("LS-2026-SS2L", [invoiceText])).toBe("LS-2026-5521");
+    expect(deliveryNoteNumber("LS 2026 5521", ["Rechnung 2026-10877 vom 04.12.2026, Lieferschein LS-2026-5521"])).toBe("LS-2026-5521");
+  });
+  it("leaves the CMR's own number alone", () => {
+    expect(deliveryNoteNumber("0091544", [invoiceText])).toBeNull();
+    expect(deliveryNoteNumber("LS-2026-5521", ["no delivery note here"])).toBeNull();
   });
 });
