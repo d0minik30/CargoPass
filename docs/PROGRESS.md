@@ -20,7 +20,7 @@ Report template (keep it short):
 | Dominik (captain) | Backend: shipments, declaration, driver routes | CMR number read from any CMR (PDF or photo, many languages); warning when a CMR has no number; next: real-model run on the demo laptop |
 | Roby | AI extraction (`backend/src/modules/ai`) | Invoice and CMR weight safeguards verified on case 02 with the local model. |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator, research numbers, 6 test cases, pitch text and slides done (accuracy now Ministral 3B 98% in PITCH.md, empty-app demo); next: backup video, app name |
-| Dávid | Operator web app (Expo web) | Add drivers + Inbox columns done; next: Review notes check, shared-backend run |
+| Dávid | Operator web app (Expo web) | Handoffs checked live (drivers, codes, CargoPass look); Inbox Delete draft fixed; next: dress rehearsal on the shared backend |
 | Aron | Driver Android app | Tested on the Android emulator; RO/EN switch stays rounded on Android; next: driver flow on the shared backend |
 
 ---
@@ -982,6 +982,19 @@ Ran `npm.cmd run ai:accuracy` from `backend/` with LM Studio, provider `openai-c
 - **Blocked by:** nothing.
 
 ## Dávid: operator web app
+
+### 2026-12-06 11:00 · Teammates' changes checked live; three fixes
+- **Done:** clicked through everything teammates built in my screens on a local backend: Drivers screen (add with
+  plate, login code once, New code, Edit plate), office header and back arrow, CargoPass plates, UIT pass, Valid and
+  Closed stamps, Capture stores nothing until the first save. No console errors. Fixed (6bedc1d): Inbox Delete draft sat
+  inside the row's button (GAPS, Aron), now beside it; a closed shipment still showed three greyed-out confirm
+  buttons, now only "You confirmed…"; below 600 px the header menu ran over the wordmark, now the wordmark text and
+  "Office" pill hide there.
+- **Changed:** `web/screens/InboxScreen.tsx`, `web/screens/ShipmentDetailScreen.tsx`, `web/components/HomeButton.tsx`,
+  `web/components/OfficeHeader.tsx` (Dominik's, `NARROW_HEADER`). HANDOFFS ticked.
+- **Others must do:** Dominik: pull before touching the header (FYI in your HANDOFFS).
+- **Next:** dress rehearsal on the shared backend (`REHEARSAL.md`).
+- **Blocked by:** the demo laptop / shared backend being up.
 
 ### 2026-12-06 01:00 · Manage drivers in Settings
 - **Done:** Settings → Drivers lists every driver with "Edit name" (in place) and "Delete driver" (asks

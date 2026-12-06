@@ -10,6 +10,7 @@ Rules (`AGENTS.md` → "Handoffs"):
 
 ## For Dominik (backend)
 
+- [ ] FYI: in your office header I hid the CargoPass wordmark text (`HomeButton`) and the "Office" pill below 600 px (`NARROW_HEADER` in `OfficeHeader.tsx`, 6bedc1d): at phone width the menu ran over the wordmark and the RO pill. Pull before touching the header (from Dávid, 12-06)
 - [ ] FYI: `PATCH /drivers/:driverId { name }` and `DELETE /drivers/:driverId` in your drivers module (`647799a`), office only. Delete answers 409 `DRIVER_BUSY` while the driver is on a shipment that is not closed; closed ones get `driverId: null` and an audit line "Driver <name> deleted". Tests: `tests/driverManage.test.ts` (from Dávid, 12-06)
 
 - [ ] FYI: I added `DELETE /shipments/:id` in your shipments module (`797a014`): drafts only (409 WRONG_STATUS otherwise), office only, 204; the stored papers go by ON DELETE CASCADE; test `tests/deleteDraft.test.ts`. Pull and restart the shared backend so Save draft / Delete draft work there (from Dávid, 12-06)
@@ -169,38 +170,38 @@ Details: Dávid's and Aron's sections in `PROGRESS.md`.
 
 ## For Dávid (operator web)
 
-- [ ] FYI (from Dominik, 12-06): drivers have an optional usual truck (`Driver.plate`). Add driver (Settings and the
+- [x] (checked live 12-06: add with plate, Edit plate, "Truck X" in the list) FYI (from Dominik, 12-06): drivers have an optional usual truck (`Driver.plate`). Add driver (Settings and the
       one under Review's driver picker) and the Drivers card's Edit row have a plate field; the list shows "Truck X".
       `renameDriver` is now `updateDriver(id, name, plate)` in `web/services/shipments.ts`; Edit / Save no longer say "name"
 
-- [ ] FYI: office header (Dominik, 12-06): `web/components/OfficeHeader.tsx` (menu, company from `GET /company`,
+- [x] (checked live 12-06; 6bedc1d drops the wordmark text and "Office" below 600 px so the menu no longer runs over them) FYI: office header (Dominik, 12-06): `web/components/OfficeHeader.tsx` (menu, company from `GET /company`,
       RO | EN, user initial) on every office screen via `officeHeader()` in `RootNavigator.tsx`; the bottom tab
       bar is hidden. A screen that wants its own `headerRight` now replaces all of this, so add to it instead
 
-- [ ] FYI: back arrow in the office header (Dominik, 12-06): new `web/components/BackButton.tsx`, shown left of the
+- [x] (checked live 12-06) FYI: back arrow in the office header (Dominik, 12-06): new `web/components/BackButton.tsx`, shown left of the
       wordmark when `navigation.canGoBack()`; `RootNavigator.tsx` office `headerLeft` is now a row of both
 
-- [ ] **Driver login codes in your screens** (Dominik, 12-06, `4c9c4c7`): `POST /drivers` answers `{id, name, code}`;
+- [x] (checked live 12-06 on the new Drivers screen: code once after Add driver, New code) **Driver login codes in your screens** (Dominik, 12-06, `4c9c4c7`): `POST /drivers` answers `{id, name, code}`;
       the code shows once in the new `web/components/DriverCodeBox.tsx` after Add driver (Settings and Review). Settings
       has **New code** per driver (`POST /drivers/:driverId/code`; the old phone is logged out) and a note on drivers
       with no code (`Driver.hasCode`). Strings `codeFor`, `codeHint`, `codeDone`, `newCode`, `newCodeHint`,
       `couldNotRenew`, `noCode` (EN + RO). `GET /drivers` is office-only now
 
-- [ ] **CargoPass look, both apps** (Dominik, 12-06): new shared `components/Plate.tsx` (EU number plate),
+- [x] (checked live 12-06: plates in Running, UIT pass + Closed stamp, Valid stamp on Declaration) **CargoPass look, both apps** (Dominik, 12-06): new shared `components/Plate.tsx` (EU number plate),
       `RouteLine.tsx` (border barrier → dashed lane → town pin), `Stamp.tsx` (rubber stamp); tokens `plateColors`,
       `roadColors`; office headings/buttons now in Overpass (the driver app's road-sign font), body stays Inter.
       Pull before touching these screens. Yours: CargoPass wordmark in `HomeButton`, Valid stamp on Declaration, UIT as a yellow pass with QR stub + Closed stamp on Shipment detail, plates in the Running list
 
-- [ ] **New shipment is created at the first save now** (Dominik, 12-06, on top of your `757f4fb`): "New shipment"
+- [x] (checked live 12-06: opening Capture stores nothing) **New shipment is created at the first save now** (Dominik, 12-06, on top of your `757f4fb`): "New shipment"
       only opens Capture (`Capture: { shipmentId?, fresh? }`); the draft is created when a paper is chosen or the
       e-mail is saved (`ensureShipment` in CaptureScreen, `TransportEmailBox` takes `shipment: null` + `ensureShipment`).
       Your ask-before-discard and Save draft stay; Save draft is off until something is added. Pull before touching Capture (from Dominik, 12-06)
-- [ ] **New office look + simpler Capture** (Dominik, 12-05): white, Inter, small corners; one "Add photo or PDF"
+- [x] (seen 12-06) **New office look + simpler Capture** (Dominik, 12-05): white, Inter, small corners; one "Add photo or PDF"
       button, folded "Sent by", delivery note behind a link. Run `npm install` after pulling. See
       `docs/FRONTEND-CHANGES.md` §10 (from Dominik, 12-05)
-- [ ] **The login page is gone** (Dominik, 12-05): the app opens straight on the tabs, Settings has no
+- [x] (seen 12-06) **The login page is gone** (Dominik, 12-05): the app opens straight on the tabs, Settings has no
       "Log out". Pull before you touch `SettingsScreen.tsx` or `RootNavigator.tsx`. See `docs/FRONTEND-CHANGES.md` §9 (from Dominik, 12-05)
-- [ ] **Review is more compact** (Aron, 12-05 ~23:45): hints and OK notes only on focus/problem, source on the
+- [x] (seen 12-06) **Review is more compact** (Aron, 12-05 ~23:45): hints and OK notes only on focus/problem, source on the
       label line, folded goods notes, no Operation card, border crossing summary + "Change", e-mail as a button.
       Pull before you touch `ReviewScreen.tsx`, `FieldRow.tsx` or `TransportEmailBox.tsx` (from Aron, 12-05)
 
@@ -210,11 +211,11 @@ Details: Dávid's and Aron's sections in `PROGRESS.md`.
       and a 2-page invoice alone is 74 s. Raise the limit to match the backend's `AI_TIMEOUT_MS`, or time it on
       the demo laptop first (from Krisztian, 12-05)
 
-- [ ] "Add driver" form: the app has no demo drivers any more; `POST /drivers { name }` (FRONTEND-CHANGES §8).
+- [x] (done: Add driver, 15fc5a2 and the Drivers screen) "Add driver" form: the app has no demo drivers any more; `POST /drivers { name }` (FRONTEND-CHANGES §8).
       I also removed Capture's "Use demo document" buttons and Settings' "Reset demo data" in your area,
       as the team asked for no mock data; please check the screens (from Dominik, 12-05)
 
-- [ ] **Review layout changed while you were out** (Aron approved, done by Aron's agent 12-05 ~18:10): bands
+- [x] (seen 12-06) **Review layout changed while you were out** (Aron approved, done by Aron's agent 12-05 ~18:10): bands
       across the page instead of viewer-left / cards-right; goods lines 3 across; the paper opens in a right
       side panel from "Show paper" (header) or any source link. Design: `docs/superpowers/specs/2026-12-05-review-bands-design.md`.
       Also new today in your area: Remove page (Capture + Review), Convert from EUR, fonts, all in `PROGRESS.md`
@@ -224,7 +225,7 @@ Details: Dávid's and Aron's sections in `PROGRESS.md`.
 
 - [x] (seen) While your Claude was out, Aron did your list with your OK: PDF flow and No UIT badge checked live (nothing broke), polish done (`2b51506`, `dd0e1ea`); see your PROGRESS section. Left for you: the BNR lookup design; `GET /exchange-rates/EUR?date=` already exists (from Aron, 12-05)
 
-- [ ] **`mobile/` is now `frontend/`, split into `src/web/` (operator) and `src/app/` (driver)** (`9d4c9fc`, `c3ab456`, agreed by the team). After pulling: `cd frontend && npm ci`; start Expo from `frontend/`; point your agent's notes and launch configs at the new paths. File map: `frontend/README.md` (from Aron, 12-05)
+- [x] (done) **`mobile/` is now `frontend/`, split into `src/web/` (operator) and `src/app/` (driver)** (`9d4c9fc`, `c3ab456`, agreed by the team). After pulling: `cd frontend && npm ci`; start Expo from `frontend/`; point your agent's notes and launch configs at the new paths. File map: `frontend/README.md` (from Aron, 12-05)
 
 - [ ] For the demo and joint tests use **Roby's shared backend** (same Wi-Fi). Point your app at
       `http://<IP>:3000` using Roby's current Wi-Fi IPv4 address. See `docs/SHARED-BACKEND.md`.
