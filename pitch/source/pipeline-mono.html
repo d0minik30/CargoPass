@@ -1,0 +1,44 @@
+﻿<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+html,body{margin:0;background:#f2f2f0}
+svg{display:block;font-family:"Segoe UI",Inter,Arial,sans-serif}
+.box{fill:#fff;stroke:#1a1a1a;stroke-width:2}
+.t{font-size:28px;font-weight:600;fill:#111;text-anchor:middle}
+.d{font-size:19px;fill:#666;text-anchor:middle}
+.ln{stroke:#555;stroke-width:2.5;fill:none}
+.dash{stroke-dasharray:9 7}
+.frame{fill:none;stroke:#999;stroke-width:1.5;stroke-dasharray:6 6}
+.lab{font-size:16px;font-weight:600;fill:#777;letter-spacing:2px}
+</style></head><body>
+<svg id="s" xmlns="http://www.w3.org/2000/svg" width="2000" height="860" viewBox="0 0 2000 860">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker></defs>
+<rect class="frame" x="340" y="540" width="680" height="230" rx="6"/>
+<text class="lab" x="362" y="572">ANAF'S OFFICIAL FILES</text>
+</svg>
+<script>
+const s=document.getElementById('s'),NS='http://www.w3.org/2000/svg';
+const el=(n,a,txt)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(txt)e.textContent=txt;s.appendChild(e);return e};
+const box=(x,y,w,h,title,lines)=>{el('rect',{class:'box',x,y,width:w,height:h,rx:6});const cx=x+w/2,cy=y+h/2;
+  el('text',{class:'t',x:cx,y:cy-18},title);lines.forEach((l,i)=>el('text',{class:'d',x:cx,y:cy+18+i*26},l));};
+const line=(d,dash)=>el('path',{class:'ln'+(dash?' dash':''),d,'marker-end':'url(#a)'});
+const W=280,H=150,Y=220,xs=[30,370,710,1050,1390];
+const main=[['Invoice & CMR',['PDF or photo,','uploaded by the operator']],
+ ['AI Reading',['Ministral 3B on our laptop','extracts goods, parties, route']],
+ ['Checks & Review',['rule checks flag errors,','operator confirms']],
+ ['ANAF Simulator',['validates the XML','like ANAF does']],
+ ['UIT Code',['unique transport code,','valid 15 days']]];
+main.forEach(([t,l],i)=>box(xs[i],Y,W,H,t,l));
+for(let i=0;i<4;i++)line(`M${xs[i]+W+4},295 L${xs[i+1]-4},295`);
+box(1715,110,265,140,'Driver App',['shows the code, QR','and days left']);
+box(1715,340,265,140,'Truck & Delivery',['truck change: modifVehicul','delivery: confirmare']);
+el('path',{class:'ln',d:'M1670,295 L1690,295 M1690,180 L1690,410'});
+line('M1690,180 L1711,180');line('M1690,410 L1711,410');
+box(370,600,W,H,'XSD Schema',['official e-Transport','structure']);
+box(710,600,W,H,'Business Rules',['official Schematron','[BR-xxx] checks']);
+line('M654,675 L706,675');
+line('M850,600 L850,374');
+line('M510,750 L510,810 L1190,810 L1190,374',true);
+</script></body></html>
+
+
+
