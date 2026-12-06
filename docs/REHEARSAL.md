@@ -15,7 +15,7 @@ Papers: `docs/etransport/test-cases/02-de-invoice-cmr/` (invoice.pdf, cmr.png, e
 | Backend | `http://<IP>:3000/health` from the **phone** | `{"status":"ok"...}` |
 | `CORS_ORIGINS` | lists every web address open on stage (office web, presentation view) | no "Cannot reach the server" |
 | BNR | `GET http://<IP>:3000/exchange-rates/EUR` | a rate, not an error (else see §3) |
-| Phone | APK named **CargoPass**, pointed at `<IP>:3000`, same Wi-Fi / hotspot | driver picker opens |
+| Phone | APK named **CargoPass**, pointed at `<IP>:3000`, same Wi-Fi / hotspot | "Log in" with one code field opens |
 | Files on the desktop | invoice.pdf, cmr.png, email.txt open in a text editor | |
 | Backup video | on the laptop, offline | plays |
 
@@ -23,8 +23,8 @@ Papers: `docs/etransport/test-cases/02-de-invoice-cmr/` (invoice.pdf, cmr.png, e
 
 | # | Who does what | What the audience sees |
 |---|---|---|
-| 1 | Office → Settings → type `Kovács István` → **Add driver** | "Kovács István added" |
-| 2 | Phone: tap **Kovács István** | empty trip list |
+| 1 | Office → Settings → type `Kovács István` → **Add driver** | "Kovács István added" + his login code in yellow (shown only now) |
+| 2 | Phone: type that code → **Log in** → office: **Done, I gave it** | empty trip list; the phone never shows other drivers' names |
 | 3 | Office → **New shipment** → Invoice: **Add photo or PDF** → invoice.pdf; CMR: **Add photo or PDF** → cmr.png | "1 page" under each |
 | 4 | Paste email.txt into the e-mail box → **Save e-mail** | the e-mail under "Transport e-mail" |
 | 5 | **Read documents** | seconds counter; with the real model **time it** (write it here: ____ s) |
@@ -56,3 +56,4 @@ Papers: `docs/etransport/test-cases/02-de-invoice-cmr/` (invoice.pdf, cmr.png, e
 | Phone does not update | go back and reopen the trip; Wi-Fi blocks laptop-to-phone traffic → phone hotspot |
 | A paper added twice | Review shows "Paper 2 is the same file as paper 1": remove it, read again |
 | Approve says a driver is missing | pick Kovács István (step 8) |
+| Phone says "This code is not valid" / code lost | Office → Settings → Drivers → **New code** next to the name, type the new one |

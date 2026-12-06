@@ -12,7 +12,7 @@ Expo web app in Chromium:
 
 | MUST (§2.1) | Result |
 |---|---|
-| 1. Two sides, company profile | Office web opens straight on the Inbox (no login, `OFFICE_LOGIN=off`); driver side picks its name; profile = constants (declarant CUI 90000650, "DEMO INDUSTRIE SRL") |
+| 1. Two sides, company profile | Office web opens straight on the Inbox (no login, `OFFICE_LOGIN=off`); driver side logs in with the code the office got at Add driver (no list of names); profile = constants (declarant CUI 90000650, "DEMO INDUSTRIE SRL") |
 | 2. Papers per shipment, tagged | Invoice / CMR added; tags shown on Review |
 | 4. Declaration needed? | "740 kg > 500 kg · intra-EU acquisition · 15-day UIT" |
 | 5. Validators | Plate with spaces, missing NC code, gross < net: errors on the right field |

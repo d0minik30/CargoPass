@@ -66,7 +66,7 @@ delete ticked lines after a day.
       with its home page, so rates come from `curs.bnr.ro` (fixed in this push)
 - [ ] shortcut · the rate of the invoice date (weekend → the day before); VAT rules can ask for
       another day in some cases · `modules/shipments/extract.ts` (Dominik, 12-05)
-- [ ] shortcut · truck change and road photos are public driver routes like Delivered: anyone with a
+- [x] (`61f3b9c`: driver token) shortcut · truck change and road photos are public driver routes like Delivered: anyone with a
       driver and trip id can send them (photos rate-limited) · `modules/drivers` (Dominik, 12-05)
 - [x] shortcut · a busy vehicle change re-sent on retry: sent once now `9fed65f`
 - [x] missing · demo photos of s-demo not seeded: `2fcc2b0`
@@ -76,15 +76,18 @@ delete ticked lines after a day.
 - [ ] shortcut · company profile is constants: declarant CUI `90000650` (ANAF test CUI), name
       "DEMO INDUSTRIE SRL" (the buyer on the demo papers; was BuildCo SRL) · `modules/shipments/declaration.ts` (Dominik, 12-05)
 - [ ] shortcut · delivery county known only for the 42 county seats · `declaration.ts` (Dominik, 12-05)
-- [ ] shortcut · drivers have no login: anyone who knows `d-1` sees that driver's trips and can
+- [x] (`61f3b9c`: code login, `/drivers/:driverId/*` need that driver's token) shortcut · drivers have no login: anyone who knows `d-1` sees that driver's trips and can
       mark them delivered · `modules/drivers` (Dominik, 12-05)
+- [ ] shortcut · a driver's session never expires; it ends on Log out or when the office gives a new code. With
+      `OFFICE_LOGIN=off` anyone reaching the backend can also make a new code (the office routes are open) ·
+      `middleware/driverGuard.ts` (Dominik, 12-06)
 - [ ] shortcut · all operators share all shipments (one company per installation), no owner check
       · `shipments.service.ts` (Dominik, 12-05)
 - [ ] shortcut · XML fixed choices: purpose code 101, no trailer plates (`nrRemorca`), street not
       split into `numar` / `codPostal` · `declaration.ts` (Dominik, 12-05)
 - [ ] shortcut · `submit` waits up to 15 s on one request; if ANAF is still busy the app must call
       submit again · `modules/shipments/submit.ts` (Dominik, 12-05)
-- [ ] shortcut · "Send papers" is a public route like the other driver routes: anyone with a driver id
+- [x] (`61f3b9c`: driver token) shortcut · "Send papers" is a public route like the other driver routes: anyone with a driver id
       can start drafts (rate limit + at most 5 waiting per driver) · `modules/drivers/drivers.service.ts` (Dominik, 12-05)
 - [ ] later · extract phase 2 (`WORKFLOW.md` §7): several invoices per shipment, one notification per
       delivery address, weight split over several rows. PDF input, the request e-mail, trailer plate
@@ -167,7 +170,7 @@ From the `// shortcut:` comments in `frontend/src` (12-05):
 ## Aron (driver Android)
 
 From the `// shortcut:` comments in `frontend/src` (12-05):
-- [x] missing · driver picks their name (no login) and the app uses the backend routes; still mock · `app/services/driver.ts` (`9d4ee89`, `63fdbe9`)
+- [x] missing · driver picks their name (no login) and the app uses the backend routes; still mock · `app/services/driver.ts` (`9d4ee89`, `63fdbe9`); now a code login, no names (`38601fd`)
 - [x] missing · TRUCK CHANGED button (SHOULD) (`e58fedf`)
 - [x] missing · expiry push notification (SHOULD) (`6e78b19`)
 - [ ] later · tapping an expiry reminder opens the app, not that trip (Aron, 12-05)

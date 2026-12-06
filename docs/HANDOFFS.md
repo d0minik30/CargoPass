@@ -74,6 +74,8 @@ Details: Dávid's and Aron's sections in `PROGRESS.md`.
 ## For Roby (AI)
 
 - [ ] Case 02 rehearsal (12-06): the goods names come out as the invoice's German text from the PDF reconciliation, and line 2 is cut mid-phrase ("Sechskantschraube DIN 933 M12x60 8.8 verzinkt, Paket à"), so the model's Romanian `nameRo` is lost. Visible on Review and in the XML during the demo; your call whether to keep `nameRo` there (from Dominik, 12-06)
+- [ ] Pull and restart the shared backend (driver login codes, `61f3b9c`): drivers already in its database have no
+      code, so the office presses **New code** next to each before a phone can log in (from Dominik, 12-06)
 - [ ] Pull and restart the shared backend (duplicate-page fix); check `CORS_ORIGINS` lists every web address used on stage (`DEMO-CHECKLIST.md` §2 row 6) (from Dominik, 12-06)
 - [ ] **Your `7f72534` broke 6 backend tests; fixed in Dominik's next push** (12-06): the plate tests now expect
       "HUABC123" (your no-spaces change is kept), and the warning "The shipment had truck X, the CMR names Y" was an
@@ -158,6 +160,12 @@ Details: Dávid's and Aron's sections in `PROGRESS.md`.
       (from Dominik, 12-04) (done in this push)
 
 ## For Dávid (operator web)
+
+- [ ] **Driver login codes in your screens** (Dominik, 12-06, `4c9c4c7`): `POST /drivers` answers `{id, name, code}`;
+      the code shows once in the new `web/components/DriverCodeBox.tsx` after Add driver (Settings and Review). Settings
+      has **New code** per driver (`POST /drivers/:driverId/code`; the old phone is logged out) and a note on drivers
+      with no code (`Driver.hasCode`). Strings `codeFor`, `codeHint`, `codeDone`, `newCode`, `newCodeHint`,
+      `couldNotRenew`, `noCode` (EN + RO). `GET /drivers` is office-only now
 
 - [ ] **CargoPass look, both apps** (Dominik, 12-06): new shared `components/Plate.tsx` (EU number plate),
       `RouteLine.tsx` (border barrier → dashed lane → town pin), `Stamp.tsx` (rubber stamp); tokens `plateColors`,
@@ -253,6 +261,12 @@ Details: Dávid's and Aron's sections in `PROGRESS.md`.
       `byDriver: true` (show them on ShipmentDetail) (from Dominik, 12-05)
 
 ## For Aron (driver Android)
+
+- [ ] **Drivers log in with a code now** (Dominik, 12-06, `38601fd`): "Who's driving?" is gone. The first screen is
+      `DriverLoginScreen` (one code field, `K7QM-4TXP`, from the office's Settings); `DriverContext` has `logIn(code)` /
+      `logOut()` (was `pick` / `forget`), "Not you?" is "Log out". Every call in `app/services/driver.ts` sends the
+      driver's token (`driverRequest`); a 401 drops back to the login. Strings `login.*`, `trips.logOut*` (EN + RO).
+      Pull before touching these files; rebuild the APK. A phone with a driver picked before this opens on Log in
 
 - [ ] **CargoPass look, both apps** (Dominik, 12-06): new shared `components/Plate.tsx` (EU number plate),
       `RouteLine.tsx` (border barrier → dashed lane → town pin), `Stamp.tsx` (rubber stamp); tokens `plateColors`,

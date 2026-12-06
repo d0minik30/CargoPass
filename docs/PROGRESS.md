@@ -17,7 +17,7 @@ Report template (keep it short):
 
 | Who | Area | Current phase |
 |---|---|---|
-| Dominik (captain) | Backend: shipments, declaration, driver routes | Demo audit + fixes, name CargoPass; next: dress rehearsal on the demo laptop |
+| Dominik (captain) | Backend: shipments, declaration, driver routes | Driver login codes (no names on the phone), rehearsal script; next: real-model run on the demo laptop |
 | Roby | AI extraction (`backend/src/modules/ai`) | Invoice and CMR weight safeguards verified on case 02 with the local model. |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator, research numbers, 6 test cases, pitch text and slides done (99.7% accuracy, empty-app demo); next: backup video, app name |
 | Dávid | Operator web app (Expo web) | Add drivers + Inbox columns done; next: Review notes check, shared-backend run |
@@ -28,6 +28,23 @@ Report template (keep it short):
 ## Dominik: backend
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
+
+### 2026-12-06 · Drivers log in with a code, no names on the phone
+- **Done:** the office adds a driver and gets a login code once (`K7QM-4TXP`, yellow box, "Done, I gave it");
+  the phone opens on one code field, never a list of names, and shows only that driver's trips. Every
+  `/drivers/:driverId/*` route needs that driver's token (none → 401, another driver → 403). **New code** in
+  Settings logs the old phone out. Codes stored only as an HMAC with `DATA_KEY`; login rate-limited.
+  `npm run seed -- --driver "Name"` prints the code. Clicked through in the browser (office + `?pane=driver`):
+  wrong code refused, right code in, reload stays in, New code drops the phone to Log in. 312/312 backend tests
+- **Changed (shared):** `db/schema.ts` (`drivers.code_hash`, new `driver_sessions`; an old database gains the
+  column on start). Routes: `POST /drivers/login`, `GET /drivers/me`, `POST /drivers/logout`,
+  `POST /drivers/:driverId/code`; `POST /drivers` answers `code`; `GET /drivers` office-only. `frontend/src/types.ts`
+  (`Driver.hasCode`, `DriverWithCode`), `navigation/*` (DriverPicker → DriverLogin), `services/apiClient.ts`
+  (`bearer` option), `services/tokenStorage.ts` (driver token)
+- **Others must do:** Aron: rebuild the APK. Roby: restart the shared backend, press New code for drivers already
+  there. Dávid: pull before touching Settings / Review (HANDOFFS)
+- **Next:** the real-model run on the demo laptop
+- **Blocked by:** nothing
 
 ### 2026-12-06 · CargoPass look: plates, route, pass, stamps
 - **Done:** product-specific touches instead of a template look, both apps, light + dark, checked in the browser:

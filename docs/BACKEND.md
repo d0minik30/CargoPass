@@ -29,7 +29,8 @@ Route details and status codes: `backend/README.md`. Shortcuts and gaps: `docs/G
                                                                → declared (UIT, 15 days)
  driver (Android, Aron)
  ──────────────────────
- Pick own name ──────────────▶ GET  /drivers
+ Log in with the office's code ▶ POST /drivers/login {code} → {driver, token}; every route below
+                                 sends that token (401 none, 403 another driver)
  Send papers at loading ─────▶ POST /drivers/:driverId/shipments {plate} → draft (fromDriver)
    + invoice / CMR photos ───▶ POST /drivers/:driverId/trips/:tripId/documents → office: Read documents
  See trips + UIT ────────────▶ GET  /drivers/:driverId/trips   (no prices, no supplier; own papers too)
@@ -69,7 +70,8 @@ Every change adds an audit line (who, when, what) to the shipment.
 | Confirm delivery | `modules/shipments/confirm.ts` | `confirmare` for the UIT → closed |
 | Truck change | `modules/shipments/vehicle.ts` | driver's request → `modifVehicul` for the UIT → new plate; or refuse |
 | Exchange rates | `modules/rates/` | BNR reference rates (`EXCHANGE_RATES=bnr\|off`), `GET /exchange-rates/:currency` |
-| Driver routes | `modules/drivers/` | trip list without prices, Delivered tap, photos from the road, truck change |
+| Driver routes | `modules/drivers/`, `middleware/driverGuard.ts` | login with the office's code, trip list without prices, Delivered tap, photos from the road, truck change |
+| Driver codes | `security/driverCodes.ts` | 8 characters (`K7QM-4TXP`), stored only as an HMAC with `DATA_KEY`; `POST /drivers` answers it once, `POST /drivers/:driverId/code` renews it (old phone logged out) |
 | ANAF simulator | `modules/anaf/` (Krisztian) | validates with ANAF's real XSD + Schematron, gives UITs |
 | AI task | `modules/ai/tasks/shipmentExtract.ts` | one photo or text → `DocumentReading` (prompt, strict JSON schema, mock = demo values); Roby tunes it |
 | Follow-up messages | `modules/shipments/anafMessage.ts` | `confirmare` / `modifVehicul` sent once; a retry while ANAF is busy only polls |
@@ -227,7 +229,9 @@ intra-EU purchases need. Switching to real ANAF = a qualified certificate + OAut
       `POST /drivers` + `seed -- --driver`: `dc95833`
 - [x] Delivered refused while a truck change waits for the office (409 `TRUCK_CHANGE_PENDING`): `0fd4c79`
 - [x] Remove one wrong page (draft / in review) with its stored file: `b35796e`
-- [x] Same page added twice is read once, with a warning (exact copies): this push
+- [x] Same page added twice is read once, with a warning (exact copies): `edd96ed`
+- [x] Drivers log in with a personal code from the office; the phone never lists names; driver routes take only
+      that driver's token: `61f3b9c`, `4c9c4c7`, `38601fd`
 - [x] Team tracking files (PROGRESS, HANDOFFS, GAPS): `7ce77f9`, `a11fb76`, `d66cf64`
 
 ## 4. Left
