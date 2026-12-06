@@ -10,13 +10,13 @@ still to be agreed by the team.
 ┌──────────────┬──────────────┬────────────────┬──────────────┬──────────────┐
 │ PROBLEM      │ SOLUTION     │ UNIQUE VALUE   │ UNFAIR       │ CUSTOMER     │
 │              │              │ PROPOSITION    │ ADVANTAGE    │ SEGMENTS     │
-│ Foreign      │ AI reads     │                │ We read what │ Forwarders   │
-│ invoice + CMR│ invoice + CMR│ From the       │ you BUY;     │ RO SMEs      │
-│ retyped into │ → code checks│ German invoice │ nobody else  │ buying in EU │
-│ SPV (~36 min)│ ANAF rules → │ to the         │ does.        │ Accounting   │
-│ 20,000 lei   │ 1 tap → UIT  │ driver's phone.│ Invoices     │ firms        │
-│ minimum fine │ on driver's  │                │ never leave  │              │
-│ UIT sent on  │ phone        │                │ the machine. │              │
+│ Foreign      │ AI reads     │ The supplier's │ We read the  │ Forwarders   │
+│ invoice + CMR│ invoice + CMR│ invoice goes   │ foreign      │ RO SMEs      │
+│ typed in by  │ → code checks│ in. The UIT    │ invoice; no  │ buying in EU │
+│ hand (36 min)│ ANAF rules → │ comes out on   │ other tool   │ Accounting   │
+│ Fine: 20,000-│ 1 tap → UIT  │ the driver's   │ does.        │ firms        │
+│ 100,000 lei  │ on driver's  │ phone.         │ Invoices stay│              │
+│ UIT sent on  │ phone        │                │ on the laptop│              │
 │ WhatsApp     ├──────────────┤                ├──────────────┤              │
 │              │ KEY METRICS  │                │ CHANNELS     │              │
 │              │ Min. invoice │                │ Accountants  │              │
@@ -37,8 +37,8 @@ still to be agreed by the team.
 ## Box by box
 
 **Problem**
-- Foreign invoices and CMRs are retyped by hand into SPV: a real case took **~36 minutes** from email to UIT.
-- One mistake costs at least **20,000 lei**, and from the 2nd offence part of the goods is confiscated.
+- Foreign invoices and CMRs are typed in by hand: a real case took **~36 minutes** from email to UIT.
+- One mistake costs a company **20,000 to 100,000 lei**; repeat offences within 12 months also cost 15%, then 50%, then 100% of the undeclared goods' value.
 - The UIT reaches the driver over WhatsApp; expired UITs are one of the 3 most fined mistakes.
 
 *Existing alternatives:* SmartBill, Oblio and Saga (automatic for sales; Oblio and Saga declare purchases too, but someone types the foreign invoice in); SPV + Excel + WhatsApp.
@@ -82,7 +82,7 @@ still to be agreed by the team.
 - UITs declared per month; paying clients.
 
 **Unfair advantage**
-- We read what you **buy**, the foreign paper no Romanian tool reads.
+- We **read** the foreign invoice and CMR; Oblio and Saga declare purchases only after someone types them in.
 - Invoices never leave the machine (local model).
 - Built on ANAF's own schema and rules.
 - Ready to extend to Hungary EKÁER, Poland SENT and EU eFTI (from 9 July 2027).
