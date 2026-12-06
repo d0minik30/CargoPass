@@ -28,7 +28,7 @@ describe("configuration fails fast", () => {
     expect(() => loadConfig(env)).toThrow(/AI_MODEL/);
     const config = loadConfig({ ...env, AI_MODEL: "lfm3-1.7b", AI_BASE_URL: "http://localhost:11434/v1/" });
     expect(config.ai).toMatchObject({ provider: "openai-compatible", model: "lfm3-1.7b", baseUrl: "http://localhost:11434/v1" });
-    expect(config.ai).toMatchObject({ timeoutMs: 120_000, maxTokens: 1024, temperature: 0.2, maxBodyBytes: 6_291_456 });
+    expect(config.ai).toMatchObject({ timeoutMs: 600_000, maxTokens: 1024, temperature: 0.2, maxBodyBytes: 6_291_456 });
   });
 
   it("refuses a misconfigured AI provider", () => {

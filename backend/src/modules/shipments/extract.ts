@@ -176,7 +176,7 @@ async function convertToLei(rates: ExchangeRates, docs: ReadDocument[], today: s
       g.currency = "RON";
       notes.set(`${bnr.currency} ${bnr.date}`, {
         field: "goods",
-        level: "warning",
+        level: "ok",
         message: `Values in ${bnr.currency} converted to lei at the BNR rate of ${bnr.date}: ${bnr.rate} (check that the invoice is in ${bnr.currency})`,
       });
     }

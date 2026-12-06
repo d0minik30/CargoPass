@@ -20,7 +20,7 @@ Report template (keep it short):
 | Dominik (captain) | Backend: shipments, declaration, driver routes | CMR number read from any CMR (PDF or photo, many languages); warning when a CMR has no number; next: real-model run on the demo laptop |
 | Roby | AI extraction (`backend/src/modules/ai`) | Invoice and CMR weight safeguards verified on case 02 with the local model. |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator, research numbers, 6 test cases, pitch text and slides done (accuracy now Ministral 3B 98% in PITCH.md, empty-app demo); next: backup video, app name |
-| Dávid | Operator web app (Expo web) | Handoffs checked live (drivers, codes, CargoPass look); Inbox Delete draft fixed; next: dress rehearsal on the shared backend |
+| Dávid | Operator web app (Expo web) | Driver picked on New shipment, quieter notes, 10 min AI wait; teammates' changes checked live; next: dress rehearsal on the shared backend |
 | Aron | Driver Android app | Tested on the Android emulator; RO/EN switch stays rounded on Android; next: driver flow on the shared backend |
 
 ---
@@ -982,6 +982,19 @@ Ran `npm.cmd run ai:accuracy` from `backend/` with LM Studio, provider `openai-c
 - **Blocked by:** nothing.
 
 ## Dávid: operator web app
+
+### 2026-12-06 11:15 · Driver on New shipment, quieter notes, longer AI wait
+- **Done:** New shipment has a Driver card (pick or add a driver, saved on the draft; reading keeps it), so
+  Review no longer asks for it. The reading screen says just "AI analyzing the documents…" (no seconds, no
+  "1-3 minutes"). The EUR → lei conversion note and the "total gross weight shared by net weight" note are
+  now `ok` level: grey notes, not warnings. AI waits up to 10 min per call, the browser 30 min per read.
+- **Changed:** backend `invoiceGoods.ts` + `extract.ts` (two notes warning → ok, tests updated),
+  `config/env.ts` (`AI_TIMEOUT_MS` default 600 000, max 1 800 000), `.env.example`;
+  frontend `services/apiClient.ts` (`MODEL_READ_TIMEOUT_MS` 30 min).
+- **Others must do:** everyone: set `AI_TIMEOUT_MS=600000` in your own `backend/.env` (some had 60000,
+  which cut the model off after 60 s).
+- **Next:** dress rehearsal on the shared backend (`REHEARSAL.md`).
+- **Blocked by:** nothing
 
 ### 2026-12-06 11:00 · Teammates' changes checked live; three fixes
 - **Done:** clicked through everything teammates built in my screens on a local backend: Drivers screen (add with

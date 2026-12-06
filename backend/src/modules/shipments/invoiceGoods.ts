@@ -225,7 +225,7 @@ export function invoiceGoods(pages: DocumentReading[], cmrGrossKg: number | null
     if (rows.length === 1) {
       added.set(rows[0]!, (added.get(rows[0]!) ?? 0) + left);
       filledRows.add(rows[0]!);
-      if (ownRows.size > 1) note(`The document gives only a total gross weight (${totalKg} kg): shared across the rows by net weight: check it against the CMR`);
+      if (ownRows.size > 1) note(`The document gives only a total gross weight (${totalKg} kg): shared across the rows by net weight: check it against the CMR`, "ok");
       continue;
     }
     const netOf = (row: number) => missing.filter((l) => rowOf.get(l) === row).reduce((a, l) => a + (l.netKg ?? 0), 0);
@@ -239,7 +239,7 @@ export function invoiceGoods(pages: DocumentReading[], cmrGrossKg: number | null
         added.set(row, (added.get(row) ?? 0) + share);
         filledRows.add(row);
       });
-      note(`The document gives only a total gross weight (${totalKg} kg): shared across the rows by net weight: check it against the CMR`);
+      note(`The document gives only a total gross weight (${totalKg} kg): shared across the rows by net weight: check it against the CMR`, "ok");
     } else {
       note(`The document gives only a total gross weight (${totalKg} kg) and no net weight for every row: enter each row's gross weight from the CMR`);
     }

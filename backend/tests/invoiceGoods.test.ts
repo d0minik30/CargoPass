@@ -85,6 +85,7 @@ describe("invoice lines → ANAF rows", () => {
     ])]);
     expect(r.goods.map(({ netKg, grossKg }) => [netKg, grossKg])).toEqual([[52, 55.84], [544, 584.16]]);
     expect(messages(r)).toContain("The document gives only a total gross weight (640 kg): shared across the rows by net weight: check it against the CMR");
+    expect(r.warnings.find((w) => w.message.startsWith("The document gives only a total gross weight (640 kg): shared"))?.level).toBe("ok"); // a quiet note, not a warning
   });
 
   it("takes the CMR's gross total when the invoice prints none", () => {

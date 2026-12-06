@@ -3,7 +3,7 @@
  *
  * What: the operator adds the invoice (Factură), the CMR and optionally the delivery note (Aviz),
  *       then reads them. One "Add photo or PDF" button per paper; "Who sent it?" is folded to one
- *       line; the optional delivery note opens from a link.
+ *       line; the optional delivery note opens from a link. The driver is picked here too (or added).
  * Why:  the documents are the only input; everything else on the shipment is read from them.
  */
 import { Ionicons } from "@expo/vector-icons";
@@ -15,19 +15,22 @@ import { Card } from "../../components/Card";
 import { RemovePageButton } from "../components/RemovePageButton";
 import { canRemovePages } from "../logic/pages";
 import { SourcePicker } from "../components/SourcePicker";
+import { AddDriverForm } from "../components/AddDriverForm";
+import { DriverCodeBox } from "../components/DriverCodeBox";
+import { FieldRow } from "../components/FieldRow";
 import { TransportEmailBox } from "../components/TransportEmailBox";
 import { PaperLabel } from "../components/PaperLabel";
 import { Screen } from "../../components/Screen";
 import { Banner, LoadingView } from "../../components/StateViews";
 import type { OperatorStackParamList } from "../../navigation/types";
 import { errorMessage } from "../../services/apiClient";
-import { addDocument, createShipment, deleteShipment, fetchDocument, getShipment, readDocuments, releasePapers, removeDocument, type LoadedPaper, type PaperFile } from "../services/shipments";
+import { addDocument, createShipment, deleteShipment, fetchDocument, getShipment, listDrivers, readDocuments, releasePapers, removeDocument, updateShipment, type LoadedPaper, type PaperFile } from "../services/shipments";
 import { pickPaperFile } from "../services/pickFile";
 import { focusRing } from "../../components/focusRing";
 import { useWebStrings } from "../i18n/useWebStrings";
 import { useTheme } from "../../theme/ThemeContext";
 import { MIN_TOUCH_SIZE, fontFamily, fontSize, iconSize, lineHeight, radius, spacing } from "../../theme/tokens";
-import type { Shipment } from "../../types";
+import type { Driver, DriverWithCode, Shipment } from "../../types";
 
 type Props = NativeStackScreenProps<OperatorStackParamList, "Capture">;
 type Kind = "invoice" | "cmr" | "aviz";
@@ -96,15 +99,6 @@ export function CaptureScreen({ navigation, route }: Props) {
   };
   const [busyKind, setBusyKind] = useState<Kind | null>(null);
   const [reading, setReading] = useState(false);
-  // Seconds since Read documents: a local model takes minutes, the count shows it is still working.
-  const [readSeconds, setReadSeconds] = useState(0);
-  useEffect(() => {
-    if (!reading) return;
-    setReadSeconds(0);
-    const started = Date.now();
-    const timer = setInterval(() => setReadSeconds(Math.round((Date.now() - started) / 1000)), 1000);
-    return () => clearInterval(timer);
-  }, [reading]);
   // Pasted e-mail text not saved yet: Read documents waits for it, so the text is not lost on the way to Review.
   const [emailDirty, setEmailDirty] = useState(false);
   const [addError, setAddError] = useState<string | null>(null);
@@ -114,6 +108,23 @@ export function CaptureScreen({ navigation, route }: Props) {
   const [sources, setSources] = useState<Partial<Record<Kind, Source>>>({}); // who sent the slot's next upload
   const [avizOpen, setAvizOpen] = useState(false); // the optional delivery note, opened from its link
   const requested = useRef(new Set<string>());
+  const [drivers, setDrivers] = useState<Driver[] | null>(null); // null: still loading
+  const [driversError, setDriversError] = useState<string | null>(null);
+  const [driverError, setDriverError] = useState<string | null>(null);
+  const [addingDriver, setAddingDriver] = useState(false);
+  const [newDriverCode, setNewDriverCode] = useState<DriverWithCode | null>(null); // shown once, until Done
+  useEffect(() => {
+    listDrivers().then(setDrivers).catch((caught) => setDriversError(errorMessage(caught)));
+  }, []);
+  // Reading the papers keeps the driver, so picking one here saves a step in Review.
+  const pickDriver = async (driverId: string) => {
+    setDriverError(null);
+    try {
+      setShipment(await updateShipment((await ensureShipment()).id, { driverId }));
+    } catch (caught) {
+      setDriverError(errorMessage(caught));
+    }
+  };
 
   // An existing draft is loaded once; a new one starts empty (created at its first save).
   const openedId = useRef(route.params.shipmentId);
@@ -172,7 +183,7 @@ export function CaptureScreen({ navigation, route }: Props) {
     }
   };
 
-  if (reading) return <LoadingView label={t.capture.readingFor(readSeconds)} />;
+  if (reading) return <LoadingView label={t.capture.reading} />;
 
   return (
     <Screen scroll>
@@ -234,6 +245,27 @@ export function CaptureScreen({ navigation, route }: Props) {
             </Card>
           );
         })}
+
+        <Card>
+          <View style={styles.gap}>
+            <FieldRow label={t.review.driver} value={shipment?.driverId ?? ""} options={(drivers ?? []).map((d) => ({ value: d.id, label: d.name }))} onChange={(id) => void pickDriver(id)} />
+            {driversError ? <Banner tone="danger" message={t.review.driversError(driversError)} />
+              : drivers === null ? <Text style={[styles.hint, { color: colors.textMuted }]}>{t.review.loadingDrivers}</Text>
+              : drivers.length === 0 && !addingDriver ? <Text style={[styles.hint, { color: colors.textMuted }]}>{t.drivers.none}</Text> : null}
+            {driverError ? <Banner tone="danger" message={driverError} /> : null}
+            {addingDriver ? (
+              <AddDriverForm onCancel={() => setAddingDriver(false)} onAdded={(d) => {
+                setAddingDriver(false);
+                setNewDriverCode(d);
+                setDrivers((all) => [...(all ?? []), d]);
+                void pickDriver(d.id);
+              }} />
+            ) : (
+              <AppButton label={t.drivers.add} icon="person-add-outline" variant="ghost" onPress={() => setAddingDriver(true)} style={styles.alignStart} />
+            )}
+            {newDriverCode ? <DriverCodeBox name={newDriverCode.name} code={newDriverCode.code} onDone={() => setNewDriverCode(null)} /> : null}
+          </View>
+        </Card>
 
         {shipment || !openedId.current ? <TransportEmailBox shipment={shipment} ensureShipment={ensureShipment} onSaved={setShipment} onDirty={setEmailDirty} /> : null}
 
