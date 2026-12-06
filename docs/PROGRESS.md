@@ -29,6 +29,15 @@ Report template (keep it short):
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 
+### 2026-12-06 · The driver picked on New shipment reaches Review
+- **Done:** a shipment read at 11:27 reached Review with no driver although one was picked on New shipment (its
+  history has no "Edited driverId"; cause not found: the server saves are in order). New shipment now remembers
+  the picked driver and, on Read, saves it again first if the shipment lost it; the picker keeps showing it
+- **Changed:** `frontend/src/web/screens/CaptureScreen.tsx` only
+- **Others must do:** nothing
+- **Next:** the real-model run on the demo laptop
+- **Blocked by:** nothing
+
 ### 2026-12-06 · No unit / no net weight notes gone
 - **Done:** an invoice line with no unit gets one quietly: kg (KGM) when the quantity is a fraction or equals the
   line's weight, else pieces (H87). When only the gross weight is printed, net = gross as before, now without the

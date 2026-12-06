@@ -117,7 +117,10 @@ export function CaptureScreen({ navigation, route }: Props) {
     listDrivers().then(setDrivers).catch((caught) => setDriversError(errorMessage(caught)));
   }, []);
   // Reading the papers keeps the driver, so picking one here saves a step in Review.
+  // The pick is also remembered here: Read sends it again if the saved shipment lost it.
+  const chosenDriver = useRef<string | null>(null);
   const pickDriver = async (driverId: string) => {
+    chosenDriver.current = driverId;
     setDriverError(null);
     try {
       setShipment(await updateShipment((await ensureShipment()).id, { driverId }));
@@ -174,6 +177,10 @@ export function CaptureScreen({ navigation, route }: Props) {
     setReadError(null);
     try {
       if (!shipment) return; // Read is only enabled once something is saved
+      // The driver picked here reaches Review even if a save raced it (a late answer can carry no driver).
+      if (chosenDriver.current && shipment.driverId !== chosenDriver.current) {
+        await updateShipment(shipment.id, { driverId: chosenDriver.current });
+      }
       await readDocuments(shipment.id, { failOnce: failRead });
       kept.current = true; // read: no longer a throwaway draft
       navigation.replace("Review", { shipmentId: shipment.id });
@@ -248,7 +255,7 @@ export function CaptureScreen({ navigation, route }: Props) {
 
         <Card>
           <View style={styles.gap}>
-            <FieldRow label={t.review.driver} value={shipment?.driverId ?? ""} options={(drivers ?? []).map((d) => ({ value: d.id, label: d.name }))} onChange={(id) => void pickDriver(id)} />
+            <FieldRow label={t.review.driver} value={shipment?.driverId ?? chosenDriver.current ?? ""} options={(drivers ?? []).map((d) => ({ value: d.id, label: d.name }))} onChange={(id) => void pickDriver(id)} />
             {driversError ? <Banner tone="danger" message={t.review.driversError(driversError)} />
               : drivers === null ? <Text style={[styles.hint, { color: colors.textMuted }]}>{t.review.loadingDrivers}</Text>
               : drivers.length === 0 && !addingDriver ? <Text style={[styles.hint, { color: colors.textMuted }]}>{t.drivers.none}</Text> : null}
