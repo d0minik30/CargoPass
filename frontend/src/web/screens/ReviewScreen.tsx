@@ -6,6 +6,7 @@
  * Why:  every problem shows next to its field; Approve stays off until nothing blocks it.
  *       Each edit is saved on blur and the backend's new checks replace the old ones.
  */
+import { CommonActions } from "@react-navigation/native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { Ionicons } from "@expo/vector-icons";
 import React, { useCallback, useEffect, useRef, useState } from "react";
@@ -214,7 +215,9 @@ export function ReviewScreen({ navigation, route }: Props) {
         return;
       }
       const approved = await approveShipment(shipmentId);
-      navigation.navigate(needsUit(approved) ? "Declaration" : "ShipmentDetail", { shipmentId });
+      // Approved means reviewed: Review leaves the history, so Back from the next screen goes home (Inbox).
+      const next = needsUit(approved) ? "Declaration" : "ShipmentDetail";
+      navigation.dispatch(CommonActions.reset({ index: 1, routes: [{ name: "Inbox" }, { name: next, params: { shipmentId } }] }));
     } catch (caught) {
       setApproveError(errorMessage(caught));
       await load(); // the server re-checked: show its new checks

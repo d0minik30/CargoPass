@@ -29,6 +29,14 @@ Report template (keep it short):
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 
+### 2026-12-06 · Back after Approve goes home, not to Review
+- **Done:** Approve on Review resets the Shipments stack to Inbox → Declaration (UIT needed) or Shipment detail
+  (no UIT), so the back arrow goes home instead of reopening the approved shipment's Review
+- **Changed:** `frontend/src/web/screens/ReviewScreen.tsx` only
+- **Others must do:** nothing
+- **Next:** the real-model run on the demo laptop
+- **Blocked by:** nothing
+
 ### 2026-12-06 · Real Craiova / Târgoviște trip matches ANAF
 - **Done:** both real trips (Blachere invoices + the UIT e-mail) now give what ANAF accepted, with the local model:
   Craiova 48 pcs, 676 kg net and gross, 45,375.16 lei, invoices 26118460 + 26118459; Târgoviște 5 pcs, 180 kg,
