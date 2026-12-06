@@ -17,7 +17,7 @@ Report template (keep it short):
 
 | Who | Area | Current phase |
 |---|---|---|
-| Dominik (captain) | Backend: shipments, declaration, driver routes | Driver login codes (no names on the phone), rehearsal script; next: real-model run on the demo laptop |
+| Dominik (captain) | Backend: shipments, declaration, driver routes | Review shows problems first, the rest short; next: real-model run on the demo laptop |
 | Roby | AI extraction (`backend/src/modules/ai`) | Invoice and CMR weight safeguards verified on case 02 with the local model. |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator, research numbers, 6 test cases, pitch text and slides done (99.7% accuracy, empty-app demo); next: backup video, app name |
 | Dávid | Operator web app (Expo web) | Add drivers + Inbox columns done; next: Review notes check, shared-backend run |
@@ -28,6 +28,19 @@ Report template (keep it short):
 ## Dominik: backend
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
+
+### 2026-12-06 · Review: problems first, the rest short
+- **Done:** Review now opens with the UIT tag, the counts and Approve (with what still blocks it). Under it,
+  "To fix or check" lists one input per field with an error or warning (errors first), so the operator fixes it
+  right there; a fixed field drops out of the list. A missing plate or driver is listed too. Notes on all goods
+  follow, with a link to the paper. Everything else shows as short read-only lines (Partner, Transport, Route,
+  Goods, Documents), each with Edit for the full form; the transport e-mail moved into Documents → Edit.
+  Checked in the browser on both case-02 shipments: fixing the carrier CUI removed it from the list
+- **Changed:** `web/screens/ReviewScreen.tsx`, new `web/components/SummaryRows.tsx`, `web/components/CheckSummary.tsx`
+  (takes children), `web/i18n/strings.ts` (EN + RO)
+- **Others must do:** Dávid: pull before editing the Review screen
+- **Next:** the real-model run on the demo laptop
+- **Blocked by:** nothing
 
 ### 2026-12-06 · Remove shipment on Review
 - **Done:** Review has a "Remove shipment" button (confirm, "cannot be undone"), then back to Inbox. Shown only

@@ -15,7 +15,8 @@ import { Card } from "../../components/Card";
 import { useWebStrings } from "../i18n/useWebStrings";
 
 
-export function CheckSummary({ shipment }: { shipment: Shipment }) {
+/** `children` (Review): the Approve button and what still blocks it, under the counts. */
+export function CheckSummary({ shipment, children }: { shipment: Shipment; children?: React.ReactNode }) {
   const { colors } = useTheme();
   const t = useWebStrings();
   const errors = shipment.checks.filter((c) => c.level === "error").length;
@@ -42,6 +43,7 @@ export function CheckSummary({ shipment }: { shipment: Shipment }) {
           </>
         )}
       </View>
+      {children}
     </Card>
   );
 }
