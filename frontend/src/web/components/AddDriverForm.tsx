@@ -5,7 +5,7 @@
  *       errors under the fields;
  *       `onAdded` gets the driver's login code, for the parent to show once (DriverCodeBox).
  * Why:  the backend starts with no drivers (FRONTEND-CHANGES §8); without one nothing can be approved.
- *       Settings shows it on the Drivers card, Review opens it under the driver picker.
+ *       The Drivers screen shows it, Review opens it under the driver picker.
  */
 import React, { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";

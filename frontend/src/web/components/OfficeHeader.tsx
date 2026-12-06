@@ -2,7 +2,7 @@
  * web/components/OfficeHeader.tsx
  *
  * What: the right side of the office header, like any desktop web app: the main menu (Shipments,
- *       Settings), our company as declared to ANAF, RO | EN, and an "Office" label (screen readers also hear the e-mail signed in).
+ *       Drivers, Settings), our company as declared to ANAF, RO | EN, and an "Office" label (screen readers also hear the e-mail signed in).
  *       On a narrow window the company and the menu labels make room.
  * Why:  the office runs on a laptop; a phone-style tab bar at the bottom looked out of place.
  */
@@ -18,10 +18,13 @@ import { MIN_TOUCH_SIZE, fontFamily, fontSize, iconSize, radius, spacing } from 
 import type { MainTabParamList } from "../../navigation/types";
 import { useWebStrings } from "../i18n/useWebStrings";
 import { getCompany } from "../services/shipments";
+import { ParcelIcon, TruckIcon } from "./NavIcons";
 
-const SECTIONS: Array<{ tab: keyof MainTabParamList; icon: keyof typeof Ionicons.glyphMap }> = [
-  { tab: "Shipments", icon: "file-tray-full-outline" },
-  { tab: "Settings", icon: "settings-outline" },
+type IconDraw = (p: { size: number; color: string }) => React.ReactElement;
+const SECTIONS: Array<{ tab: keyof MainTabParamList; Icon: IconDraw }> = [
+  { tab: "Shipments", Icon: ParcelIcon },
+  { tab: "Drivers", Icon: TruckIcon },
+  { tab: "Settings", Icon: (p) => <Ionicons name="settings-outline" {...p} /> },
 ];
 
 export function OfficeHeaderRight({ active }: { active: keyof MainTabParamList }) {
@@ -49,9 +52,9 @@ export function OfficeHeaderRight({ active }: { active: keyof MainTabParamList }
   return (
     <View style={styles.row}>
       <View style={styles.menu} accessibilityRole="menubar" accessibilityLabel={t.header.menu}>
-        {SECTIONS.map(({ tab, icon }) => {
+        {SECTIONS.map(({ tab, Icon }) => {
           const on = tab === active;
-          const label = tab === "Shipments" ? t.tabs.shipments : t.tabs.settings;
+          const label = { Shipments: t.tabs.shipments, Drivers: t.tabs.drivers, Settings: t.tabs.settings }[tab];
           return (
             <Pressable
               key={tab}
@@ -61,7 +64,7 @@ export function OfficeHeaderRight({ active }: { active: keyof MainTabParamList }
               accessibilityState={{ selected: on }}
               style={(s) => [styles.item, { backgroundColor: on ? colors.primarySoft : s.pressed ? colors.background : "transparent" }, focusRing(s, colors.text)]}
             >
-              <Ionicons name={icon} size={iconSize.sm} color={on ? colors.primary : colors.textMuted} />
+              <Icon size={iconSize.sm} color={on ? colors.primary : colors.textMuted} />
               {width >= 760 ? <Text style={[styles.itemText, { color: on ? colors.primary : colors.text }]}>{label}</Text> : null}
             </Pressable>
           );

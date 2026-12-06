@@ -29,6 +29,19 @@ Report template (keep it short):
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 
+### 2026-12-06 · Office menu: Drivers section, parcel and truck icons
+- **Done:** the office menu reads Shipments · Drivers · Settings. Shipments has a taped parcel box icon, Drivers a
+  moving truck (both drawn in `web/components/NavIcons.tsx` on Ionicons' grid and stroke). The new Drivers screen
+  holds everything Settings had for drivers: the list (edit name and plate, new login code, delete), Add driver
+  (POST /drivers) and the one-time code box; the list is always open now. Settings keeps account, server, language
+  and theme only. Checked in the browser, EN and RO
+- **Changed:** shared `navigation/types.ts` (`Drivers` tab, `DriversStackParamList`, `DriversProps`) and
+  `navigation/RootNavigator.tsx`; `web/components/DriversCard.tsx` became `web/screens/DriversScreen.tsx`;
+  `tabs.drivers` in `web/i18n/strings.ts`. No route or table change
+- **Others must do:** Dávid: drivers are under the Drivers menu item now, not Settings
+- **Next:** the real-model run on the demo laptop
+- **Blocked by:** nothing
+
 ### 2026-12-06 · CMR number from any CMR, PDF or photo
 - **Done:** code now finds the CMR's own number in any CMR layout: "Nr.", "No.", "N°", "Nummer", "CMR 0091544",
   by a title in DE/EN/FR/RO/PL/IT/ES/HU/NL/CZ/SE, or the only number on the paper. It skips numbers of other things

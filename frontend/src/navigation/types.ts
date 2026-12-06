@@ -17,6 +17,11 @@ export type OperatorStackParamList = {
   ShipmentDetail: { shipmentId: string };
 };
 
+/** Screens inside the "Drivers" tab. */
+export type DriversStackParamList = {
+  DriversHome: undefined;
+};
+
 /** Screens inside the "Settings" tab. */
 export type SettingsStackParamList = {
   SettingsHome: undefined;
@@ -41,9 +46,11 @@ export type DriverStackParamList = {
 /** The office side's bottom tabs. */
 export type MainTabParamList = {
   Shipments: undefined;
+  Drivers: undefined;
   Settings: undefined;
 };
 
+export type DriversProps = NativeStackScreenProps<DriversStackParamList, "DriversHome">;
 export type SettingsProps = NativeStackScreenProps<SettingsStackParamList, "SettingsHome">;
 export type MyTripsProps = NativeStackScreenProps<DriverStackParamList, "MyTrips">;
 export type TripDetailProps = NativeStackScreenProps<DriverStackParamList, "TripDetail">;

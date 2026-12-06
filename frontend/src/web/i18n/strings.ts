@@ -18,7 +18,7 @@ export const webEn = {
     declared: "Declared", delivered: "Delivered", closed: "Closed",
   } as Record<ShipmentStatus, string>,
   doc: { invoice: "Invoice · Factură", cmr: "CMR", aviz: "Delivery note · Aviz" } as Record<DocumentKind, string>,
-  tabs: { shipments: "Shipments", settings: "Settings" },
+  tabs: { shipments: "Shipments", drivers: "Drivers", settings: "Settings" },
   header: {
     menu: "Main menu",
     company: (name: string, cui: string) => `Declaring company: ${name}, CUI ${cui}`,
@@ -366,7 +366,7 @@ export const webRo: WebStrings = {
     declared: "Declarat", delivered: "Livrat", closed: "Închis",
   },
   doc: { invoice: "Factură", cmr: "CMR", aviz: "Aviz de însoțire" },
-  tabs: { shipments: "Transporturi", settings: "Setări" },
+  tabs: { shipments: "Transporturi", drivers: "Șoferi", settings: "Setări" },
   header: {
     menu: "Meniu principal",
     company: (name, cui) => `Firma declarantă: ${name}, CUI ${cui}`,

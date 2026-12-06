@@ -3,7 +3,7 @@
  *
  * What: decides which screens exist:
  *
- *         office (no login) ->  tabs: Shipments (inbox -> capture, review, declaration, detail) | Settings
+ *         office (no login) ->  tabs: Shipments (inbox -> capture, review, declaration, detail) | Drivers | Settings
  *         driver side    ->  not logged in: DriverLogin (the office's code); logged in: MyTrips -> TripDetail, SendPapers
  *                           (the Android app, and the web page ?pane=driver; no login)
  *
@@ -20,9 +20,11 @@ import { PROJECT } from "../config/project";
 import { SettingsScreen } from "../screens/SettingsScreen";
 import { CaptureScreen } from "../web/screens/CaptureScreen";
 import { DeclarationScreen } from "../web/screens/DeclarationScreen";
+import { DriversScreen } from "../web/screens/DriversScreen";
 import { InboxScreen } from "../web/screens/InboxScreen";
 import { BackButton } from "../web/components/BackButton";
 import { HomeButton } from "../web/components/HomeButton";
+import { ParcelIcon, TruckIcon } from "../web/components/NavIcons";
 import { OfficeHeaderRight } from "../web/components/OfficeHeader";
 import { ReviewScreen } from "../web/screens/ReviewScreen";
 import { ShipmentDetailScreen } from "../web/screens/ShipmentDetailScreen";
@@ -38,9 +40,10 @@ import { useWebStrings } from "../web/i18n/useWebStrings";
 import { isDriverMode } from "../services/pane";
 import { useTheme } from "../theme/ThemeContext";
 import { fontFamily, fontSize } from "../theme/tokens";
-import type { DriverLoginStackParamList, DriverStackParamList, MainTabParamList, OperatorStackParamList, SettingsStackParamList } from "./types";
+import type { DriverLoginStackParamList, DriverStackParamList, DriversStackParamList, MainTabParamList, OperatorStackParamList, SettingsStackParamList } from "./types";
 
 const OperatorStack = createNativeStackNavigator<OperatorStackParamList>();
+const DriversStack = createNativeStackNavigator<DriversStackParamList>();
 const SettingsStack = createNativeStackNavigator<SettingsStackParamList>();
 const Tabs = createBottomTabNavigator<MainTabParamList>();
 const DriverStack = createNativeStackNavigator<DriverStackParamList>();
@@ -114,6 +117,15 @@ function OperatorNavigator() {
   );
 }
 
+function DriversNavigator() {
+  const t = useWebStrings();
+  return (
+    <DriversStack.Navigator screenOptions={({ navigation }) => officeHeader(navigation, "Drivers")}>
+      <DriversStack.Screen name="DriversHome" component={DriversScreen} options={{ title: t.drivers.title }} />
+    </DriversStack.Navigator>
+  );
+}
+
 function SettingsNavigator() {
   const t = useWebStrings();
   return (
@@ -123,9 +135,10 @@ function SettingsNavigator() {
   );
 }
 
-const TAB_ICONS: Record<keyof MainTabParamList, keyof typeof Ionicons.glyphMap> = {
-  Shipments: "file-tray-full-outline",
-  Settings: "settings-outline",
+const TAB_ICONS: Record<keyof MainTabParamList, (p: { size: number; color: string }) => React.ReactElement> = {
+  Shipments: (p) => <ParcelIcon {...p} />,
+  Drivers: (p) => <TruckIcon {...p} />,
+  Settings: (p) => <Ionicons name="settings-outline" {...p} />,
 };
 
 function MainTabs() {
@@ -135,10 +148,11 @@ function MainTabs() {
       screenOptions={({ route }) => ({
         headerShown: false, // each tab is a stack with its own header
         tabBarStyle: { display: "none" }, // the office header's menu takes its place
-        tabBarIcon: ({ color, size }) => <Ionicons name={TAB_ICONS[route.name]} size={size} color={color} />,
+        tabBarIcon: ({ color, size }) => TAB_ICONS[route.name]({ size, color }),
       })}
     >
       <Tabs.Screen name="Shipments" component={OperatorNavigator} options={{ tabBarLabel: t.tabs.shipments }} />
+      <Tabs.Screen name="Drivers" component={DriversNavigator} options={{ tabBarLabel: t.tabs.drivers }} />
       <Tabs.Screen name="Settings" component={SettingsNavigator} options={{ tabBarLabel: t.tabs.settings }} />
     </Tabs.Navigator>
   );

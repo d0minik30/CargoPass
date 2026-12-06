@@ -1,11 +1,11 @@
 /**
  * screens/SettingsScreen.tsx
  *
- * What: which account the office acts as, the drivers, which server the app uses,
- *       and the light/dark choice.
+ * What: which account the office acts as, which server the app uses, the language
+ *       and the light/dark choice. Drivers have their own section (web/screens/DriversScreen.tsx).
  * Why:  the first thing to check when a demo misbehaves: wrong server address.
  */
-import React, { useCallback, useState } from "react";
+import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Card } from "../components/Card";
 import { Screen } from "../components/Screen";
@@ -15,8 +15,6 @@ import type { SettingsProps } from "../navigation/types";
 import { useCurrentUser } from "../services/AuthContext";
 import { useTheme, type ThemeMode } from "../theme/ThemeContext";
 import { useWebStrings } from "../web/i18n/useWebStrings";
-import { DriversCard } from "../web/components/DriversCard";
-import { Toast } from "../web/components/Toast";
 import { LanguageSwitch } from "../i18n/LanguageContext";
 import { MIN_TOUCH_SIZE, fontFamily, fontSize, fontWeight, lineHeight, pressed as pressedStyle, radius, spacing } from "../theme/tokens";
 
@@ -38,23 +36,17 @@ function Row({ label, value }: { label: string; value: string }) {
   );
 }
 
-export function SettingsScreen({ navigation }: SettingsProps) {
+export function SettingsScreen(_props: SettingsProps) {
   const { colors, mode, setMode } = useTheme();
   const t = useWebStrings();
   const user = useCurrentUser();
-  const office = user.role !== "driver";
-  const [notice, setNotice] = useState<string | null>(null); // "Kovács István added", at the bottom
-  const hideNotice = useCallback(() => setNotice(null), []);
 
   return (
-    <View style={styles.fill}>
     <Screen scroll>
       <Card title={t.settings.account}>
         <Row label={t.settings.email} value={user.email} />
         <Row label={t.settings.role} value={user.role} />
       </Card>
-
-      {office ? <DriversCard onNotice={setNotice} /> : null}
 
       <Card title={t.settings.server}>
         <Row label="API URL" value={API_BASE_URL} />
@@ -92,13 +84,10 @@ export function SettingsScreen({ navigation }: SettingsProps) {
       </Card>
 
     </Screen>
-    <Toast message={notice} onHide={hideNotice} />
-    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  fill: { flex: 1 },
   langRow: { alignItems: "flex-start" },
   row: { gap: 2 },
   label: { fontSize: fontSize.small, lineHeight: lineHeight.small },
