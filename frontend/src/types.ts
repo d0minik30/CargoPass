@@ -73,6 +73,8 @@ export interface DriverTrip {
   uitValidityDays: number | null;
   /** Photos this driver sent for the trip (papers at loading, CMR / aviz from the road). */
   documentCount: number;
+  /** Of those, pages per paper type ("Papers sent" checklist). Missing on trips saved offline by an older app. */
+  sentPages?: { invoice: number; cmr: number };
   /** TRUCK CHANGED reported, waiting for the office to send it to ANAF; then `plate` is the new one. */
   truckChange: { plate: string } | null;
   /**

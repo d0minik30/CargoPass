@@ -50,6 +50,18 @@ describe("driver photos from the road", () => {
   });
 });
 
+describe("the trip says which papers the driver sent", () => {
+  it("counts the driver's pages per paper type, not the office's", async () => {
+    const before = (await send("d-1", "s-road-2", { kind: "cmr", imageBase64: PNG })).json<{ sentPages: { invoice: number; cmr: number } }>();
+    const s = (await server.app.inject({ method: "GET", url: "/shipments/s-road-2", headers: operator.auth })).json<Shipment>();
+    const byDriver = (kind: string) => s.documents.filter((d) => d.byDriver && d.kind === kind).length;
+    expect(s.documents.some((d) => !d.byDriver && d.kind === "invoice")).toBe(true); // the office's invoice is there
+    expect(before.sentPages).toEqual({ invoice: byDriver("invoice"), cmr: byDriver("cmr") });
+    expect(before.sentPages.invoice).toBe(0);
+    expect(before.sentPages.cmr).toBeGreaterThan(0);
+  });
+});
+
 describe("driver photo validation", () => {
   it("rejects empty readings without saving the photo and keeps AI failures distinct", async () => {
     const ai = createTestAi(() => {

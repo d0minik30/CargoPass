@@ -100,7 +100,7 @@ describe("driver trips", () => {
     expect(trips.map((t) => t.id).sort()).toEqual(["s-expiring", "s-road-2"]);
     const road2 = trips.find((t) => t.id === "s-road-2")!;
     expect(Object.keys(road2).sort()).toEqual(
-      ["clientName", "declarationNeeded", "documentCount", "id", "plate", "routeFrom", "routeTo", "status", "truckChange", "uit", "uitStartDate", "uitValidityDays"].sort(),
+      ["clientName", "declarationNeeded", "documentCount", "id", "plate", "routeFrom", "routeTo", "sentPages", "status", "truckChange", "uit", "uitStartDate", "uitValidityDays"].sort(),
     );
     expect(road2).toMatchObject({ routeFrom: "Petea", routeTo: "Cluj-Napoca", plate: "CJ12ABC", status: "declared", uitValidityDays: 15 });
     expect(JSON.stringify(trips)).not.toMatch(/valueLei|Kraus|GmbH/);

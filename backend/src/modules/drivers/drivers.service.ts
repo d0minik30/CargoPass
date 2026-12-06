@@ -46,6 +46,8 @@ export interface DriverTrip {
   uitValidityDays: number | null;
   /** Photos this trip's driver sent from the road ("2 photos sent"). */
   documentCount: number;
+  /** Of those, pages per paper type, for the "Papers sent" checklist (an old aviz is in the count only). */
+  sentPages: { invoice: number; cmr: number };
   /** The new truck the driver reported, until the office sends it to ANAF (or refuses it). */
   truckChange: { plate: string } | null;
   /**
@@ -70,6 +72,10 @@ export function toDriverTrip(s: Shipment): DriverTrip {
     uitStartDate: s.uitStartDate,
     uitValidityDays: s.uitValidityDays,
     documentCount: s.documents.filter((d) => d.byDriver).length,
+    sentPages: {
+      invoice: s.documents.filter((d) => d.byDriver && d.kind === "invoice").length,
+      cmr: s.documents.filter((d) => d.byDriver && d.kind === "cmr").length,
+    },
     truckChange: s.truckChange,
     declarationNeeded: s.declarationNeeded && {
       ...s.declarationNeeded,

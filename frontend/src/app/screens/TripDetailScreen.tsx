@@ -162,7 +162,21 @@ export function TripDetailScreen({ route, navigation }: TripDetailProps) {
       {saveError ? <Banner tone="danger" title={t.common.notSaved} message={saveError} /> : null}
 
       {state === "papers" ? (
-        <Notice icon="paper-plane-outline" title={t.trip.papersTitle} text={t.trip.papersText} />
+        <Notice icon="paper-plane-outline" title={t.trip.papersTitle} text={t.trip.papersText}>
+          {trip.sentPages
+            ? (["invoice", "cmr"] as const).map((kind) => {
+                const n = trip.sentPages![kind];
+                return (
+                  <View key={kind} style={styles.sentRow}>
+                    <Ionicons name={n > 0 ? "checkmark-circle" : "ellipse-outline"} size={iconSize.md} color={n > 0 ? colors.success : colors.textMuted} />
+                    <Text style={[styles.noticeBody, { color: colors.text }]}>
+                      {t.papers.slot[kind]}: {n > 0 ? t.papers.pages(n) : t.papers.notAdded}
+                    </Text>
+                  </View>
+                );
+              })
+            : null}
+        </Notice>
       ) : null}
 
       {state === "waiting" ? (
@@ -258,7 +272,7 @@ export function TripDetailScreen({ route, navigation }: TripDetailProps) {
   );
 }
 
-function Notice({ icon, title, text, tone = "neutral" }: { icon: keyof typeof Ionicons.glyphMap; title: string; text: string; tone?: "neutral" | "success" | "danger" }) {
+function Notice({ icon, title, text, tone = "neutral", children }: { icon: keyof typeof Ionicons.glyphMap; title: string; text: string; tone?: "neutral" | "success" | "danger"; children?: React.ReactNode }) {
   const { colors } = useTheme();
   const { bg, fg } = {
     neutral: { bg: colors.surface, fg: colors.text },
@@ -271,6 +285,7 @@ function Notice({ icon, title, text, tone = "neutral" }: { icon: keyof typeof Io
       <View style={styles.noticeText}>
         <Text style={[styles.noticeTitle, { color: fg }]}>{title}</Text>
         <Text style={[styles.noticeBody, { color: colors.text }]}>{text}</Text>
+        {children}
       </View>
     </View>
   );
@@ -279,6 +294,7 @@ function Notice({ icon, title, text, tone = "neutral" }: { icon: keyof typeof Io
 const styles = StyleSheet.create({
   page: { padding: spacing.lg, gap: spacing.lg, width: "100%", maxWidth: DRIVER_MAX_WIDTH, alignSelf: "center", flexGrow: 1 },
   head: { gap: spacing.sm },
+  sentRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   route: { fontFamily: fontFamily.condensedBold, fontSize: fontSize.heading, lineHeight: lineHeight.heading },
   client: { fontFamily: fontFamily.medium, fontSize: fontSize.body, lineHeight: lineHeight.body },
   uitBlock: { borderRadius: radius.md, padding: spacing.lg, gap: spacing.md, alignItems: "stretch", overflow: "hidden" },

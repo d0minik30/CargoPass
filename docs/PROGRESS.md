@@ -1323,6 +1323,17 @@ Ran `npm.cmd run ai:accuracy` from `backend/` with LM Studio, provider `openai-c
 
 ## Aron: driver Android app
 
+### 2026-12-06 06:25 · Papers sent checklist on the Trip screen
+- **Done:** the driver's "Papers sent" box lists Factură and CMR, each with ✓ and its page count, or
+  "not added yet". The backend tells the phone how many pages the driver sent per paper type (test in
+  `driverPhotos.test.ts`). Checked on the Android emulator (a trip with no pages yet).
+- **Changed:** `GET /drivers/:id/trips` (and every driver trip answer) has a new field
+  `sentPages: { invoice, cmr }` (`modules/drivers/drivers.service.ts`); shared `frontend/src/types.ts`
+  `DriverTrip.sentPages` (optional: old saved trips lack it); `app/screens/TripDetailScreen.tsx`.
+- **Others must do:** nothing.
+- **Next:** thumbnails of the sent papers (needs a driver image route).
+- **Blocked by:** nothing.
+
 ### 2026-12-06 06:15 · No aviz on the driver app
 - **Done:** Send papers and a trip's Add photos show only Factură and CMR (no aviz link, no aviz card);
   driver texts say "CMR" instead of "CMR / aviz" (EN + RO). Checked on the Android emulator.
