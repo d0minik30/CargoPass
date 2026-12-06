@@ -18,7 +18,9 @@ declares → the UIT back to the same phone.**
 - Non-goal: matching driver photos to a shipment the office already created (attach-to-trip
   already exists: `POST /drivers/:driverId/trips/:tripId/documents`).
 - Non-goal: the driver typing anything beyond what the phone already knows (driver, plate).
-- Anti-goal: reading photos with no operator in the loop (the operator taps Read documents).
+- ~~Anti-goal: reading photos with no operator in the loop.~~ Changed 12-06 (Dominik): the server reads
+  the papers once the phone sends them all (`shipments/autoRead.ts`); the operator steps in only on
+  errors / warnings or a failed reading, and gives the final okay (Approve all) before ANAF.
 - Anti-goal: the driver ever seeing prices or the supplier.
 
 ## Approaches (picked: A)

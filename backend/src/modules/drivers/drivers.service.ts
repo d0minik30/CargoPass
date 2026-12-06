@@ -6,8 +6,9 @@
  *       office (driverLogin); the route guard lets a token reach only its own driver's id, and
  *       a trip of another driver answers 404, like a missing one.
  *       Driver papers (docs/superpowers/specs/2026-12-05-driver-papers-design.md): at loading the
- *       driver starts a draft with their plate and sends the invoice / CMR / aviz photos; the
- *       office reads them (Read documents), reviews and declares; the UIT reaches the same trip.
+ *       driver starts a draft with their plate and sends the invoice / CMR / aviz photos; when all
+ *       are sent the server reads them on its own (shipments/autoRead.ts), the office only steps in
+ *       when a check fails and gives the final okay; the UIT reaches the same trip.
  */
 import { randomUUID } from "node:crypto";
 import type { AppContext } from "../../context";
@@ -27,6 +28,7 @@ import { BORDER_CROSSINGS, COMPANY_NAME, splitAddress } from "../shipments/decla
 import { noUitNeeded } from "../shipments/declarationRule";
 import { blankShipment } from "../shipments/shipments.service";
 import { setSource } from "../shipments/sources";
+import { startAutoRead } from "../shipments/autoRead";
 import type { DocumentKind, Shipment, ShipmentStatus } from "../shipments/shipments.types";
 
 /** Papers a driver can have waiting in the office at once (the routes have no login). */
@@ -244,6 +246,21 @@ function storeTripPage(ctx: AppContext, driverId: string, tripId: string, kind: 
     saveShipment(ctx.db, s);
   })();
   return toDriverTrip(s);
+}
+
+/**
+ * The phone sent every page of the papers: read them now, without waiting for the office.
+ * Answers at once (reading takes a while); the office sees the result in its Inbox.
+ */
+export function papersSent(ctx: AppContext, driverId: string, tripId: string, log: RunnerLog): DriverTrip {
+  const driver = driverOr404(ctx, driverId);
+  const s = driverTripOr404(ctx, driverId, tripId);
+  if (!s.fromDriver || !IN_OFFICE.includes(s.status)) throw new AppError(409, "WRONG_STATUS", "These papers are no longer in the office");
+  if (!s.documents.some((d) => d.byDriver)) throw new AppError(409, "NO_PHOTOS", "Send a photo or PDF of the papers first");
+  s.audit.push({ at: new Date().toISOString(), who: `Driver ${driver.name}`, what: "All papers sent: reading them automatically" });
+  saveShipment(ctx.db, s);
+  void startAutoRead(ctx, s.id, log);
+  return toDriverTrip(findShipment(ctx.db, s.id)!);
 }
 
 /** TRUCK CHANGED on the road: the office approves it and sends it to ANAF (POST /shipments/:id/vehicle). */

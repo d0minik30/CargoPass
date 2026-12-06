@@ -24,7 +24,7 @@ import type { SendPapersProps } from "../../navigation/types";
 import { ApiError } from "../../services/apiClient";
 import { driverError } from "../i18n/driverErrors";
 import { useCurrentDriver } from "../services/DriverContext";
-import { sendTripPage, startPapers } from "../services/driver";
+import { papersSent, sendTripPage, startPapers } from "../services/driver";
 import { pickPdf } from "../services/pickPdf";
 import { ImageTooLargeError, pickImageBase64, type PickedImage } from "../../services/imagePicker";
 import { useTheme } from "../../theme/ThemeContext";
@@ -130,6 +130,8 @@ export function SendPapersScreen({ route, navigation }: SendPapersProps) {
           setSent([...done]);
         }
       }
+      // Papers still in the office (new, or the invoice added later) are read without waiting for the office.
+      if (!existingTrip || route.params.withInvoice) await papersSent(driver.id, id);
       navigation.goBack(); // back to the trip or My trips, which show the new photo count
     } catch (caught) {
       setError(driverError(caught, t));

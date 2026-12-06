@@ -74,7 +74,11 @@ function cardsFor(s: Shipment, now: Date, driverName: DriverName | undefined, t:
     const who = s.driverId ? driverName?.(s.driverId) : undefined;
     // Only the driver and the plate are known before Read documents; the company comes after.
     const heading = [who, s.transport.plate].filter(Boolean).join(" · ") || t.newPapers;
-    cards.push({ kind: "papers", shipmentIds: [s.id], title: heading, reason: fromDriver ? t.photos(fromDriver) : t.waitingForPhotos, at });
+    // Read on their own once the phone sent them all: the operator opens them only when that fails.
+    const reason = s.autoRead?.state === "reading" ? t.readingPapers
+      : s.autoRead?.state === "failed" ? t.readingFailed(s.autoRead.message)
+      : fromDriver ? t.photos(fromDriver) : t.waitingForPhotos;
+    cards.push({ kind: "papers", shipmentIds: [s.id], title: heading, reason, at });
   }
   if (s.status === "needs_review" || s.status === "ready") {
     const errors = s.checks.filter((c) => c.level === "error").map((c) => c.message);

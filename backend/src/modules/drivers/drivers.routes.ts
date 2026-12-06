@@ -11,6 +11,7 @@
  *       POST /drivers/:driverId/shipments                    { plate } (Send papers: starts a draft)
  *       POST /drivers/:driverId/trips/:tripId/delivered
  *       POST /drivers/:driverId/trips/:tripId/documents      (papers: invoice / CMR / aviz; road: CMR / aviz)
+ *       POST /drivers/:driverId/trips/:tripId/papers-sent    (all papers sent: read them automatically)
  *       POST /drivers/:driverId/trips/:tripId/truck-change   { plate } (TRUCK CHANGED)
  * Why:  each driver logs in with their own code and sees only their own trips (no list of names on
  *       the phone). The trip routes show only the driver's view (no prices, no supplier) and can
@@ -29,7 +30,7 @@ import { imageBase64Schema } from "../ai/image";
 import { pdfBase64Schema, plateSchema } from "../shipments/shipments.schema";
 import { DOCUMENT_KINDS } from "../shipments/shipments.types";
 import { currentUser } from "../../middleware/authGuard";
-import { addTripPhoto, deleteDriver, driverLogin, listTrips, markDelivered, newCodeFor, reportTruckChange, startPapers, updateDriver } from "./drivers.service";
+import { addTripPhoto, deleteDriver, papersSent, driverLogin, listTrips, markDelivered, newCodeFor, reportTruckChange, startPapers, updateDriver } from "./drivers.service";
 
 const id = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/);
 const driverParams = z.object({ driverId: id });
@@ -102,6 +103,16 @@ export function registerDriverRoutes(app: FastifyInstance, deps: RouteDeps): voi
     const { driverId, tripId } = parseInput(tripParams, request.params);
     return markDelivered(ctx, driverId, tripId);
   });
+
+  // Starts the model on the papers: per caller the same rate as the AI routes.
+  app.post(
+    "/drivers/:driverId/trips/:tripId/papers-sent",
+    { ...driverOnly, config: { rateLimit: { max: ctx.config.ai.rateLimitMax, timeWindow: "1 minute" } } },
+    async (request) => {
+      const { driverId, tripId } = parseInput(tripParams, request.params);
+      return papersSent(ctx, driverId, tripId, request.log);
+    },
+  );
 
   app.post("/drivers/:driverId/trips/:tripId/truck-change", driverOnly, async (request) => {
     const { driverId, tripId } = parseInput(tripParams, request.params);

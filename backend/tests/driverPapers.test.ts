@@ -12,8 +12,10 @@ import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildXml } from "../src/modules/shipments/declaration";
 import { MAX_OPEN_PAPERS } from "../src/modules/drivers/drivers.service";
+import { autoReadJob } from "../src/modules/shipments/autoRead";
 import type { Shipment } from "../src/modules/shipments/shipments.types";
 import { USER_A, createTestServer, type Session, type TestServer } from "./helpers";
+import { createTestAi } from "./mockAi";
 
 const fixture = (name: string) => readFileSync(join(__dirname, "../eval/extract", name)).toString("base64");
 const PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
@@ -113,6 +115,51 @@ describe("driver sends the papers", () => {
     expect(sent.audit.at(-1)?.what).toBe("Papers sent (invoice, PDF)");
     const file = await server.app.inject({ method: "GET", url: sent.documents[2]!.uri, headers: operator.auth });
     expect(file.headers["content-type"]).toBe("application/pdf");
+  });
+
+  it("reads the papers on its own once the phone says all are sent; the office only gives the final okay", async () => {
+    const { id } = (await start("d-1", { plate: "HU-ABC-123" })).json<{ id: string }>();
+    const sent = (tripId: string, driverId = "d-1") =>
+      server.app.inject({ headers: server.driverAuth(driverId), method: "POST", url: `/drivers/${driverId}/trips/${tripId}/papers-sent` });
+
+    // Nothing to read yet; another driver's papers are not found.
+    expect((await sent(id)).json()).toMatchObject({ error: { code: "NO_PHOTOS" } });
+    await photo("d-1", id, "invoice");
+    await photo("d-1", id, "cmr");
+    expect((await sent(id, "d-2")).statusCode).toBe(404);
+
+    const answer = await sent(id);
+    expect(answer.statusCode).toBe(200);
+    await autoReadJob(id);
+
+    const read = await office(id);
+    expect(read.status).toBe("needs_review");
+    expect(read.autoRead).toMatchObject({ state: "done", message: null });
+    expect(read.transport.plate).toBe("HUABC123");
+    expect(read.audit.map((a) => a.who)).toContain("CargoPass (automatic)");
+    // The test papers carry planted problems: the office is called in, it is not sent to ANAF.
+    expect(read.checks.some((c) => c.level === "error")).toBe(true);
+    expect(read.uit).toBeNull();
+  });
+
+  it("a failed automatic reading keeps the draft and says why", async () => {
+    const down = await createTestServer({ ai: createTestAi(() => { throw new Error("model down"); }) });
+    try {
+      const as = { headers: down.driverAuth("d-1") };
+      const id = (await down.app.inject({ ...as, method: "POST", url: "/drivers/d-1/shipments", payload: { plate: "CJ99NEW" } })).json<{ id: string }>().id;
+      // A PDF is kept by its text layer, without the model; the reading then fails.
+      const pdf = await down.app.inject({ ...as, method: "POST", url: `/drivers/d-1/trips/${id}/documents`, payload: { kind: "invoice", pdfBase64: fixture("invoice-lumiere.pdf") } });
+      expect(pdf.statusCode).toBe(200);
+      expect((await down.app.inject({ ...as, method: "POST", url: `/drivers/d-1/trips/${id}/papers-sent` })).statusCode).toBe(200);
+      await autoReadJob(id);
+      const me = await down.login(USER_A);
+      const s = (await down.app.inject({ method: "GET", url: `/shipments/${id}`, headers: me.auth })).json<Shipment>();
+      expect(s.status).toBe("draft");
+      expect(s.autoRead?.state).toBe("failed");
+      expect(s.autoRead?.message).toBeTruthy();
+    } finally {
+      await down.close();
+    }
   });
 
   it(`caps open papers at ${MAX_OPEN_PAPERS} per driver`, async () => {

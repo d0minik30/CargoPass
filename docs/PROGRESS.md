@@ -17,7 +17,7 @@ Report template (keep it short):
 
 | Who | Area | Current phase |
 |---|---|---|
-| Dominik (captain) | Backend: shipments, declaration, driver routes | Real Craiova / Târgoviște trip matches ANAF's notifications (several invoices per shipment, 2-invoice PDFs, net = gross); next: real-model run on the demo laptop |
+| Dominik (captain) | Backend: shipments, declaration, driver routes | Driver papers read automatically, office only fixes and gives the final okay; next: real-model run on the demo laptop |
 | Roby | AI extraction (`backend/src/modules/ai`) | Invoice and CMR weight safeguards verified on case 02 with the local model. |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator, research numbers, 6 test cases, pitch text and slides done (accuracy now Ministral 3B 98% in PITCH.md, empty-app demo); next: backup video, app name |
 | Dávid | Operator web app (Expo web) | Driver plate required and synced to the phone; driver picked on New shipment; next: dress rehearsal on the shared backend |
@@ -36,6 +36,17 @@ Pipeline, built and left as a checklist: `docs/BACKEND.md`.
   company is still an error
 - **Changed:** `companies/companyLookup.ts`, `shipments/runChecks.ts`, tests, `docs/BACKEND.md`. No route, table or type change
 - **Others must do:** nothing
+- **Next:** the real-model run on the demo laptop
+- **Blocked by:** nothing
+
+### 2026-12-06 · Driver papers read automatically; the office only fixes and okays
+- **Done:** after the phone sends all pages it calls the new `POST /drivers/:driverId/trips/:tripId/papers-sent`;
+  the server runs Read documents + checks itself (audit "CargoPass (automatic)"). Errors → To fix, warnings →
+  Check, all clean → Ready to send, where Approve all is the operator's final okay. Nothing goes to ANAF alone.
+  A failed reading keeps the draft and the Papers card says why.
+- **Changed:** new `backend/src/modules/shipments/autoRead.ts`, `Shipment.autoRead` (backend + `frontend/src/types.ts`),
+  drivers routes/service, phone `SendPapersScreen` + `services/driver.ts`, web `logic/inbox.ts` + strings, tests
+- **Others must do:** Aron: a new APK so the phone calls `papers-sent`; an old APK still works (office reads by hand)
 - **Next:** the real-model run on the demo laptop
 - **Blocked by:** nothing
 

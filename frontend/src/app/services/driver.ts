@@ -105,6 +105,11 @@ export function sendTripPage(driverId: string, tripId: string, kind: DocumentKin
   return driverRequest<DriverTrip>("POST", `${trips(driverId)}/${encodeURIComponent(tripId)}/documents`, { body: { kind, ...page }, timeoutMs: MODEL_READ_TIMEOUT_MS });
 }
 
+/** Every page of papers still in the office is sent: the server reads them on its own. */
+export async function papersSent(driverId: string, tripId: string): Promise<void> {
+  await driverRequest<DriverTrip>("POST", `${trips(driverId)}/${encodeURIComponent(tripId)}/papers-sent`);
+}
+
 /** TRUCK CHANGED on a declared trip: waits as `truckChange` until the office tells ANAF. 409 SAME_PLATE. */
 export function reportTruckChange(driverId: string, tripId: string, plate: string): Promise<DriverTrip> {
   return driverRequest<DriverTrip>("POST", `${trips(driverId)}/${encodeURIComponent(tripId)}/truck-change`, { body: { plate } });

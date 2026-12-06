@@ -175,6 +175,14 @@ test("a driver's papers draft with no photo yet shows a waiting papers card", ()
   assert.equal(cards[0].reason, "Waiting for the photos");
 });
 
+test("papers read automatically: the card says it is reading, or why it failed", () => {
+  const at = NOW.toISOString();
+  const reading = { ...driverDraft([photo("a", "cmr", true)]), autoRead: { state: "reading" as const, at, message: null } };
+  assert.equal(deriveInbox([reading], NOW).needsYou[0].reason, "Reading the papers automatically...");
+  const failed = { ...reading, autoRead: { state: "failed" as const, at, message: "Model down" } };
+  assert.equal(deriveInbox([failed], NOW).needsYou[0].reason, "Could not read them automatically: Model down. Open the papers");
+});
+
 test("an office draft left in Capture is listed under running.drafts", () => {
   const s = { ...driverDraft([photo("a", "invoice")]), driverId: null };
   const inbox = deriveInbox([s], NOW);

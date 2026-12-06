@@ -58,7 +58,12 @@ export interface Shipment {
   transportRequest?: TransportRequest | null;
   /** Backend extra: a confirmation / vehicle change sent to ANAF and not answered yet. */
   anafPending?: AnafPending | null;
+  /** Backend extra: the automatic reading of the driver's papers (autoRead.ts); null or missing: never ran. */
+  autoRead?: AutoRead | null;
 }
+
+/** "reading" while it runs; "failed" keeps the shipment a draft and says why (`message`). */
+export interface AutoRead { state: "reading" | "done" | "failed"; at: string; message: string | null }
 
 /** The transport e-mail: carrier, truck and trailer plates, loading date, border crossing. */
 export interface TransportRequest { text: string; source: DocumentSource; addedBy: string; addedAt: string }

@@ -133,4 +133,6 @@ export interface Shipment {
   audit: AuditEntry[];
   /** The driver started this draft with "Send papers" (set by the backend). */
   fromDriver?: boolean;
+  /** The server reads the driver's papers on its own once all are sent; "failed" says why in `message`. */
+  autoRead?: { state: "reading" | "done" | "failed"; at: string; message: string | null } | null;
 }

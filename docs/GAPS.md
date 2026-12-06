@@ -14,6 +14,8 @@ delete ticked lines after a day.
 
 - [ ] shortcut · a CUI ANAF's register does not know is accepted without a note (our test papers use made-up
       CUIs); for real use make it an error again · `runChecks.ts` (Dominik, 12-06)
+- [ ] shortcut · the automatic reading of driver papers runs in memory: a server restart mid-reading leaves `autoRead: "reading"` (the operator can still tap Read documents); an operator Read documents during it runs a second reading · `modules/shipments/autoRead.ts` (Dominik, 12-06)
+
 - [ ] shortcut · the 2nd and later invoices of a PDF get a document of their own that shares the PDF's
       file (its preview shows the whole PDF) · `extract.ts` (Dominik, 12-06)
 - [ ] shortcut · a rare unit code on a whole quantity (FL, FC: real UN/ECE codes, but on the real invoice
