@@ -21,10 +21,11 @@ import { AppTextField } from "../../components/AppTextField";
 import { Card } from "../../components/Card";
 import { Banner } from "../../components/StateViews";
 import type { SendPapersProps } from "../../navigation/types";
-import { ApiError, errorMessage } from "../../services/apiClient";
+import { ApiError } from "../../services/apiClient";
+import { driverError } from "../i18n/driverErrors";
 import { useCurrentDriver } from "../services/DriverContext";
 import { sendTripPage, startPapers } from "../services/driver";
-import { PdfTooLargeError, pickPdf } from "../services/pickPdf";
+import { pickPdf } from "../services/pickPdf";
 import { ImageTooLargeError, pickImageBase64, type PickedImage } from "../../services/imagePicker";
 import { useTheme } from "../../theme/ThemeContext";
 import { fontFamily, fontSize, iconSize, lineHeight, radius, spacing } from "../../theme/tokens";
@@ -100,7 +101,7 @@ export function SendPapersScreen({ route, navigation }: SendPapersProps) {
         setUnreadable((all) => ({ ...all, [kind]: undefined }));
       }
     } catch (caught) {
-      setError(caught instanceof ImageTooLargeError || caught instanceof PdfTooLargeError ? caught.message : errorMessage(caught));
+      setError(driverError(caught, t));
     }
   };
 
@@ -131,7 +132,7 @@ export function SendPapersScreen({ route, navigation }: SendPapersProps) {
       }
       navigation.goBack(); // back to the trip or My trips, which show the new photo count
     } catch (caught) {
-      setError(errorMessage(caught));
+      setError(driverError(caught, t));
     } finally {
       setSending(false);
     }

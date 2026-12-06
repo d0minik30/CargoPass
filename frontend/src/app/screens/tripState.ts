@@ -6,6 +6,7 @@
  */
 import type { DriverTrip } from "../../types";
 import { uitValidity } from "../../utils/uitValidity.ts";
+import type { Strings } from "../i18n/strings.ts";
 
 export type TripState = "papers" | "waiting" | "noUit" | "declared" | "expired" | "delivered" | "closed";
 
@@ -34,6 +35,12 @@ export function canDeliver(trip: DriverTrip): boolean {
 /** "Petea → Cluj-Napoca"; papers show no route while the office is still reading and fixing it. */
 export function tripTitle(trip: DriverTrip, papersTitle: string): string {
   return tripState(trip) === "papers" || !trip.routeTo ? papersTitle : `${trip.routeFrom} → ${trip.routeTo}`;
+}
+
+/** Why no UIT is needed, in the driver's language (the server's reason is the office's English). */
+export function noUitReason(trip: DriverTrip, s: Strings): string {
+  const kg = trip.declarationNeeded?.grossKg;
+  return kg === undefined ? s.trip.noUitFallback : s.trip.noUitReason(kg.toLocaleString(s.locale));
 }
 
 /** Same as the backend's plate rule: capitals and digits, no spaces or dashes. */

@@ -17,15 +17,16 @@ import { StatusBadge } from "../../components/StatusBadge";
 import { UitCountdown } from "../../components/UitCountdown";
 import type { MyTripsProps } from "../../navigation/types";
 import { useCurrentDriver, useDriver } from "../services/DriverContext";
-import { ApiError, errorMessage } from "../../services/apiClient";
+import { ApiError } from "../../services/apiClient";
+import { driverError } from "../i18n/driverErrors";
 import { loadMyTrips, offlineMessage } from "../services/driver";
-import { syncExpiryReminders } from "../services/expiryNotifications";
+import { notifyTripUpdates, syncExpiryReminders } from "../services/expiryNotifications";
 import { LanguageSwitch, useStrings } from "../../i18n/LanguageContext";
 import { usePoll } from "../../services/usePoll";
 import { useTheme } from "../../theme/ThemeContext";
 import { MIN_TOUCH_SIZE, fontFamily, fontSize, iconSize, lineHeight, pressed as pressedStyle, radius, spacing } from "../../theme/tokens";
 import type { DriverTrip } from "../../types";
-import { TRIP_ORDER, tripState, tripTitle } from "./tripState";
+import { TRIP_ORDER, noUitReason, tripState, tripTitle } from "./tripState";
 
 /** Phone width, also inside the narrow pane of the web presentation. */
 export const DRIVER_MAX_WIDTH = 480;
@@ -46,13 +47,14 @@ export function MyTripsScreen({ navigation }: MyTripsProps) {
     try {
       const { trips: list, offlineSince: since } = await loadMyTrips(driver.id);
       setTrips(list.sort((a, b) => TRIP_ORDER[tripState(a)] - TRIP_ORDER[tripState(b)]));
-      void syncExpiryReminders(list, s); // reschedules only when the trips' UITs (or the language) changed
+      void syncExpiryReminders(list, s, driver.id); // reschedules only when the trips' UITs (or the language) changed
+      if (since === null) void notifyTripUpdates(list, s, driver.id); // a notification per change the office made
       setOfflineSince(since);
       setError(null);
     } catch (caught) {
       // The server no longer knows this driver (removed, or a new database): back to the login.
       if (caught instanceof ApiError && caught.status === 404) return void logOut();
-      setError(errorMessage(caught));
+      setError(driverError(caught, s));
     }
   }, [driver.id, s, logOut]);
 
@@ -141,7 +143,7 @@ function TripCard({ trip, onPress }: { trip: DriverTrip; onPress: () => void }) 
       {trip.documentCount > 0 ? <Text style={[styles.client, { color: colors.textMuted }]}>{s.trips.photosSent(trip.documentCount)}</Text> : null}
       {trip.truckChange ? <Text style={[styles.client, { color: colors.textMuted }]}>{s.trips.truckChangeSent(trip.truckChange.plate)}</Text> : null}
       {state === "noUit" && trip.declarationNeeded ? (
-        <Text style={[styles.client, { color: colors.textMuted }]}>{trip.declarationNeeded.reason}</Text>
+        <Text style={[styles.client, { color: colors.textMuted }]}>{noUitReason(trip, s)}</Text>
       ) : null}
       {state === "declared" && trip.uitStartDate && trip.uitValidityDays ? (
         <UitCountdown startDate={trip.uitStartDate} validityDays={trip.uitValidityDays} />

@@ -31,6 +31,7 @@ import { DriverLoginScreen } from "../app/screens/DriverLoginScreen";
 import { MyTripsScreen } from "../app/screens/MyTripsScreen";
 import { SendPapersScreen } from "../app/screens/SendPapersScreen";
 import { TripDetailScreen } from "../app/screens/TripDetailScreen";
+import { driverNavigation, useOpenTripFromNotification } from "../app/services/notificationTaps";
 import { useAuth } from "../services/AuthContext";
 import { DriverProvider, useDriver } from "../app/services/DriverContext";
 import { LanguageSwitch, useStrings } from "../i18n/LanguageContext";
@@ -63,6 +64,7 @@ function DriverNavigator() {
 function DriverSide() {
   const { driver } = useDriver();
   const s = useStrings();
+  useOpenTripFromNotification(driver?.id ?? null); // a tap on a reminder or trip update opens that trip
   if (driver === undefined) return <LoadingView label={s.common.loading} />;
   if (driver === null) {
     return (
@@ -167,7 +169,7 @@ export function RootNavigator() {
 
   if (DRIVER_MODE) {
     return (
-      <NavigationContainer theme={navigationTheme}>
+      <NavigationContainer ref={driverNavigation} theme={navigationTheme}>
         <DriverProvider>
           <DriverSide />
         </DriverProvider>

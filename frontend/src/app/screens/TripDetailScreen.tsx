@@ -26,15 +26,16 @@ import { Stamp } from "../../components/Stamp";
 import { StatusBadge } from "../../components/StatusBadge";
 import { UitCountdown } from "../../components/UitCountdown";
 import type { TripDetailProps } from "../../navigation/types";
-import { errorMessage } from "../../services/apiClient";
+import { driverError } from "../i18n/driverErrors";
 import { useCurrentDriver } from "../services/DriverContext";
 import { loadMyTrips, markDelivered, offlineMessage, reportTruckChange } from "../services/driver";
+import { notifyTripUpdates } from "../services/expiryNotifications";
 import { usePoll } from "../../services/usePoll";
 import { useTheme } from "../../theme/ThemeContext";
 import { fontFamily, fontSize, iconSize, lineHeight, qrColors, radius, spacing } from "../../theme/tokens";
 import type { DriverTrip } from "../../types";
 import { DRIVER_MAX_WIDTH } from "./MyTripsScreen";
-import { canDeliver, isPlate, normalisePlate, tripState, tripTitle } from "./tripState";
+import { canDeliver, isPlate, noUitReason, normalisePlate, tripState, tripTitle } from "./tripState";
 import { useStrings } from "../../i18n/LanguageContext";
 
 const QR_SIZE = 200;
@@ -81,12 +82,13 @@ export function TripDetailScreen({ route, navigation }: TripDetailProps) {
     try {
       const { trips, offlineSince: since } = await loadMyTrips(driver.id);
       setTrip(trips.find((t) => t.id === tripId) ?? null);
+      if (since === null) void notifyTripUpdates(trips, t, driver.id); // the office may answer while the trip is open
       setOfflineSince(since);
       setError(null);
     } catch (caught) {
-      setError(errorMessage(caught));
+      setError(driverError(caught, t));
     }
-  }, [driver.id, tripId]);
+  }, [driver.id, tripId, t]);
 
   // On focus and every 3 s: the office's changes (new UIT, closed) show up with no pull to refresh.
   usePoll(load);
@@ -105,7 +107,7 @@ export function TripDetailScreen({ route, navigation }: TripDetailProps) {
       setConfirming(false);
       await load();
     } catch (caught) {
-      setSaveError(errorMessage(caught));
+      setSaveError(driverError(caught, t));
     } finally {
       setSaving(false);
     }
@@ -118,7 +120,7 @@ export function TripDetailScreen({ route, navigation }: TripDetailProps) {
       setTrip(await reportTruckChange(driver.id, tripId, normalisePlate(plate)));
       setNewPlate(null);
     } catch (caught) {
-      setSaveError(errorMessage(caught));
+      setSaveError(driverError(caught, t));
     } finally {
       setSaving(false);
     }
@@ -171,7 +173,7 @@ export function TripDetailScreen({ route, navigation }: TripDetailProps) {
         <Notice
           icon="checkmark-circle-outline"
           title={t.trip.noUitTitle}
-          text={t.trip.noUitText(trip.declarationNeeded?.reason ?? t.trip.noUitFallback)}
+          text={t.trip.noUitText(noUitReason(trip, t))}
           tone="success"
         />
       ) : null}

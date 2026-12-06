@@ -14,6 +14,8 @@ import { en, type Strings } from "../i18n/strings.ts";
 export interface Reminder {
   /** Stable per trip and moment, so the same plan is never scheduled twice. */
   id: string;
+  /** The trip a tap on the reminder opens. */
+  tripId: string;
   at: Date;
   title: string;
   body: string;
@@ -29,8 +31,8 @@ export function planReminders(trips: DriverTrip[], now: Date = new Date(), s: St
     const day = (offset: number) => new Date(lastValidDay.getFullYear(), lastValidDay.getMonth(), lastValidDay.getDate() + offset, REMIND_HOUR);
     const route = `${trip.routeFrom} → ${trip.routeTo}`;
     const candidates: Reminder[] = [
-      { id: `uit-${trip.id}-2days`, at: day(-1), title: s.reminders.twoDaysTitle, body: s.reminders.twoDaysBody(route, trip.plate) },
-      { id: `uit-${trip.id}-last`, at: day(0), title: s.reminders.lastDayTitle, body: s.reminders.lastDayBody(route) },
+      { id: `uit-${trip.id}-2days`, tripId: trip.id, at: day(-1), title: s.reminders.twoDaysTitle, body: s.reminders.twoDaysBody(route, trip.plate) },
+      { id: `uit-${trip.id}-last`, tripId: trip.id, at: day(0), title: s.reminders.lastDayTitle, body: s.reminders.lastDayBody(route) },
     ];
     plan.push(...candidates.filter((r) => r.at > now));
   }

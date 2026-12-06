@@ -36,5 +36,5 @@ test("trips without a running UIT get none: waiting, delivered, closed", () => {
 test("reminders come in the driver's language", () => {
   const plan = planReminders([trip({})], at(2026, 12, 5, 10), ro);
   assert.equal(plan[0].title, "UIT-ul expiră în 2 zile");
-  assert.match(plan[1].body, /expiră la noapte/);
+  assert.match(plan[1].body, /expiră diseară/);
 });

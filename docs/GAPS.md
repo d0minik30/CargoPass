@@ -181,7 +181,7 @@ From the `// shortcut:` comments in `frontend/src` (12-05):
 - [x] missing · driver picks their name (no login) and the app uses the backend routes; still mock · `app/services/driver.ts` (`9d4ee89`, `63fdbe9`); now a code login, no names (`38601fd`)
 - [x] missing · TRUCK CHANGED button (SHOULD) (`e58fedf`)
 - [x] missing · expiry push notification (SHOULD) (`6e78b19`)
-- [ ] later · tapping an expiry reminder opens the app, not that trip (Aron, 12-05)
+- [x] (Dominik 12-06: `app/services/notificationTaps.ts`; trip updates too) later · tapping an expiry reminder opens the app, not that trip (Aron, 12-05)
 - [ ] shortcut · trip detail filters the list (no single-trip route) · `TripDetailScreen.tsx`
 - [x] missing · CMR / papers photo upload from the driver app (decided 12-05; route asked of Dominik in `HANDOFFS.md`) (Aron, 12-05) (`9b2a608`)
 - [x] missing · CMR / aviz photo from the road on an existing trip (route is live, no button on Trip yet) (Aron, 12-05) (`e58fedf`)
@@ -190,10 +190,11 @@ From the `// shortcut:` comments in `frontend/src` (12-05):
       that sends them when back online would help · `app/services/driver.ts` (Dominik, 12-05)
 - [x] (`571ec61`: auto-forget on 404) shortcut · a saved driver the server no longer knows shows "Not found" until the driver taps "Not you?" · `MyTripsScreen.tsx` (Aron, 12-05)
 - [ ] shortcut · `fontFamily.bold`, `condensed`, `condensedBold` are kept as names but are all Overpass 600 now (not bold, not condensed); rename when the screens are next touched · `theme/tokens.ts` (Aron, 12-05)
-- [ ] shortcut · in Romanian, texts that come from the server stay English: error messages and the no-UIT reason ("420 kg, 6,200 lei: below both thresholds"); the backend would need a language or codes · `app/i18n/strings.ts` (Aron, 12-05)
+- [x] (Dominik 12-06: the app says them by error code, `app/i18n/driverErrors.ts`, and words the no-UIT reason from `grossKg`) shortcut · in Romanian, texts that come from the server stay English: error messages and the no-UIT reason ("420 kg, 6,200 lei: below both thresholds"); the backend would need a language or codes · `app/i18n/strings.ts` (Aron, 12-05)
 - [x] (`78619c0`) later · the operator web app is English only; it can reuse `app/i18n` the same way (Aron, 12-05)
 - [x] (`571ec61`: 48 dp now) later · the RO | EN switch is 36 px high, under the 48 dp minimum (seen at 360 px on My trips) · `LanguageSwitch` (Aron, 12-05)
-- [ ] later · the Romanian texts were written by Aron's agent; a native speaker should read `app/i18n/strings.ts` (`ro`) once (Aron, 12-05)
+- [ ] later · the Romanian texts were written by Aron's agent; a native speaker should read `app/i18n/strings.ts` (`ro`) once (Aron, 12-05). Dominik's agent proofread them 12-06 ("la noapte" → "diseară", "în loc" → "în schimb", 6 more); still worth a native read
+- [ ] shortcut · trip-update notifications (UIT arrived, truck change answered, closed) come from the app's own 3 s check, not a server push: they show while the app is open or briefly in the background, not after it is swiped away · `app/services/expiryNotifications.ts` (Dominik, 12-06)
 
 ## Nobody yet
 

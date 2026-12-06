@@ -51,9 +51,10 @@ export interface DriverTrip {
   /**
    * Does this load need a UIT? `required: false` = no UIT (below 500 kg and 10,000 lei): the
    * trip is ready to drive once approved (`ready`), and Delivered works without a UIT.
-   * null = not worked out yet (papers still in the office).
+   * null = not worked out yet (papers still in the office). `grossKg` is the load's gross weight, so
+   * the phone can say the reason in its own language (`reason` is the office's English). No value: no prices.
    */
-  declarationNeeded: { required: boolean; reason: string } | null;
+  declarationNeeded: { required: boolean; reason: string; grossKg: number } | null;
 }
 
 /** Built field by field, so nothing else of the shipment (prices, supplier) can leak. */
@@ -70,7 +71,10 @@ export function toDriverTrip(s: Shipment): DriverTrip {
     uitValidityDays: s.uitValidityDays,
     documentCount: s.documents.filter((d) => d.byDriver).length,
     truckChange: s.truckChange,
-    declarationNeeded: s.declarationNeeded,
+    declarationNeeded: s.declarationNeeded && {
+      ...s.declarationNeeded,
+      grossKg: Math.round(s.goods.reduce((sum, g) => sum + (g.grossKg ?? 0), 0)),
+    },
   };
 }
 

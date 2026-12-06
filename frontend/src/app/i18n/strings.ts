@@ -4,7 +4,8 @@
  * What: every text of the driver app, in English and Romanian.
  * Why:  drivers are Romanian; a missing Romanian text fails the build (`ro: Strings`).
  *       Pure (no React Native) so the reminder planner and its tests can use it.
- *       Messages that come from the server stay in English (shortcut, see GAPS).
+ *       The server answers in English: the app says its errors (`errors`, by code, in
+ *       app/i18n/driverErrors.ts) and the no-UIT reason (`trip.noUitReason`) itself.
  */
 
 export type Lang = "en" | "ro";
@@ -56,6 +57,7 @@ export const en = {
     waitingText: "The UIT code appears here as soon as ANAF issues it.",
     noUitTitle: "No UIT needed for this load",
     noUitFallback: "Below 500 kg and 10,000 lei",
+    noUitReason: (kg: string) => `${kg} kg, below both limits (500 kg and 10,000 lei)`,
     noUitText: (reason: string) => `${reason}. You can drive; tap Delivered at unloading.`,
     uitLabel: "UIT code · Simulated ANAF",
     qrLabel: "QR code of the UIT",
@@ -131,6 +133,37 @@ export const en = {
     lastDayTitle: "UIT expires tonight",
     lastDayBody: (route: string) => `The UIT for ${route} expires tonight. Deliver today or call the office.`,
   },
+  /** Shown as a phone notification when the office changes a trip (app/services/tripUpdates.ts). */
+  updates: {
+    channel: "Trip updates",
+    uitTitle: "UIT received",
+    uitBody: (route: string, plate: string) => `${route}, truck ${plate}. You can leave.`,
+    noUitTitle: "No UIT needed",
+    noUitBody: (route: string) => `${route}: you can leave without a UIT.`,
+    truckOkTitle: "Truck change approved",
+    truckOkBody: (plate: string) => `The UIT now names truck ${plate}.`,
+    truckNoTitle: "Truck change refused",
+    truckNoBody: (plate: string) => `Keep driving truck ${plate}, or call the office.`,
+    closedTitle: "Trip closed",
+    closedBody: (route: string) => `The office closed ${route}. Nothing left to do.`,
+  },
+  /** The server's errors, said by the app (by code: app/i18n/driverErrors.ts). */
+  errors: {
+    generic: "Something went wrong. Try again.",
+    network: "Cannot reach the office's server. Check your internet.",
+    timeout: "The server is taking long to answer. Try again in a minute.",
+    wrongCode: "This code is not valid. Ask the office for your code.",
+    notYours: "This trip is no longer yours. Pull down to refresh.",
+    changed: "The office changed this trip in the meantime. Pull down to refresh.",
+    samePlate: "This is already the truck on the UIT.",
+    truckPending: "The office has not answered the truck change yet.",
+    tooManyPapers: "Several papers already wait for the office. Wait until it reads them.",
+    checkInput: "Check what you typed and try again.",
+    tooManyTries: "Too many tries. Wait a minute and try again.",
+    readFailed: "The papers could not be checked. Try again.",
+    photoTooLarge: "This photo is too large. Pick a smaller one or crop it.",
+    pdfTooLarge: "This PDF is too large (over 4 MB). Send a photo of the paper instead.",
+  },
 };
 
 export type Strings = typeof en;
@@ -144,7 +177,7 @@ export const ro: Strings = {
     tryAgain: "Încearcă din nou",
     cancel: "Anulează",
     noInternet: "Fără internet",
-    notSaved: "Nesalvat",
+    notSaved: "Nu s-a salvat",
   },
   login: {
     title: "Autentificare",
@@ -165,7 +198,7 @@ export const ro: Strings = {
     cardLabel: (title, client, plate) => `${title}, ${client}, camion ${plate}`,
     opensTrip: "Deschide cursa",
     photosSent: (n) => `${roCount(n, "fotografie trimisă", "fotografii trimise")}`,
-    truckChangeSent: (plate) => `Schimbarea camionului pe ${plate} a fost trimisă`,
+    truckChangeSent: (plate) => `Schimbarea camionului cu ${plate} a fost trimisă`,
     papersTitle: "Acte pentru birou",
     offline: (when) => `Se afișează cursele salvate ${when}. Codul UIT și QR-ul funcționează fără internet.`,
   },
@@ -180,12 +213,13 @@ export const ro: Strings = {
     waitingText: "Codul UIT apare aici imediat ce ANAF îl emite.",
     noUitTitle: "Nu este nevoie de UIT pentru această încărcătură",
     noUitFallback: "Sub 500 kg și 10.000 lei",
+    noUitReason: (kg) => `${kg} kg, sub ambele praguri (500 kg și 10.000 lei)`,
     noUitText: (reason) => `${reason}. Poți pleca; apasă „Livrat” la descărcare.`,
     uitLabel: "Cod UIT · ANAF simulat",
     qrLabel: "Codul QR al UIT-ului",
     expiredTitle: "Sună la birou",
     expiredText: "Acest UIT a expirat. Nu continua drumul până când biroul nu declară din nou cursa.",
-    truckChangeTitle: "Schimbarea camionului trimisă, se așteaptă biroul",
+    truckChangeTitle: "Schimbarea camionului a fost trimisă; se așteaptă biroul",
     truckChangeText: (plate) =>
       `Camion nou: ${plate}. Biroul anunță ANAF; UIT-ul rămâne valabil. „Livrat” se deblochează după ce biroul aprobă sau respinge schimbarea.`,
     delivered: "Livrat",
@@ -206,7 +240,7 @@ export const ro: Strings = {
     title: "Trimite actele",
     addTitle: "Adaugă fotografii",
     hintNew: "Fotografiază actele primite la încărcare sau adaugă-le ca PDF. Biroul le citește și trimite declarația; codul UIT apare apoi în Cursele mele.",
-    hintExisting: "Fotografiază CMR-ul pentru această cursă. Biroul îl vede la transport.",
+    hintExisting: "Fotografiază CMR-ul pentru această cursă. Biroul îl vede împreună cu transportul.",
     plate: "Număr de înmatriculare",
     plateError: "Folosește majuscule și cifre, de exemplu CJ12ABC.",
     slot: { cmr: "CMR", invoice: "Factură" },
@@ -222,8 +256,8 @@ export const ro: Strings = {
     takePhoto: "Fotografiază",
     choose: "Alege",
     notSent: "Netrimis",
-    unreadable: "Fotografia e neclară sau nu se vede nimic pe ea. Fă-o din nou.",
-    unreadablePdf: "PDF-ul nu are text (e scanat?). Fotografiază actul în loc.",
+    unreadable: "Fotografia e neclară sau nu se vede nimic pe ea. Fă din nou fotografia.",
+    unreadablePdf: "PDF-ul nu are text (e scanat?). Fotografiază actul în schimb.",
     sendN: (n) => `Trimite ${roCount(n, "pagină", "pagini")}`,
     sendPhoto: "Trimite fotografia",
     sendHint: "Trimite actele la birou",
@@ -238,7 +272,7 @@ export const ro: Strings = {
     delivered: "Livrat",
     closed: "Închis",
     expired: "UIT expirat",
-    waiting: "Se așteaptă UIT",
+    waiting: "Se așteaptă UIT-ul",
     papers: "Acte trimise",
     noUit: "Fără UIT",
   },
@@ -252,8 +286,37 @@ export const ro: Strings = {
   reminders: {
     twoDaysTitle: "UIT-ul expiră în 2 zile",
     twoDaysBody: (route, plate) => `UIT-ul pentru ${route} expiră în 2 zile (camion ${plate}).`,
-    lastDayTitle: "UIT-ul expiră la noapte",
-    lastDayBody: (route) => `UIT-ul pentru ${route} expiră la noapte. Livrează azi sau sună la birou.`,
+    lastDayTitle: "UIT-ul expiră diseară",
+    lastDayBody: (route) => `UIT-ul pentru ${route} expiră diseară. Livrează azi sau sună la birou.`,
+  },
+  updates: {
+    channel: "Noutăți despre curse",
+    uitTitle: "UIT primit",
+    uitBody: (route, plate) => `${route}, camion ${plate}. Poți pleca.`,
+    noUitTitle: "Nu e nevoie de UIT",
+    noUitBody: (route) => `${route}: poți pleca fără UIT.`,
+    truckOkTitle: "Schimbarea camionului a fost aprobată",
+    truckOkBody: (plate) => `UIT-ul are acum camionul ${plate}.`,
+    truckNoTitle: "Schimbarea camionului a fost respinsă",
+    truckNoBody: (plate) => `Continuă cu camionul ${plate} sau sună la birou.`,
+    closedTitle: "Cursă închisă",
+    closedBody: (route) => `Biroul a închis cursa ${route}. Nu mai ai nimic de făcut.`,
+  },
+  errors: {
+    generic: "Ceva nu a mers. Încearcă din nou.",
+    network: "Serverul biroului nu răspunde. Verifică internetul.",
+    timeout: "Serverul răspunde greu. Încearcă din nou peste un minut.",
+    wrongCode: "Codul nu este valid. Cere-i biroului codul tău.",
+    notYours: "Această cursă nu mai este a ta. Trage în jos ca să reîmprospătezi.",
+    changed: "Biroul a modificat între timp această cursă. Trage în jos ca să reîmprospătezi.",
+    samePlate: "Acesta este deja camionul de pe UIT.",
+    truckPending: "Biroul nu a răspuns încă la schimbarea camionului.",
+    tooManyPapers: "Mai multe acte așteaptă deja la birou. Așteaptă să le citească.",
+    checkInput: "Verifică ce ai scris și încearcă din nou.",
+    tooManyTries: "Prea multe încercări. Așteaptă un minut și încearcă din nou.",
+    readFailed: "Actele nu au putut fi verificate. Încearcă din nou.",
+    photoTooLarge: "Fotografia este prea mare. Alege una mai mică sau decupeaz-o.",
+    pdfTooLarge: "PDF-ul este prea mare (peste 4 MB). Trimite o fotografie a actului în schimb.",
   },
 };
 

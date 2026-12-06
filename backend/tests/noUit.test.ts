@@ -50,7 +50,7 @@ describe("no UIT needed", () => {
 
     const trips = (await server.app.inject({ headers: server.driverAuth("d-1"), method: "GET", url: "/drivers/d-1/trips" })).json<Array<{ id: string; status: string; uit: string | null; declarationNeeded: unknown }>>();
     expect(trips.find((t) => t.id === "s-small")).toMatchObject({
-      status: "ready", uit: null, declarationNeeded: { required: false, reason: "420 kg, 6,200 lei: below both thresholds" },
+      status: "ready", uit: null, declarationNeeded: { required: false, reason: "420 kg, 6,200 lei: below both thresholds", grossKg: 420 },
     });
 
     expect((await server.app.inject({ headers: server.driverAuth("d-1"), method: "POST", url: "/drivers/d-1/trips/s-small/delivered" })).json()).toMatchObject({ status: "delivered" });

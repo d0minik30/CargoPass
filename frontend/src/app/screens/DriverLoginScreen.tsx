@@ -12,7 +12,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppButton } from "../../components/AppButton";
 import { AppTextField } from "../../components/AppTextField";
 import { Banner } from "../../components/StateViews";
-import { errorMessage } from "../../services/apiClient";
+import { driverError } from "../i18n/driverErrors";
 import { useDriver } from "../services/DriverContext";
 import { useStrings } from "../../i18n/LanguageContext";
 import { useTheme } from "../../theme/ThemeContext";
@@ -44,7 +44,7 @@ export function DriverLoginScreen() {
     try {
       await logIn(code);
     } catch (caught) {
-      setError(errorMessage(caught));
+      setError(driverError(caught, s));
       setBusy(false);
     }
   };

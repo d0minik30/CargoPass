@@ -280,6 +280,12 @@ Details: Dávid's and Aron's sections in `PROGRESS.md`.
 
 ## For Aron (driver Android)
 
+- [ ] FYI (from Dominik, 12-06): **driver notifications and Romanian.** The phone now notifies when the office changes a
+      trip (UIT arrived, no UIT needed, truck change approved / refused, closed; `app/services/tripUpdates.ts`, own Android
+      channel "Trip updates"); a tap on any notification, expiry reminders included, opens that trip (`notificationTaps.ts`,
+      a ref on the driver `NavigationContainer`). Server errors are said by the app per error code (`app/i18n/driverErrors.ts`),
+      the no-UIT reason from `declarationNeeded.grossKg`. Please try them on the phone in your next APK
+
 - [ ] FYI (from Dominik, 12-06): Send papers now uses the office's Capture layout (a card per paper: preview, name,
       page count; Aviz behind "Add an aviz (optional)"), and fills the plate with the office's plate for the driver
       (`Driver.plate`, from login / `/drivers/me`), else the last trip's. Please check it on the phone in your next APK

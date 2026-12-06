@@ -29,6 +29,20 @@ Report template (keep it short):
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 
+### 2026-12-06 · Driver app: trip notifications, reminder taps, Romanian errors
+- **Done:** the phone notifies when the office changes a trip: UIT received, no UIT needed, truck change approved or
+  refused, trip closed (from the 3 s check, so while the app is open or briefly in the background; asked for the
+  permission at the first check, not at the UIT moment). Tapping any notification, expiry reminders included, opens that
+  trip. Server errors are said by the app in the driver's language, by error code; the no-UIT reason too ("420 kg, sub
+  ambele praguri (500 kg și 10.000 lei)"). Proofread the Romanian texts (8 fixes, e.g. "expiră diseară"). Checked:
+  6 new logic tests, the Romanian login error in the browser; notifications themselves only show on a phone (not tested)
+- **Changed:** `drivers.service.ts` (`DriverTrip.declarationNeeded.grossKg`, weight only: still no prices),
+  shared `frontend/src/types.ts`, shared `navigation/RootNavigator.tsx` (ref + tap hook on the driver side);
+  new `app/services/tripUpdates.ts`, `notificationTaps.ts`, `app/i18n/driverErrors.ts`
+- **Others must do:** Aron: try the notifications on the phone in the next APK (HANDOFFS)
+- **Next:** the real-model run on the demo laptop
+- **Blocked by:** nothing
+
 ### 2026-12-06 · Remove a shipment in any status
 - **Done:** the shipment screen (on the road, delivered, closed, no UIT) has "Remove shipment" at the bottom, with
   a confirm, then back to Inbox. While a UIT is still running the confirm says it stays valid at ANAF (cancel it

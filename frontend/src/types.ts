@@ -77,9 +77,10 @@ export interface DriverTrip {
   truckChange: { plate: string } | null;
   /**
    * Is a UIT needed (over 500 kg gross or 10,000 lei)? `required: false` on a `ready` trip = drive
-   * with no UIT. null = not worked out yet, which is NOT "no UIT".
+   * with no UIT. null = not worked out yet, which is NOT "no UIT". `reason` is the office's English;
+   * the phone words it from `grossKg` (the load's gross weight) in the driver's language.
    */
-  declarationNeeded: { required: boolean; reason: string } | null;
+  declarationNeeded: { required: boolean; reason: string; grossKg?: number } | null;
 }
 
 // --- Operator web: shipment as the operator sees it (docs/superpowers/specs/2026-12-05-frontend-design.md) ---
