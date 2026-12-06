@@ -1,7 +1,8 @@
 /**
  * web/components/AddDriverForm.tsx
  *
- * What: a name field and "Add driver": the office adds a driver (POST /drivers), errors under the field.
+ * What: a name field and "Add driver": the office adds a driver (POST /drivers), errors under the field;
+ *       `onAdded` gets the driver's login code, for the parent to show once (DriverCodeBox).
  * Why:  the backend starts with no drivers (FRONTEND-CHANGES §8); without one nothing can be approved.
  *       Settings shows it on the Drivers card, Review opens it under the driver picker.
  */
@@ -12,11 +13,11 @@ import { AppTextField } from "../../components/AppTextField";
 import { errorMessage } from "../../services/apiClient";
 import { useTheme } from "../../theme/ThemeContext";
 import { fontFamily, fontSize, lineHeight, spacing } from "../../theme/tokens";
-import type { Driver } from "../../types";
+import type { DriverWithCode } from "../../types";
 import { useWebStrings } from "../i18n/useWebStrings";
 import { createDriver } from "../services/shipments";
 
-export function AddDriverForm({ onAdded, onCancel }: { onAdded: (driver: Driver) => void; onCancel?: () => void }) {
+export function AddDriverForm({ onAdded, onCancel }: { onAdded: (driver: DriverWithCode) => void; onCancel?: () => void }) {
   const { colors } = useTheme();
   const t = useWebStrings().drivers;
   const [name, setName] = useState("");

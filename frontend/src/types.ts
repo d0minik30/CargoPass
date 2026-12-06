@@ -100,7 +100,9 @@ export interface ShipmentDocument {
 export type FieldSourceKey = "partner" | "goods" | "transport.plate" | "transport.trailerPlate" | "transport.carrier" | "transport.date" | "route.endAddress" | "route.borderCrossing" | "driverId";
 export interface FieldSource { from: "invoice" | "cmr" | "aviz" | "driver" | "operator" | "request"; documentId?: string | null; by?: string | null; at?: string | null }
 export interface AuditEntry { at: string; who: string; what: string }
-export interface Driver { id: string; name: string }
+export interface Driver { id: string; name: string; /** Office list only: false = no login code yet (give one with "New code"). */ hasCode?: boolean }
+/** A driver with their login code: answered once, by "Add driver" and "New code". */
+export interface DriverWithCode extends Driver { code: string }
 export interface Shipment {
   id: string; status: ShipmentStatus; createdAt: string;
   operationType: 10;

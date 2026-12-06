@@ -4,7 +4,7 @@
  * What: everything the operator screens do with shipments (routes in docs/PROJECT.md §2.6).
  * Why:  screens never touch the store or fetch directly; every write adds an audit entry.
  */
-import type { Driver, DocumentKind, Shipment } from "../../types";
+import type { Driver, DocumentKind, Shipment, DriverWithCode } from "../../types";
 import { API_BASE_URL } from "../../config/api";
 import { ApiError, MODEL_READ_TIMEOUT_MS, apiRequest } from "../../services/apiClient";
 import { getAccessToken } from "../../services/tokenStorage";
@@ -121,9 +121,14 @@ export async function listDrivers(): Promise<Driver[]> {
   return apiRequest<Driver[]>("GET", "/drivers");
 }
 
-/** The office adds a driver by name (2-80 characters); 400 on a bad name. */
-export async function createDriver(name: string): Promise<Driver> {
-  return apiRequest<Driver>("POST", "/drivers", { body: { name: name.trim() } });
+/** The office adds a driver by name (2-80 characters); 400 on a bad name. Answers the login code, once. */
+export async function createDriver(name: string): Promise<DriverWithCode> {
+  return apiRequest<DriverWithCode>("POST", "/drivers", { body: { name: name.trim() } });
+}
+
+/** A new login code for the driver: the old code and the phone logged in with it stop working. */
+export async function renewDriverCode(id: string): Promise<DriverWithCode> {
+  return apiRequest<DriverWithCode>("POST", `/drivers/${encodeURIComponent(id)}/code`);
 }
 
 /** The office corrects a driver's name (2-80 characters). */

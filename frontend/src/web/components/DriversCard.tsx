@@ -2,7 +2,8 @@
  * web/components/DriversCard.tsx
  *
  * What: Settings' "Drivers" card: the list, rename a driver in place, delete one (asks first; the
- *       server refuses while the driver is on an open shipment), and add a new one.
+ *       server refuses while the driver is on an open shipment), give a new login code (the old
+ *       phone is logged out), and add a new one. A new code is shown once, in a DriverCodeBox.
  * Why:  the backend starts with no drivers; the office keeps the list right. `onNotice` shows the
  *       result at the bottom of the screen ("Kovács István added").
  */
@@ -17,9 +18,10 @@ import { errorMessage } from "../../services/apiClient";
 import { useTheme } from "../../theme/ThemeContext";
 import { MIN_TOUCH_SIZE, fontFamily, fontSize, iconSize, lineHeight, radius, spacing } from "../../theme/tokens";
 import { focusRing } from "../../components/focusRing";
-import type { Driver } from "../../types";
+import type { Driver, DriverWithCode } from "../../types";
 import { useWebStrings } from "../i18n/useWebStrings";
-import { deleteDriver, listDrivers, renameDriver } from "../services/shipments";
+import { deleteDriver, listDrivers, renameDriver, renewDriverCode } from "../services/shipments";
+import { DriverCodeBox } from "./DriverCodeBox";
 import { AddDriverForm } from "./AddDriverForm";
 import { RemovePageButton } from "./RemovePageButton";
 
@@ -30,6 +32,18 @@ export function DriversCard({ onNotice }: { onNotice: (message: string) => void 
   const [loadError, setLoadError] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null); // driver id being renamed
   const [open, setOpen] = useState(false); // the list drops down from its button; adding stays below
+  const [shownCode, setShownCode] = useState<DriverWithCode | null>(null); // shown once, until Done
+  const [codeError, setCodeError] = useState<string | null>(null);
+
+  const renew = async (d: Driver) => {
+    setCodeError(null);
+    try {
+      setShownCode(await renewDriverCode(d.id));
+      await load();
+    } catch (caught) {
+      setCodeError(`${t.couldNotRenew}: ${errorMessage(caught)}`);
+    }
+  };
 
   const load = () => listDrivers().then((d) => { setDrivers(d); setLoadError(null); }).catch((caught) => setLoadError(errorMessage(caught)));
   useEffect(() => { void load(); }, []);
@@ -51,15 +65,19 @@ export function DriversCard({ onNotice }: { onNotice: (message: string) => void 
         ) : (
           <View key={d.id} style={[styles.row, { borderColor: colors.border }]}>
             <Text style={[styles.name, { color: colors.text }]}>{d.name}</Text>
+            {d.hasCode === false ? <Text style={[styles.text, { color: colors.warning }]}>{t.noCode}</Text> : null}
             <View style={styles.actions}>
               <AppButton label={t.edit} icon="create-outline" variant="ghost" onPress={() => setEditing(d.id)} accessibilityHint={d.name} />
+              <AppButton label={t.newCode} icon="key-outline" variant="ghost" onPress={() => void renew(d)} accessibilityHint={t.newCodeHint(d.name)} />
               <RemovePageButton key={d.id} label={t.delete} confirmText={t.deleteConfirm(d.name)} confirmLabel={t.delete} errorTitle={t.couldNotDelete}
                 onRemove={async () => { await deleteDriver(d.id); onNotice(t.deleted(d.name)); await load(); }} />
             </View>
           </View>
         ),
       )}
-      <AddDriverForm onAdded={(d) => { onNotice(t.added(d.name)); void load(); }} />
+      {codeError ? <Banner tone="danger" message={codeError} /> : null}
+      {shownCode ? <DriverCodeBox name={shownCode.name} code={shownCode.code} onDone={() => setShownCode(null)} /> : null}
+      <AddDriverForm onAdded={(d) => { onNotice(t.added(d.name)); setShownCode(d); void load(); }} />
     </Card>
   );
 }

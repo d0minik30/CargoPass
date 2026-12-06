@@ -13,6 +13,7 @@ import { Modal, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensio
 import { AppButton } from "../../components/AppButton";
 import { Card } from "../../components/Card";
 import { AddDriverForm } from "../components/AddDriverForm";
+import { DriverCodeBox } from "../components/DriverCodeBox";
 import { CheckSummary } from "../components/CheckSummary";
 import { TransportEmailBox } from "../components/TransportEmailBox";
 import { BorderPicker } from "../components/BorderPicker";
@@ -31,7 +32,7 @@ import { needsUit } from "../logic/inbox";
 import { canRemovePages } from "../logic/pages";
 import { parseNumber } from "../logic/parseNumber";
 import { fieldSourceLine } from "../logic/sources";
-import type { Driver, FieldCheck, FieldSource, FieldSourceKey, GoodsLine, Shipment } from "../../types";
+import type { Driver, FieldCheck, FieldSource, FieldSourceKey, GoodsLine, Shipment, DriverWithCode } from "../../types";
 import { useWebStrings } from "../i18n/useWebStrings";
 import type { WebStrings } from "../i18n/strings";
 import { useLang } from "../../i18n/LanguageContext";
@@ -110,6 +111,7 @@ export function ReviewScreen({ navigation, route }: Props) {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [drivers, setDrivers] = useState<Driver[] | null>(null); // null: still loading
   const [addingDriver, setAddingDriver] = useState(false);
+  const [newDriverCode, setNewDriverCode] = useState<DriverWithCode | null>(null); // shown once, until Done
   const [showNotes, setShowNotes] = useState(false);
   const [driversError, setDriversError] = useState<string | null>(null);
   const [saveState, setSaveState] = useState<"saving" | "done" | null>(null);
@@ -340,6 +342,7 @@ export function ReviewScreen({ navigation, route }: Props) {
               {addingDriver ? (
                 <AddDriverForm onCancel={() => setAddingDriver(false)} onAdded={(d) => {
                   setAddingDriver(false);
+                  setNewDriverCode(d);
                   setDrivers((all) => [...(all ?? []), d]);
                   listDrivers().then(setDrivers).catch(() => undefined); // the added one is already listed
                   save("driverId", () => ({ driverId: d.id }));
@@ -347,6 +350,7 @@ export function ReviewScreen({ navigation, route }: Props) {
               ) : (
                 <AppButton label={t.drivers.add} icon="person-add-outline" variant="ghost" onPress={() => setAddingDriver(true)} style={styles.alignStart} />
               )}
+              {newDriverCode ? <DriverCodeBox name={newDriverCode.name} code={newDriverCode.code} onDone={() => setNewDriverCode(null)} /> : null}
             </Card>
 
             <Card style={across(2)} title={t.review.cardRoute}>
