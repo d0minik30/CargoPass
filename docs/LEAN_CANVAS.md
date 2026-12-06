@@ -41,7 +41,7 @@ still to be agreed by the team.
 - One mistake costs at least **20,000 lei**, and from the 2nd offence part of the goods is confiscated.
 - The UIT reaches the driver over WhatsApp; expired UITs are one of the 3 most fined mistakes.
 
-*Existing alternatives:* SmartBill, Oblio and Saga (they only declare your own sales invoices); SPV + Excel + WhatsApp.
+*Existing alternatives:* SmartBill, Oblio and Saga (automatic for sales; Oblio and Saga declare purchases too, but someone types the foreign invoice in); SPV + Excel + WhatsApp.
 
 **Customer segments**
 - Forwarding and transport companies, declaring for clients dozens of times a day.
@@ -51,7 +51,7 @@ still to be agreed by the team.
 *Early adopters:* accountants who declare imports for their clients (like the one we talked to).
 
 **Unique value proposition**
-> SmartBill declares what you sell. We declare what you buy, from the German invoice to the driver's phone.
+> The supplier's invoice goes in. The UIT comes out on the driver's phone.
 
 **Solution**
 - AI reads the supplier invoice and the CMR (tested in 11 languages).
