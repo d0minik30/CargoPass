@@ -19,6 +19,7 @@ const BY_CODE: Record<string, keyof Strings["errors"]> = {
   SAME_PLATE: "samePlate",
   TRUCK_CHANGE_PENDING: "truckPending",
   TOO_MANY_PAPERS: "tooManyPapers",
+  TRIP_RUNNING: "tripRunning",
   VALIDATION_ERROR: "checkInput",
   RATE_LIMITED: "tooManyTries",
   AI_OUTPUT_INVALID: "readFailed",

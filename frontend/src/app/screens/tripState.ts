@@ -32,6 +32,15 @@ export function canDeliver(trip: DriverTrip): boolean {
   return (state === "declared" || state === "noUit") && !trip.truckChange;
 }
 
+/**
+ * On the road: a UIT (even an expired one) or no UIT needed, not delivered yet. Same rule as the
+ * server's: new papers (Send papers) only once this trip is delivered, one load at a time.
+ */
+export function onTheRoad(trip: DriverTrip): boolean {
+  const state = tripState(trip);
+  return state === "declared" || state === "expired" || state === "noUit";
+}
+
 /** "Petea → Cluj-Napoca"; papers show no route while the office is still reading and fixing it. */
 export function tripTitle(trip: DriverTrip, papersTitle: string): string {
   return tripState(trip) === "papers" || !trip.routeTo ? papersTitle : `${trip.routeFrom} → ${trip.routeTo}`;

@@ -26,7 +26,7 @@ import { usePoll } from "../../services/usePoll";
 import { useTheme } from "../../theme/ThemeContext";
 import { MIN_TOUCH_SIZE, fontFamily, fontSize, iconSize, lineHeight, pressed as pressedStyle, radius, spacing } from "../../theme/tokens";
 import type { DriverTrip } from "../../types";
-import { TRIP_ORDER, noUitReason, tripState, tripTitle } from "./tripState";
+import { TRIP_ORDER, noUitReason, onTheRoad, tripState, tripTitle } from "./tripState";
 
 /** Phone width, also inside the narrow pane of the web presentation. */
 export const DRIVER_MAX_WIDTH = 480;
@@ -77,6 +77,8 @@ export function MyTripsScreen({ navigation }: MyTripsProps) {
 
   if (error && !trips) return <ErrorView message={error} onRetry={() => void load()} />;
   if (!trips) return <LoadingView label={s.trips.loading} />;
+  // One load at a time: Send papers waits until the trip on the road is delivered (the server refuses it too).
+  const busy = trips.some(onTheRoad);
 
   return (
     <FlatList
@@ -96,10 +98,12 @@ export function MyTripsScreen({ navigation }: MyTripsProps) {
           <AppButton
             label={s.papers.title}
             icon="camera"
-            accessibilityHint={s.trips.sendPapersHint}
+            accessibilityHint={busy ? s.trips.finishTripFirst : s.trips.sendPapersHint}
             size="large"
+            disabled={busy}
             onPress={() => navigation.navigate("SendPapers", { plate: driver.plate || trips.find((t) => t.plate)?.plate || null })}
           />
+          {busy ? <Text style={[styles.busyHint, { color: colors.textMuted }]}>{s.trips.finishTripFirst}</Text> : null}
         </View>
       }
       ListEmptyComponent={<EmptyView icon="car-outline" title={s.trips.emptyTitle} hint={s.trips.emptyHint} />}
@@ -160,6 +164,7 @@ const styles = StyleSheet.create({
   list: { padding: spacing.lg, gap: spacing.md, width: "100%", maxWidth: DRIVER_MAX_WIDTH, alignSelf: "center", flexGrow: 1 },
   card: { minHeight: MIN_TOUCH_SIZE, borderWidth: 1, borderRadius: radius.md, padding: spacing.lg, gap: spacing.sm },
   header: { gap: spacing.md },
+  busyHint: { fontFamily: fontFamily.regular, fontSize: fontSize.body, lineHeight: lineHeight.body, marginTop: -spacing.sm },
   cardTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   routeLine: { flex: 1 },
   routeRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },

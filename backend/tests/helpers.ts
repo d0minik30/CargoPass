@@ -72,6 +72,8 @@ export interface TestServer {
   login: (email: string) => Promise<Session>;
   /** Headers of a phone logged in as this driver (a session made directly, as POST /drivers/login does). */
   driverAuth: (driverId: string) => { authorization: string };
+  /** The driver taps Delivered on every trip on the road, so they may send new papers (one load at a time). */
+  finishTrips: (driverId: string) => Promise<void>;
   close: () => Promise<void>;
 }
 
@@ -109,12 +111,22 @@ export async function createTestServer(options: { env?: Record<string, string>; 
     return { authorization: `Bearer ${session.token}` };
   };
 
+  const finishTrips = async (driverId: string) => {
+    const headers = driverAuth(driverId);
+    const trips = (await app.inject({ headers, method: "GET", url: `/drivers/${driverId}/trips` })).json<Array<{ id: string; status: string }>>();
+    for (const trip of trips.filter((t) => t.status === "declared" || t.status === "ready")) {
+      const done = await app.inject({ headers, method: "POST", url: `/drivers/${driverId}/trips/${trip.id}/delivered` });
+      if (done.statusCode !== 200) throw new Error(`Test Delivered failed for ${trip.id}: ${done.statusCode}`);
+    }
+  };
+
   return {
     app,
     ctx,
     passwords,
     login,
     driverAuth,
+    finishTrips,
     close: async () => {
       await app.close();
       db.close();

@@ -57,6 +57,7 @@ describe("where papers and fields come from", () => {
   });
 
   it("driver papers and road photos are the driver's", async () => {
+    await server.finishTrips("d-1"); // new papers only once the trip on the road is delivered
     const trip = (await server.app.inject({ headers: server.driverAuth("d-1"), method: "POST", url: "/drivers/d-1/shipments", payload: { plate: "CJ99NEW" } })).json<{ id: string }>();
     await server.app.inject({ headers: server.driverAuth("d-1"), method: "POST", url: `/drivers/d-1/trips/${trip.id}/documents`, payload: { kind: "invoice", imageBase64: PNG } });
     await server.app.inject({ headers: server.driverAuth("d-1"), method: "POST", url: "/drivers/d-1/trips/s-road-2/documents", payload: { kind: "cmr", imageBase64: PNG } });

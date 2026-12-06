@@ -38,6 +38,17 @@ Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 - **Next:** the real-model run on the demo laptop
 - **Blocked by:** nothing
 
+### 2026-12-06 · One load at a time: no Send papers while a trip is on the road
+- **Done:** a driver with a trip on the road (UIT, expired UIT, or no UIT needed, not delivered) cannot send
+  new papers: My trips greys out Send papers and says to tap Delivered first; the server refuses it too
+  (409 `TRIP_RUNNING`, EN/RO message). A trip's own "add papers" on Trip detail is unchanged. 1 new test
+- **Changed:** `drivers.service.ts` (`onTheRoad`, shared with Delivered), `tests/helpers.ts` (`finishTrips`: the
+  seeded drivers start on the road), driverPapers + sources tests; app `MyTripsScreen`, `tripState.onTheRoad`,
+  `strings.ts`, `driverErrors.ts`. No route, table or shared type change
+- **Others must do:** nothing
+- **Next:** the real-model run on the demo laptop
+- **Blocked by:** nothing
+
 ### 2026-12-06 · Made-up carrier CUIs accepted
 - **Done:** a carrier CUI that ANAF's register does not know (our made-up test CUIs, e.g. 90020003) no longer
   gives an error or a warning. Also fixed: ANAF answers an unknown CUI with HTTP 404, which we read as "ANAF did

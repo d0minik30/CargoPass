@@ -34,6 +34,8 @@ import type { DocumentKind, Shipment, ShipmentStatus } from "../shipments/shipme
 /** Papers a driver can have waiting in the office at once (the routes have no login). */
 export const MAX_OPEN_PAPERS = 5;
 const IN_OFFICE: ShipmentStatus[] = ["draft", "needs_review"];
+/** On the road: a UIT issued (even an expired one), or approved with no UIT needed, and not delivered yet. */
+const onTheRoad = (s: Shipment) => s.status === "declared" || (s.status === "ready" && noUitNeeded(s));
 
 /** One trip as the driver sees it. Mirrors `DriverTrip` in frontend/src/types.ts. */
 export interface DriverTrip {
@@ -158,7 +160,12 @@ function driverTripOr404(ctx: AppContext, driverId: string, tripId: string): Shi
 /** "Send papers" at loading: a draft with this driver and truck, waiting for the photos. */
 export function startPapers(ctx: AppContext, driverId: string, plate: string): DriverTrip {
   const driver = driverOr404(ctx, driverId);
-  const open = listDriverShipments(ctx.db, driverId).filter((s) => s.fromDriver && IN_OFFICE.includes(s.status));
+  const theirs = listDriverShipments(ctx.db, driverId);
+  // One load at a time: the next papers only once the trip on the road is delivered.
+  if (theirs.some(onTheRoad)) {
+    throw new AppError(409, "TRIP_RUNNING", "Finish the trip on the road (Delivered) before sending new papers");
+  }
+  const open = theirs.filter((s) => s.fromDriver && IN_OFFICE.includes(s.status));
   if (open.length >= MAX_OPEN_PAPERS) {
     throw new AppError(409, "TOO_MANY_PAPERS", `${MAX_OPEN_PAPERS} papers are already waiting for the office`);
   }
@@ -280,8 +287,7 @@ export function markDelivered(ctx: AppContext, driverId: string, tripId: string)
   const driver = driverOr404(ctx, driverId);
   const s = driverTripOr404(ctx, driverId, tripId);
   if (s.status === "delivered") return toDriverTrip(s);
-  const drivable = s.status === "declared" || (s.status === "ready" && noUitNeeded(s));
-  if (!drivable) throw new AppError(409, "WRONG_STATUS", "Only a trip with a UIT (or one that needs none) can be marked delivered");
+  if (!onTheRoad(s)) throw new AppError(409, "WRONG_STATUS", "Only a trip with a UIT (or one that needs none) can be marked delivered");
   // The truck change must reach ANAF (or be refused) while the UIT is still on the road.
   if (s.truckChange) throw new AppError(409, "TRUCK_CHANGE_PENDING", "The office has not answered the truck change yet");
   s.status = "delivered";

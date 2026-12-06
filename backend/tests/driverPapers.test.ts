@@ -25,6 +25,9 @@ let operator: Session;
 beforeAll(async () => {
   server = await createTestServer();
   operator = await server.login(USER_A);
+  // Both test drivers start with a trip on the road; new papers come only after it is delivered.
+  await server.finishTrips("d-1");
+  await server.finishTrips("d-2");
 });
 afterAll(async () => {
   await server.close();
@@ -40,6 +43,20 @@ const office = async (id: string) =>
   (await server.app.inject({ method: "GET", url: `/shipments/${id}`, headers: operator.auth })).json<Shipment>();
 
 describe("driver sends the papers", () => {
+  it("refuses new papers while a trip is on the road, until it is delivered", async () => {
+    const road = await createTestServer();
+    try {
+      const send = () => road.app.inject({ headers: road.driverAuth("d-1"), method: "POST", url: "/drivers/d-1/shipments", payload: { plate: "CJ99NEW" } });
+      const refused = await send();
+      expect(refused.statusCode).toBe(409);
+      expect(refused.json()).toMatchObject({ error: { code: "TRIP_RUNNING" } });
+      await road.finishTrips("d-1");
+      expect((await send()).statusCode).toBe(201);
+    } finally {
+      await road.close();
+    }
+  });
+
   it("starts a draft with the driver's truck, shown on their trips", async () => {
     const response = await start("d-1", { plate: "cj 99-new" });
     expect(response.statusCode).toBe(201);
@@ -145,6 +162,7 @@ describe("driver sends the papers", () => {
   it("a failed automatic reading keeps the draft and says why", async () => {
     const down = await createTestServer({ ai: createTestAi(() => { throw new Error("model down"); }) });
     try {
+      await down.finishTrips("d-1");
       const as = { headers: down.driverAuth("d-1") };
       const id = (await down.app.inject({ ...as, method: "POST", url: "/drivers/d-1/shipments", payload: { plate: "CJ99NEW" } })).json<{ id: string }>().id;
       // A PDF is kept by its text layer, without the model; the reading then fails.
