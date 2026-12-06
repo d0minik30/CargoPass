@@ -11,7 +11,7 @@
  */
 import { Ionicons } from "@expo/vector-icons";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
-import { DarkTheme, DefaultTheme, NavigationContainer, type Theme as NavigationTheme } from "@react-navigation/native";
+import { DarkTheme, DefaultTheme, NavigationContainer, StackActions, type NavigationProp, type ParamListBase, type Theme as NavigationTheme } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import React, { useMemo } from "react";
 import { Platform, StyleSheet, View } from "react-native";
@@ -24,6 +24,7 @@ import { DeclarationScreen } from "../web/screens/DeclarationScreen";
 import { InboxScreen } from "../web/screens/InboxScreen";
 import { BackButton } from "../web/components/BackButton";
 import { HomeButton } from "../web/components/HomeButton";
+import { OfficeHeaderRight } from "../web/components/OfficeHeader";
 import { ReviewScreen } from "../web/screens/ReviewScreen";
 import { ShipmentDetailScreen } from "../web/screens/ShipmentDetailScreen";
 import { DriverLoginScreen } from "../app/screens/DriverLoginScreen";
@@ -74,21 +75,35 @@ function DriverSide() {
   return <DriverNavigator key={driver.id} />;
 }
 
+/**
+ * The office header on every screen of both tabs: back arrow (when there is a screen behind),
+ * the CargoPass wordmark (Home = the Inbox), the title; on the right the menu, our company,
+ * RO | EN and who is signed in. It replaces the phone-style tab bar.
+ */
+function officeHeader(navigation: NavigationProp<ParamListBase>, active: keyof MainTabParamList) {
+  // A screen behind in this tab's own stack (canGoBack() would also count the other tab).
+  const behind = navigation.getState().index > 0;
+  return {
+    headerTitleStyle: { fontFamily: fontFamily.condensedBold, fontSize: fontSize.title + 2 },
+    headerLeft: () => (
+      <View style={styles.headerLeft}>
+        {behind ? <BackButton onPress={() => navigation.goBack()} /> : null}
+        <HomeButton
+          onPress={() => {
+            if (behind) navigation.dispatch(StackActions.popToTop());
+            navigation.getParent()?.navigate("Shipments", { screen: "Inbox" });
+          }}
+        />
+      </View>
+    ),
+    headerRight: () => <OfficeHeaderRight active={active} />,
+  };
+}
+
 function OperatorNavigator() {
   const t = useWebStrings();
   return (
-    <OperatorStack.Navigator
-      screenOptions={({ navigation }) => ({
-        headerTitleStyle: { fontFamily: fontFamily.condensedBold, fontSize: fontSize.title + 2 },
-        // A back arrow (when there is a screen behind) and "Home", which goes back to the Inbox.
-        headerLeft: () => (
-          <View style={styles.headerLeft}>
-            {navigation.canGoBack() ? <BackButton onPress={() => navigation.goBack()} /> : null}
-            <HomeButton onPress={() => navigation.popToTop()} />
-          </View>
-        ),
-      })}
-    >
+    <OperatorStack.Navigator screenOptions={({ navigation }) => officeHeader(navigation, "Shipments")}>
       <OperatorStack.Screen name="Inbox" component={InboxScreen} options={{ title: t.inbox.title }} />
       <OperatorStack.Screen name="Capture" component={CaptureScreen} options={{ title: t.capture.title }} />
       <OperatorStack.Screen name="Review" component={ReviewScreen} options={{ title: t.review.title }} />
@@ -101,7 +116,7 @@ function OperatorNavigator() {
 function SettingsNavigator() {
   const t = useWebStrings();
   return (
-    <SettingsStack.Navigator>
+    <SettingsStack.Navigator screenOptions={({ navigation }) => officeHeader(navigation, "Settings")}>
       <SettingsStack.Screen name="SettingsHome" component={SettingsScreen} options={{ title: t.settings.title }} />
       <SettingsStack.Screen name="AiPlayground" component={AiPlaygroundScreen} options={{ title: "AI Playground" }} />
     </SettingsStack.Navigator>
@@ -119,6 +134,7 @@ function MainTabs() {
     <Tabs.Navigator
       screenOptions={({ route }) => ({
         headerShown: false, // each tab is a stack with its own header
+        tabBarStyle: { display: "none" }, // the office header's menu takes its place
         tabBarIcon: ({ color, size }) => <Ionicons name={TAB_ICONS[route.name]} size={size} color={color} />,
       })}
     >

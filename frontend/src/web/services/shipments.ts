@@ -176,3 +176,13 @@ export async function refuseVehicleChange(id: string): Promise<Shipment> {
 export async function confirmDelivery(id: string, kind: "full" | "partial" | "rejected", note?: string): Promise<Shipment> {
   return apiRequest<Shipment>("POST", path(id, "/confirm"), { body: { kind, note } });
 }
+
+/** Our company as declared to ANAF (the header shows it); asked once per page load. */
+let company: Promise<{ name: string; cui: string }> | null = null;
+export function getCompany(): Promise<{ name: string; cui: string }> {
+  company ??= apiRequest<{ name: string; cui: string }>("GET", "/company").catch((error: unknown) => {
+    company = null; // try again next time
+    throw error;
+  });
+  return company;
+}

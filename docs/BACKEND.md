@@ -71,6 +71,7 @@ Every change adds an audit line (who, when, what) to the shipment.
 | Truck change | `modules/shipments/vehicle.ts` | driver's request → `modifVehicul` for the UIT → new plate; or refuse |
 | Exchange rates | `modules/rates/` | BNR reference rates (`EXCHANGE_RATES=bnr\|off`), `GET /exchange-rates/:currency` |
 | Driver routes | `modules/drivers/`, `middleware/driverGuard.ts` | login with the office's code, trip list without prices, Delivered tap, photos from the road, truck change |
+| Company | `GET /company` in `modules/shipments/shipments.routes.ts` | our name + CUI as declared (`declaration.ts` constants), for the office header |
 | Driver codes | `security/driverCodes.ts` | 8 characters (`K7QM-4TXP`), stored only as an HMAC with `DATA_KEY`; `POST /drivers` answers it once, `POST /drivers/:driverId/code` renews it (old phone logged out) |
 | ANAF simulator | `modules/anaf/` (Krisztian) | validates with ANAF's real XSD + Schematron, gives UITs |
 | AI task | `modules/ai/tasks/shipmentExtract.ts` | one photo or text → `DocumentReading` (prompt, strict JSON schema, mock = demo values); Roby tunes it |

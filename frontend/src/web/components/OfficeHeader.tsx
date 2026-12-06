@@ -1,0 +1,104 @@
+/**
+ * web/components/OfficeHeader.tsx
+ *
+ * What: the right side of the office header, like any desktop web app: the main menu (Shipments,
+ *       Settings), our company as declared to ANAF, RO | EN, and who is signed in (an initial).
+ *       On a narrow window the company and the menu labels make room.
+ * Why:  the office runs on a laptop; a phone-style tab bar at the bottom looked out of place.
+ */
+import { Ionicons } from "@expo/vector-icons";
+import { useNavigation, type NavigationProp, type ParamListBase } from "@react-navigation/native";
+import React, { useEffect, useState } from "react";
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { focusRing } from "../../components/focusRing";
+import { LanguageSwitch } from "../../i18n/LanguageContext";
+import { useAuth } from "../../services/AuthContext";
+import { useTheme } from "../../theme/ThemeContext";
+import { MIN_TOUCH_SIZE, fontFamily, fontSize, iconSize, radius, spacing } from "../../theme/tokens";
+import type { MainTabParamList } from "../../navigation/types";
+import { useWebStrings } from "../i18n/useWebStrings";
+import { getCompany } from "../services/shipments";
+
+const SECTIONS: Array<{ tab: keyof MainTabParamList; icon: keyof typeof Ionicons.glyphMap }> = [
+  { tab: "Shipments", icon: "file-tray-full-outline" },
+  { tab: "Settings", icon: "settings-outline" },
+];
+
+export function OfficeHeaderRight({ active }: { active: keyof MainTabParamList }) {
+  const { colors } = useTheme();
+  const t = useWebStrings();
+  const { state } = useAuth();
+  const navigation = useNavigation<NavigationProp<ParamListBase>>();
+  const { width } = useWindowDimensions();
+  const [company, setCompany] = useState<{ name: string; cui: string } | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    getCompany().then(
+      (found) => !cancelled && setCompany(found),
+      () => undefined, // the header works without it
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const email = state.status === "signedIn" ? state.user.email : null;
+  const roomy = width >= 1100;
+
+  return (
+    <View style={styles.row}>
+      <View style={styles.menu} accessibilityRole="menubar" accessibilityLabel={t.header.menu}>
+        {SECTIONS.map(({ tab, icon }) => {
+          const on = tab === active;
+          const label = tab === "Shipments" ? t.tabs.shipments : t.tabs.settings;
+          return (
+            <Pressable
+              key={tab}
+              onPress={() => navigation.getParent()?.navigate(tab)}
+              accessibilityRole="menuitem"
+              accessibilityLabel={label}
+              accessibilityState={{ selected: on }}
+              style={(s) => [styles.item, { backgroundColor: on ? colors.primarySoft : s.pressed ? colors.background : "transparent" }, focusRing(s, colors.text)]}
+            >
+              <Ionicons name={icon} size={iconSize.sm} color={on ? colors.primary : colors.textMuted} />
+              {width >= 760 ? <Text style={[styles.itemText, { color: on ? colors.primary : colors.text }]}>{label}</Text> : null}
+            </Pressable>
+          );
+        })}
+      </View>
+
+      {company && roomy ? (
+        <View style={[styles.company, { borderColor: colors.border }]} accessible accessibilityLabel={t.header.company(company.name, company.cui)}>
+          <Ionicons name="business-outline" size={iconSize.sm} color={colors.textMuted} />
+          <View>
+            <Text style={[styles.companyName, { color: colors.text }]} numberOfLines={1}>{company.name}</Text>
+            <Text style={[styles.companyCui, { color: colors.textMuted }]}>CUI {company.cui}</Text>
+          </View>
+        </View>
+      ) : null}
+
+      <LanguageSwitch />
+
+      {email ? (
+        <View style={[styles.avatar, { backgroundColor: colors.primary }]} accessible accessibilityLabel={t.header.signedInAs(email)}>
+          <Text style={[styles.avatarText, { color: colors.onPrimary }]}>{email.charAt(0).toUpperCase()}</Text>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+const AVATAR = 36;
+
+const styles = StyleSheet.create({
+  row: { flexDirection: "row", alignItems: "center", gap: spacing.md, marginRight: spacing.md },
+  menu: { flexDirection: "row", gap: spacing.xs },
+  item: { minHeight: MIN_TOUCH_SIZE, flexDirection: "row", alignItems: "center", gap: spacing.sm, paddingHorizontal: spacing.md, borderRadius: radius.md },
+  itemText: { fontFamily: fontFamily.semibold, fontSize: fontSize.body },
+  company: { flexDirection: "row", alignItems: "center", gap: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.xs, borderLeftWidth: 1, maxWidth: 260 },
+  companyName: { fontFamily: fontFamily.semibold, fontSize: fontSize.small },
+  companyCui: { fontFamily: fontFamily.mono, fontSize: fontSize.small - 1 },
+  avatar: { width: AVATAR, height: AVATAR, borderRadius: AVATAR / 2, alignItems: "center", justifyContent: "center" },
+  avatarText: { fontFamily: fontFamily.semibold, fontSize: fontSize.body },
+});

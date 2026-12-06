@@ -19,6 +19,11 @@ export const webEn = {
   } as Record<ShipmentStatus, string>,
   doc: { invoice: "Invoice · Factură", cmr: "CMR", aviz: "Delivery note · Aviz" } as Record<DocumentKind, string>,
   tabs: { shipments: "Shipments", settings: "Settings" },
+  header: {
+    menu: "Main menu",
+    company: (name: string, cui: string) => `Declaring company: ${name}, CUI ${cui}`,
+    signedInAs: (email: string) => `Signed in as ${email}`,
+  },
   common: {
     home: "Home",
     back: "Back",
@@ -352,6 +357,11 @@ export const webRo: WebStrings = {
   },
   doc: { invoice: "Factură", cmr: "CMR", aviz: "Aviz de însoțire" },
   tabs: { shipments: "Transporturi", settings: "Setări" },
+  header: {
+    menu: "Meniu principal",
+    company: (name, cui) => `Firma declarantă: ${name}, CUI ${cui}`,
+    signedInAs: (email) => `Autentificat ca ${email}`,
+  },
   common: {
     home: "Acasă",
     back: "Înapoi",

@@ -39,6 +39,18 @@ Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 - **Next:** the real-model run on the demo laptop
 - **Blocked by:** nothing
 
+### 2026-12-06 · Office header like a desktop app
+- **Done:** the office header now holds the menu (Shipments, Settings), our company ("DEMO INDUSTRIE SRL · CUI
+  90000650"), RO | EN and the signed-in user's initial; the phone-style tab bar at the bottom is gone. Settings
+  has the same header; the back arrow shows only with a screen behind in that section. Narrow window: company
+  and menu labels hide. Checked in the browser, no errors
+- **Changed (shared):** new route `GET /company` (office) → `{name, cui}`; `navigation/RootNavigator.tsx`
+  (`officeHeader`, tab bar hidden), new `web/components/OfficeHeader.tsx`, web strings `header.*` (EN + RO),
+  `InboxScreen` no longer sets `headerRight`
+- **Others must do:** Dávid: pull before touching the header or the Inbox
+- **Next:** the real-model run on the demo laptop
+- **Blocked by:** nothing
+
 ### 2026-12-06 · Back arrow in the office header
 - **Done:** every office screen with a screen behind it shows a back arrow left of the CargoPass wordmark
   (the wordmark had taken the arrow's place); the Inbox has none. Checked: Capture → back → Inbox, shipment → back

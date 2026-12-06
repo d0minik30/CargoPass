@@ -161,6 +161,10 @@ Details: Dávid's and Aron's sections in `PROGRESS.md`.
 
 ## For Dávid (operator web)
 
+- [ ] FYI: office header (Dominik, 12-06): `web/components/OfficeHeader.tsx` (menu, company from `GET /company`,
+      RO | EN, user initial) on every office screen via `officeHeader()` in `RootNavigator.tsx`; the bottom tab
+      bar is hidden. A screen that wants its own `headerRight` now replaces all of this, so add to it instead
+
 - [ ] FYI: back arrow in the office header (Dominik, 12-06): new `web/components/BackButton.tsx`, shown left of the
       wordmark when `navigation.canGoBack()`; `RootNavigator.tsx` office `headerLeft` is now a row of both
 

@@ -30,7 +30,7 @@ import { useWebStrings } from "../i18n/useWebStrings";
 import { HomeButton } from "../components/HomeButton";
 import type { WebStrings } from "../i18n/strings";
 import { RemovePageButton } from "../components/RemovePageButton";
-import { LanguageSwitch, useLang } from "../../i18n/LanguageContext";
+import { useLang } from "../../i18n/LanguageContext";
 
 type Props = NativeStackScreenProps<OperatorStackParamList, "Inbox">;
 type Tab = "needs" | "running";
@@ -82,10 +82,6 @@ function tagLabel(card: InboxCard, first: Shipment | undefined, t: WebStrings["i
 export function InboxScreen({ navigation }: Props) {
   const { colors } = useTheme();
   const t = useWebStrings();
-  // RO | EN in the header, on the right, in line with the "Inbox" title.
-  useLayoutEffect(() => {
-    navigation.setOptions({ headerRight: () => <LanguageSwitch /> });
-  }, [navigation]);
   const { width } = useWindowDimensions();
   const wide = width >= WIDE;
   const [shipments, setShipments] = useState<Shipment[] | null>(null);
