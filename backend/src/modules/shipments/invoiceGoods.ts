@@ -10,14 +10,19 @@
  *         1b. Quantity × unit price must give the line value (a misread number, e.g. 1 for 40).
  *            A line without a currency is not taken as lei: its value stays empty.
  *         2. Lines with the same NC code, unit and currency become one row (sums).
- *         3. Weight: a document gross total fills a single goods row; with several rows,
- *            what is missing is shared out by net weight (a warning to check). No net weight
- *            on a row: the operator enters the gross weights.
- *         4. Completeness: the lines must add up to the invoice total.
+ *         3. Weight, per invoice: its gross total goes to its row when all its lines are one
+ *            row; across several rows, what is missing is shared out by net weight (a warning
+ *            to check). No net weight on a row: the operator enters the gross weights. A row
+ *            still without a net weight gets net = gross (WORKFLOW.md 3.4, a warning).
+ *         4. Completeness, per invoice: the lines must add up to its total. A line with no price
+ *            and no value (a free service: "Préparation des boules") is left out when the priced
+ *            lines alone make the total.
  *         5. Name: the NC code's Romanian name + the sizes printed on the lines (ncNames.ts),
  *            as the accountant writes it (stage 4.6); an unknown code keeps the invoice's text.
  *            Not the model: the small local model wrote wrong Romanian ("Rulote de roluri" for bearings).
- *       Phase 1: one invoice per shipment (several photos = pages of it); extraction.ts picks it.
+ *       Several invoices per shipment (WORKFLOW.md §7, phase 2): pages are grouped by invoice
+ *       number (a page without one belongs to the invoice before it); their lines go to the same
+ *       rows, grouped by NC code, each invoice's weight and checks kept to its own lines.
  * Why:  the model only reads; every change to a number is plain code with tests, and every
  *       assumption is a warning the operator sees on Review.
  */
@@ -37,65 +42,115 @@ const sum = (values: Array<number | null>): number | null =>
 /** More than 1 unit and 0.5% apart: a missed or misread line, not rounding. */
 const valuesDiffer = (a: number, b: number): boolean => Math.abs(a - b) > Math.max(1, b * 0.005);
 
+/** "RE 2026/04817" and "RE-2026-04817" are the same invoice. */
+export const sameNumber = (a: string, b: string): boolean =>
+  a.replace(/[\s\-/.]/g, "").toUpperCase() === b.replace(/[\s\-/.]/g, "").toUpperCase();
+
+/** The pages grouped by invoice number, in order; a page without a number joins the invoice before it. */
+export function byInvoice(pages: DocumentReading[]): DocumentReading[][] {
+  const groups: { number: string | null; pages: DocumentReading[] }[] = [];
+  for (const p of pages) {
+    const n = p.document.number?.trim() || null;
+    const last = groups.at(-1);
+    const same = n ? groups.find((g) => g.number && sameNumber(g.number, n)) : last;
+    if (same) same.pages.push(p);
+    else if (n && last && last.number === null) Object.assign(last, { number: n, pages: [...last.pages, p] });
+    else groups.push({ number: n, pages: [p] });
+  }
+  return groups.map((g) => g.pages);
+}
+
 export interface InvoiceGoods {
   goods: GoodsLine[];
   warnings: FieldCheck[];
 }
 
-/** `pages`: the readings of ONE invoice (its photos / pages), in order. `cmrGrossKg`: the CMR's
- *  gross total (box 11), used when the invoice prints none. */
+/** `pages`: the invoice readings (photos / pages / PDFs), in order; several invoices are grouped by
+ *  number. `cmrGrossKg`: the CMR's gross total (box 11), used when no invoice prints one. */
 export function invoiceGoods(pages: DocumentReading[], cmrGrossKg: number | null = null): InvoiceGoods {
   const warnings: FieldCheck[] = [];
   const note = (message: string, level: FieldCheck["level"] = "warning") => warnings.push({ field: "goods", level, message });
+  const invoices = byInvoice(pages);
+  const several = invoices.length > 1;
+  const label = (i: number) => (several ? `Invoice ${invoices[i]![0]!.document.number ?? i + 1}: ` : "");
 
-  const legend = new Map<string, string>();
-  for (const p of pages) for (const l of p.ncLegend ?? []) if (l.key && l.code) legend.set(l.key.trim().toUpperCase(), digits(l.code));
+  // Each invoice's legend for its own lines; a key missing there is looked up in the others'.
+  const legendOf = (group: DocumentReading[]) => {
+    const legend = new Map<string, string>();
+    for (const p of group) for (const l of p.ncLegend ?? []) if (l.key && l.code) legend.set(l.key.trim().toUpperCase(), digits(l.code));
+    return legend;
+  };
+  const anyLegend = legendOf(pages);
 
   // 1. NC codes.
   const unknownKeys = new Set<string>();
   const copied = new Set<string>();
   let fromLegend = 0;
   let cut = 0;
-  const totalKg = pages.map((p) => p.totalGrossKg).find((v) => v !== null && v > 0) ?? (cmrGrossKg !== null && cmrGrossKg > 0 ? cmrGrossKg : null);
-  const lines = pages.flatMap((p) => p.goods).map((line): ReadLine => {
-    const raw = line.ncCode?.trim() ?? "";
-    let code: string | null = raw === "" ? null : digits(raw);
-    const entry = LEGEND_ENTRY.exec(raw);
-    const key = legend.get(raw.toUpperCase());
-    if (entry) {
-      // The model copied the legend line: trust it only when the legend agrees.
-      const listed = legend.get(entry[1]!.toUpperCase());
-      if (listed && listed === digits(entry[2]!)) {
-        code = listed;
+  const invoiceKg = invoices.map((group) => group.map((p) => p.totalGrossKg).find((v) => v !== null && v > 0) ?? null);
+  const readLines = invoices.flatMap((group, inv) => {
+    const own = legendOf(group);
+    const totalKg = invoiceKg[inv] ?? (cmrGrossKg !== null && cmrGrossKg > 0 ? cmrGrossKg : null);
+    return group.flatMap((p) => p.goods).map((line): ReadLine & { inv: number } => {
+      const raw = line.ncCode?.trim() ?? "";
+      let code: string | null = raw === "" ? null : digits(raw);
+      const entry = LEGEND_ENTRY.exec(raw);
+      const key = own.get(raw.toUpperCase()) ?? anyLegend.get(raw.toUpperCase());
+      if (entry) {
+        // The model copied the legend line: trust it only when the legend agrees.
+        const listed = own.get(entry[1]!.toUpperCase()) ?? anyLegend.get(entry[1]!.toUpperCase());
+        if (listed && listed === digits(entry[2]!)) {
+          code = listed;
+          fromLegend++;
+        } else {
+          copied.add(raw);
+          code = null;
+        }
+      } else if (key) {
+        code = key;
         fromLegend++;
-      } else {
-        copied.add(raw);
+      } else if (code !== null && !/^\d+$/.test(code)) {
+        unknownKeys.add(raw); // a key with no legend entry: never guess the code from the description
         code = null;
       }
-    } else if (key) {
-      code = key;
-      fromLegend++;
-    } else if (code !== null && !/^\d+$/.test(code)) {
-      unknownKeys.add(raw); // a key with no legend entry: never guess the code from the description
-      code = null;
-    }
-    if (code !== null && code.length === 10) {
-      code = code.slice(0, 8);
-      cut++;
-    }
-    if (code === "9999") {
-      note("A goods line has the placeholder NC code 9999: enter the code from the document");
-      code = null;
-    }
-    if (totalKg !== null && line.netKg !== null && line.netKg > totalKg + 0.01) {
-      note("A line net weight exceeds the document gross total (" + totalKg + " kg): verify the line weight");
-      return { ...line, ncCode: code, netKg: null };
-    }
-    return { ...line, ncCode: code };
+      if (code !== null && code.length === 10) {
+        code = code.slice(0, 8);
+        cut++;
+      }
+      if (code === "9999") {
+        note("A goods line has the placeholder NC code 9999: enter the code from the document");
+        code = null;
+      }
+      if (totalKg !== null && line.netKg !== null && line.netKg > totalKg + 0.01) {
+        note("A line net weight exceeds the document gross total (" + totalKg + " kg): verify the line weight");
+        return { ...line, ncCode: code, netKg: null, inv };
+      }
+      return { ...line, ncCode: code, inv };
+    });
   });
   if (fromLegend > 0) note(`NC codes of ${fromLegend} line${fromLegend > 1 ? "s" : ""} taken from the invoice's legend`, "ok");
   if (unknownKeys.size > 0) note(`NC key ${[...unknownKeys].join(", ")} is not in the invoice's legend: enter the NC code`);
   if (copied.size > 0) note(`NC code "${[...copied].join('", "')}" does not match the invoice's legend: enter the NC code`);
+
+  // 4. Completeness, per invoice, on the lines as printed (before grouping). A line with no price
+  // and no value is a free service when the priced lines alone make the invoice's total: left out.
+  const free = new Set<ReadLine>();
+  invoices.forEach((group, inv) => {
+    const own = readLines.filter((l) => l.inv === inv);
+    const total = group.map((p) => p.totalValue ?? null).find((v) => v !== null) ?? null;
+    const unpriced = own.filter((l) => l.value === null && (l.unitPrice ?? null) === null);
+    const priced = sum(own.filter((l) => !unpriced.includes(l)).map((l) => l.value));
+    if (total !== null && unpriced.length > 0 && unpriced.length < own.length && priced !== null && !valuesDiffer(priced, total)) {
+      for (const l of unpriced) free.add(l);
+      note(`${label(inv)}${unpriced.length} line${unpriced.length > 1 ? "s" : ""} without a price left out (a free service or item): check it`, "ok");
+      return;
+    }
+    const linesValue = sum(own.map((l) => l.value));
+    if (total !== null && linesValue !== null && valuesDiffer(linesValue, total)) {
+      note(`${label(inv)}Lines add up to ${linesValue}, the invoice total says ${total}: a line may be missing or misread`);
+    }
+  });
+  const lines = readLines.filter((l) => !free.has(l));
 
   // 1b. Quantity × unit price = line value (1% or 1 unit of rounding).
   // shortcut: a discount column is not read, so a discounted line is flagged too (the operator checks it).
@@ -109,29 +164,23 @@ export function invoiceGoods(pages: DocumentReading[], cmrGrossKg: number | null
   }
   if (cut > 0) note("10-digit NC codes cut to 8 digits (ANAF takes 4, 6 or 8)", "ok");
 
-  // 4. Completeness, on the lines as printed (before grouping).
-  const total = pages.map((p) => p.totalValue ?? null).find((v) => v !== null) ?? null;
-  const linesValue = sum(lines.map((l) => l.value));
-  if (total !== null && linesValue !== null && valuesDiffer(linesValue, total)) {
-    note(`Lines add up to ${linesValue}, the invoice total says ${total}: a line may be missing or misread`);
-  }
-
   // 1c. No unit printed but whole-number quantities: count pieces (H87), so the line is not blocked.
   // shortcut: a guess the operator confirms (the note); a line counted in kg or m with no unit is wrong here.
   const pieces = lines.filter((l) => (l.unit ?? "").trim() === "" && l.quantity !== null && Number.isInteger(l.quantity));
   for (const l of pieces) l.unit = "H87";
   if (pieces.length > 0) note(`No unit on the invoice: ${pieces.length} line${pieces.length > 1 ? "s" : ""} set to pieces (H87): check it`);
 
-  // 2. Group by NC code + unit + currency; a line without a code stays on its own.
-  const groups = new Map<string, ReadLine[]>();
+  // 2. Group by NC code + unit + currency, across invoices; a line without a code stays on its own.
+  const groups = new Map<string, typeof lines>();
   lines.forEach((l, i) => {
     const key = l.ncCode ? `${l.ncCode}|${(l.unit ?? "").trim().toUpperCase()}|${(l.currency ?? "").toUpperCase()}` : `line-${i}`;
     groups.set(key, [...(groups.get(key) ?? []), l]);
   });
+  const grouped = [...groups.values()];
   const unnamed = new Set<string>();
   let named = 0;
-  const goods: GoodsLine[] = [...groups.values()].map((group) => {
-    const [head] = group as [ReadLine, ...ReadLine[]];
+  const goods: GoodsLine[] = grouped.map((group) => {
+    const head = group[0]!;
     const name = goodsName(head.ncCode, group.map((l) => l.description ?? ""));
     if (name) named++;
     else if (head.ncCode) unnamed.add(head.ncCode);
@@ -148,31 +197,68 @@ export function invoiceGoods(pages: DocumentReading[], cmrGrossKg: number | null
   if (named > 0) note("Goods names in Romanian from the NC code and the sizes on the invoice: check them", "ok");
   if (unnamed.size > 0) note(`No Romanian name known for NC ${[...unnamed].join(", ")}: the invoice's text is used, write the goods name in Romanian`);
   if (goods.length < lines.length) note(`${lines.length} invoice lines grouped into ${goods.length} row${goods.length > 1 ? "s" : ""} by NC code`, "ok");
+  if (several) note(`${invoices.length} invoices read into ${goods.length} row${goods.length > 1 ? "s" : ""}`, "ok");
   if (lines.some((l) => l.currency === null && l.value !== null)) note("No currency read for some lines: check the invoice's currency and enter the lei value");
   else if (lines.some((l) => !inLei(l.currency) && l.value !== null)) note("Some values are not in lei: enter the lei value (BNR rate)");
 
-  // 3. Weights. Several rows and only a gross total: what is left of the total after the rows
-  // that have a gross weight is shared out by net weight (team rule, WORKFLOW.md 3.4), to the cent,
-  // the last row taking the rounding so the rows add up to the total exactly.
-  // shortcut: an estimate (packaging may differ per row); the warning sends the operator to the CMR.
-  if (totalKg !== null) {
-    if (goods.length === 1 && goods[0]!.grossKg === null) goods[0]!.grossKg = totalKg;
-    const missing = goods.filter((g) => g.grossKg === null);
-    if (goods.length > 1 && missing.length > 0) {
-      const left = Math.round((totalKg - goods.reduce((a, g) => a + (g.grossKg ?? 0), 0)) * 100) / 100;
-      const net = missing.reduce((a, g) => a + (g.netKg ?? 0), 0);
-      // Every row needs its net weight, and gross can never be less than net.
-      if (missing.every((g) => g.netKg !== null && g.netKg > 0) && left >= net - 0.01) {
-        let given = 0;
-        missing.forEach((g, i) => {
-          g.grossKg = i === missing.length - 1 ? Math.round((left - given) * 100) / 100 : Math.round((left * g.netKg!) / net * 100) / 100;
-          given += g.grossKg;
-        });
-        note(`The document gives only a total gross weight (${totalKg} kg): shared across the rows by net weight: check it against the CMR`);
-      } else {
-        note(`The document gives only a total gross weight (${totalKg} kg) and no net weight for every row: enter each row's gross weight from the CMR`);
-      }
+  // 3. Weights, per invoice: its gross total, less what its lines print, goes to the rows holding
+  // its lines without a gross weight: all of it when that is one row; else shared out by net
+  // weight (team rule, WORKFLOW.md 3.4), to the cent, the last row taking the rounding.
+  // No invoice prints a total: the CMR's gross total is used, as one invoice over all lines.
+  // shortcut: a shared weight is an estimate (packaging may differ per row); the warning sends the operator to the CMR.
+  const rowOf = new Map<ReadLine, number>();
+  grouped.forEach((group, row) => group.forEach((l) => rowOf.set(l, row)));
+  const noInvoiceKg = invoiceKg.every((v) => v === null);
+  const weighed = noInvoiceKg && cmrGrossKg !== null && cmrGrossKg > 0
+    ? [{ totalKg: cmrGrossKg, own: lines }]
+    : invoices.map((_, inv) => ({ totalKg: invoiceKg[inv] ?? null, own: lines.filter((l) => l.inv === inv) }));
+  const added = new Map<number, number>();
+  const missingRows = new Set<number>(lines.filter((l) => l.grossKg === null).map((l) => rowOf.get(l)!));
+  const filledRows = new Set<number>();
+  for (const { totalKg, own } of weighed) {
+    const missing = own.filter((l) => l.grossKg === null);
+    if (totalKg === null || missing.length === 0) continue;
+    const left = Math.round((totalKg - own.reduce((a, l) => a + (l.grossKg ?? 0), 0)) * 100) / 100;
+    const rows = [...new Set(missing.map((l) => rowOf.get(l)!))];
+    const ownRows = new Set(own.map((l) => rowOf.get(l)!));
+    if (left <= 0) continue;
+    if (rows.length === 1) {
+      added.set(rows[0]!, (added.get(rows[0]!) ?? 0) + left);
+      filledRows.add(rows[0]!);
+      if (ownRows.size > 1) note(`The document gives only a total gross weight (${totalKg} kg): shared across the rows by net weight: check it against the CMR`);
+      continue;
     }
+    const netOf = (row: number) => missing.filter((l) => rowOf.get(l) === row).reduce((a, l) => a + (l.netKg ?? 0), 0);
+    const net = rows.reduce((a, row) => a + netOf(row), 0);
+    // Every line needs its net weight, and gross can never be less than net.
+    if (missing.every((l) => l.netKg !== null && l.netKg > 0) && left >= net - 0.01) {
+      let given = 0;
+      rows.forEach((row, i) => {
+        const share = i === rows.length - 1 ? Math.round((left - given) * 100) / 100 : Math.round((left * netOf(row)) / net * 100) / 100;
+        given += share;
+        added.set(row, (added.get(row) ?? 0) + share);
+        filledRows.add(row);
+      });
+      note(`The document gives only a total gross weight (${totalKg} kg): shared across the rows by net weight: check it against the CMR`);
+    } else {
+      note(`The document gives only a total gross weight (${totalKg} kg) and no net weight for every row: enter each row's gross weight from the CMR`);
+    }
+  }
+  // A row gets a gross weight only when every invoice with lines in it gave its part.
+  for (const row of missingRows) {
+    const g = goods[row]!;
+    const contributors = new Set(grouped[row]!.filter((l) => l.grossKg === null).map((l) => (noInvoiceKg ? -1 : l.inv)));
+    const allGave = [...contributors].every((inv) => inv === -1 ? cmrGrossKg !== null : invoiceKg[inv] !== null);
+    if (!filledRows.has(row) || !allGave) continue;
+    const known = grouped[row]!.reduce((a, l) => a + (l.grossKg ?? 0), 0);
+    g.grossKg = Math.round((known + (added.get(row) ?? 0)) * 100) / 100;
+  }
+
+  // No net weight printed (only "Poids total"): net = gross, as the accountant declares it (WORKFLOW.md 3.4).
+  const netFromGross = goods.filter((g) => g.netKg === null && g.grossKg !== null);
+  for (const g of netFromGross) g.netKg = g.grossKg;
+  if (netFromGross.length > 0) {
+    note(`No net weight on the invoice: net weight set to the gross weight on ${netFromGross.length} row${netFromGross.length > 1 ? "s" : ""}: check it against the packing list`);
   }
 
   return { goods, warnings };

@@ -8,14 +8,14 @@
  *       "request" = the buyer's transport e-mail (carrier, plates, date, border), stored as text.
  * Why:  the model only reads; this file decides which document wins for which field and adds
  *       the CMR-vs-invoice weight warning. Plain code, so it is tested without a model.
- *       Phase 1 (docs/etransport/WORKFLOW.md §8): ONE invoice per shipment. Several invoice photos
- *       are pages of it; a photo with another invoice number is not used (warning). Its lines
- *       become ANAF rows in invoiceGoods.ts.
+ *       Several invoices per shipment (docs/etransport/WORKFLOW.md §7): one shipment is one
+ *       notification (one unloading place); every invoice read goes into it. Pages without a
+ *       number belong to the invoice before them. The lines become ANAF rows in invoiceGoods.ts.
  */
 import { z } from "zod";
 import { matchBorderCrossing } from "./borderCrossing";
 import { BORDER_CROSSINGS, splitAddress } from "./declaration";
-import { invoiceGoods } from "./invoiceGoods";
+import { byInvoice, invoiceGoods } from "./invoiceGoods";
 import { setSource, type FieldKey } from "./sources";
 import type { DocumentKind, FieldCheck, Shipment } from "./shipments.types";
 
@@ -97,9 +97,6 @@ const upper = (code: string | null): string | null => (code ? code.trim().toUppe
 const validPlate = (p: string | null | undefined): string | null =>
   p && /^[0-9A-Z]{2,20}$/.test(p.toUpperCase().replace(/[\s-]/g, "")) ? p : null;
 
-/** "RE 2026/04817" and "RE-2026-04817" are the same invoice. */
-const sameNumber = (a: string, b: string): boolean => a.replace(/[\s\-/.]/g, "").toUpperCase() === b.replace(/[\s\-/.]/g, "").toUpperCase();
-
 /** EU VAT number prefixes (Greece = EL, as ANAF writes it). */
 const VAT_PREFIXES = new Set("AT BE BG CY CZ DE DK EE EL ES FI FR HR HU IE IT LT LU LV MT NL PL PT RO SE SI SK".split(" "));
 /** EU VAT number formats after the 2-letter prefix (EC VIES). */
@@ -136,13 +133,9 @@ const differ = (a: number, b: number): boolean => Math.abs(a - b) > Math.max(1, 
  * raise; the field checks run afterwards as for any edit.
  */
 export function applyReadings(s: Shipment, docs: ReadDocument[], by = "AI reading"): FieldCheck[] {
-  const invoices = docs.filter((d) => d.kind === "invoice").map((d) => d.reading);
+  const invoice = docs.filter((d) => d.kind === "invoice").map((d) => d.reading);
   const cmr = docs.filter((d) => d.kind === "cmr" || d.kind === "aviz").map((d) => d.reading);
   const request = docs.filter((d) => d.kind === "request").map((d) => d.reading);
-  // Phase 1: the first invoice number read; photos without a number are its pages.
-  const invoiceNumber = invoices.map((r) => r.document.number).find((n) => n) ?? null;
-  const invoice = invoices.filter((r) => !invoiceNumber || !r.document.number || sameNumber(r.document.number, invoiceNumber));
-  const otherInvoices = [...new Set(invoices.filter((r) => !invoice.includes(r)).map((r) => r.document.number))];
   // A plate the driver or the operator set stays unless a CMR names the truck; one read from a
   // paper earlier is read again. Older rows (no source) keep theirs.
   const plateSource = s.fieldSources?.["transport.plate"]?.from;
@@ -239,21 +232,19 @@ export function applyReadings(s: Shipment, docs: ReadDocument[], by = "AI readin
   }
 
   const warnings: FieldCheck[] = [...countryWarnings, ...(rows?.warnings ?? []), ...border];
-  if (otherInvoices.length > 0) {
-    warnings.push({
-      field: "goods",
-      level: "warning",
-      message: `Invoice ${otherInvoices.map((n) => n ?? "?").join(", ")} not used: one invoice per shipment for now (start another shipment for it)`,
-    });
-  }
   // Sums: the lines must add up to the total written on the same document.
   const sourceLines = goodsPages.flatMap((r) => r.goods);
   const linesGross = sourceLines.length === 0 ? null : sourceLines.reduce<number | null>((sum, g) => (sum === null || g.grossKg === null ? null : sum + g.grossKg), 0);
-  const writtenGross = goodsPages.map((r) => r.totalGrossKg).find((v) => v !== null) ?? null;
+  // Several invoices: their totals add up (only when each prints one).
+  const totalOf = (pages: DocumentReading[]) => {
+    const each = byInvoice(pages).map((group) => group.map((r) => r.totalGrossKg).find((v) => v !== null) ?? null);
+    return each.length === 0 || each.some((v) => v === null) ? null : Math.round(each.reduce<number>((a, v) => a + (v ?? 0), 0) * 1000) / 1000;
+  };
+  const writtenGross = totalOf(goodsPages);
   if (linesGross !== null && writtenGross !== null && differ(linesGross, writtenGross)) {
     warnings.push({ field: "goods", level: "warning", message: `Lines add up to ${linesGross} kg, the document's total says ${writtenGross} kg` });
   }
-  const invoiceGross = first((r) => r.totalGrossKg, invoice);
+  const invoiceGross = invoice.length > 0 ? totalOf(invoice) : null;
   const cmrGross = first((r) => r.totalGrossKg, cmr);
   if (invoiceGross !== null && cmrGross !== null && differ(invoiceGross, cmrGross)) {
     warnings.push({ field: "goods", level: "warning", message: `Gross weight ${invoiceGross} kg differs from CMR ${cmrGross} kg` });

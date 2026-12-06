@@ -1,10 +1,10 @@
 /**
  * tests/invoiceGoods.test.ts
  *
- * Proves the phase-1 invoice → ANAF rows rules (docs/etransport/WORKFLOW.md stage 3-4), with the
+ * Proves the invoice → ANAF rows rules (docs/etransport/WORKFLOW.md stage 3-4), with the
  * shape of the real case (French lighting invoice, NC key "A" + footer legend, one total weight):
- * legend lookup, grouped rows, a gross total shared by net weight, the lines-vs-total check; and in applyReadings: pages of one invoice merge, a second
- * invoice is not used.
+ * legend lookup, grouped rows, a gross total shared by net weight, net = gross, the lines-vs-total check, a free
+ * line left out; and in applyReadings: pages of one invoice merge, several invoices go to the same rows (phase 2).
  */
 import { describe, expect, it } from "vitest";
 import { applyReadings, type DocumentReading } from "../src/modules/shipments/extraction";
@@ -54,13 +54,14 @@ describe("invoice lines → ANAF rows", () => {
   it("looks NC keys up in the legend, cuts to 8 digits, groups, puts the total weight on the one row", () => {
     const r = invoiceGoods([invoice([line("LED star 60 cm", "A", 24, 10000), line("LED garland 10 m", "A", 20, 12000.5), line("LED tree", "A", 4, 6000)], { totalValue: 28000.5 })]);
     expect(r.goods).toEqual([
-      { description: "CORPURI DE ILUMINAT ELECTRICE CU LED", ncCode: "94054239", quantity: 48, unit: "PCS", netKg: null, grossKg: 640, valueLei: 28000.5 },
+      { description: "CORPURI DE ILUMINAT ELECTRICE CU LED", ncCode: "94054239", quantity: 48, unit: "PCS", netKg: 640, grossKg: 640, valueLei: 28000.5 },
     ]);
     expect(messages(r)).toEqual([
       "NC codes of 3 lines taken from the invoice's legend",
       "10-digit NC codes cut to 8 digits (ANAF takes 4, 6 or 8)",
       "Goods names in Romanian from the NC code and the sizes on the invoice: check them",
       "3 invoice lines grouped into 1 row by NC code",
+      "No net weight on the invoice: net weight set to the gross weight on 1 row: check it against the packing list",
     ]);
   });
 
@@ -144,7 +145,7 @@ describe("invoice lines → ANAF rows", () => {
   });
 });
 
-describe("phase 1: one invoice per shipment", () => {
+describe("several invoices per shipment (phase 2)", () => {
   const blank = (): Shipment => ({
     id: "s-x", status: "draft", createdAt: "2026-11-25T10:00:00Z", operationType: 10,
     partner: { name: null, country: null, taxId: null }, goods: [],
@@ -153,17 +154,38 @@ describe("phase 1: one invoice per shipment", () => {
     driverId: null, uit: null, uitStartDate: null, uitValidityDays: null, confirmation: null, truckChange: null, audit: [],
   });
 
-  it("photos of the same invoice are its pages; another invoice is not used", () => {
+  it("photos of the same invoice are its pages; another invoice goes to the same row with its own weight", () => {
     const s = blank();
     const page1 = invoice([line("LED star", "A", 24, 10000)]);
     const page2 = invoice([line("LED tree", "A", 4, 6000)], { document: { number: null, date: null }, ncLegend: [] });
-    const other = invoice([line("LED rope", "A", 5, 999)], { document: { number: "26118448", date: "2026-11-25" } });
+    const other = invoice([line("LED rope", "A", 5, 999)], { document: { number: "26118448", date: "2026-11-25" }, totalGrossKg: 36 });
     const warnings = applyReadings(s, [
       { documentId: "d1", kind: "invoice", reading: page1 },
       { documentId: "d2", kind: "invoice", reading: page2 },
       { documentId: "d3", kind: "invoice", reading: other },
     ]);
-    expect(s.goods).toEqual([expect.objectContaining({ ncCode: "94054239", quantity: 28, valueLei: 16000, grossKg: 640 })]);
-    expect(warnings.map((w) => w.message)).toContain("Invoice 26118448 not used: one invoice per shipment for now (start another shipment for it)");
+    // The real Craiova notification: 2 invoices (36 kg + 640 kg) → one row of 676 kg, net = gross.
+    expect(s.goods).toEqual([expect.objectContaining({ ncCode: "94054239", quantity: 33, valueLei: 16999, grossKg: 676, netKg: 676 })]);
+    expect(warnings.map((w) => w.message)).toContain("2 invoices read into 1 row");
+    expect(warnings.map((w) => w.message).join(" | ")).not.toMatch(/not used|shared across/);
+  });
+
+  it("checks each invoice against its own total and leaves out a free line", () => {
+    const service = line("Préparation des boules passives", "A", 2, 0, { value: null, unitPrice: null });
+    const r = invoiceGoods([
+      invoice([line("YUMMY fir tree", "A", 2, 1104.32), service], { totalValue: 1104.32, totalGrossKg: 36 }),
+      invoice([line("CELESTE", "A", 6, 765.3), line("LILI", "A", 8, 408)], { document: { number: "26118459", date: "2026-11-25" }, totalValue: 1200, totalGrossKg: 640 }),
+    ]);
+    expect(r.goods).toEqual([expect.objectContaining({ quantity: 16, grossKg: 676 })]);
+    expect(messages(r)).toContain("Invoice 26118460: 1 line without a price left out (a free service or item): check it");
+    expect(messages(r)).toContain("Invoice 26118459: Lines add up to 1173.3, the invoice total says 1200: a line may be missing or misread");
+  });
+
+  it("an invoice without a weight leaves its row for the operator", () => {
+    const r = invoiceGoods([
+      invoice([line("YUMMY", "A", 2, 1104.32)], { totalGrossKg: 36 }),
+      invoice([line("CLEM", "A", 1, 448.63)], { document: { number: "26118448", date: "2026-11-25" }, totalGrossKg: null }),
+    ]);
+    expect(r.goods).toEqual([expect.objectContaining({ quantity: 3, grossKg: null, netKg: null })]);
   });
 });
