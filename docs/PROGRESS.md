@@ -21,7 +21,7 @@ Report template (keep it short):
 | Roby | AI extraction (`backend/src/modules/ai`) | Invoice and CMR weight safeguards verified on case 02 with the local model. |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator, research numbers, 6 test cases, pitch text and slides done (99.7% accuracy, empty-app demo); next: backup video, app name |
 | Dávid | Operator web app (Expo web) | Add drivers + Inbox columns done; next: Review notes check, shared-backend run |
-| Aron | Driver Android app | Driver app in Romanian + English (RO / EN switch); next: ask Robi about the UIT expiry day |
+| Aron | Driver Android app | Tested on the Android emulator; RO/EN switch stays rounded on Android; next: driver flow on the shared backend |
 
 ---
 
@@ -1244,6 +1244,16 @@ Ran `npm.cmd run ai:accuracy` from `backend/` with LM Studio, provider `openai-c
 - **Blocked by:** nothing.
 
 ## Aron: driver Android app
+
+### 2026-12-06 05:55 · RO | EN switch stays rounded on Android
+- **Done:** tested the driver app on the Android emulator (Expo Go): code login, My trips, Trip, Send papers
+  open and work. The RO | EN switch's selected half turned square after a tap on Android (first draw was
+  round); now each half is drawn anew on a tap (key with the language) and stays round both ways. Web switch
+  unchanged. Found the Inbox Delete draft button nested in the row button: in Dávid's `GAPS.md` (`519be3b`).
+- **Changed:** shared `i18n/LanguageContext.tsx` (one line: the option's `key`).
+- **Others must do:** nothing.
+- **Next:** driver flow on the shared backend (Send papers → UIT → Delivered).
+- **Blocked by:** nothing.
 
 ### 2026-12-05 18:50 · No drivers yet, removed driver, taller RO|EN switch
 - **Done:** "Who's driving?" with no drivers says "Ask the office to add you" (EN + RO); My trips goes back to
