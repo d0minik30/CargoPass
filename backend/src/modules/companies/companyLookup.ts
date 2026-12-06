@@ -58,7 +58,8 @@ export function createAnafCompanyLookup(fetchFn: typeof fetch = fetch, now: () =
         body: JSON.stringify([{ cui: Number(cui), data: romanianDate(new Date(now())) }]),
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
-      if (!response.ok) return { kind: "unavailable" };
+      // ANAF answers a CUI it does not know with 404 and the usual body ({ found: [], notFound: [cui] }).
+      if (!response.ok && response.status !== 404) return { kind: "unavailable" };
       body = await response.json();
     } catch {
       return { kind: "unavailable" };

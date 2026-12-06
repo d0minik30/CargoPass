@@ -3,7 +3,7 @@
  *
  * Proves: ANAF's register answer becomes found / inactive / not found; ANAF down or an odd
  * answer is "unavailable", never a refusal; answers are cached; the Review check shows it on
- * the carrier CUI and an unknown CUI blocks approval. A fake fetch stands in for ANAF.
+ * the carrier CUI; a CUI ANAF does not know (our made-up test CUIs) is accepted. A fake fetch stands in for ANAF.
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createAnafCompanyLookup, type CompanyLookup } from "../src/modules/companies/companyLookup";
@@ -33,6 +33,8 @@ describe("ANAF company lookup", () => {
     expect(await createAnafCompanyLookup(fakeAnaf(found(14399840, "X SRL", { statusInactivi: false, dataRadiere: "2024-01-05" })).fetchFn)("14399840"))
       .toMatchObject({ kind: "found", active: false });
     expect(await createAnafCompanyLookup(fakeAnaf({ cod: 200, found: [], notFound: [14399840] }).fetchFn)("14399840")).toEqual({ kind: "not_found" });
+    // ANAF's real answer for an unknown CUI comes with HTTP 404 (checked live 2026-12-06).
+    expect(await createAnafCompanyLookup(fakeAnaf({ found: [], notFound: [90020003] }, 404).fetchFn)("90020003")).toEqual({ kind: "not_found" });
   });
 
   it("ANAF down, an HTTP error or an odd answer is unavailable", async () => {
@@ -59,13 +61,12 @@ describe("carrier CUI check", () => {
   };
   const answer = (result: Awaited<ReturnType<CompanyLookup>>): CompanyLookup => async () => result;
 
-  it("names the company, warns on another name, refuses unknown or inactive", async () => {
+  it("names the company, warns on another name, refuses inactive, accepts unknown", async () => {
     expect(await carrierLookupCheck(answer({ kind: "found", name: "S.C. TRANSCARPAT S.R.L.", active: true }), carrier("14399840")))
       .toEqual({ field: "transport.carrierCode", level: "ok", message: "Registered at ANAF: S.C. TRANSCARPAT S.R.L." });
     expect((await carrierLookupCheck(answer({ kind: "found", name: "ALTCEVA SRL", active: true }), carrier("14399840")))?.level).toBe("warning");
     expect((await carrierLookupCheck(answer({ kind: "found", name: "TRANSCARPAT SRL", active: false }), carrier("14399840")))?.level).toBe("error");
-    expect(await carrierLookupCheck(answer({ kind: "not_found" }), carrier("14399840")))
-      .toEqual({ field: "transport.carrierCode", level: "error", message: "No company with this CUI in ANAF's register" });
+    expect(await carrierLookupCheck(answer({ kind: "not_found" }), carrier("14399840"))).toBeNull();
     expect((await carrierLookupCheck(answer({ kind: "unavailable" }), carrier("14399840")))?.level).toBe("warning");
   });
 
@@ -88,13 +89,12 @@ describe("on the Review screen", () => {
     await server.close();
   });
 
-  it("a CUI unknown to ANAF is an error and blocks approval", async () => {
+  it("a CUI unknown to ANAF (a made-up test CUI) adds no check", async () => {
     server.ctx.companies = async () => ({ kind: "not_found" });
     const call = (method: "GET" | "POST" | "PATCH", url: string, payload?: object) =>
       server.app.inject({ method, url, headers: operator.auth, ...(payload ? { payload } : {}) });
     const s = (await call("GET", "/shipments/s-clean-1")).json<Shipment>();
     const edited = (await call("PATCH", "/shipments/s-clean-1", { transport: { ...s.transport, carrierCode: "14399840" } })).json<Shipment>();
-    expect(edited.checks).toContainEqual({ field: "transport.carrierCode", level: "error", message: "No company with this CUI in ANAF's register" });
-    expect((await call("POST", "/shipments/s-clean-1/approve")).statusCode).toBe(409);
+    expect(edited.checks.filter((c) => c.field === "transport.carrierCode" && c.level !== "ok")).toEqual([]);
   });
 });

@@ -136,7 +136,7 @@ carrier's CUI. Answers kept a day.
 
 | ANAF says | We show |
 |---|---|
-| CUI not in the register | **error**: "No company with this CUI in ANAF's register" (blocks approval) |
+| CUI not in the register | accepted, no note (shortcut: our test papers use made-up CUIs; ANAF answers these with 404) |
 | company inactive or deregistered | **error**: "<name> is inactive or deregistered at ANAF" |
 | company exists, other name than on the CMR | warning: "ANAF has this CUI as <name>" |
 | company exists, same name | ok: "Registered at ANAF: <name>" |

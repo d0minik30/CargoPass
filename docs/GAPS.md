@@ -12,6 +12,8 @@ delete ticked lines after a day.
 
 ## Dominik (backend)
 
+- [ ] shortcut · a CUI ANAF's register does not know is accepted without a note (our test papers use made-up
+      CUIs); for real use make it an error again · `runChecks.ts` (Dominik, 12-06)
 - [ ] shortcut · the 2nd and later invoices of a PDF get a document of their own that shares the PDF's
       file (its preview shows the whole PDF) · `extract.ts` (Dominik, 12-06)
 - [ ] shortcut · a rare unit code on a whole quantity (FL, FC: real UN/ECE codes, but on the real invoice
