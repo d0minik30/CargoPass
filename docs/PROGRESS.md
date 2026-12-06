@@ -29,6 +29,15 @@ Report template (keep it short):
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 
+### 2026-12-06 · Demo audit
+- **Done:** whole demo path checked on a clean database (backend + office web + driver pane in Chromium): all MUST
+  items work except Read documents with the model, which this container cannot run. 310/310 tests, both typechecks
+  pass. What is left before the demo, with owners: `docs/DEMO-CHECKLIST.md` §2
+- **Changed:** new `docs/DEMO-CHECKLIST.md`; no code
+- **Others must do:** everyone: read `DEMO-CHECKLIST.md` §2, your row. Team: pick the app name
+- **Next:** same-page-twice fix, credentials file, repo visibility
+- **Blocked by:** nothing
+
 ### 2026-12-06 · Home button in the office header
 - **Done:** "Home" text button (house icon, RO "Acasă") top left on every office screen: on the Inbox it brings back
   "Needs you", elsewhere it goes back to the Inbox (on web it takes the back arrow's place). Checked in the browser
