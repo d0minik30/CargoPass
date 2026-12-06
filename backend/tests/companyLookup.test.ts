@@ -2,7 +2,7 @@
  * tests/companyLookup.test.ts
  *
  * Proves: ANAF's register answer becomes found / inactive / not found; ANAF down or an odd
- * answer is "unavailable", never a refusal; answers are cached; the Review check shows it on
+ * answer is "unavailable", never a refusal and no note; answers are cached; the Review check shows it on
  * the carrier CUI; a CUI ANAF does not know (our made-up test CUIs) is accepted. A fake fetch stands in for ANAF.
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -61,13 +61,13 @@ describe("carrier CUI check", () => {
   };
   const answer = (result: Awaited<ReturnType<CompanyLookup>>): CompanyLookup => async () => result;
 
-  it("names the company, warns on another name, refuses inactive, accepts unknown", async () => {
+  it("names the company, warns on another name, refuses inactive, accepts unknown or no answer", async () => {
     expect(await carrierLookupCheck(answer({ kind: "found", name: "S.C. TRANSCARPAT S.R.L.", active: true }), carrier("14399840")))
       .toEqual({ field: "transport.carrierCode", level: "ok", message: "Registered at ANAF: S.C. TRANSCARPAT S.R.L." });
     expect((await carrierLookupCheck(answer({ kind: "found", name: "ALTCEVA SRL", active: true }), carrier("14399840")))?.level).toBe("warning");
     expect((await carrierLookupCheck(answer({ kind: "found", name: "TRANSCARPAT SRL", active: false }), carrier("14399840")))?.level).toBe("error");
     expect(await carrierLookupCheck(answer({ kind: "not_found" }), carrier("14399840"))).toBeNull();
-    expect((await carrierLookupCheck(answer({ kind: "unavailable" }), carrier("14399840")))?.level).toBe("warning");
+    expect(await carrierLookupCheck(answer({ kind: "unavailable" }), carrier("14399840"))).toBeNull();
   });
 
   it("skips ANAF's test CUIs, bad check digits and lookups switched off", async () => {

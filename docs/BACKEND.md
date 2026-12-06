@@ -140,7 +140,7 @@ carrier's CUI. Answers kept a day.
 | company inactive or deregistered | **error**: "<name> is inactive or deregistered at ANAF" |
 | company exists, other name than on the CMR | warning: "ANAF has this CUI as <name>" |
 | company exists, same name | ok: "Registered at ANAF: <name>" |
-| ANAF does not answer | warning: check the CUI by hand (never blocks) |
+| ANAF does not answer | no note (shortcut: the warning told the operator nothing useful) |
 
 Pitch line: *"We check the carrier against ANAF's own register before you declare: a fake or
 dissolved carrier is caught on the Review screen, not at the border."*

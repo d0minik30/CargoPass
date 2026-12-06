@@ -32,7 +32,7 @@ Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 ### 2026-12-06 · Made-up carrier CUIs accepted
 - **Done:** a carrier CUI that ANAF's register does not know (our made-up test CUIs, e.g. 90020003) no longer
   gives an error or a warning. Also fixed: ANAF answers an unknown CUI with HTTP 404, which we read as "ANAF did
-  not answer"; now it counts as not found. ANAF down still gives the "check the CUI by hand" warning; an inactive
+  not answer"; now it counts as not found. ANAF not answering no longer shows a warning either; an inactive
   company is still an error
 - **Changed:** `companies/companyLookup.ts`, `shipments/runChecks.ts`, tests, `docs/BACKEND.md`. No route, table or type change
 - **Others must do:** nothing

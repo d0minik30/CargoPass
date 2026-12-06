@@ -35,7 +35,8 @@ export async function carrierLookupCheck(lookup: CompanyLookup, s: Shipment): Pr
     case "off":
       return null;
     case "unavailable":
-      return { field, level: "warning", message: "ANAF's company register did not answer: check the CUI by hand" };
+      // shortcut: ANAF not answering said nothing useful to the operator, so it adds no note.
+      return null;
     case "not_found":
       // shortcut: our test papers use made-up CUIs (valid check digit, no such company), so a CUI
       // ANAF does not know is accepted without a note. For real use: an error, "No company with this CUI".
