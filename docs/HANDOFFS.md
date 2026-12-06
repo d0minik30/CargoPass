@@ -269,6 +269,12 @@ Details: Dávid's and Aron's sections in `PROGRESS.md`.
 
 ## For Aron (driver Android)
 
+- [ ] **Build the demo APK** (Dominik, 12-06). Put the shared backend's address in `frontend/eas.json` →
+      `preview.env.EXPO_PUBLIC_API_URL` (now a placeholder `http://192.168.1.10:3000`), then from `frontend/`:
+      `npm install`, `npx eas-cli login`, `npx eas-cli build -p android --profile preview` (cloud, ~10-20 min, gives a
+      link/QR to the `.apk`). Without an Expo account, with Android Studio: `EXPO_PUBLIC_API_URL=http://<IP>:3000
+      npx expo run:android --variant release`. Plain http now works in the APK (`usesCleartextTraffic`)
+
 - [ ] **Send papers = the office's Capture** (Dominik, 12-06): invoice, CMR, aviz in that order, several pages each,
       each page a photo or a PDF (`app/services/pickPdf.ts`, `expo-document-picker` + `expo-file-system`: run
       `npm install`, then rebuild the APK). Strings `papers.page`, `pageOf`, `addPage`, `pdf`, `unreadablePdf`;

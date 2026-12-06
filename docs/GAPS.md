@@ -170,6 +170,9 @@ From the `// shortcut:` comments in `frontend/src` (12-05):
 
 ## Aron (driver Android)
 
+- [ ] shortcut · the APK allows plain http (`usesCleartextTraffic`) so it can reach the laptop's IP on the demo
+      hotspot; a real build talks HTTPS only · `frontend/app.config.ts` (Dominik, 12-06)
+
 From the `// shortcut:` comments in `frontend/src` (12-05):
 - [x] missing · driver picks their name (no login) and the app uses the backend routes; still mock · `app/services/driver.ts` (`9d4ee89`, `63fdbe9`); now a code login, no names (`38601fd`)
 - [x] missing · TRUCK CHANGED button (SHOULD) (`e58fedf`)

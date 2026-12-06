@@ -44,6 +44,8 @@ const config: ExpoConfig = {
     },
   },
   plugins: [
+    // shortcut: plain http to the laptop's IP on the demo hotspot; a real build talks HTTPS only (see GAPS).
+    ["expo-build-properties", { android: { usesCleartextTraffic: true } }],
     "expo-secure-store",
     "expo-font",
     [

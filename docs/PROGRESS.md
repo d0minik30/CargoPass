@@ -69,6 +69,15 @@ Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 - **Next:** the real-model run on the demo laptop
 - **Blocked by:** nothing
 
+### 2026-12-06 · APK ready to build
+- **Done:** a built APK would have refused `http://<IP>:3000` (Android blocks plain http outside debug): fixed with
+  `expo-build-properties` (`usesCleartextTraffic`), checked in a throwaway prebuild's AndroidManifest. New
+  `frontend/eas.json` profile `preview` builds an installable `.apk`
+- **Changed:** `frontend/app.config.ts` (plugin), `frontend/eas.json`, package `expo-build-properties`
+- **Others must do:** Aron: build it (HANDOFFS)
+- **Next:** the real-model run on the demo laptop
+- **Blocked by:** nothing
+
 ### 2026-12-06 · Phone papers = office papers
 - **Done:** Send papers on the phone now offers what the office's Capture does: invoice, CMR, aviz in that order,
   several pages per paper, each page a photo (camera / gallery) or a **PDF file**. The route takes a PDF too; a scan
