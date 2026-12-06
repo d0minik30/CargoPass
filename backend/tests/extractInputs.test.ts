@@ -101,6 +101,16 @@ describe("PDF invoices", () => {
     const withPhoto = (await call("POST", `/shipments/${s.id}/extract`)).json<Shipment>();
     expect(withPhoto.checks).toContainEqual({ field: "documents", level: "warning", message: "The invoice PDF has no text (a scan?): upload a photo of it instead" });
   });
+
+  it("the same file added twice is read once, with a warning (no doubled goods)", async () => {
+    const s = (await call("POST", "/shipments")).json<Shipment>();
+    await call("POST", `/shipments/${s.id}/documents`, { kind: "invoice", pdfBase64: INVOICE_PDF });
+    await call("POST", `/shipments/${s.id}/documents`, { kind: "invoice", pdfBase64: INVOICE_PDF });
+    const { task, inputs, ctx } = recordingTask();
+    const read = await extractShipment(ctx, user(), s.id, log, task);
+    expect(inputs).toHaveLength(1);
+    expect(read.checks).toContainEqual({ field: "documents", level: "warning", message: "Paper 2 is the same file as paper 1: read once (remove the copy)" });
+  });
 });
 
 describe("the transport e-mail", () => {

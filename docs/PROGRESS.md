@@ -17,7 +17,7 @@ Report template (keep it short):
 
 | Who | Area | Current phase |
 |---|---|---|
-| Dominik (captain) | Backend: shipments, declaration, driver routes | Clean office look + simpler Capture, no login page; next: shared backend + LM Studio on my laptop |
+| Dominik (captain) | Backend: shipments, declaration, driver routes | Demo audit + fixes, name CargoPass; next: dress rehearsal on the demo laptop |
 | Roby | AI extraction (`backend/src/modules/ai`) | Invoice and CMR weight safeguards verified on case 02 with the local model. |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator, research numbers, 6 test cases, pitch text and slides done (99.7% accuracy, empty-app demo); next: backup video, app name |
 | Dávid | Operator web app (Expo web) | Add drivers + Inbox columns done; next: Review notes check, shared-backend run |
@@ -28,6 +28,16 @@ Report template (keep it short):
 ## Dominik: backend
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
+
+### 2026-12-06 · CargoPass, demo fixes
+- **Done:** the app is called **CargoPass** (Android label, browser tab, presentation page, pitch). Read documents
+  reads an exact copy of a page once, with the warning "Paper 2 is the same file as paper 1" (no doubled goods).
+  `backend/credentials.txt` out of git. 311/311 tests
+- **Changed (shared):** `frontend/src/config/project.ts` (`displayName`, `tagline`; slug / appId / storage keys
+  unchanged). `modules/shipments/extract.ts`, `.gitignore`, `frontend/public/presentation.html`, `PITCH.md`
+- **Others must do:** Aron: rebuild the APK to show the new name. Roby: pull and restart the shared backend
+- **Next:** dress rehearsal on the demo laptop (`DEMO-CHECKLIST.md` §2)
+- **Blocked by:** making the repo private (GitHub settings) for Robi's real invoices
 
 ### 2026-12-06 · Demo audit
 - **Done:** whole demo path checked on a clean database (backend + office web + driver pane in Chromium): all MUST

@@ -227,6 +227,7 @@ intra-EU purchases need. Switching to real ANAF = a qualified certificate + OAut
       `POST /drivers` + `seed -- --driver`: `dc95833`
 - [x] Delivered refused while a truck change waits for the office (409 `TRUCK_CHANGE_PENDING`): `0fd4c79`
 - [x] Remove one wrong page (draft / in review) with its stored file: `b35796e`
+- [x] Same page added twice is read once, with a warning (exact copies): this push
 - [x] Team tracking files (PROGRESS, HANDOFFS, GAPS): `7ce77f9`, `a11fb76`, `d66cf64`
 
 ## 4. Left

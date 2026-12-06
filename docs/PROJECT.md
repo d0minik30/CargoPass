@@ -1,4 +1,4 @@
-# PROJECT: e-Transport Copilot (working name)
+# PROJECT: CargoPass (was "e-Transport Copilot")
 
 > **For every agent (Claude, Codex) and teammate: read this first.** It is the single source
 > of truth for WHAT we are building and WHY. AGENTS.md has the HOW (git, checks, conventions).

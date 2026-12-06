@@ -46,11 +46,22 @@ export async function extractShipment(
   task: AnyAiTask = getTask(READ_TASK_ID),
 ): Promise<Shipment> {
   const before = load(ctx, id);
-  const files = before.documents
+  const stored = before.documents
     .map((d) => ({ doc: d, file: findDocumentImage(ctx.db, id, d.id) }))
     .filter((p) => p.file !== undefined);
   const request = before.transportRequest?.text ?? null;
-  if (files.length === 0 && !request) throw new AppError(409, "NO_PHOTOS", "Add a photo or PDF of the invoice or the CMR first");
+  if (stored.length === 0 && !request) throw new AppError(409, "NO_PHOTOS", "Add a photo or PDF of the invoice or the CMR first");
+
+  // shortcut: exact copies only (same kind, same bytes); a second photo of the same page is still read.
+  // The same page added twice (a double tap, or the driver and the office both send it) would be read
+  // twice and double its goods: a paper of the same kind with the same bytes as an earlier one is read once.
+  const duplicates: FieldCheck[] = [];
+  const files = stored.filter(({ doc, file }, i) => {
+    const first = stored.findIndex((p) => p.doc.kind === doc.kind && p.file!.data.equals(file!.data));
+    if (first === i) return true;
+    duplicates.push({ field: "documents", level: "warning", message: `Paper ${i + 1} is the same file as paper ${first + 1}: read once (remove the copy)` });
+    return false;
+  });
 
   const today = romanianDate();
   const read = async (documentId: string, kind: ReadKind, input: { imageBase64: string } | { text: string }): Promise<ReadDocument> => {
@@ -93,7 +104,7 @@ export async function extractShipment(
     })());
   }
   const docs: ReadDocument[] = [];
-  const notes: FieldCheck[] = [];
+  const notes: FieldCheck[] = [...duplicates];
   for (const r of await Promise.all(jobs)) {
     notes.push(...r.notes);
     if (r.doc) docs.push(r.doc);

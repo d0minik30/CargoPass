@@ -34,7 +34,7 @@ Details: Dávid's and Aron's sections in `PROGRESS.md`.
       and, if easy, which invoice each goods line came from (its date), so a line from a second invoice
       of another day converts at its own rate (GAPS shortcut on `ReviewScreen.tsx`). (from Aron, 12-05)
 
-- [ ] **Same photo read twice = duplicate goods rows**: an invoice page added twice (driver or office) is read
+- [x] (done 12-06, exact copies of the same kind are read once with a warning; GAPS) **Same photo read twice = duplicate goods rows**: an invoice page added twice (driver or office) is read
       as two pages; lines with an NC code merge (and double), lines without one stay as two identical rows
       (seen on a test shipment: adhesive line twice, "Lines add up to 25800, the invoice total says 12900").
       Could `/extract` skip an identical page (same image bytes, or same invoice number and the same lines)?
@@ -73,6 +73,7 @@ Details: Dávid's and Aron's sections in `PROGRESS.md`.
 
 ## For Roby (AI)
 
+- [ ] Pull and restart the shared backend (duplicate-page fix); check `CORS_ORIGINS` lists every web address used on stage (`DEMO-CHECKLIST.md` §2 row 6) (from Dominik, 12-06)
 - [ ] **Your `7f72534` broke 6 backend tests; fixed in Dominik's next push** (12-06): the plate tests now expect
       "HUABC123" (your no-spaces change is kept), and the warning "The shipment had truck X, the CMR names Y" was an
       empty `// Generate warning` block: restored. Please run `npm run typecheck && npm test` before each push (from Dominik, 12-06)
@@ -246,6 +247,7 @@ Details: Dávid's and Aron's sections in `PROGRESS.md`.
 
 ## For Aron (driver Android)
 
+- [ ] The app is now **CargoPass** (`frontend/src/config/project.ts`): rebuild the APK against the shared backend for the demo phone (from Dominik, 12-06)
 - [ ] FYI: the office can now rename and delete drivers (Settings, `15fc5a2`). A deleted driver's saved choice on a phone gets 404 on trips: your "forget a driver the server no longer knows" (571ec61) covers it (from Dávid, 12-06)
 
 - [x] (d65531d, done by Dávid with his OK; FYI it is in your SendPapersScreen + word list) Send papers: when a photo upload answers 422 `PHOTO_UNREADABLE`, stop on that slot, say in RO/EN "This photo is blurry or shows nothing. Take it again.", clear that photo, keep the ones already sent; other errors as now. Backend: Dominik + Roby (from Dávid, 12-05)

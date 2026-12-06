@@ -1,12 +1,12 @@
-# Pitch: [app name]
+# Pitch: CargoPass
 
 Slide-by-slide text. Numbers come from `docs/research-numbers.md`; *(estimate)* = our own arithmetic.
-Placeholder: `[app name]`.
+App name: CargoPass.
 
 ---
 
 **1. Title**
-> **[app name]: from foreign invoice to UIT on the driver's phone.**
+> **CargoPass: from foreign invoice to UIT on the driver's phone.**
 > Team HouseOfHalTech · PoliHack v20 · Zero-Friction Living
 
 ## The problem
