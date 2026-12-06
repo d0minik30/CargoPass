@@ -61,17 +61,19 @@ export const updateShipmentSchema = z
   .strict()
   .refine((value) => Object.keys(value).length > 0, { message: "send at least one field to change" });
 
+/** A PDF (an e-mailed invoice), base64 or a data: URL. Size capped by the route's body limit. */
+export const pdfBase64Schema = z
+  .string()
+  .min(16)
+  .regex(/^(data:application\/pdf;base64,)?[A-Za-z0-9+/=\s]+$/, "must be base64 (optionally a data: URL)");
+
 export const addDocumentSchema = z
   .object({
     kind: z.enum(DOCUMENT_KINDS),
     /** The photo (JPEG, PNG, WebP or GIF), base64 or a data: URL. Size capped by AI_MAX_BODY_BYTES. */
     imageBase64: imageBase64Schema.optional(),
     /** Or a PDF (an e-mailed invoice), base64 or a data: URL. Its text layer is read. */
-    pdfBase64: z
-      .string()
-      .min(16)
-      .regex(/^(data:application\/pdf;base64,)?[A-Za-z0-9+/=\s]+$/, "must be base64 (optionally a data: URL)")
-      .optional(),
+    pdfBase64: pdfBase64Schema.optional(),
     /** Only a reference, no photo (the app's older calls). */
     uri: z.string().max(2048).optional(),
     number: text(50).nullable().optional(),

@@ -25,7 +25,7 @@ import { createDriverGuard, driverSessionOf } from "../../middleware/driverGuard
 import { driverCodeHash, newDriverCode } from "../../security/driverCodes";
 import { parseInput } from "../../middleware/errors";
 import { imageBase64Schema } from "../ai/image";
-import { plateSchema } from "../shipments/shipments.schema";
+import { pdfBase64Schema, plateSchema } from "../shipments/shipments.schema";
 import { DOCUMENT_KINDS } from "../shipments/shipments.types";
 import { currentUser } from "../../middleware/authGuard";
 import { addTripPhoto, deleteDriver, driverLogin, listTrips, markDelivered, newCodeFor, renameDriver, reportTruckChange, startPapers } from "./drivers.service";
@@ -35,7 +35,11 @@ const driverParams = z.object({ driverId: id });
 const tripParams = z.object({ driverId: id, tripId: id });
 const newDriverBody = z.object({ name: z.string().trim().min(2).max(80) }).strict();
 const plateBody = z.object({ plate: plateSchema }).strict();
-const tripPhotoSchema = z.object({ kind: z.enum(DOCUMENT_KINDS), imageBase64: imageBase64Schema }).strict();
+/** One page: a photo, or a PDF (the same files the office can add). */
+const tripPhotoSchema = z
+  .object({ kind: z.enum(DOCUMENT_KINDS), imageBase64: imageBase64Schema.optional(), pdfBase64: pdfBase64Schema.optional() })
+  .strict()
+  .refine((body) => (body.imageBase64 === undefined) !== (body.pdfBase64 === undefined), { message: "Send exactly one of imageBase64 or pdfBase64" });
 const loginBody = z.object({ code: z.string().trim().min(1).max(40) }).strict();
 
 export function registerDriverRoutes(app: FastifyInstance, deps: RouteDeps): void {

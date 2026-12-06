@@ -7,12 +7,15 @@
  * are declared documents in the XML. Other drivers get 404, the office's own drafts stay hidden,
  * open papers per driver are capped.
  */
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildXml } from "../src/modules/shipments/declaration";
 import { MAX_OPEN_PAPERS } from "../src/modules/drivers/drivers.service";
 import type { Shipment } from "../src/modules/shipments/shipments.types";
 import { USER_A, createTestServer, type Session, type TestServer } from "./helpers";
 
+const fixture = (name: string) => readFileSync(join(__dirname, "../eval/extract", name)).toString("base64");
 const PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
 
 let server: TestServer;
@@ -86,6 +89,30 @@ describe("driver sends the papers", () => {
     expect((await office(draft.id)).driverId).toBe("d-1");
     expect((await trips("d-1")).map((t) => t.id)).not.toContain(draft.id);
     expect((await photo("d-1", draft.id, "cmr")).statusCode).toBe(404);
+  });
+
+  it("takes several pages per paper and a PDF, like the office; a scan PDF or both at once is refused", async () => {
+    const { id } = (await start("d-1", { plate: "CJ99NEW" })).json<{ id: string }>();
+    const send = (body: object) =>
+      server.app.inject({ headers: server.driverAuth("d-1"), method: "POST", url: `/drivers/d-1/trips/${id}/documents`, payload: body });
+    expect((await send({ kind: "invoice", imageBase64: PNG })).statusCode).toBe(200);
+    expect((await send({ kind: "invoice", imageBase64: PNG })).statusCode).toBe(200); // page 2
+    const pdf = await send({ kind: "invoice", pdfBase64: fixture("invoice-lumiere.pdf") });
+    expect(pdf.statusCode).toBe(200);
+    expect(pdf.json()).toMatchObject({ documentCount: 3 });
+
+    const scan = await send({ kind: "cmr", pdfBase64: fixture("scan-blank.pdf") });
+    expect(scan.statusCode).toBe(422);
+    expect(scan.json()).toMatchObject({ error: { code: "PHOTO_UNREADABLE" } });
+    expect((await send({ kind: "cmr", pdfBase64: Buffer.from("not a pdf at all, really").toString("base64") })).statusCode).toBe(400);
+    expect((await send({ kind: "cmr", imageBase64: PNG, pdfBase64: fixture("invoice-lumiere.pdf") })).statusCode).toBe(400);
+    expect((await send({ kind: "cmr" })).statusCode).toBe(400);
+
+    const sent = await office(id);
+    expect(sent.documents.map((d) => d.kind)).toEqual(["invoice", "invoice", "invoice"]);
+    expect(sent.audit.at(-1)?.what).toBe("Papers sent (invoice, PDF)");
+    const file = await server.app.inject({ method: "GET", url: sent.documents[2]!.uri, headers: operator.auth });
+    expect(file.headers["content-type"]).toBe("application/pdf");
   });
 
   it(`caps open papers at ${MAX_OPEN_PAPERS} per driver`, async () => {

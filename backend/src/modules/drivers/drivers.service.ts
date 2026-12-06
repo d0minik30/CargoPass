@@ -11,7 +11,8 @@
  */
 import { randomUUID } from "node:crypto";
 import type { AppContext } from "../../context";
-import { insertDocumentImage } from "../../db/documentImages.repo";
+import { insertDocumentImage, type DocumentImage } from "../../db/documentImages.repo";
+import { PDF_MEDIA_TYPE, pdfText, toPdf } from "../shipments/pdfText";
 import { deleteDriverRow, findDriver, findDriverByCodeHash, insertDriverSession, renameDriverRow, setDriverCode, type DriverRow } from "../../db/drivers.repo";
 import { driverCodeHash, newDriverCode, normaliseDriverCode } from "../../security/driverCodes";
 import { createRefreshToken } from "../../security/tokens";
@@ -178,12 +179,13 @@ export async function addTripPhoto(
   ctx: AppContext,
   driverId: string,
   tripId: string,
-  input: { kind: DocumentKind; imageBase64: string },
+  input: { kind: DocumentKind; imageBase64?: string; pdfBase64?: string },
   log: RunnerLog,
 ): Promise<DriverTrip> {
   driverOr404(ctx, driverId);
   tripForPhoto(ctx, driverId, tripId, input.kind);
-  const image = toModelImage(input.imageBase64);
+  if (input.pdfBase64 !== undefined) return addTripPdf(ctx, driverId, tripId, input.kind, toPdf(input.pdfBase64));
+  const image = toModelImage(input.imageBase64!);
   const { output } = await runTask(ctx.ai, getTask(READ_TASK_ID), { kind: input.kind, imageBase64: image.base64 }, log);
   const parsed = documentReadingSchema.safeParse(output);
   if (!parsed.success) throw new AppError(502, "AI_OUTPUT_INVALID", "The AI did not return a valid result. Please try again.");
@@ -203,18 +205,31 @@ export async function addTripPhoto(
   }
 
   // Reload after the model call so concurrent uploads do not overwrite each other.
+  return storeTripPage(ctx, driverId, tripId, input.kind, { mediaType: image.mediaType, data: Buffer.from(image.base64, "base64") }, "Photo");
+}
+
+/** A PDF page set from the phone: kept only when it has a text layer the office can read (a scan has none). */
+async function addTripPdf(ctx: AppContext, driverId: string, tripId: string, kind: DocumentKind, data: Buffer): Promise<DriverTrip> {
+  if ((await pdfText(data)).text === "") {
+    throw new AppError(422, "PHOTO_UNREADABLE", "This PDF has no text (a scan?). Take a photo of the paper instead.");
+  }
+  return storeTripPage(ctx, driverId, tripId, kind, { mediaType: PDF_MEDIA_TYPE, data }, "PDF");
+}
+
+function storeTripPage(ctx: AppContext, driverId: string, tripId: string, kind: DocumentKind, file: DocumentImage, what: "Photo" | "PDF"): DriverTrip {
   const driver = driverOr404(ctx, driverId);
-  const s = tripForPhoto(ctx, driverId, tripId, input.kind);
+  const s = tripForPhoto(ctx, driverId, tripId, kind);
   const papers = IN_OFFICE.includes(s.status);
   const documentId = randomUUID();
   s.documents.push({
-    id: documentId, kind: input.kind, uri: `/shipments/${s.id}/documents/${documentId}/image`,
+    id: documentId, kind, uri: `/shipments/${s.id}/documents/${documentId}/image`,
     number: null, date: null, byDriver: true, fromRoad: !papers,
     source: papers ? "driver_loading" : "driver_road", addedBy: `Driver ${driver.name}`, addedAt: new Date().toISOString(),
   });
-  s.audit.push({ at: new Date().toISOString(), who: `Driver ${driver.name}`, what: papers ? `Papers sent (${input.kind})` : `Photo sent from the road (${input.kind})` });
+  const pdf = what === "PDF" ? ", PDF" : "";
+  s.audit.push({ at: new Date().toISOString(), who: `Driver ${driver.name}`, what: papers ? `Papers sent (${kind}${pdf})` : `${what} sent from the road (${kind})` });
   ctx.db.transaction(() => {
-    insertDocumentImage(ctx.db, documentId, s.id, { mediaType: image.mediaType, data: Buffer.from(image.base64, "base64") });
+    insertDocumentImage(ctx.db, documentId, s.id, file);
     saveShipment(ctx.db, s);
   })();
   return toDriverTrip(s);
