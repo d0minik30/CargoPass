@@ -9,7 +9,7 @@ import type { DocumentReading, ReadKind } from "./extraction";
 import { readInvoiceColumns } from "./invoiceColumns";
 import { parseAmount } from "./pdfText";
 import type { FieldCheck } from "./shipments.types";
-import { fillFromText } from "./textFallbacks";
+import { fillCmrNumber, fillFromText } from "./textFallbacks";
 
 const run = promisify(execFile);
 // Force UTF-8 output from Windows PowerShell, which otherwise uses the console code page.
@@ -194,7 +194,8 @@ const digits = (code: string) => code.replace(/\D/g, "");
 
 /**
  * After the model read a photo, code checks its reading against the OCR (changes `reading`):
- *   CMR      box 11 by position wins over a model that took the volume for the weight; a
+ *   CMR      its own number from the OCR text when the model left it empty or took the delivery note's;
+ *            box 11 by position wins over a model that took the volume for the weight; a
  *            disagreement empties the weight for review
  *   invoice  supplier VAT / total weight from the transcript when the model left them empty
  *            (as for a PDF); each table row found by OCR fills the line's empty NC code and
@@ -220,6 +221,9 @@ export function applyPhotoOcr(reading: DocumentReading, kind: ReadKind, ocr: Pho
   if (kind === "cmr" && reading.totalGrossKg === null) {
     notes.push({ field: "goods", level: "warning", message: "Verify gross weight in box 11 of the CMR photo" });
   }
+  // The CMR's own number from the OCR text, as for a PDF, when the model left it empty or took the delivery note's.
+  const own = kind === "cmr" && ocr ? fillCmrNumber(reading, ocr.text) : null;
+  if (own) notes.push({ field: "documents", level: "ok", message: `CMR number ${own} found in the CMR photo's text: check it` });
   if (kind !== "invoice" || !ocr) return notes;
 
   for (const f of fillFromText(reading, "invoice", ocr.text, "the invoice photo")) notes.push({ ...f, level: "ok" });

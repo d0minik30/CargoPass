@@ -103,6 +103,10 @@ export function fieldChecks(s: Shipment): FieldCheck[] {
   else if (!end.county) error("route.endAddress", `Town not recognised: ${end.town} (only county seats for now)`);
 
   if (s.documents.length === 0) error("documents", "Add the invoice or the CMR");
+  // The CMR's number goes in the declaration (documenteTransport); reading may leave it empty.
+  if (s.documents.some((d) => d.kind === "cmr" && blank(d.number))) {
+    checks.push({ field: "documents", level: "warning", message: "No CMR number: enter the number printed at the top of the CMR" });
+  }
   return checks;
 }
 

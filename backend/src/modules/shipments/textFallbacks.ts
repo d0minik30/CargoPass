@@ -7,6 +7,7 @@
  *                        foreign EU VAT number in the text; the buyer's is Romanian)
  *         e-mail       → truck and trailer plates ("Auto : CJ 87 PTP / CJ 89 PTP"), carrier VAT
  *                        number and name, transport date ("Data ... : 27.11.2026")
+ *         CMR (PDF text or photo OCR) → its own number ("Nr. 0091544"), see cmrNumber()
  *       Only empty fields are filled; each fill is a warning-free "ok" note: "check it".
  * Why:  small local models skip a field now and then, at random. These lines are easy for code,
  *       so the result stops depending on the model's luck. Text only: a photo has none.
@@ -181,6 +182,53 @@ export function deliveryNoteNumber(number: string, texts: string[]): string | nu
   return null;
 }
 
+/** The consignment note's title, in the languages CMRs are printed in. */
+const CMR_TITLE =
+  /\bCMR\b|frachtbrief|consignment note|lettre de voiture|scrisoare de tr[aă]sur[aă]|list przewozowy|lettera di vettura|carta de porte|fuvarlev[eé]l|vrachtbrief|n[aá]kladn[ií] list|fraktsedel|guia de transporte/iu;
+/** "Nr. 0091544", "No: CMR-26-90812", "N° 12345", "CMR 0091544": a number label, its value on the same line. */
+const NUMBER_LABEL =
+  /(?<![\p{L}\d])(?:CMR[ \t]*(?:Nr|NR|No|NO|N°|Nº)?|Nr|NR|No|NO|N°|Nº|Num[eé]ro|Num[aă]r|Numer|Nummer)\.?[ \t]*:?[ \t]*([A-Z0-9][A-Z0-9\-/]{3,19})(?![\p{L}\d])/gu;
+/** A label right after one of these words numbers something else (box 10, a plate, an invoice, a phone). */
+const OTHER_NUMBER =
+  /(?:stat|zeichen|marks|registration|kennzeichen|kfz|auto|plate|immatricul|rechnung|invoice|factur|fattura|faktur|lieferschein|delivery|livraison|aviz|order|auftrag|comand|bestell|tel|fax|phone|ust|vat|tva|cui|cif|steuer|reg|iban|konto|account|cont)\p{L}*\.?[ \t]*(?:u\.?[ \t]*)?$/iu;
+
+/**
+ * The CMR's own number, from the text of any CMR layout (PDF text or a photo's OCR): a number
+ * label ("Nr.", "No.", "N°") with at least 3 digits in its value, not one that numbers a plate,
+ * an invoice, a phone or box 10, and not the delivery note's number. A label within 3 lines of
+ * the form's title wins; otherwise only one distinct number in the whole text counts. Null when unsure.
+ */
+export function cmrNumber(text: string): string | null {
+  const lines = text.split("\n");
+  const titleLines = lines.flatMap((line, i) => (CMR_TITLE.test(line) ? [i] : []));
+  const near: string[] = [];
+  const all: string[] = [];
+  lines.forEach((line, i) => {
+    for (const m of line.matchAll(NUMBER_LABEL)) {
+      const value = m[1]!;
+      if ((value.match(/\d/g)?.length ?? 0) < 3 || OTHER_NUMBER.test(line.slice(0, m.index))) continue;
+      if (deliveryNoteNumber(value, [text])) continue;
+      all.push(value);
+      if (titleLines.some((t) => i >= t && i - t <= 3)) near.push(value);
+    }
+  });
+  const pick = (found: string[]) => (new Set(found).size === 1 ? found[0]! : null);
+  return near.length > 0 ? pick(near) : pick(all);
+}
+
+/**
+ * Puts the CMR's own number from `text` in `reading` when the model left it empty or took the
+ * delivery note's (changes `reading`). Returns the number filled, or null.
+ */
+export function fillCmrNumber(reading: DocumentReading, text: string): string | null {
+  const number = reading.document.number;
+  if (number && !deliveryNoteNumber(number, [text])) return null;
+  const own = cmrNumber(text);
+  if (!own || own === number) return null;
+  reading.document.number = own;
+  return own;
+}
+
 function printedDate(raw: string | undefined): string | null {
   const parts = /\b(\d{2})\.(\d{2})\.(\d{4})\b/.exec(raw ?? "");
   if (!parts) return null;
@@ -226,14 +274,8 @@ export function fillFromText(reading: DocumentReading, kind: ReadKind, text: str
         reading.transport.carrierCountry = "RO";
         reading.transport.carrierName = carrierBlock?.[1]?.split("|")[1]?.trim() || reading.transport.carrierName;
       }
-      // The form's own number, printed by its title ("CMR ... Nr. 0091544"). Capital "Nr"/"No" only:
-      // an address's "nr. 3" is not it. Filled when the model left it empty or took the delivery note's.
-      const own = /\bCMR\b[^\n]{0,120}(?:\n[^\n]{0,120}){0,3}?(?<![\p{L}\d])(?:Nr|No|NO|N°|Nº)\.?\s*:?\s*([A-Z0-9][A-Z0-9\-/]{3,19})\b/u.exec(text)?.[1];
-      const number = reading.document.number;
-      if (own && /\d{3}/.test(own) && (!number || deliveryNoteNumber(number, [text]))) {
-        reading.document.number = own;
-        fill("documents", "CMR number", own);
-      }
+      const own = fillCmrNumber(reading, text);
+      if (own) fill("documents", "CMR number", own);
       const total = /\b11 Brutto kg\s*\|\s*12 m[³3][^\n]*\n[\s\S]*?^Summe\s*\/\s*Total\s*\|\s*([\d.,]+)\s*\|/im.exec(text);
       if (total) reading.totalGrossKg = parseAmount(total[1]!) ?? reading.totalGrossKg;
     }
