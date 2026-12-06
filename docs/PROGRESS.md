@@ -663,6 +663,11 @@ Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 
 ## Roby: AI
 
+### 2026-12-06 · Recognize invoice columns from photo OCR
+
+- **Done.** The TypeScript parser groups OCR bounding boxes into invoice rows and uses the detected headers to separate NC codes, quantities, weights and prices. The photo reader sends these rows as evidence to the model. The PDF path is independent of photo OCR.
+- **Changed.** Backend only. Older OCR scripts still work with one pass. The local OCR script with the MinimumLongEdge option supports the additional invoice passes.
+
 ### 2026-12-06 · Add local photo OCR evidence
 
 - **Done.** Optional Windows OCR sends a transcript with the existing photo. Recognizable CMR boxes 11 and 12 are separated by their positions. Verified 640 kg on the German CMR using the local OCR tool and Ministral.

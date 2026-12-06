@@ -80,13 +80,15 @@ export async function extractShipment(
     const notes: FieldCheck[] = [];
     if (file!.mediaType !== PDF_MEDIA_TYPE) {
       const ocr = ctx.config.photoOcrScript
-        ? await readPhotoOcr(ctx.config.photoOcrScript, ctx.config.photoOcrLanguage, file!.data, file!.mediaType, log)
+        ? await readPhotoOcr(ctx.config.photoOcrScript, ctx.config.photoOcrLanguage, file!.data, file!.mediaType, log, doc.kind === "invoice")
         : null;
       const boxes = doc.kind === "cmr" ? ocr?.cmrTotal : null;
       const ocrEvidence = ocr && (boxes
         ? ["Located CMR total cells:", "Box 11 | Gross kg | " + (boxes.grossKg ?? "unreadable"),
           "Box 12 | Volume m3 | " + (boxes.volumeM3 ?? "unreadable"), "", ocr.text].join("\n")
-        : ocr.text);
+        : ocr.invoiceEvidence
+          ? ("Located invoice columns and rows (null = unresolved):\n" + ocr.invoiceEvidence + "\n\n" + ocr.text).slice(0, 9_000)
+          : ocr.text);
       const read1 = await read(doc.id, doc.kind, {
         imageBase64: file!.data.toString("base64"),
         ...(ocrEvidence ? { ocrEvidence } : {}),
