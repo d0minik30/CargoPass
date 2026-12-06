@@ -43,6 +43,8 @@ const config: ExpoConfig = {
       monochromeImage: "./assets/android-icon-monochrome.png",
     },
   },
+  // The CargoPass pass mark (as in the office header) as the browser tab icon.
+  web: { favicon: "./assets/favicon.png" },
   plugins: [
     // shortcut: plain http to the laptop's IP on the demo hotspot; a real build talks HTTPS only (see GAPS).
     ["expo-build-properties", { android: { usesCleartextTraffic: true } }],
