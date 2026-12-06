@@ -159,6 +159,11 @@ Details: Dávid's and Aron's sections in `PROGRESS.md`.
 
 ## For Dávid (operator web)
 
+- [ ] **CargoPass look, both apps** (Dominik, 12-06): new shared `components/Plate.tsx` (EU number plate),
+      `RouteLine.tsx` (border barrier → dashed lane → town pin), `Stamp.tsx` (rubber stamp); tokens `plateColors`,
+      `roadColors`; office headings/buttons now in Overpass (the driver app's road-sign font), body stays Inter.
+      Pull before touching these screens. Yours: CargoPass wordmark in `HomeButton`, Valid stamp on Declaration, UIT as a yellow pass with QR stub + Closed stamp on Shipment detail, plates in the Running list
+
 - [ ] **New shipment is created at the first save now** (Dominik, 12-06, on top of your `757f4fb`): "New shipment"
       only opens Capture (`Capture: { shipmentId?, fresh? }`); the draft is created when a paper is chosen or the
       e-mail is saved (`ensureShipment` in CaptureScreen, `TransportEmailBox` takes `shipment: null` + `ensureShipment`).
@@ -248,6 +253,11 @@ Details: Dávid's and Aron's sections in `PROGRESS.md`.
       `byDriver: true` (show them on ShipmentDetail) (from Dominik, 12-05)
 
 ## For Aron (driver Android)
+
+- [ ] **CargoPass look, both apps** (Dominik, 12-06): new shared `components/Plate.tsx` (EU number plate),
+      `RouteLine.tsx` (border barrier → dashed lane → town pin), `Stamp.tsx` (rubber stamp); tokens `plateColors`,
+      `roadColors`; office headings/buttons now in Overpass (the driver app's road-sign font), body stays Inter.
+      Pull before touching these screens. Yours: plates and route lines in My trips and Trip, ticket notches + tear line on the UIT block, Closed stamp (string `trip.closedStamp`, RO "Închis"). Rebuild the APK
 
 - [ ] The app is now **CargoPass** (`frontend/src/config/project.ts`): rebuild the APK against the shared backend for the demo phone (from Dominik, 12-06)
 - [ ] FYI: the office can now rename and delete drivers (Settings, `15fc5a2`). A deleted driver's saved choice on a phone gets 404 on trips: your "forget a driver the server no longer knows" (571ec61) covers it (from Dávid, 12-06)

@@ -20,6 +20,9 @@ import QRCode from "react-native-qrcode-svg";
 import { AppButton } from "../../components/AppButton";
 import { AppTextField } from "../../components/AppTextField";
 import { Banner, ErrorView, LoadingView } from "../../components/StateViews";
+import { Plate } from "../../components/Plate";
+import { RouteLine } from "../../components/RouteLine";
+import { Stamp } from "../../components/Stamp";
 import { StatusBadge } from "../../components/StatusBadge";
 import { UitCountdown } from "../../components/UitCountdown";
 import type { TripDetailProps } from "../../navigation/types";
@@ -35,6 +38,8 @@ import { canDeliver, isPlate, normalisePlate, tripState, tripTitle } from "./tri
 import { useStrings } from "../../i18n/LanguageContext";
 
 const QR_SIZE = 200;
+/** The ticket notches on the UIT pass. */
+const NOTCH = 30;
 /** "8K3MXT6W2Q9D4F12" -> "8K3M-XT6W-2Q9D-4F12", as ANAF shows it; the QR keeps the plain 16 characters. */
 const groupUit = (uit: string): string => uit.replace(/(.{4})(?=.)/g, "$1-");
 
@@ -137,14 +142,18 @@ export function TripDetailScreen({ route, navigation }: TripDetailProps) {
     >
       <View style={styles.head}>
         <StatusBadge status={state} />
-        <Text accessibilityRole="header" style={[styles.route, { color: colors.text }]}>
-          {tripTitle(trip, t.trips.papersTitle)}
-        </Text>
+        {state !== "papers" && trip.routeTo ? (
+          <View accessibilityRole="header">
+            <RouteLine from={trip.routeFrom} to={trip.routeTo} size="lg" />
+          </View>
+        ) : (
+          <Text accessibilityRole="header" style={[styles.route, { color: colors.text }]}>
+            {tripTitle(trip, t.trips.papersTitle)}
+          </Text>
+        )}
         <Text style={[styles.client, { color: colors.textMuted }]}>{trip.clientName}</Text>
         {trip.documentCount > 0 ? <Text style={[styles.client, { color: colors.textMuted }]}>{t.trips.photosSent(trip.documentCount)}</Text> : null}
-        <Text style={[styles.plate, { color: colors.text, borderColor: colors.text }]} accessibilityLabel={t.trip.truck(trip.plate)}>
-          {trip.plate}
-        </Text>
+        <Plate plate={trip.plate} size="lg" accessibilityLabel={t.trip.truck(trip.plate)} />
       </View>
 
       {offlineSince ? <Banner tone="warning" title={t.common.noInternet} message={offlineMessage(offlineSince, t)} /> : null}
@@ -176,6 +185,12 @@ export function TripDetailScreen({ route, navigation }: TripDetailProps) {
           {/* White quiet zone: scanners need contrast around the code, not road-sign yellow. */}
           <View style={styles.qr} accessibilityRole="image" accessibilityLabel={t.trip.qrLabel}>
             <QRCode value={trip.uit} size={QR_SIZE} backgroundColor={qrColors.background} color={qrColors.foreground} quietZone={spacing.md} />
+          </View>
+          {/* The pass's tear line: two notches in the page colour and a dashed perforation. */}
+          <View style={styles.perforation} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            <View style={[styles.notch, styles.notchLeft, { backgroundColor: colors.background }]} />
+            <View style={[styles.tear, { borderColor: colors.onAccent }]} />
+            <View style={[styles.notch, styles.notchRight, { backgroundColor: colors.background }]} />
           </View>
           <UitCountdown startDate={trip.uitStartDate} validityDays={trip.uitValidityDays} />
         </View>
@@ -222,7 +237,12 @@ export function TripDetailScreen({ route, navigation }: TripDetailProps) {
         <Notice icon="cube" title={t.trip.delivered} text={t.trip.deliveredText} tone="success" />
       ) : null}
 
-      {state === "closed" ? <Notice icon="lock-closed" title={t.trip.closedTitle} text={t.trip.closedText} /> : null}
+      {state === "closed" ? (
+        <>
+          <View style={styles.stamp}><Stamp label={t.trip.closedStamp} detail={trip.uit ? groupUit(trip.uit) : undefined} color={colors.success} /></View>
+          <Notice icon="lock-closed" title={t.trip.closedTitle} text={t.trip.closedText} />
+        </>
+      ) : null}
 
       {state !== "closed" && !confirming && newPlate === null ? (
         <AppButton
@@ -259,8 +279,13 @@ const styles = StyleSheet.create({
   head: { gap: spacing.sm },
   route: { fontFamily: fontFamily.condensedBold, fontSize: fontSize.heading, lineHeight: lineHeight.heading },
   client: { fontFamily: fontFamily.medium, fontSize: fontSize.body, lineHeight: lineHeight.body },
-  plate: { alignSelf: "flex-start", fontFamily: fontFamily.mono, fontSize: fontSize.title, letterSpacing: 0, borderWidth: 2, borderRadius: 4, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
-  uitBlock: { borderRadius: radius.md, padding: spacing.lg, gap: spacing.md, alignItems: "stretch" },
+  uitBlock: { borderRadius: radius.md, padding: spacing.lg, gap: spacing.md, alignItems: "stretch", overflow: "hidden" },
+  perforation: { height: NOTCH, marginHorizontal: -spacing.lg, flexDirection: "row", alignItems: "center" },
+  notch: { width: NOTCH, height: NOTCH, borderRadius: NOTCH / 2 },
+  notchLeft: { marginLeft: -NOTCH / 2 },
+  notchRight: { marginRight: -NOTCH / 2 },
+  tear: { flex: 1, borderTopWidth: 2, borderStyle: "dashed", marginHorizontal: spacing.xs, opacity: 0.5 },
+  stamp: { alignItems: "center", paddingVertical: spacing.sm },
   uitLabel: { fontFamily: fontFamily.condensedBold, fontSize: fontSize.body, letterSpacing: 1.2, textTransform: "uppercase" },
   // Overpass Mono at 24 px keeps "XXXX-XXXX-XXXX-XXXX" on one line down to 360 dp phones (checked).
   uitCode: { fontFamily: fontFamily.mono, fontSize: 24, lineHeight: 30, letterSpacing: 0 },

@@ -118,6 +118,13 @@ export const calmDarkPalette: Palette = {
 
 export const qrColors = { background: "#FFFFFF", foreground: "#0A0A0A" } as const;
 
+/**
+ * Real-world objects drawn in the app keep their real colours in both themes (like the QR code):
+ * the EU number plate (blue band, yellow stars, black on white) and the red-white border barrier.
+ */
+export const plateColors = { band: "#003399", stars: "#FFCC00", bandText: "#FFFFFF", body: "#FFFFFF", text: "#0A0A0A", edge: "#0A0A0A" } as const;
+export const roadColors = { barrierRed: "#D7261E", barrierWhite: "#FFFFFF", sign: "#FFCE00", onSign: "#0A0A0A" } as const;
+
 /** Distances between things, in density-independent pixels. */
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
 
@@ -144,14 +151,18 @@ const OVERPASS = {
   mono: "OverpassMono_600SemiBold",
 } as const;
 
-/** Office web: Inter, a plain modern sans; codes keep Overpass Mono. Same keys as above. */
+/**
+ * Office web: Inter for reading (body, labels), Overpass (the highway-sign alphabet, as on the
+ * driver's phone) for headings, buttons and badges, so both sides wear the same road-sign voice;
+ * codes keep Overpass Mono. Same keys as above.
+ */
 const INTER: Record<keyof typeof OVERPASS, string> = {
   regular: "Inter_400Regular",
   medium: "Inter_500Medium",
-  semibold: "Inter_600SemiBold",
-  bold: "Inter_600SemiBold",
-  condensed: "Inter_600SemiBold",
-  condensedBold: "Inter_600SemiBold",
+  semibold: OVERPASS.semibold,
+  bold: OVERPASS.semibold,
+  condensed: OVERPASS.semibold,
+  condensedBold: OVERPASS.semibold,
   mono: OVERPASS.mono,
 };
 

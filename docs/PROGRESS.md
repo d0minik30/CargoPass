@@ -29,6 +29,18 @@ Report template (keep it short):
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 
+### 2026-12-06 · CargoPass look: plates, route, pass, stamps
+- **Done:** product-specific touches instead of a template look, both apps, light + dark, checked in the browser:
+  EU number plates (blue band, stars, RO), the route as border barrier → lane → town, the UIT as a yellow pass with
+  notches and a tear line (office: QR on the stub), rubber stamps for "Valid · ANAF schema v2 + business rules" and
+  "Closed · Confirmed to ANAF", CargoPass wordmark (a small yellow pass) top left; office headings in Overpass
+- **Changed (shared):** `theme/tokens.ts` (`plateColors`, `roadColors`, web `fontFamily.semibold` = Overpass), new
+  `components/Plate.tsx`, `RouteLine.tsx`, `Stamp.tsx`. Dávid's `HomeButton`, Declaration, ShipmentDetail, Inbox;
+  Aron's MyTrips, TripDetail; strings (EN + RO)
+- **Others must do:** Dávid, Aron: pull before touching these screens (HANDOFFS); Aron: rebuild the APK
+- **Next:** the real-model run on the demo laptop
+- **Blocked by:** nothing
+
 ### 2026-12-06 · Demo rehearsed in the browser
 - **Done:** the full pitch path on case 02 (Stuttgart → Oradea) clicked through in the office web + driver pane, with a
   stand-in for LM Studio: add driver → upload → Read → 4 fields typed → Approve → valid XML → Send → UIT + QR on

@@ -11,6 +11,8 @@ import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from "rea
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppButton } from "../../components/AppButton";
 import { Banner, EmptyView, ErrorView, LoadingView } from "../../components/StateViews";
+import { Plate } from "../../components/Plate";
+import { RouteLine } from "../../components/RouteLine";
 import { StatusBadge } from "../../components/StatusBadge";
 import { UitCountdown } from "../../components/UitCountdown";
 import type { MyTripsProps } from "../../navigation/types";
@@ -123,12 +125,16 @@ function TripCard({ trip, onPress }: { trip: DriverTrip; onPress: () => void }) 
     >
       <View style={styles.cardTop}>
         <StatusBadge status={state} />
-        <Text style={[styles.plate, { color: colors.text, borderColor: colors.text }]}>{trip.plate}</Text>
+        <Plate plate={trip.plate} size="sm" />
       </View>
       <View style={styles.routeRow}>
-        <Text style={[styles.route, { color: colors.text }]} numberOfLines={2}>
-          {title}
-        </Text>
+        {state !== "papers" && trip.routeTo ? (
+          <View style={styles.routeLine}><RouteLine from={trip.routeFrom} to={trip.routeTo} /></View>
+        ) : (
+          <Text style={[styles.route, { color: colors.text }]} numberOfLines={2}>
+            {title}
+          </Text>
+        )}
         <Ionicons name="chevron-forward" size={iconSize.md} color={colors.textMuted} />
       </View>
       <Text style={[styles.client, { color: colors.textMuted }]}>{trip.clientName}</Text>
@@ -151,7 +157,7 @@ const styles = StyleSheet.create({
   card: { minHeight: MIN_TOUCH_SIZE, borderWidth: 1, borderRadius: radius.md, padding: spacing.lg, gap: spacing.sm },
   header: { gap: spacing.md },
   cardTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  plate: { fontFamily: fontFamily.mono, fontSize: fontSize.body, letterSpacing: 0, borderWidth: 1.5, borderRadius: 4, paddingHorizontal: spacing.sm, paddingVertical: 2 },
+  routeLine: { flex: 1 },
   routeRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   // Normal case (capitals only for short labels and buttons): long routes stay on one line in Overpass.
   route: { flex: 1, fontFamily: fontFamily.condensedBold, fontSize: fontSize.title + 4, lineHeight: lineHeight.title + 4 },

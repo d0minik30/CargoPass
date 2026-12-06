@@ -11,10 +11,13 @@ import React, { useCallback, useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { AppButton } from "../../components/AppButton";
 import { AppTextField } from "../../components/AppTextField";
+import QRCode from "react-native-qrcode-svg";
 import { Card } from "../../components/Card";
 import { PaperLabel } from "../components/PaperLabel";
 import { Screen } from "../../components/Screen";
 import { Banner, ErrorView, LoadingView } from "../../components/StateViews";
+import { Plate } from "../../components/Plate";
+import { Stamp } from "../../components/Stamp";
 import { StatusBadge } from "../../components/StatusBadge";
 import { UitCountdown } from "../../components/UitCountdown";
 import type { OperatorStackParamList } from "../../navigation/types";
@@ -24,7 +27,7 @@ import { errorMessage } from "../../services/apiClient";
 import { approveVehicleChange, confirmDelivery, getShipment, listDrivers, refuseVehicleChange } from "../services/shipments";
 import { usePoll } from "../../services/usePoll";
 import { useTheme } from "../../theme/ThemeContext";
-import { fontFamily, fontSize, iconSize, lineHeight, spacing } from "../../theme/tokens";
+import { fontFamily, fontSize, iconSize, lineHeight, qrColors, radius, roadColors, spacing } from "../../theme/tokens";
 import type { Driver, Shipment, ShipmentStatus } from "../../types";
 import { uitValidity } from "../../utils/uitValidity";
 import { useWebStrings } from "../i18n/useWebStrings";
@@ -121,10 +124,23 @@ export function ShipmentDetailScreen({ route }: Props) {
         {loadError ? <Banner tone="warning" title={t.common.couldNotRefresh} message={loadError} /> : null}
 
         {shipment.uit ? (
-          <Card title={t.detail.uit}>
-            <Text selectable style={[styles.uit, { color: colors.text }]}>{formatUit(shipment.uit)}</Text>
-            {validity && shipment.uitStartDate && shipment.uitValidityDays && shipment.status !== "closed" ? <UitCountdown startDate={shipment.uitStartDate} validityDays={shipment.uitValidityDays} /> : null}
-          </Card>
+          // The same yellow pass the driver carries: code and countdown, a tear line, the QR on the stub.
+          <View style={styles.pass}>
+            <View style={styles.passMain}>
+              <Text style={styles.passLabel}>{t.detail.uitPass}</Text>
+              <Text selectable style={styles.uit}>{formatUit(shipment.uit)}</Text>
+              {shipment.status === "closed" ? <Stamp label={t.detail.closedStamp} detail={t.detail.closedStampDetail} color={colors.success} /> : null}
+              {validity && shipment.uitStartDate && shipment.uitValidityDays && shipment.status !== "closed" ? <UitCountdown startDate={shipment.uitStartDate} validityDays={shipment.uitValidityDays} /> : null}
+            </View>
+            <View style={styles.tearLine} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+              <View style={[styles.notch, styles.notchTop, { backgroundColor: colors.background }]} />
+              <View style={styles.tearDashes} />
+              <View style={[styles.notch, styles.notchBottom, { backgroundColor: colors.background }]} />
+            </View>
+            <View style={styles.passStub} accessibilityRole="image" accessibilityLabel={t.detail.uitQr}>
+              <QRCode value={shipment.uit} size={PASS_QR} backgroundColor={qrColors.background} color={qrColors.foreground} quietZone={spacing.sm} />
+            </View>
+          </View>
         ) : null}
         {expired ? <Banner tone="danger" title={t.detail.expiredTitle} message={t.detail.expiredText} /> : null}
         {noUit ? (
@@ -153,7 +169,7 @@ export function ShipmentDetailScreen({ route }: Props) {
 
         <Card title={t.detail.driverAndTruck}>
           <Text style={[styles.body, { color: colors.text }]}>{driver?.name ?? (shipment.driverId ? t.detail.driver : t.detail.noDriver)}</Text>
-          <Text style={[styles.plate, { color: colors.text }]}>{shipment.transport.plate ?? t.detail.noPlate}</Text>
+          {shipment.transport.plate ? <Plate plate={shipment.transport.plate} /> : <Text style={[styles.plate, { color: colors.text }]}>{t.detail.noPlate}</Text>}
         </Card>
 
         <Card title={t.detail.confirmDelivery}>
@@ -208,11 +224,23 @@ export function ShipmentDetailScreen({ route }: Props) {
   );
 }
 
+const PASS_QR = 104;
+const PASS_NOTCH = 22;
+
 const styles = StyleSheet.create({
+  pass: { flexDirection: "row", backgroundColor: roadColors.sign, borderRadius: radius.lg, overflow: "hidden" },
+  passMain: { flex: 1, padding: spacing.lg, gap: spacing.md },
+  passLabel: { color: roadColors.onSign, fontFamily: fontFamily.semibold, fontSize: fontSize.small, letterSpacing: 1.2, textTransform: "uppercase" },
+  passStub: { justifyContent: "center", alignItems: "center", paddingHorizontal: spacing.lg },
+  tearLine: { width: PASS_NOTCH, alignItems: "center" },
+  tearDashes: { flex: 1, borderLeftWidth: 2, borderStyle: "dashed", borderColor: roadColors.onSign, opacity: 0.45 },
+  notch: { width: PASS_NOTCH, height: PASS_NOTCH, borderRadius: PASS_NOTCH / 2 },
+  notchTop: { marginTop: -PASS_NOTCH / 2 },
+  notchBottom: { marginBottom: -PASS_NOTCH / 2 },
   page: { width: "100%", maxWidth: 960, alignSelf: "center", gap: spacing.lg },
   row: { flexDirection: "row", alignItems: "center", gap: spacing.md },
   title: { fontFamily: fontFamily.condensedBold, fontSize: fontSize.heading, lineHeight: lineHeight.heading },
-  uit: { fontFamily: fontFamily.mono, fontSize: fontSize.heading, lineHeight: lineHeight.heading, letterSpacing: 0 },
+  uit: { color: roadColors.onSign, fontFamily: fontFamily.mono, fontSize: fontSize.heading, lineHeight: lineHeight.heading, letterSpacing: 0 },
   plate: { fontFamily: fontFamily.mono, fontSize: fontSize.title, lineHeight: lineHeight.title, letterSpacing: 0 },
   body: { fontFamily: fontFamily.regular, fontSize: fontSize.body, lineHeight: lineHeight.body },
   note: { fontFamily: fontFamily.medium, fontSize: fontSize.small, lineHeight: lineHeight.small },

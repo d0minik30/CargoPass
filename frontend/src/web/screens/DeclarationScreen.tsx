@@ -12,6 +12,7 @@ import { AppButton } from "../../components/AppButton";
 import { Card } from "../../components/Card";
 import { Screen } from "../../components/Screen";
 import { Banner, ErrorView, LoadingView } from "../../components/StateViews";
+import { Stamp } from "../../components/Stamp";
 import { StatusBadge } from "../../components/StatusBadge";
 import type { OperatorStackParamList } from "../../navigation/types";
 import { ApiError, errorMessage } from "../../services/apiClient";
@@ -104,12 +105,16 @@ export function DeclarationScreen({ navigation, route }: Props) {
         {notNeeded ? null : <StatusBadge status={sending ? "submitted" : shipment.status} />}
         {showXml ? (
           <>
-            <View style={styles.row} accessibilityRole="text">
-              <Ionicons name={xml.valid ? "checkmark-circle" : "close-circle"} size={iconSize.md} color={xml.valid ? colors.success : colors.danger} />
-              <Text style={[styles.body, { color: xml.valid ? colors.success : colors.danger, fontFamily: fontFamily.semibold }]}>
-                {xml.valid ? t.declaration.valid : t.declaration.invalid}
-              </Text>
-            </View>
+            {xml.valid ? (
+              <View style={styles.stamp}>
+                <Stamp label={t.declaration.validStamp} detail={t.declaration.validStampDetail} color={colors.success} />
+              </View>
+            ) : (
+              <View style={styles.row} accessibilityRole="text">
+                <Ionicons name="close-circle" size={iconSize.md} color={colors.danger} />
+                <Text style={[styles.body, { color: colors.danger, fontFamily: fontFamily.semibold }]}>{t.declaration.invalid}</Text>
+              </View>
+            )}
             {xml.errors.map((e, i) => <Banner key={i} tone="danger" message={e} />)}
             <Card title={t.declaration.xml}>
               <Text selectable style={[styles.xml, { color: colors.text, backgroundColor: colors.background }]}>{xml.xml}</Text>
@@ -135,6 +140,7 @@ export function DeclarationScreen({ navigation, route }: Props) {
 }
 
 const styles = StyleSheet.create({
+  stamp: { paddingVertical: spacing.sm, paddingLeft: spacing.xs },
   page: { width: "100%", maxWidth: 960, alignSelf: "center", gap: spacing.lg },
   row: { flexDirection: "row", alignItems: "center", gap: spacing.md },
   body: { fontFamily: fontFamily.regular, fontSize: fontSize.body, lineHeight: lineHeight.body },

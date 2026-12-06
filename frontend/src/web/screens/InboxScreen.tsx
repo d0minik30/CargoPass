@@ -14,6 +14,7 @@ import { Card } from "../../components/Card";
 import { focusRing } from "../../components/focusRing";
 import { Screen } from "../../components/Screen";
 import { Banner, EmptyView, ErrorView, LoadingView } from "../../components/StateViews";
+import { Plate } from "../../components/Plate";
 import { StatusBadge } from "../../components/StatusBadge";
 import { UitCountdown } from "../../components/UitCountdown";
 import type { OperatorStackParamList } from "../../navigation/types";
@@ -313,7 +314,7 @@ function Section({ title, items, wide, onOpen, extra, noUitBadge }: { title: str
             <Text style={[styles.heading, { color: colors.text }]}>{whoToWhom(s, t.cards.newShipment)}</Text>
             <View style={styles.inline}>
               <StatusBadge status={noUitBadge && s.status === "ready" ? "noUit" : s.status} />
-              {s.transport.plate ? <Text style={[styles.plate, { color: colors.text, borderColor: colors.border }]}>{s.transport.plate}</Text> : null}
+              {s.transport.plate ? <Plate plate={s.transport.plate} size="sm" /> : null}
             </View>
           </View>
           {extra ? <View style={wide ? styles.runExtra : undefined}>{extra(s)}</View> : null}
@@ -355,5 +356,4 @@ const styles = StyleSheet.create({
   runMain: { flex: 1 },
   runExtra: { width: 320 },
   inline: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: spacing.sm },
-  plate: { fontFamily: fontFamily.mono, fontSize: fontSize.body, letterSpacing: 0, borderWidth: 1, borderRadius: radius.sm, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs },
 });
