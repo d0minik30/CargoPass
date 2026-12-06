@@ -184,7 +184,7 @@ trailer, the border from text and the Romanian name added in the extractor finis
 | 3.1 Non-goods lines | The model leaves out PORT / freight, payment terms, discounts, bank details, terms pages (prompt) | n/a |
 | 3.2 NC legend | The model copies the key on the line (`A`) and the footer legend; **code** looks it up. A key with no legend entry → empty + warning, never guessed | n/a |
 | 3.3 Numbers | `1 104,32` and `1.240,50` read as 1104.32 / 1240.5 (prompt) | n/a |
-| 3.4 Weight | Per-line weights when printed; else the invoice total goes to the row **when there is one row**; with several rows the operator enters them (no proportional split in phase 1). No net weight → **net = gross, warning** | Split by value over several rows |
+| 3.4 Weight | Per-line weights when printed; else the gross total (invoice, or the CMR's box 11) goes to the row **when there is one row**; with several rows, what is left of the total is **shared out by net weight**, to the cent, with a warning to check it against the CMR (team rule, 2026-12-06). A row without a net weight → the operator enters the gross weights. No net weight → **net = gross, warning** | |
 | 3.6 Completeness | Lines vs invoice total (`totalValue`, converted at the same BNR rate) → warning | n/a |
 | 4.1 EUR → RON | BNR rate of the invoice date (`curs.bnr.ro`) | Rate date is open question 1 |
 | 4.3 Split by address | No: one delivery address per shipment | One notification per address |

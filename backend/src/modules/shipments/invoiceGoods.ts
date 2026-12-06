@@ -10,8 +10,9 @@
  *         1b. Quantity × unit price must give the line value (a misread number, e.g. 1 for 40).
  *            A line without a currency is not taken as lei: its value stays empty.
  *         2. Lines with the same NC code, unit and currency become one row (sums).
- *         3. Weight: a document gross total can fill a single goods row. Missing net and
- *            per-row gross weights require review.
+ *         3. Weight: a document gross total fills a single goods row; with several rows,
+ *            what is missing is shared out by net weight (a warning to check). No net weight
+ *            on a row: the operator enters the gross weights.
  *         4. Completeness: the lines must add up to the invoice total.
  *         5. Name: the generic Romanian name the model wrote (capitals, no diacritics), as the
  *            accountant writes it (stage 4.6); without one, the invoice's own text.
@@ -44,8 +45,9 @@ export interface InvoiceGoods {
   warnings: FieldCheck[];
 }
 
-/** `pages`: the readings of ONE invoice (its photos / pages), in order. */
-export function invoiceGoods(pages: DocumentReading[]): InvoiceGoods {
+/** `pages`: the readings of ONE invoice (its photos / pages), in order. `cmrGrossKg`: the CMR's
+ *  gross total (box 11), used when the invoice prints none. */
+export function invoiceGoods(pages: DocumentReading[], cmrGrossKg: number | null = null): InvoiceGoods {
   const warnings: FieldCheck[] = [];
   const note = (message: string, level: FieldCheck["level"] = "warning") => warnings.push({ field: "goods", level, message });
 
@@ -57,7 +59,7 @@ export function invoiceGoods(pages: DocumentReading[]): InvoiceGoods {
   const copied = new Set<string>();
   let fromLegend = 0;
   let cut = 0;
-  const totalKg = pages.map((p) => p.totalGrossKg).find((v) => v !== null && v > 0) ?? null;
+  const totalKg = pages.map((p) => p.totalGrossKg).find((v) => v !== null && v > 0) ?? (cmrGrossKg !== null && cmrGrossKg > 0 ? cmrGrossKg : null);
   const lines = pages.flatMap((p) => p.goods).map((line): ReadLine => {
     const raw = line.ncCode?.trim() ?? "";
     let code: string | null = raw === "" ? null : digits(raw);
@@ -146,11 +148,27 @@ export function invoiceGoods(pages: DocumentReading[]): InvoiceGoods {
   if (lines.some((l) => l.currency === null && l.value !== null)) note("No currency read for some lines: check the invoice's currency and enter the lei value");
   else if (lines.some((l) => !inLei(l.currency) && l.value !== null)) note("Some values are not in lei: enter the lei value (BNR rate)");
 
-  // 3. Weights.
+  // 3. Weights. Several rows and only a gross total: what is left of the total after the rows
+  // that have a gross weight is shared out by net weight (team rule, WORKFLOW.md 3.4), to the cent,
+  // the last row taking the rounding so the rows add up to the total exactly.
+  // shortcut: an estimate (packaging may differ per row); the warning sends the operator to the CMR.
   if (totalKg !== null) {
     if (goods.length === 1 && goods[0]!.grossKg === null) goods[0]!.grossKg = totalKg;
-    if (goods.length > 1 && goods.some((g) => g.grossKg === null)) {
-      note("The document gives a gross total (" + totalKg + " kg): verify the missing row weights");
+    const missing = goods.filter((g) => g.grossKg === null);
+    if (goods.length > 1 && missing.length > 0) {
+      const left = Math.round((totalKg - goods.reduce((a, g) => a + (g.grossKg ?? 0), 0)) * 100) / 100;
+      const net = missing.reduce((a, g) => a + (g.netKg ?? 0), 0);
+      // Every row needs its net weight, and gross can never be less than net.
+      if (missing.every((g) => g.netKg !== null && g.netKg > 0) && left >= net - 0.01) {
+        let given = 0;
+        missing.forEach((g, i) => {
+          g.grossKg = i === missing.length - 1 ? Math.round((left - given) * 100) / 100 : Math.round((left * g.netKg!) / net * 100) / 100;
+          given += g.grossKg;
+        });
+        note(`The document gives only a total gross weight (${totalKg} kg): shared across the rows by net weight: check it against the CMR`);
+      } else {
+        note(`The document gives only a total gross weight (${totalKg} kg) and no net weight for every row: enter each row's gross weight from the CMR`);
+      }
     }
   }
 

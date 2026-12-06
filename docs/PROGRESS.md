@@ -29,6 +29,20 @@ Report template (keep it short):
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 
+### 2026-12-06 · Gross total shared across goods rows by net weight (team rule)
+- **Done:** when the papers give only a total gross weight and there are several goods rows, what is left of the
+  total is shared out by each row's net weight, to the cent, the last row taking the rounding (case 02: 640 kg →
+  55.84 + 584.16). Warning: "shared across the rows by net weight: check it against the CMR". A row without a net
+  weight, or a total below the net weights → the operator enters them. The CMR's total is used when the invoice
+  prints none. Checked with the model: case 02 invoice now 19 right, 0 wrong (both gross weights right)
+- **Changed:** `modules/shipments/invoiceGoods.ts` (optional `cmrGrossKg`), `extraction.ts` (passes the CMR total),
+  `tests/invoiceGoods.test.ts`, `eval/extract/case-02.json` (expected gross per row), `docs/etransport/WORKFLOW.md`
+  + `.hu.md` (rule 3.4), `docs/GAPS.md`
+- **Others must do:** Roby: pull; this replaces "operator enters every row's gross weight" from bae1a3e (Dominik's
+  decision as captain). Shipments read before this keep their empty weights: read the papers again or type them
+- **Next:** the real-model run on the demo laptop
+- **Blocked by:** nothing
+
 ### 2026-12-06 · Driver's truck plate at registration; Send papers like the office's Capture
 - **Done:** the office can give a driver their usual truck when adding them, or later with Edit (optional; stored in
   ANAF's form, "cj 77 tst" → CJ77TST). The phone fills it in on Send papers; with none, the last trip's plate as

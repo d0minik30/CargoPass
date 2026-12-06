@@ -179,7 +179,7 @@ export function applyReadings(s: Shipment, docs: ReadDocument[], by = "AI readin
   }
   // The invoice's lines; only when it has none, the first CMR / aviz that lists goods.
   const goodsPages = invoice.some((r) => r.goods.length > 0) ? invoice : cmr.filter((r) => r.goods.length > 0).slice(0, 1);
-  const rows = goodsPages.length > 0 ? invoiceGoods(goodsPages) : null;
+  const rows = goodsPages.length > 0 ? invoiceGoods(goodsPages, cmr.map((r) => r.totalGrossKg).find((v) => v !== null) ?? null) : null;
   if (rows) s.goods = rows.goods;
   s.transport = {
     // The CMR names the truck that loaded; a plate already set (the driver's, the operator's)

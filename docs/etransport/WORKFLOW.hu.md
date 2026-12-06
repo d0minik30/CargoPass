@@ -181,8 +181,10 @@ Döntés 2026-12-05 (Dominik): először az **egy számla → egy szállítmány
 - **NC kód jelmagyarázatból:** a modell kimásolja a sor kulcsát (`A`) és a lábléc jelmagyarázatát,
   a **kód** keresi ki. Ismeretlen kulcs → üres mező + figyelmeztetés, soha nem találgatunk.
 - **Számok:** `1 104,32` → 1104.32.
-- **Súly:** ha soronként meg van adva, azt használjuk; ha csak összsúly van és **egy sor** marad,
-  az kapja; több sornál a kezelő írja be (arányos elosztás nincs az 1. fázisban). Nincs nettó súly
+- **Súly:** ha soronként meg van adva, azt használjuk; ha csak összsúly van (számla, vagy a CMR
+  11. rovata) és **egy sor** marad, az kapja; több sornál a maradékot **a nettó súlyok arányában**
+  osztjuk szét, centre pontosan, figyelmeztetéssel (ellenőrizd a CMR-rel; csapatszabály, 2026-12-06).
+  Ha egy sornak nincs nettó súlya, a kezelő írja be a bruttókat. Nincs nettó súly
   → **nettó = bruttó, figyelmeztetéssel**.
 - **Teljesség:** a sorok összege vs a számla végösszege (ugyanazon BNR árfolyammal) → figyelmeztetés.
 - **Összevonás:** azonos NC kód + mértékegység + pénznem → egy sor; a 10 jegyű kódot 8-ra vágjuk.

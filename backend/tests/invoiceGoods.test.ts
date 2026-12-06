@@ -3,7 +3,7 @@
  *
  * Proves the phase-1 invoice → ANAF rows rules (docs/etransport/WORKFLOW.md stage 3-4), with the
  * shape of the real case (French lighting invoice, NC key "A" + footer legend, one total weight):
- * legend lookup, grouped rows, and review for missing weights, the lines-vs-total check; and in applyReadings: pages of one invoice merge, a second
+ * legend lookup, grouped rows, a gross total shared by net weight, the lines-vs-total check; and in applyReadings: pages of one invoice merge, a second
  * invoice is not used.
  */
 import { describe, expect, it } from "vitest";
@@ -60,16 +60,43 @@ describe("invoice lines → ANAF rows", () => {
     expect(r.goods.map(({ ncCode, quantity, netKg, grossKg }) => [ncCode, quantity, netKg, grossKg])).toEqual([
       ["84821010", 400, null, null], ["73181595", 200, null, null],
     ]);
-    expect(messages(r)).toContain("The document gives a gross total (640 kg): verify the missing row weights");
+    expect(messages(r)).toContain("The document gives only a total gross weight (640 kg) and no net weight for every row: enter each row's gross weight from the CMR");
   });
 
-  it("preserves known net weights and partial gross weights without allocating the document total", () => {
+  it("shares a gross total across the rows by net weight, adding up to the total exactly (case 02)", () => {
+    const r = invoiceGoods([invoice([
+      line("Bearing", "84821010", 400, 1140, { netKg: 52 }),
+      line("Screws M12", "73181595", 120, 768, { netKg: 384 }),
+      line("Screws M10", "73181595", 80, 328, { netKg: 160 }),
+    ])]);
+    expect(r.goods.map(({ netKg, grossKg }) => [netKg, grossKg])).toEqual([[52, 55.84], [544, 584.16]]);
+    expect(messages(r)).toContain("The document gives only a total gross weight (640 kg): shared across the rows by net weight: check it against the CMR");
+  });
+
+  it("takes the CMR's gross total when the invoice prints none", () => {
+    const r = invoiceGoods([invoice([
+      line("Bearing", "84821010", 400, 1140, { netKg: 52 }),
+      line("Screws", "73181595", 200, 1096, { netKg: 544 }),
+    ], { totalGrossKg: null })], 640);
+    expect(r.goods.map((g) => g.grossKg)).toEqual([55.84, 584.16]);
+  });
+
+  it("keeps a printed gross weight and shares only what is left of the total", () => {
     const r = invoiceGoods([invoice([
       line("Bearing", "84821010", 400, 1140, { netKg: 52, grossKg: 56 }),
       line("Screws M12", "73181595", 120, 768, { netKg: 384 }),
       line("Screws M10", "73181595", 80, 328, { netKg: 160 }),
     ])]);
-    expect(r.goods.map(({ netKg, grossKg }) => [netKg, grossKg])).toEqual([[52, 56], [544, null]]);
+    expect(r.goods.map(({ netKg, grossKg }) => [netKg, grossKg])).toEqual([[52, 56], [544, 584]]);
+  });
+
+  it("does not share a total smaller than the net weights (gross is never below net)", () => {
+    const r = invoiceGoods([invoice([
+      line("Bearing", "84821010", 400, 1140, { netKg: 300 }),
+      line("Screws", "73181595", 200, 768, { netKg: 400 }),
+    ])]);
+    expect(r.goods.map((g) => g.grossKg)).toEqual([null, null]);
+    expect(messages(r)).toContain("The document gives only a total gross weight (640 kg) and no net weight for every row: enter each row's gross weight from the CMR");
   });
 
   it("no unit printed: whole-number quantities count as pieces (H87), with a note", () => {

@@ -80,8 +80,10 @@
         "@rows.length": 2,
         "@rows.0.ncCode": "84821010",
         "@rows.0.netKg": 52,
+        "@rows.0.grossKg": 55.84,
         "@rows.1.ncCode": "73181595",
         "@rows.1.netKg": 544,
+        "@rows.1.grossKg": 584.16,
         "@rows.1.quantity": 200
       }
     },
