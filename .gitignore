@@ -25,8 +25,5 @@ __pycache__/
 .claude/
 .superpowers/
 
-# Pitch material: decks, images and their sources stay local (docs/PITCH.md is the shared text)
-pitch/
-
 # Local logins (never commit)
 credentials.txt
