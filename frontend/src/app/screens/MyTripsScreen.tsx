@@ -33,7 +33,7 @@ export const DRIVER_MAX_WIDTH = 480;
 export function MyTripsScreen({ navigation }: MyTripsProps) {
   const { colors } = useTheme();
   const s = useStrings();
-  // Android draws under the button bar: keep the last item (e.g. "Add CMR / aviz photo") above it.
+  // Android draws under the button bar: keep the last item (e.g. "Add CMR photo") above it.
   const { bottom } = useSafeAreaInsets();
   const { logOut } = useDriver();
   const driver = useCurrentDriver();

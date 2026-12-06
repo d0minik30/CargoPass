@@ -3,23 +3,22 @@
  *
  * What: "Send papers" at loading: the truck plate (prefilled: the office's plate for this driver, else the
  *       last trip's) and the papers, in
- *       the same order and with the same choices as the office's Capture: invoice, CMR, aviz, each
- *       with as many pages as needed, each page a photo (camera or gallery) or a PDF.
+ *       the same order and with the same choices as the office's Capture: invoice and CMR (no aviz on the
+ *       driver app), each with as many pages as needed, each page a photo (camera or gallery) or a PDF.
  *       Sending starts a draft for the office (POST /drivers/:id/shipments) and uploads each page;
  *       the trip then waits in My trips until the UIT arrives.
- *       With a `tripId` it only adds pages to that trip (a CMR / aviz from the road).
+ *       With a `tripId` it only adds pages to that trip (a CMR from the road).
  *       The transport e-mail stays an office input: the driver does not get it.
  * Why:  the papers only exist in the truck; this replaces photographing them into a chat.
  */
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import React, { useLayoutEffect, useRef, useState } from "react";
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Image, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppButton } from "../../components/AppButton";
 import { AppTextField } from "../../components/AppTextField";
 import { Card } from "../../components/Card";
-import { focusRing } from "../../components/focusRing";
 import { Banner } from "../../components/StateViews";
 import type { SendPapersProps } from "../../navigation/types";
 import { ApiError, errorMessage } from "../../services/apiClient";
@@ -28,14 +27,14 @@ import { sendTripPage, startPapers } from "../services/driver";
 import { PdfTooLargeError, pickPdf } from "../services/pickPdf";
 import { ImageTooLargeError, pickImageBase64, type PickedImage } from "../../services/imagePicker";
 import { useTheme } from "../../theme/ThemeContext";
-import { MIN_TOUCH_SIZE, fontFamily, fontSize, iconSize, lineHeight, radius, spacing } from "../../theme/tokens";
+import { fontFamily, fontSize, iconSize, lineHeight, radius, spacing } from "../../theme/tokens";
 import type { DocumentKind } from "../../types";
 import { DRIVER_MAX_WIDTH } from "./MyTripsScreen";
 import { isPlate, normalisePlate } from "./tripState";
 import { useStrings } from "../../i18n/LanguageContext";
 
-/** The office's Capture order. */
-const SLOTS: { kind: DocumentKind }[] = [{ kind: "invoice" }, { kind: "cmr" }, { kind: "aviz" }];
+/** The office's Capture order; our drivers send no aviz. */
+const SLOTS: { kind: "invoice" | "cmr" }[] = [{ kind: "invoice" }, { kind: "cmr" }];
 
 /** Enough for a long invoice; keeps one send under a few minutes on a mobile connection. */
 const MAX_PAGES = 6;
@@ -60,7 +59,7 @@ async function takePhoto(): Promise<PickedImage | null> {
 export function SendPapersScreen({ route, navigation }: SendPapersProps) {
   const { colors } = useTheme();
   const t = useStrings();
-  // Android draws under the button bar: keep the last item (e.g. "Add CMR / aviz photo") above it.
+  // Android draws under the button bar: keep the last item (e.g. "Add CMR photo") above it.
   const { bottom } = useSafeAreaInsets();
   const driver = useCurrentDriver();
   const [plate, setPlate] = useState(route.params.plate ?? "");
@@ -75,7 +74,6 @@ export function SendPapersScreen({ route, navigation }: SendPapersProps) {
   const [error, setError] = useState<string | null>(null);
   // A page the server refused (422 PHOTO_UNREADABLE: a blurry photo, a scan PDF): the driver adds it again.
   const [unreadable, setUnreadable] = useState<Partial<Record<DocumentKind, "photo" | "pdf">>>({});
-  const [avizOpen, setAvizOpen] = useState(false); // the optional aviz, opened from its link
 
   const cleanPlate = normalisePlate(plate);
   const plateOk = existingTrip !== null || isPlate(plate);
@@ -163,15 +161,6 @@ export function SendPapersScreen({ route, navigation }: SendPapersProps) {
         const full = mine.length >= MAX_PAGES;
         const refused = unreadable[kind];
         const newest = mine.at(-1);
-        // Like the office's Capture: the optional aviz opens from a link (a road trip's CMR / aviz shows both).
-        if (kind === "aviz" && !existingTrip && mine.length === 0 && !avizOpen && !refused) {
-          return (
-            <Pressable key={kind} onPress={() => setAvizOpen(true)} accessibilityRole="button" style={(state) => [styles.addLink, focusRing(state, colors.text)]}>
-              <Ionicons name="add" size={iconSize.sm} color={colors.text} />
-              <Text style={[styles.addLinkText, { color: colors.text }]}>{t.papers.addAviz}</Text>
-            </Pressable>
-          );
-        }
         return (
           <Card key={kind}>
             <View style={styles.slotHead}>
@@ -257,8 +246,6 @@ const styles = StyleSheet.create({
   slotRow: { flexDirection: "row", alignItems: "center", gap: spacing.md },
   slotState: { fontFamily: fontFamily.regular, fontSize: fontSize.body, lineHeight: lineHeight.body },
   actions: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-  addLink: { minHeight: MIN_TOUCH_SIZE, flexDirection: "row", alignItems: "center", gap: spacing.xs, alignSelf: "flex-start" },
-  addLinkText: { fontFamily: fontFamily.medium, fontSize: fontSize.body, textDecorationLine: "underline" },
   thumb: { width: 56, height: 56, borderRadius: radius.sm, borderWidth: 1 },
   pdfThumb: { alignItems: "center", justifyContent: "center", gap: spacing.xs },
   pdfTag: { fontFamily: fontFamily.condensedBold, fontSize: fontSize.small - 2 },

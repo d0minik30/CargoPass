@@ -9,7 +9,7 @@
  *         expired    the UIT ran out: call the office
  *         delivered  "Delivered, waiting for the office"
  *         closed     "Trip closed by the office"
- *       Every open trip can take more photos (CMR / aviz from the road).
+ *       Every open trip can take more photos (a CMR from the road).
  * Why:  the driver shows the UIT at a roadside check; one task per screen.
  */
 import { Ionicons } from "@expo/vector-icons";
@@ -47,7 +47,7 @@ export function TripDetailScreen({ route, navigation }: TripDetailProps) {
   const { tripId } = route.params;
   const { colors } = useTheme();
   const t = useStrings();
-  // Android draws under the button bar: keep the last item (e.g. "Add CMR / aviz photo") above it.
+  // Android draws under the button bar: keep the last item (e.g. "Add CMR photo") above it.
   const { bottom } = useSafeAreaInsets();
   // Android (edge to edge) lays the keyboard over the screen: pad by its height and scroll the
   // TRUCK CHANGED plate box above it, so the driver sees what they type.

@@ -1298,6 +1298,15 @@ Ran `npm.cmd run ai:accuracy` from `backend/` with LM Studio, provider `openai-c
 
 ## Aron: driver Android app
 
+### 2026-12-06 06:15 · No aviz on the driver app
+- **Done:** Send papers and a trip's Add photos show only Factură and CMR (no aviz link, no aviz card);
+  driver texts say "CMR" instead of "CMR / aviz" (EN + RO). Checked on the Android emulator.
+- **Changed:** `app/screens/SendPapersScreen.tsx`, `app/i18n/strings.ts`, two comments in My trips / Trip.
+  Backend unchanged: it still takes an aviz (office Capture keeps its optional link).
+- **Others must do:** nothing.
+- **Next:** preview of sent papers on the Trip screen (needs a driver image route, later).
+- **Blocked by:** nothing.
+
 ### 2026-12-06 06:05 · Inbox Fix badge in red
 - **Done:** the Inbox "Fix N" badge is red (pale red background, red icon and text) so a shipment with errors
   stands out; checked in light and dark mode. Other badges unchanged.
