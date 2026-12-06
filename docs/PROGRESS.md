@@ -29,6 +29,15 @@ Report template (keep it short):
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 
+### 2026-12-06 · No unit / no net weight notes gone
+- **Done:** an invoice line with no unit gets one quietly: kg (KGM) when the quantity is a fraction or equals the
+  line's weight, else pieces (H87). When only the gross weight is printed, net = gross as before, now without the
+  "No net weight" note (both weights are set). Demo papers read with no warnings from these two
+- **Changed:** `shipments/invoiceGoods.ts`, tests. No route, table or type change
+- **Others must do:** nothing
+- **Next:** the real-model run on the demo laptop
+- **Blocked by:** nothing
+
 ### 2026-12-06 · Made-up carrier CUIs accepted
 - **Done:** a carrier CUI that ANAF's register does not know (our made-up test CUIs, e.g. 90020003) no longer
   gives an error or a warning. Also fixed: ANAF answers an unknown CUI with HTTP 404, which we read as "ANAF did

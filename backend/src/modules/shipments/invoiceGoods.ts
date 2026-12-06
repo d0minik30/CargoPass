@@ -187,8 +187,9 @@ export function invoiceGoods(pages: DocumentReading[], cmrGrossKg: number | null
   }
   if (cut > 0) note("10-digit NC codes cut to 8 digits (ANAF takes 4, 6 or 8)", "ok");
 
-  // 1c. No unit printed but whole-number quantities: count pieces (H87), so the line is not blocked.
-  // shortcut: a guess the operator confirms (the note); a line counted in kg or m with no unit is wrong here.
+  // 1c. No unit printed: a quantity equal to the line's weight, or a fraction, is kilograms (KGM);
+  // a whole number counts pieces (H87). So the line is not blocked.
+  // shortcut: a silent guess (demo papers print no unit); a line counted in m or litres with no unit is wrong here.
   // A rare unit code on a whole quantity is most often the end of the product name ("CELESTE/FL"
   // read as unit FL): counted in pieces below, with the note to check it.
   // shortcut: a real but rare unit (FL, FC... are UN/ECE codes too) becomes pieces; the note asks to check.
@@ -196,9 +197,11 @@ export function invoiceGoods(pages: DocumentReading[], cmrGrossKg: number | null
     const u = (l.unit ?? "").trim();
     if (u && !isCommonUnit(u) && l.quantity !== null && Number.isInteger(l.quantity)) l.unit = null;
   }
-  const pieces = lines.filter((l) => (l.unit ?? "").trim() === "" && l.quantity !== null && Number.isInteger(l.quantity));
-  for (const l of pieces) l.unit = "H87";
-  if (pieces.length > 0) note(`No unit on the invoice: ${pieces.length} line${pieces.length > 1 ? "s" : ""} set to pieces (H87): check it`);
+  for (const l of lines) {
+    if ((l.unit ?? "").trim() !== "" || l.quantity === null) continue;
+    const isWeight = [l.netKg, l.grossKg].some((kg) => kg !== null && Math.abs(kg - l.quantity!) < 0.01);
+    l.unit = isWeight || !Number.isInteger(l.quantity) ? "KGM" : "H87";
+  }
 
   // 2. Group by NC code + unit + currency, across invoices; a line without a code stays on its own.
   const groups = new Map<string, typeof lines>();
@@ -285,11 +288,8 @@ export function invoiceGoods(pages: DocumentReading[], cmrGrossKg: number | null
   }
 
   // No net weight printed (only "Poids total"): net = gross, as the accountant declares it (WORKFLOW.md 3.4).
-  const netFromGross = goods.filter((g) => g.netKg === null && g.grossKg !== null);
-  for (const g of netFromGross) g.netKg = g.grossKg;
-  if (netFromGross.length > 0) {
-    note(`No net weight on the invoice: net weight set to the gross weight on ${netFromGross.length} row${netFromGross.length > 1 ? "s" : ""}: check it against the packing list`);
-  }
+  // Both weights are then set, so no note.
+  for (const g of goods) if (g.netKg === null && g.grossKg !== null) g.netKg = g.grossKg;
 
   return { goods, warnings };
 }

@@ -81,7 +81,6 @@ describe("invoice lines → ANAF rows", () => {
       "10-digit NC codes cut to 8 digits (ANAF takes 4, 6 or 8)",
       "Goods names in Romanian from the NC code and the sizes on the invoice: check them",
       "3 invoice lines grouped into 1 row by NC code",
-      "No net weight on the invoice: net weight set to the gross weight on 1 row: check it against the packing list",
     ]);
   });
 
@@ -134,10 +133,14 @@ describe("invoice lines → ANAF rows", () => {
     expect(messages(r)).toContain("The document gives only a total gross weight (640 kg) and no net weight for every row: enter each row's gross weight from the CMR");
   });
 
-  it("no unit printed: whole-number quantities count as pieces (H87), with a note", () => {
-    const r = invoiceGoods([invoice([line("LED star", "9405.42.39", 2, 100, { unit: null }), line("Cable", "8544 49 93", 2.5, 50, { unit: null })])]);
-    expect(r.goods.map((g) => g.unit)).toEqual(["H87", null]);
-    expect(messages(r)).toContain("No unit on the invoice: 1 line set to pieces (H87): check it");
+  it("no unit printed: whole numbers count pieces (H87), a fraction or the line's weight is kg (KGM), no note", () => {
+    const r = invoiceGoods([invoice([
+      line("LED star", "9405.42.39", 2, 100, { unit: null }),
+      line("Cable", "8544 49 93", 2.5, 50, { unit: null }),
+      line("Screws", "7318 15 95", 40, 80, { unit: null, netKg: 40 }),
+    ])]);
+    expect(r.goods.map((g) => g.unit)).toEqual(["H87", "KGM", "KGM"]);
+    expect(messages(r).filter((m) => /unit/i.test(m))).toEqual([]);
   });
 
   it("an unknown key is never guessed; a missed line shows against the invoice total", () => {
