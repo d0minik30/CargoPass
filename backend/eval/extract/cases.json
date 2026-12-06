@@ -18,7 +18,6 @@
         "goods.0.grossKg": 740,
         "goods.0.value": 9800,
         "goods.0.currency": "RON",
-        "goods.0.nameRo": "*",
         "goods.1.ncCode": null,
         "goods.1.netKg": 480,
         "goods.1.grossKg": 500,
@@ -71,7 +70,6 @@
         "goods.0.currency": "EUR",
         "goods.0.netKg": null,
         "goods.0.grossKg": null,
-        "goods.0.nameRo": "*",
         "goods.1.value": 812.5,
         "goods.2.ncCode": [
           "B",

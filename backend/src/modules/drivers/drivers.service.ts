@@ -207,7 +207,7 @@ export async function addTripPhoto(
     ...Object.values(reading.buyer ?? {}),
     ...Object.values(reading.transport),
     ...Object.values(reading.document),
-    ...reading.goods.flatMap(({ nameRo, ...line }) => Object.values(line)),
+    ...reading.goods.flatMap((line) => Object.values(line)),
     ...(reading.ncLegend ?? []).map(({ code }) => code),
     reading.borderCrossing, reading.deliveryAddress, reading.totalGrossKg, reading.totalValue,
   ];

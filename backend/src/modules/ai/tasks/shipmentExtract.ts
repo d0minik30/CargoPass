@@ -8,7 +8,7 @@
  * and runs every check, so a null is safe and a guess is not.
  *
  * Input:  { kind: "invoice" | "cmr" | "aviz" | "request", imageBase64 } or { kind, text }
- * Output: { supplier, goods[] (with nameRo), transport (with trailerPlate), deliveryAddress, document,
+ * Output: { supplier, goods[], transport (with trailerPlate), deliveryAddress, document,
  *           totalGrossKg, totalValue, ncLegend[], borderCrossing }
  * What real invoices look like (lines that are not goods, NC keys + a footer legend, "1 104,32",
  * one total weight): docs/etransport/WORKFLOW.md stage 3. The model copies; code converts.
@@ -61,7 +61,7 @@ const OUTPUT_FIELDS = {
     maxItems: 50,
     items: object({
       description: text, ncCode: text, quantity: number, unit: text,
-      netKg: number, grossKg: number, unitPrice: number, value: number, currency: text, nameRo: text,
+      netKg: number, grossKg: number, unitPrice: number, value: number, currency: text,
     }),
   },
   transport: object({ plate: text, trailerPlate: text, carrierName: text, carrierCountry: text, carrierCode: text, date: text }),
@@ -111,7 +111,7 @@ export const shipmentExtractTask = defineTask<ShipmentExtractInput, DocumentRead
         "Use an explicit line currency first, otherwise use the invoice currency printed in the heading or total (IN EUR, euro symbol = EUR, lei = RON). An EX WORKS goods total belongs in totalValue. Without printed currency use null.",
         "Use the delivery address block (Adresse Livraison, Lieferadresse, Adresa de livrare, Delivery address) for deliveryAddress, even if a freight route or buyer address names another town.",
       ] : []),
-      "description = the original item text. nameRo = a short, literal Romanian technical name, capitals, no diacritics. Preserve printed model, size and standard identifiers (dimensions, DIN, ISO), including those in the item reference when clearly applicable. Translate a material by its exact meaning (laiton/Messing/brass = ALAMA, not another metal); never swap one material, colour or size for another. If unsure of the translation, copy the original item name and its specifications instead. Never invent a different product.",
+      "description = the original item text as printed, not translated, with its model, size and standard identifiers (dimensions, DIN, ISO).",
       "transport.plate = the truck (tractor) plate (CMR box 25); trailerPlate = the trailer's plate (remorca, Anhanger, remorque);",
       "carrierCode = the carrier's VAT or tax number (CUI). transport.date = the loading / transport date.",
       "borderCrossing = the border crossing into Romania as written (vama, PTF, Grenzübergang), e.g. \"Bors 2\"; else null.",

@@ -36,6 +36,21 @@ Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 - **Next:** the real-model run on the demo laptop
 - **Blocked by:** nothing
 
+### 2026-12-06 · Romanian goods names from the NC code, not the model
+- **Done:** the declaration's goods name (`denumireMarfa`) is now made by code: the Romanian name of the row's NC code
+  (hand-picked table of ~150 headings, longest prefix wins) + the sizes and standards printed on the invoice line.
+  Case 02 from its PDF, no model: "RULMENTI CU BILE 6205-2RS 25X52X15" and "SURUBURI SI BULOANE DIN 933" (was the
+  German text). Cases 03-06 names checked too (e.g. "PROFILE DIN OTEL FORMATE LA RECE C100"). The model's `nameRo` is
+  gone from the prompt, the output schema and the eval (ministral-3-3b called bearings "Rulote de roluri"); the prompt
+  now asks for the description as printed, with its sizes. A code not in the table keeps the invoice's text
+  with a warning to write the Romanian name, so no wrong Romanian looks finished. Works for photos and PDFs alike
+- **Changed:** new `shipments/ncNames.ts`; `invoiceGoods.ts` (name step, new notes "Goods names in Romanian from the NC
+  code and the sizes on the invoice: check them" / "No Romanian name known for NC …"); `ai/tasks/shipmentExtract.ts`
+  and `extraction.ts` (`nameRo` removed), `drivers.service.ts`, `eval/extract/case-02.json` + `cases.json`; tests
+- **Others must do:** nothing (the three goods-name items in HANDOFFS ticked)
+- **Next:** the real-model run on the demo laptop
+- **Blocked by:** nothing
+
 ### 2026-12-06 · Driver app: trip notifications, reminder taps, Romanian errors
 - **Done:** the phone notifies when the office changes a trip: UIT received, no UIT needed, truck change approved or
   refused, trip closed (from the 3 s check, so while the app is open or briefly in the background; asked for the

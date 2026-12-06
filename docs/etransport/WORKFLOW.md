@@ -190,7 +190,7 @@ trailer, the border from text and the Romanian name added in the extractor finis
 | 4.3 Split by address | No: one delivery address per shipment | One notification per address |
 | 4.4 Group by NC | Yes: same NC code + unit + currency → one row (sums); ok note "12 lines grouped into 1 row" | n/a |
 | 4.5 NC length | 10 digits cut to 8, ok note | n/a |
-| 4.6 Goods name | The model writes a **generic Romanian name** per line; code puts it in capitals without diacritics; ok note "check them". No name → the invoice's text | n/a |
+| 4.6 Goods name | **Code**, not the model: the NC code's generic Romanian name (`ncNames.ts`, longest prefix 8/6/4 digits) + the sizes and standards printed on the line (`6205-2RS`, `DIN 933`, `1,0 MM`), those shared by every line of a grouped row; capitals, no diacritics; ok note "check them". Code not in the table → the invoice's text + warning to write the name | Table covers ~150 common headings only |
 | Trailer plate | `transport.trailerPlate` → `nrRemorca1`; same format check as the truck | Second trailer (`nrRemorca2`) |
 | Border from free text | Code maps the written name to ANAF's list: `Borș 2 (A3)` → 38. A name that starts another one (`Borș` = 2 or 38, `Nădlac` = 4 or 37, `Turnu` = 21 or 7) or names two crossings → warning, the operator picks. A crossing the operator picked is kept (warning if the papers differ) | n/a |
 

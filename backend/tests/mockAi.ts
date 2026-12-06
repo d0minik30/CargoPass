@@ -70,9 +70,9 @@ export function testReading(kind: ReadKind, today: string): DocumentReading {
       ...empty,
       supplier: { name: "Fliesen Weber GmbH", country: "DE", taxId: "DE287451903" },
       goods: [
-        { description: "Ceramic floor tiles 60x60", ncCode: "69072100", quantity: 720, unit: "KGM", netKg: 720, grossKg: 740, value: 9800, currency: "RON", nameRo: "PLACI CERAMICE PENTRU PARDOSEALA" },
+        { description: "Ceramic floor tiles 60x60", ncCode: "69072100", quantity: 720, unit: "KGM", netKg: 720, grossKg: 740, value: 9800, currency: "RON" },
         // Planted problem: no NC code on the invoice line.
-        { description: "Tile adhesive, 25 kg bags", ncCode: null, quantity: 480, unit: "KGM", netKg: 480, grossKg: 500, value: 3100, currency: "RON", nameRo: "ADEZIV PENTRU PLACI CERAMICE" },
+        { description: "Tile adhesive, 25 kg bags", ncCode: null, quantity: 480, unit: "KGM", netKg: 480, grossKg: 500, value: 3100, currency: "RON" },
       ],
       document: { number: "RE-2026-04817", date: today },
       totalGrossKg: 1240,

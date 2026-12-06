@@ -29,24 +29,37 @@ const invoice = (goods: Line[], extra: Partial<DocumentReading> = {}): DocumentR
 const messages = (r: ReturnType<typeof invoiceGoods>) => r.warnings.map((w) => w.message);
 
 describe("invoice lines → ANAF rows", () => {
-  it("names each row with the generic Romanian name, in capitals without diacritics; else the invoice's text", () => {
+  it("names each row from its NC code + the sizes on the invoice (case 02)", () => {
     const r = invoiceGoods([invoice([
-      line("LED star 60 cm", "94054239", 24, 100, { nameRo: "Decorațiuni  luminoase cu LED" }),
-      line("Hook set", "73181900", 5, 10, { nameRo: null }),
+      line("Rillenkugellager 6205-2RS, 25x52x15", "84821010", 400, 1140),
+      line("Sechskantschraube DIN 933 M12x60 8.8 verzinkt, Paket à", "73181595", 120, 768),
+      line("Sechskantschraube DIN 933 M10x40 8.8 verzinkt, Paket à", "73181595", 80, 328),
+      line("Blacha stalowa ocynkowana 1,0 mm", "72104900", 10, 10),
     ])]);
-    expect(r.goods.map((g) => g.description)).toEqual(["DECORATIUNI LUMINOASE CU LED", "Hook set"]);
-    expect(r.warnings).toContainEqual({ field: "goods", level: "ok", message: "Goods names in Romanian made from the invoice's text: check them" });
-    expect(messages(invoiceGoods([invoice([line("Hook set", "73181900", 5, 10)])]))).not.toContain("Goods names in Romanian made from the invoice's text: check them");
+    expect(r.goods.map((g) => g.description)).toEqual([
+      "RULMENTI CU BILE 6205-2RS 25X52X15",
+      "SURUBURI SI BULOANE DIN 933", // sizes that differ between the grouped lines are left out
+      "TABLA DE OTEL ZINCATA 1,0 MM",
+    ]);
+    expect(r.warnings).toContainEqual({ field: "goods", level: "ok", message: "Goods names in Romanian from the NC code and the sizes on the invoice: check them" });
+  });
+
+  it("keeps the invoice's text and asks for the Romanian name when the NC code is not in the table", () => {
+    const r = invoiceGoods([invoice([line("Hook set", "01061900", 5, 10)])]);
+    expect(r.goods[0]?.description).toBe("Hook set");
+    expect(messages(r)).toContain("No Romanian name known for NC 01061900: the invoice's text is used, write the goods name in Romanian");
+    expect(messages(r)).not.toContain("Goods names in Romanian from the NC code and the sizes on the invoice: check them");
   });
 
   it("looks NC keys up in the legend, cuts to 8 digits, groups, puts the total weight on the one row", () => {
     const r = invoiceGoods([invoice([line("LED star 60 cm", "A", 24, 10000), line("LED garland 10 m", "A", 20, 12000.5), line("LED tree", "A", 4, 6000)], { totalValue: 28000.5 })]);
     expect(r.goods).toEqual([
-      { description: "LED star 60 cm", ncCode: "94054239", quantity: 48, unit: "PCS", netKg: null, grossKg: 640, valueLei: 28000.5 },
+      { description: "CORPURI DE ILUMINAT ELECTRICE CU LED", ncCode: "94054239", quantity: 48, unit: "PCS", netKg: null, grossKg: 640, valueLei: 28000.5 },
     ]);
     expect(messages(r)).toEqual([
       "NC codes of 3 lines taken from the invoice's legend",
       "10-digit NC codes cut to 8 digits (ANAF takes 4, 6 or 8)",
+      "Goods names in Romanian from the NC code and the sizes on the invoice: check them",
       "3 invoice lines grouped into 1 row by NC code",
     ]);
   });

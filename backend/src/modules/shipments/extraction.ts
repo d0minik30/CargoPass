@@ -46,8 +46,6 @@ export const documentReadingSchema = z
             /** Line value excl. VAT, in `currency`. */
             value: num,
             currency: z.string().max(3).nullable(),
-            /** A generic Romanian name for the goods (ANAF's denumireMarfa), written by the model. */
-            nameRo: str.optional(),
           })
           .strict(),
       )

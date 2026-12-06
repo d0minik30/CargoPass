@@ -73,6 +73,7 @@ Details: Dávid's and Aron's sections in `PROGRESS.md`.
 
 ## For Roby (AI)
 
+- [x] (done another way: names from the NC code, `ncNames.ts`) **Romanian goods names (`nameRo`) are poor with ministral-3-3b.** Case 02 invoice, raw reading: "Rulote de roluri cu roți de rulare" for ball bearings 6205-2RS (expected RULMENTI CU BILE), "Șurub cu șaie hexagonă…" for the DIN 933 screws (expected SURUBURI CU CAP HEXAGONAL). Today they never reach the declaration on a German invoice: code re-reads its table and drops the model's names, so the German description is used (3 empty). Passing the names through was tried and reverted, as it made those 3 empty fields wrong. Once the naming prompt (or model) gives good names, tell me and I'll pass them through (from Dominik, 12-06)
 - [ ] Your OCR is now used end to end (Dominik's PROGRESS, 12-06): `applyPhotoOcr` in `shipments/photoOcr.ts` fills and cross-checks invoice photo lines from your column reader. The repo `scripts/ocr/ocr.ps1` got `-MinimumLongEdge`; if your local script differs, merge yours into the repo one. A real phone photo of an invoice in `eval/extract/local/` would show the gain (from Dominik, 12-06)
 - [ ] Accuracy run 12-06 (ministral-3-3b, 649/662; details in Dominik's PROGRESS): real invoice **26118459 (Craiova, 7 lines)
       gives 3 declaration rows instead of 1** (`@rows.length` 3, quantity 27 instead of 46, `@rows.0.grossKg` empty instead
@@ -80,14 +81,14 @@ Details: Dávid's and Aron's sections in `PROGRESS.md`.
 - [ ] Same run: **ML-IT-404 invents `goods.0.grossKg` = 2009** (expected empty): the only made-up number in the run (from Dominik, 12-06)
 - [ ] Same run: the real transport e-mail gives `transport.plate` "CJ 87 PTP / CJ 89 PTP" (truck and trailer in one field;
       expected "CJ 87 PTP", the second plate belongs in `trailerPlate`) (from Dominik, 12-06)
-- [ ] Case 02 rehearsal (12-06): the goods names come out as the invoice's German text from the PDF reconciliation, and line 2 is cut mid-phrase ("Sechskantschraube DIN 933 M12x60 8.8 verzinkt, Paket à"), so the model's Romanian `nameRo` is lost. Visible on Review and in the XML during the demo; your call whether to keep `nameRo` there (from Dominik, 12-06)
+- [x] (names from the NC code, `ncNames.ts`) Case 02 rehearsal (12-06): the goods names come out as the invoice's German text from the PDF reconciliation, and line 2 is cut mid-phrase ("Sechskantschraube DIN 933 M12x60 8.8 verzinkt, Paket à"), so the model's Romanian `nameRo` is lost. Visible on Review and in the XML during the demo; your call whether to keep `nameRo` there (from Dominik, 12-06)
 - [ ] Pull and restart the shared backend (driver login codes, `61f3b9c`): drivers already in its database have no
       code, so the office presses **New code** next to each before a phone can log in (from Dominik, 12-06)
 - [ ] Pull and restart the shared backend (duplicate-page fix); check `CORS_ORIGINS` lists every web address used on stage (`DEMO-CHECKLIST.md` §2 row 6) (from Dominik, 12-06)
 - [ ] **Your `7f72534` broke 6 backend tests; fixed in Dominik's next push** (12-06): the plate tests now expect
       "HUABC123" (your no-spaces change is kept), and the warning "The shipment had truck X, the CMR names Y" was an
       empty `// Generate warning` block: restored. Please run `npm run typecheck && npm test` before each push (from Dominik, 12-06)
-- [ ] `shipmentExtract.ts` nameRo rule: "Translate a material by its exact meaning (laiton/Messing/brass = ALAMA…)".
+- [x] (nameRo no longer used) `shipmentExtract.ts` nameRo rule: "Translate a material by its exact meaning (laiton/Messing/brass = ALAMA…)".
       Lumière run read "laiton" as ALUMINIU. Re-run the accuracy check when you can (from Dominik, 12-06)
 - [ ] On the shared laptop set `AI_TIMEOUT_MS=120000` in `backend/.env` (SHARED-BACKEND.md said 300000). The app now
       waits 180 s for document reading and must outlast the backend. Your driver photo check runs a full reading

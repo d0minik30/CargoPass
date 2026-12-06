@@ -35,7 +35,7 @@ describe("document readings", () => {
     expect(s.goods).toHaveLength(2);
     expect(s.goods[1]).toMatchObject({ ncCode: null, netKg: 480, grossKg: 500, valueLei: 3100 });
     expect(s.transport).toEqual({ plate: "HUABC123", carrierName: "Transcarpat SRL", carrierCountry: "RO", carrierCode: "90000669", date: "2026-12-05", trailerPlate: null });
-    expect(s.goods.map((g) => g.description)).toEqual(["PLACI CERAMICE PENTRU PARDOSEALA", "ADEZIV PENTRU PLACI CERAMICE"]);
+    expect(s.goods.map((g) => g.description)).toEqual(["PLACI CERAMICE 60X60", "Tile adhesive, 25 kg bags"]); // name from the NC code; no code: the invoice's text
     expect(s.route.endAddress).toBe("Str. Fabricii 12, Cluj-Napoca");
     expect(s.documents.map((d) => d.number)).toEqual(["RE-2026-04817", "0047731"]);
     expect(warnings.filter((w) => w.level !== "ok")).toEqual([{ field: "goods", level: "warning", message: "Gross weight 1240 kg differs from CMR 1180 kg" }]);
