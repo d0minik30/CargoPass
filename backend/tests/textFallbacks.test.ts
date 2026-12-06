@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { DocumentReading } from "../src/modules/shipments/extraction";
-import { cmrNumber, deliveryNoteNumber, emailCarrierCode, emailCarrierName, emailDate, emailPlates, fillFromText, foreignSupplierName, foreignVat } from "../src/modules/shipments/textFallbacks";
+import { cmrNumber, fillUnits, deliveryNoteNumber, emailCarrierCode, emailCarrierName, emailDate, emailPlates, fillFromText, foreignSupplierName, foreignVat } from "../src/modules/shipments/textFallbacks";
 
 const REAL_EMAIL = "PATRISTRANS VT LOGISTIC SRL\nRO15272984\nAuto : CJ 87 PTP / CJ 89 PTP\nVama intrare RO : BORS 2\nData emitere UIT : 27.11.2026";
 const DEMO_EMAIL =
@@ -126,5 +126,29 @@ describe("CMR number from any CMR layout", () => {
     // The one by the title wins; two different numbers away from it: no guess.
     expect(cmrNumber("1 Sender\nNr. 123456\n\n\n\n\nCMR\n\nNo. 654321")).toBe("654321");
     expect(cmrNumber("1 Sender\nNr. 123456\n2 Consignee\nNo. 654321")).toBeNull();
+  });
+});
+
+describe("units from the invoice row (TEST-INV-26-02)", () => {
+  const TEXT = [
+    "Référence | Désignation | Quantité | Prix unitaire | Montant net",
+    "A | LX0201 | étoile décorative à LED pour extérieur | 5 pièce | 227,04 | 1 135,20",
+    "Pays d’origine FR | H87",
+    "B | LX0202 | câble prolongateur isolé | 10 m | 4,89 | 48,90",
+    "Pays d’origine FR | MTR",
+    "C | LX0203 | cadre de support en acier | 2 pièce | 94,19 | 188,38",
+  ].join("\n");
+  const goods = (quantity: number | null, unit: string | null, value: number, unitPrice?: number) =>
+    ({ description: "x", ncCode: null, quantity, unit, netKg: null, grossKg: null, value, currency: "EUR", unitPrice });
+
+  it("fills a missing unit (and quantity) from the row with the same amount and price", () => {
+    const reading = { goods: [goods(5, "pièce", 1135.2), goods(10, null, 48.9, 4.89), goods(null, null, 188.38)] } as unknown as DocumentReading;
+    expect(fillUnits(reading, TEXT)).toEqual(["MTR", "H87"]);
+    expect(reading.goods.map((g) => [g.quantity, g.unit])).toEqual([[5, "pièce"], [10, "MTR"], [2, "H87"]]);
+  });
+  it("leaves a line whose quantity disagrees with the row, or whose amount is not printed", () => {
+    const reading = { goods: [goods(12, null, 48.9), goods(1, null, 99.99)] } as unknown as DocumentReading;
+    expect(fillUnits(reading, TEXT)).toEqual([]);
+    expect(reading.goods.map((g) => g.unit)).toEqual([null, null]);
   });
 });

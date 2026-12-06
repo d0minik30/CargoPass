@@ -5,7 +5,7 @@
  * the CMR weight mismatch and non-lei values become warnings; empty readings change nothing.
  */
 import { describe, expect, it } from "vitest";
-import { applyReadings, documentReadingSchema } from "../src/modules/shipments/extraction";
+import { applyReadings, documentReadingSchema, splitPlates, type DocumentReading } from "../src/modules/shipments/extraction";
 import { testReading } from "./mockAi";
 import type { Shipment } from "../src/modules/shipments/shipments.types";
 
@@ -104,5 +104,25 @@ describe("document readings", () => {
     request.transport = { ...request.transport, trailerPlate: "BH 01 TST" };
     const warnings = applyReadings(draft(), [{ documentId: "cmr", kind: "cmr", reading: garbled }, { documentId: "request", kind: "request", reading: request }]);
     expect(warnings).toContainEqual({ field: "transport.trailerPlate", level: "warning", message: "The transport e-mail names trailer BH01TST, the CMR TSTBE01" });
+  });
+});
+
+describe("both plates read into the truck field", () => {
+  const read = (plate: string | null, trailerPlate: string | null = null) =>
+    ({ transport: { plate, trailerPlate, carrierName: null, carrierCountry: null, carrierCode: null, date: null } }) as DocumentReading;
+  it("splits 'truck / trailer' into the two fields (case 01 e-mail)", () => {
+    const r = read("CJ 00 TST / CJ 01 TST");
+    splitPlates(r);
+    expect([r.transport.plate, r.transport.trailerPlate]).toEqual(["CJ 00 TST", "CJ 01 TST"]);
+    const own = read("CJ00TST/CJ01TST", "CJ01TST");
+    splitPlates(own);
+    expect([own.transport.plate, own.transport.trailerPlate]).toEqual(["CJ00TST", "CJ01TST"]);
+  });
+  it("leaves one plate, or text that is not two plates, as it is", () => {
+    for (const plate of ["CJ 00 TST", "CJ00TST / ?", null]) {
+      const r = read(plate);
+      splitPlates(r);
+      expect(r.transport.plate).toBe(plate);
+    }
   });
 });

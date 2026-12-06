@@ -163,6 +163,35 @@ function germanInvoiceGoods(text: string): { goods: DocumentReading["goods"]; to
   return goods.length > 0 && goods.length <= 50 && cents === Math.round(total * 100) ? { goods, total } : null;
 }
 
+/** "| 10 m | 4,89 | 48,90" at a row's end: a quantity with its unit, then the unit price and the line amount. */
+const QTY_UNIT_PRICE_VALUE = /(?:^|\|)\s*(\d[\d\s.,]*?)\s*(\p{L}[\p{L}²³]{0,9}\.?)\s*\|\s*(\d[\d\s.,]*?)\s*\|\s*(\d[\d\s.,]*?)\s*$/u;
+
+/**
+ * A goods line read without its unit (or quantity) takes them from the invoice row printing its
+ * amount and price: "câble ... | 10 m | 4,89 | 48,90" gives 10 MTR. Only a known unit, one row with
+ * that amount, and quantity × price = amount. Changes `reading`; returns the units filled.
+ */
+export function fillUnits(reading: DocumentReading, text: string): string[] {
+  const rows = text.split("\n").flatMap((row) => {
+    const m = QTY_UNIT_PRICE_VALUE.exec(row);
+    const unit = m ? unitCode(m[2]!) : null;
+    const [quantity, price, value] = m ? [m[1]!, m[3]!, m[4]!].map(parseAmount) : [];
+    return unit && quantity && price && value ? [{ unit, quantity, price, value }] : [];
+  });
+  const filled: string[] = [];
+  for (const g of reading.goods) {
+    if ((g.unit && g.quantity !== null) || g.value === null) continue;
+    const same = rows.filter((r) => Math.abs(r.value - g.value!) < 0.005 && (g.unitPrice == null || Math.abs(r.price - g.unitPrice) < 0.005));
+    if (same.length !== 1) continue;
+    const row = same[0]!;
+    if (Math.abs(row.quantity * row.price - row.value) > 0.011 || (g.quantity !== null && Math.abs(g.quantity - row.quantity) > 0.001)) continue;
+    g.quantity ??= row.quantity;
+    g.unit ||= row.unit;
+    filled.push(g.unit);
+  }
+  return filled;
+}
+
 const DELIVERY_NOTE = /(?<!\p{L})(?:lieferschein|delivery note|bon de livraison|aviz de [îi]nso[țţt]ire)(?:\s*(?:nr|no)\.?)?\s*[|:]?\s*([A-Z0-9][A-Z0-9\-/.]{3,})/giu;
 /** Letters a photo reading confuses with digits ("SS2L" for "5521") count as those digits. */
 const loose = (n: string) =>
@@ -273,6 +302,8 @@ export function fillFromText(reading: DocumentReading, kind: ReadKind, text: str
       }
       const key = invoiceNcKey(reading, text);
       if (key) fill("goods", "NC key of the priced lines", key);
+      const units = fillUnits(reading, text);
+      if (units.length > 0) fill("goods", `Unit of ${units.length} line${units.length > 1 ? "s" : ""}:`, units.join(", "));
       const shippingDate = printedDate(/\bVersand\s*\|?\s*(\d{2}\.\d{2}\.\d{4})/i.exec(text)?.[1]);
       if (shippingDate) reading.transport.date = shippingDate;
     }

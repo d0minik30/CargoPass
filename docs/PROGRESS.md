@@ -29,6 +29,20 @@ Report template (keep it short):
 
 Pipeline, built and left as a checklist: `docs/BACKEND.md`.
 
+### 2026-12-06 · Lines in metres keep their unit and quantity; both plates in one field split
+- **Done:** on TEST-INV-26-02 (cable "10 m") the model left the quantity or the unit empty, changing run to run,
+  and code guessed pieces (H87). Now: (1) a line missing its unit or quantity takes them from the invoice row
+  printing its amount and price ("10 m | 4,89 | 48,90" → 10 MTR, PDF text and photo OCR); (2) still no quantity:
+  value ÷ unit price when it comes out clean; (3) units are stored as ANAF codes (m → MTR, pièce → H87, kg →
+  KGM), so Review shows what is declared; (4) "CJ 00 TST / CJ 01 TST" read into the truck field becomes truck +
+  trailer. Live backend: the cable 10 MTR in 3 of 3 runs; case 01 Brașov 41 pcs / 630 kg and Sibiu 5 pcs / 168 kg,
+  no errors. 5 new tests (362)
+- **Changed:** `invoiceGoods.ts`, `textFallbacks.ts` (`fillUnits`), `extraction.ts` (`splitPlates`), tests.
+  Goods `unit` is now the code (was the printed text); no route, table or shared type change
+- **Others must do:** nothing
+- **Next:** the real-model run on the demo laptop
+- **Blocked by:** nothing
+
 ### 2026-12-06 · The driver picked on New shipment reaches Review
 - **Done:** a shipment read at 11:27 reached Review with no driver although one was picked on New shipment (its
   history has no "Edited driverId"; cause not found: the server saves are in order). New shipment now remembers

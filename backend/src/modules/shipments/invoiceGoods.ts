@@ -27,7 +27,7 @@
  *       assumption is a warning the operator sees on Review.
  */
 import type { DocumentReading } from "./extraction";
-import { isCommonUnit } from "./declaration";
+import { isCommonUnit, unitCode } from "./declaration";
 import { goodsName } from "./ncNames";
 import type { FieldCheck, GoodsLine } from "./shipments.types";
 
@@ -151,6 +151,19 @@ export function invoiceGoods(pages: DocumentReading[], cmrGrossKg: number | null
   const kgLines = readLines.filter((l) => /^(kg|kgm|kgs)$/i.test((l.unit ?? "").trim()) && l.quantity === null && l.netKg !== null && l.netKg > 0);
   for (const l of kgLines) l.quantity = l.netKg;
   if (kgLines.length > 0) note(`Quantity of ${kgLines.length} line${kgLines.length > 1 ? "s" : ""} in kg set to the net weight: check it`, "ok");
+  // A line with a price and a value but no quantity (a small model skips "10 m", "25 l"): the
+  // quantity is value ÷ unit price, kept only when it comes out clean (2 decimals at most, exact to the cent).
+  let fromPrice = 0;
+  for (const l of readLines) {
+    const price = l.unitPrice ?? null;
+    if (l.quantity !== null || price === null || price <= 0 || l.value === null || l.value <= 0) continue;
+    const quantity = Math.round((l.value / price) * 100) / 100;
+    if (quantity > 0 && Math.abs(quantity * price - l.value) < 0.005) {
+      l.quantity = quantity;
+      fromPrice++;
+    }
+  }
+  if (fromPrice > 0) note(`Quantity of ${fromPrice} line${fromPrice > 1 ? "s" : ""} worked out from the line value ÷ unit price: check it`, "ok");
   if (fromLegend > 0) note(`NC codes of ${fromLegend} line${fromLegend > 1 ? "s" : ""} taken from the invoice's legend`, "ok");
   if (unknownKeys.size > 0) note(`NC key ${[...unknownKeys].join(", ")} is not in the invoice's legend: enter the NC code`);
   if (copied.size > 0) note(`NC code "${[...copied].join('", "')}" does not match the invoice's legend: enter the NC code`);
@@ -202,6 +215,8 @@ export function invoiceGoods(pages: DocumentReading[], cmrGrossKg: number | null
     const isWeight = [l.netKg, l.grossKg].some((kg) => kg !== null && Math.abs(kg - l.quantity!) < 0.01);
     l.unit = isWeight || !Number.isInteger(l.quantity) ? "KGM" : "H87";
   }
+  // The printed unit as ANAF's code ("m" → MTR, "pièce" → H87), so Review shows what is declared.
+  for (const l of lines) l.unit = unitCode(l.unit) ?? l.unit;
 
   // 2. Group by NC code + unit + currency, across invoices; a line without a code stays on its own.
   const groups = new Map<string, typeof lines>();

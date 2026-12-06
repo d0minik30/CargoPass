@@ -132,7 +132,20 @@ const differ = (a: number, b: number): boolean => Math.abs(a - b) > Math.max(1, 
  * whatever one leaves empty, the next may fill. Returns the extra checks (warnings) the readings
  * raise; the field checks run afterwards as for any edit.
  */
+/**
+ * Both plates read into the truck field ("CJ 00 TST / CJ 01 TST", as the e-mail writes them): the first is
+ * the truck, the second the trailer (kept when the trailer was read on its own). Changes `reading`.
+ */
+export function splitPlates(reading: DocumentReading): void {
+  const t = reading.transport;
+  const parts = (t.plate ?? "").split(/\s*[/,;+&]\s*/).filter((p) => p.trim() !== "");
+  if (parts.length !== 2 || !parts.every((p) => validPlate(p))) return;
+  t.plate = parts[0]!;
+  t.trailerPlate ||= parts[1]!;
+}
+
 export function applyReadings(s: Shipment, docs: ReadDocument[], by = "AI reading"): FieldCheck[] {
+  for (const d of docs) splitPlates(d.reading);
   const invoice = docs.filter((d) => d.kind === "invoice").map((d) => d.reading);
   const cmr = docs.filter((d) => d.kind === "cmr" || d.kind === "aviz").map((d) => d.reading);
   const request = docs.filter((d) => d.kind === "request").map((d) => d.reading);

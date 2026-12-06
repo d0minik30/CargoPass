@@ -43,10 +43,27 @@ describe("invoice lines → ANAF rows", () => {
     );
     expect(r.goods.map((g) => [g.ncCode, g.quantity, g.unit, g.netKg, g.grossKg])).toEqual([
       ["94054239", 2, "H87", 11.67, 11.67],
-      ["76169990", 7, "kg", 7, 7.54],
+      ["76169990", 7, "KGM", 7, 7.54],
     ]);
     expect(messages(r)).toContain("Gross weight of 2 lines taken from the CMR's rows: check it");
     expect(messages(r).some((m) => m.includes("no net weight for every row"))).toBe(false);
+  });
+
+  it("a line in metres with no quantity read gets value ÷ unit price; an unclean division stays empty (TEST-INV-26-02)", () => {
+    const r = invoiceGoods(
+      [invoice([
+        line("câble prolongateur isolé", "8544429090", 10, 48.9, { quantity: null, unit: "m", unitPrice: 4.89 }),
+        line("cadre de support en acier", "7326909890", 2, 188.38, { unit: "pièce", unitPrice: 94.19 }),
+        line("ruban LED", "9405423990", 1, 50, { quantity: null, unit: "m", unitPrice: 3 }), // 16.666…: not a clean quantity
+      ], { totalGrossKg: null, ncLegend: [] })],
+      null,
+    );
+    expect(r.goods.map((g) => [g.ncCode, g.quantity, g.unit])).toEqual([
+      ["85444290", 10, "MTR"], // ANAF unit code for metres
+      ["73269098", 2, "H87"],
+      ["94054239", null, "MTR"],
+    ]);
+    expect(messages(r)).toContain("Quantity of 1 line worked out from the line value ÷ unit price: check it");
   });
 
   it("names each row from its NC code + the sizes on the invoice (case 02)", () => {
@@ -74,7 +91,7 @@ describe("invoice lines → ANAF rows", () => {
   it("looks NC keys up in the legend, cuts to 8 digits, groups, puts the total weight on the one row", () => {
     const r = invoiceGoods([invoice([line("LED star 60 cm", "A", 24, 10000), line("LED garland 10 m", "A", 20, 12000.5), line("LED tree", "A", 4, 6000)], { totalValue: 28000.5 })]);
     expect(r.goods).toEqual([
-      { description: "CORPURI DE ILUMINAT ELECTRICE CU LED", ncCode: "94054239", quantity: 48, unit: "PCS", netKg: 640, grossKg: 640, valueLei: 28000.5 },
+      { description: "CORPURI DE ILUMINAT ELECTRICE CU LED", ncCode: "94054239", quantity: 48, unit: "H87", netKg: 640, grossKg: 640, valueLei: 28000.5 },
     ]);
     expect(messages(r)).toEqual([
       "NC codes of 3 lines taken from the invoice's legend",
