@@ -6,11 +6,13 @@
  *       it here (or types a plate), and ANAF gets a `modifVehicul` message for the UIT. When ANAF
  *       accepts it, the plate changes and the request is cleared. The UIT stays the same.
  *         declared + truckChange ──modifVehicul ok──▶ declared, transport.plate = new plate
+ *       The new plate also becomes the driver's usual truck.
  *       DELETE /shipments/:id/truck-change refuses the driver's request (nothing goes to ANAF).
  * Why:  after departure the plate is the only thing that may change (PROJECT.md §4); driving
  *       on with a plate ANAF does not know is a fine (20,000-100,000 lei).
  */
 import type { AppContext } from "../../context";
+import { findDriver, updateDriverRow } from "../../db/drivers.repo";
 import { findShipment, saveShipment } from "../../db/shipments.repo";
 import type { AuthUser } from "../../middleware/authGuard";
 import { AppError, notFound } from "../../middleware/errors";
@@ -62,6 +64,9 @@ export async function changeVehicle(
       what: `Truck changed ${old ?? "?"} → ${sent.plate}, sent to ANAF (upload ${index})${sent.note ? `: ${sent.note}` : ""}`,
     });
     saveShipment(ctx.db, fresh);
+    // The new truck is now the driver's usual one: the Drivers list and the phone's Send papers show it.
+    const driver = fresh.driverId ? findDriver(ctx.db, fresh.driverId) : undefined;
+    if (driver) updateDriverRow(ctx.db, driver.id, driver.name, sent.plate);
     return fresh;
   } finally {
     inProgress.delete(id);

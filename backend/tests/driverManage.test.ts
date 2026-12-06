@@ -1,8 +1,8 @@
 /**
  * tests/driverManage.test.ts
  *
- * Proves: the office renames a driver and removes one; a driver's usual truck (plate) is optional,
- * set at adding or by PATCH, kept when PATCH leaves it out, cleared by null, and reaches the phone; removing is refused while the driver is on
+ * Proves: the office renames a driver and removes one; a driver's usual truck (plate) is required
+ * when adding, changed by PATCH, kept when PATCH leaves it out, never cleared, and reaches the phone; removing is refused while the driver is on
  * a shipment that is not closed; a closed shipment loses the link and its history names the
  * driver; both routes need an office login.
  */
@@ -22,7 +22,7 @@ afterAll(async () => {
 });
 
 const add = async (name: string) =>
-  (await server.app.inject({ method: "POST", url: "/drivers", headers: operator.auth, payload: { name } })).json<{ id: string; name: string }>();
+  (await server.app.inject({ method: "POST", url: "/drivers", headers: operator.auth, payload: { name, plate: "CJ01AAA" } })).json<{ id: string; name: string }>();
 const names = async () => (await server.app.inject({ method: "GET", url: "/drivers", headers: operator.auth })).json<{ id: string; name: string }[]>().map((d) => d.name);
 
 describe("PATCH /drivers/:driverId", () => {
@@ -30,7 +30,7 @@ describe("PATCH /drivers/:driverId", () => {
     const d = await add("Szabo Bela");
     const response = await server.app.inject({ method: "PATCH", url: `/drivers/${d.id}`, headers: operator.auth, payload: { name: "Szabó Béla" } });
     expect(response.statusCode).toBe(200);
-    expect(response.json()).toEqual({ id: d.id, name: "Szabó Béla", plate: null });
+    expect(response.json()).toEqual({ id: d.id, name: "Szabó Béla", plate: "CJ01AAA" });
     expect(await names()).toContain("Szabó Béla");
   });
 
@@ -57,18 +57,20 @@ describe("a driver's usual truck (plate)", () => {
     expect(me.json()).toEqual({ id: d.id, name: "Plate Driver", plate: "CJ12ABC" });
   });
 
-  it("is optional: none, or empty, is null", async () => {
-    expect(await plateOf((await add("No Truck")).id)).toBeNull();
-    const empty = await server.app.inject({ method: "POST", url: "/drivers", headers: operator.auth, payload: { name: "Empty Truck", plate: "  " } });
-    expect(empty.json().plate).toBeNull();
+  it("is required when adding: none, empty or null is refused", async () => {
+    for (const payload of [{ name: "No Truck" }, { name: "Empty Truck", plate: "  " }, { name: "Null Truck", plate: null }]) {
+      expect((await server.app.inject({ method: "POST", url: "/drivers", headers: operator.auth, payload })).statusCode).toBe(400);
+    }
   });
 
-  it("changes by PATCH, stays when left out, clears with null; a bad plate is refused", async () => {
+  it("changes by PATCH, stays when left out, cannot be cleared; a bad plate is refused", async () => {
     const d = await add("Truck Changer");
     expect((await patch(d.id, { name: "Truck Changer", plate: "B 99 XYZ" })).json().plate).toBe("B99XYZ");
     expect((await patch(d.id, { name: "Truck Changer Jr" })).json().plate).toBe("B99XYZ");
     expect(await plateOf(d.id)).toBe("B99XYZ");
-    expect((await patch(d.id, { name: "Truck Changer Jr", plate: null })).json().plate).toBeNull();
+    expect((await patch(d.id, { name: "Truck Changer Jr", plate: null })).statusCode).toBe(400);
+    expect((await patch(d.id, { name: "Truck Changer Jr", plate: "" })).statusCode).toBe(400);
+    expect(await plateOf(d.id)).toBe("B99XYZ");
     expect((await patch(d.id, { name: "Truck Changer Jr", plate: "CJ*12" })).statusCode).toBe(400);
     expect((await server.app.inject({ method: "POST", url: "/drivers", headers: operator.auth, payload: { name: "Bad Truck", plate: "X" } })).statusCode).toBe(400);
   });

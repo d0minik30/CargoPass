@@ -1,7 +1,7 @@
 /**
  * web/components/AddDriverForm.tsx
  *
- * What: a name field, an optional truck plate and "Add driver": the office adds a driver (POST /drivers),
+ * What: a name field, the truck plate (required) and "Add driver": the office adds a driver (POST /drivers),
  *       errors under the fields;
  *       `onAdded` gets the driver's login code, for the parent to show once (DriverCodeBox).
  * Why:  the backend starts with no drivers (FRONTEND-CHANGES §8); without one nothing can be approved.
@@ -17,6 +17,7 @@ import { fontFamily, fontSize, lineHeight, spacing } from "../../theme/tokens";
 import type { DriverWithCode } from "../../types";
 import { useWebStrings } from "../i18n/useWebStrings";
 import { createDriver } from "../services/shipments";
+import { isPlate } from "../../app/screens/tripState";
 
 export function AddDriverForm({ onAdded, onCancel }: { onAdded: (driver: DriverWithCode) => void; onCancel?: () => void }) {
   const { colors } = useTheme();
@@ -30,6 +31,7 @@ export function AddDriverForm({ onAdded, onCancel }: { onAdded: (driver: DriverW
   const add = async () => {
     if (busy) return;
     if (length < 2 || length > 80) return setError(t.nameLength);
+    if (!isPlate(plate)) return setError(t.plateRequired);
     setBusy(true);
     setError(null);
     try {
@@ -51,7 +53,7 @@ export function AddDriverForm({ onAdded, onCancel }: { onAdded: (driver: DriverW
       <Text style={[styles.hint, { color: colors.textMuted }]}>{t.plateHint}</Text>
       {error ? <Text style={[styles.error, { color: colors.danger }]} accessibilityLiveRegion="polite">{error}</Text> : null}
       <View style={styles.actions}>
-        <AppButton label={t.add} icon="person-add-outline" loading={busy} disabled={!length || busy} onPress={() => void add()} />
+        <AppButton label={t.add} icon="person-add-outline" loading={busy} disabled={!length || !plate.trim() || busy} onPress={() => void add()} />
         {onCancel ? <AppButton label={t.cancel} variant="ghost" disabled={busy} onPress={onCancel} /> : null}
       </View>
     </View>

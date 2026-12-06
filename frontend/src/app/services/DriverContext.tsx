@@ -18,6 +18,8 @@ interface DriverContextValue {
   /** Throws the server's error (e.g. WRONG_CODE) so the login screen can show it. */
   logIn: (code: string) => Promise<void>;
   logOut: () => Promise<void>;
+  /** Asks the server for this driver's name and truck plate again (the office may have changed them). Never throws. */
+  refreshMe: () => Promise<void>;
 }
 
 const DriverContext = createContext<DriverContextValue | null>(null);
@@ -28,29 +30,36 @@ export function DriverProvider({ children }: { children: React.ReactNode }) {
   const current = useRef(driver);
   current.current = driver;
 
+  // Ask the server who this token is: a new name or truck plate from the office is saved; a refused token (new
+  // code, driver removed) logs out through the 401 handler; no internet keeps the saved driver.
+  const refreshMe = useCallback(async () => {
+    const saved = current.current;
+    if (!saved) return;
+    try {
+      const me = await fetchMe();
+      const token = await getDriverToken();
+      if (!token || current.current?.id !== saved.id || me.id !== saved.id) return; // logged out or switched meanwhile
+      if (me.name === saved.name && (me.plate ?? null) === (saved.plate ?? null)) return;
+      await saveDriver(me, token);
+      setDriver(me);
+    } catch {
+      // offline or a server error: keep the saved driver
+    }
+  }, []);
+
   useEffect(() => {
     let cancelled = false;
     void (async () => {
       const saved = await getStoredDriver().catch(() => null); // unreadable storage: just ask again
       if (cancelled) return;
+      current.current = saved;
       setDriver(saved);
-      if (!saved) return;
-      // Ask the server who this token is: a new name or truck plate from the office is saved; a refused token (new
-      // code, driver removed) logs out through the 401 handler; no internet keeps the saved driver.
-      try {
-        const me = await fetchMe();
-        const token = await getDriverToken();
-        if (cancelled || !token || me.id !== saved.id || (me.name === saved.name && (me.plate ?? null) === (saved.plate ?? null))) return;
-        await saveDriver(me, token);
-        if (!cancelled) setDriver(me);
-      } catch {
-        // offline or a server error: keep the saved driver
-      }
+      await refreshMe();
     })();
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [refreshMe]);
 
   const logIn = useCallback(async (code: string) => {
     const { driver: loggedIn, token } = await loginDriver(code);
@@ -78,7 +87,7 @@ export function DriverProvider({ children }: { children: React.ReactNode }) {
     return () => setDriverLoggedOutHandler(null);
   }, [leave]);
 
-  const value = useMemo(() => ({ driver, logIn, logOut }), [driver, logIn, logOut]);
+  const value = useMemo(() => ({ driver, logIn, logOut, refreshMe }), [driver, logIn, logOut, refreshMe]);
   return <DriverContext.Provider value={value}>{children}</DriverContext.Provider>;
 }
 

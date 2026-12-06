@@ -50,7 +50,7 @@ describe("driver login with a code", () => {
     const own = await createTestServer();
     try {
       const operator = await own.login(USER_A);
-      const added = (await own.app.inject({ method: "POST", url: "/drivers", headers: operator.auth, payload: { name: "Ionescu Mihai" } })).json<{ id: string; code: string }>();
+      const added = (await own.app.inject({ method: "POST", url: "/drivers", headers: operator.auth, payload: { name: "Ionescu Mihai", plate: "CJ01AAA" } })).json<{ id: string; code: string }>();
       expect(added.code).toMatch(/^[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}$/);
       expect(JSON.stringify((await own.app.inject({ method: "GET", url: "/drivers", headers: operator.auth })).json())).not.toContain(added.code);
 
@@ -58,7 +58,7 @@ describe("driver login with a code", () => {
       const login = await own.app.inject({ method: "POST", url: "/drivers/login", payload: { code: ` ${added.code.replace("-", "").toLowerCase()} ` } });
       expect(login.statusCode).toBe(200);
       const { driver, token } = login.json<{ driver: { id: string; name: string }; token: string }>();
-      expect(driver).toEqual({ id: added.id, name: "Ionescu Mihai", plate: null });
+      expect(driver).toEqual({ id: added.id, name: "Ionescu Mihai", plate: "CJ01AAA" });
       const auth = { authorization: `Bearer ${token}` };
       expect((await own.app.inject({ method: "GET", url: "/drivers/me", headers: auth })).json()).toEqual(driver);
       expect((await own.app.inject({ method: "GET", url: `/drivers/${added.id}/trips`, headers: auth })).statusCode).toBe(200);
@@ -158,12 +158,12 @@ describe("the app starts empty; the office adds drivers", () => {
     const own = await createTestServer();
     try {
       const operator = await own.login(USER_A);
-      const added = await own.app.inject({ method: "POST", url: "/drivers", headers: operator.auth, payload: { name: "  Ionescu Mihai " } });
+      const added = await own.app.inject({ method: "POST", url: "/drivers", headers: operator.auth, payload: { name: "  Ionescu Mihai ", plate: "CJ01AAA" } });
       expect(added.statusCode).toBe(201);
       const driver = added.json<{ id: string; name: string; code: string }>();
       expect(driver.name).toBe("Ionescu Mihai");
       expect(driver.id).toMatch(/^d-[0-9a-f]{8}$/);
-      expect((await own.app.inject({ method: "GET", url: "/drivers", headers: operator.auth })).json()).toContainEqual({ id: driver.id, name: driver.name, plate: null, hasCode: true });
+      expect((await own.app.inject({ method: "GET", url: "/drivers", headers: operator.auth })).json()).toContainEqual({ id: driver.id, name: driver.name, plate: "CJ01AAA", hasCode: true });
       expect((await own.app.inject({ method: "POST", url: "/drivers", payload: { name: "Nobody" } })).statusCode).toBe(401);
       expect((await own.app.inject({ method: "POST", url: "/drivers", headers: operator.auth, payload: { name: "X" } })).statusCode).toBe(400);
     } finally {

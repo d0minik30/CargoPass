@@ -121,9 +121,9 @@ export async function listDrivers(): Promise<Driver[]> {
   return apiRequest<Driver[]>("GET", "/drivers");
 }
 
-/** The office adds a driver by name (2-80 characters) and, optionally, their usual truck; 400 on a bad name or plate. Answers the login code, once. */
+/** The office adds a driver by name (2-80 characters) and their usual truck (required); 400 on a bad name or plate. Answers the login code, once. */
 export async function createDriver(name: string, plate: string): Promise<DriverWithCode> {
-  return apiRequest<DriverWithCode>("POST", "/drivers", { body: { name: name.trim(), plate: plate.trim() || null } });
+  return apiRequest<DriverWithCode>("POST", "/drivers", { body: { name: name.trim(), plate: plate.trim() } });
 }
 
 /** A new login code for the driver: the old code and the phone logged in with it stop working. */
@@ -131,9 +131,9 @@ export async function renewDriverCode(id: string): Promise<DriverWithCode> {
   return apiRequest<DriverWithCode>("POST", `/drivers/${encodeURIComponent(id)}/code`);
 }
 
-/** Saves a driver's name and usual truck (empty = none); 400 on a bad name or plate. */
+/** Saves a driver's name and usual truck (cannot be cleared); 400 on a bad name or plate. */
 export async function updateDriver(id: string, name: string, plate: string): Promise<Driver> {
-  return apiRequest<Driver>("PATCH", `/drivers/${encodeURIComponent(id)}`, { body: { name: name.trim(), plate: plate.trim() || null } });
+  return apiRequest<Driver>("PATCH", `/drivers/${encodeURIComponent(id)}`, { body: { name: name.trim(), plate: plate.trim() } });
 }
 
 /** Removes a driver; 409 DRIVER_BUSY while the driver is on an open shipment. */

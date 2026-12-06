@@ -25,6 +25,7 @@ import { AddDriverForm } from "../components/AddDriverForm";
 import { DriverCodeBox } from "../components/DriverCodeBox";
 import { RemovePageButton } from "../components/RemovePageButton";
 import { Toast } from "../components/Toast";
+import { isPlate } from "../../app/screens/tripState";
 
 export function DriversScreen(_props: DriversProps) {
   const { colors } = useTheme();
@@ -69,7 +70,8 @@ export function DriversScreen(_props: DriversProps) {
                 <View key={d.id} style={[styles.row, i < drivers.length - 1 && { borderBottomWidth: 1, borderColor: colors.border }]}>
                   <View style={styles.who}>
                     <Text style={[styles.name, { color: colors.text }]}>{d.name}</Text>
-                    {d.plate ? <Text style={[styles.text, { color: colors.textMuted }]}>{t.truck(d.plate)}</Text> : null}
+                    {d.plate ? <Text style={[styles.text, { color: colors.textMuted }]}>{t.truck(d.plate)}</Text>
+                      : <Text style={[styles.text, { color: colors.warning }]}>{t.noPlate}</Text>}
                     {d.hasCode === false ? <Text style={[styles.text, { color: colors.warning }]}>{t.noCode}</Text> : null}
                   </View>
                   <View style={styles.actions}>
@@ -105,6 +107,7 @@ function RenameRow({ driver, onSaved, onCancel }: { driver: Driver; onSaved: (d:
   const save = async () => {
     if (busy) return;
     if (length < 2 || length > 80) return setError(t.nameLength);
+    if (!isPlate(plate)) return setError(t.plateRequired);
     setBusy(true);
     setError(null);
     try {
@@ -121,7 +124,7 @@ function RenameRow({ driver, onSaved, onCancel }: { driver: Driver; onSaved: (d:
       <AppTextField label={t.plate} value={plate} onChangeText={(v) => { setPlate(v); setError(null); }} maxLength={30} autoCapitalize="characters" autoCorrect={false} autoComplete="off" placeholder="CJ12ABC" onSubmitEditing={() => void save()} />
       {error ? <Text style={[styles.text, { color: colors.danger }]} accessibilityLiveRegion="polite">{error}</Text> : null}
       <View style={styles.actions}>
-        <AppButton label={t.saveName} icon="save-outline" loading={busy} disabled={!length || busy} onPress={() => void save()} />
+        <AppButton label={t.saveName} icon="save-outline" loading={busy} disabled={!length || !plate.trim() || busy} onPress={() => void save()} />
         <AppButton label={t.cancel} variant="ghost" disabled={busy} onPress={onCancel} />
       </View>
     </View>

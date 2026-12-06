@@ -91,7 +91,7 @@ function driverOr404(ctx: AppContext, driverId: string) {
 }
 
 /** The office corrects a driver's name or usual truck; a plate left out stays as it was, null clears it. */
-export function updateDriver(ctx: AppContext, driverId: string, changes: { name: string; plate?: string | null }): DriverRow {
+export function updateDriver(ctx: AppContext, driverId: string, changes: { name: string; plate?: string }): DriverRow {
   const driver = driverOr404(ctx, driverId);
   const plate = changes.plate === undefined ? driver.plate : changes.plate;
   updateDriverRow(ctx.db, driverId, changes.name, plate);

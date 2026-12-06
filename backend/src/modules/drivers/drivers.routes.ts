@@ -1,10 +1,10 @@
 /**
  * modules/drivers/drivers.routes.ts
  *
- * What: the office's routes: GET /drivers (the list), POST /drivers { name, plate? } (adds a driver, answers
+ * What: the office's routes: GET /drivers (the list), POST /drivers { name, plate } (adds a driver, answers
  *       its login code once), POST /drivers/:driverId/code (a new code: the phone is logged out),
  *       PATCH /drivers/:driverId { name, plate? }, DELETE /drivers/:driverId. A driver may have a usual
- *       truck (`plate`, optional): the phone fills it in on Send papers;
+ *       truck (`plate`, required when adding): the phone fills it in on Send papers;
  *       the phone's login: POST /drivers/login { code } → { driver, token }, GET /drivers/me,
  *       POST /drivers/logout; and the driver app's routes (token of that driver only):
  *       GET  /drivers/:driverId/trips                        (approved trips + papers they sent)
@@ -34,9 +34,10 @@ import { addTripPhoto, deleteDriver, driverLogin, listTrips, markDelivered, newC
 const id = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/);
 const driverParams = z.object({ driverId: id });
 const tripParams = z.object({ driverId: id, tripId: id });
-/** The driver's usual truck: optional; empty or null = none. */
-const driverPlate = z.preprocess((v) => (typeof v === "string" && v.trim() === "" ? null : v), plateSchema.nullable()).optional();
-const newDriverBody = z.object({ name: z.string().trim().min(2).max(80), plate: driverPlate }).strict();
+/** The driver's usual truck: required when adding; an edit may leave it out (kept) but not clear it. */
+const driverName = z.string().trim().min(2).max(80);
+const newDriverBody = z.object({ name: driverName, plate: plateSchema }).strict();
+const editDriverBody = z.object({ name: driverName, plate: plateSchema.optional() }).strict();
 const plateBody = z.object({ plate: plateSchema }).strict();
 /** One page: a photo, or a PDF (the same files the office can add). */
 const tripPhotoSchema = z
@@ -57,7 +58,7 @@ export function registerDriverRoutes(app: FastifyInstance, deps: RouteDeps): voi
   // The app starts with no drivers: the office adds them and gets each one's login code, once.
   app.post("/drivers", office, async (request, reply) => {
     const { name, plate } = parseInput(newDriverBody, request.body);
-    const driver = { id: `d-${randomUUID().slice(0, 8)}`, name, plate: plate ?? null };
+    const driver = { id: `d-${randomUUID().slice(0, 8)}`, name, plate };
     const code = newDriverCode();
     insertDriver(ctx.db, driver, driverCodeHash(code, ctx.config.dataKey));
     return reply.code(201).send({ ...driver, code });
@@ -84,7 +85,7 @@ export function registerDriverRoutes(app: FastifyInstance, deps: RouteDeps): voi
   // The office corrects a name or the usual truck, or removes a driver (not while on an open shipment: 409 DRIVER_BUSY).
   app.patch("/drivers/:driverId", office, async (request) => {
     const { driverId } = parseInput(driverParams, request.params);
-    return updateDriver(ctx, driverId, parseInput(newDriverBody, request.body));
+    return updateDriver(ctx, driverId, parseInput(editDriverBody, request.body));
   });
   app.delete("/drivers/:driverId", office, async (request, reply) => {
     const { driverId } = parseInput(driverParams, request.params);

@@ -10,6 +10,9 @@ Rules (`AGENTS.md` → "Handoffs"):
 
 ## For Dominik (backend)
 
+- [ ] FYI: in your drivers module (from Dávid, 12-06): `POST /drivers` now **requires** `plate` (400 without it);
+      `PATCH /drivers/:id` may leave `plate` out (kept) but not clear it (null or "" → 400). `vehicle.ts`: when ANAF accepts a
+      truck change, the new plate is also saved as the driver's usual plate. Tests: `driverManage.test.ts`, `vehicle.test.ts`.
 - [ ] FYI: in your office header I hid the CargoPass wordmark text (`HomeButton`) and the "Office" pill below 600 px (`NARROW_HEADER` in `OfficeHeader.tsx`, 6bedc1d): at phone width the menu ran over the wordmark and the RO pill. Pull before touching the header (from Dávid, 12-06)
 - [ ] FYI: `PATCH /drivers/:driverId { name }` and `DELETE /drivers/:driverId` in your drivers module (`647799a`), office only. Delete answers 409 `DRIVER_BUSY` while the driver is on a shipment that is not closed; closed ones get `driverId: null` and an audit line "Driver <name> deleted". Tests: `tests/driverManage.test.ts` (from Dávid, 12-06)
 
@@ -282,6 +285,10 @@ Details: Dávid's and Aron's sections in `PROGRESS.md`.
 
 ## For Aron (driver Android)
 
+- [ ] FYI (from Dávid, 12-06): **the driver's plate stays in sync on the phone.** `DriverContext` has `refreshMe()` (asks
+      `/drivers/me`, saves a new name or plate); My trips calls it on every poll, so an office edit shows within seconds.
+      My trips shows the driver's plate (`Plate`, sm) left of the language switch; new string `trips.yourTruck` (EN + RO).
+      An accepted TRUCK CHANGED now also becomes the driver's usual plate. Pull before touching `MyTripsScreen.tsx`.
 - [ ] FYI (from Dominik, 12-06): **driver notifications and Romanian.** The phone now notifies when the office changes a
       trip (UIT arrived, no UIT needed, truck change approved / refused, closed; `app/services/tripUpdates.ts`, own Android
       channel "Trip updates"); a tap on any notification, expiry reminders included, opens that trip (`notificationTaps.ts`,

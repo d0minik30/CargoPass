@@ -2,7 +2,7 @@
  * tests/vehicle.test.ts
  *
  * Proves: the modifVehicul XML passes ANAF's XSD and rules; the driver reports a new truck, the
- * operator sends it to ANAF and the plate changes (UIT kept); the operator can refuse it;
+ * operator sends it to ANAF and the plate changes (UIT kept), also as the driver's usual truck; the operator can refuse it;
  * wrong status, same plate, bad plate and ANAF down are handled.
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -55,7 +55,9 @@ describe("truck change", () => {
     expect(s.truckChange).toBeNull();
     expect(s.uit).toBe(before.uit);
     expect(s.status).toBe("declared");
-    expect(s.audit.at(-1)?.what).toMatch(/^Truck changed MM11ZRT → MM99NEW, sent to ANAF \(upload \d+\): Breakdown at Deva$/);
+    expect(s.audit.at(-1)?.what).toMatch(/^Truck changed MM11ZRT → MM99NEW, sent to ANAF \(upload \d+\): Breakdown at Deva$/);    // The new truck is now the driver's usual one (Drivers list, the phone's Send papers).
+    const drivers = (await call("GET", "/drivers")).json<{ id: string; plate: string | null }[]>();
+    expect(drivers.find((d) => d.id === "d-1")?.plate).toBe("MM99NEW");
   });
 
   it("the operator can refuse it; nothing goes to ANAF", async () => {

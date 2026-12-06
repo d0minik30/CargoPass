@@ -36,7 +36,7 @@ export function MyTripsScreen({ navigation }: MyTripsProps) {
   const s = useStrings();
   // Android draws under the button bar: keep the last item (e.g. "Add CMR photo") above it.
   const { bottom } = useSafeAreaInsets();
-  const { logOut } = useDriver();
+  const { logOut, refreshMe } = useDriver();
   const driver = useCurrentDriver();
   const [trips, setTrips] = useState<DriverTrip[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -45,6 +45,7 @@ export function MyTripsScreen({ navigation }: MyTripsProps) {
 
   const load = useCallback(async () => {
     try {
+      void refreshMe(); // the office may have changed this driver's truck plate (or name)
       const { trips: list, offlineSince: since } = await loadMyTrips(driver.id);
       setTrips(list.sort((a, b) => TRIP_ORDER[tripState(a)] - TRIP_ORDER[tripState(b)]));
       void syncExpiryReminders(list, s, driver.id); // reschedules only when the trips' UITs (or the language) changed
@@ -56,7 +57,7 @@ export function MyTripsScreen({ navigation }: MyTripsProps) {
       if (caught instanceof ApiError && caught.status === 404) return void logOut();
       setError(driverError(caught, s));
     }
-  }, [driver.id, s, logOut]);
+  }, [driver.id, s, logOut, refreshMe]);
 
   // On focus and every 3 s: the office's changes (new UIT, closed) show up with no pull to refresh.
   usePoll(load);
@@ -86,8 +87,9 @@ export function MyTripsScreen({ navigation }: MyTripsProps) {
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} tintColor={colors.primary} />}
       ListHeaderComponent={
         <View style={styles.header}>
-          {/* Here, not in the header: the header keeps its room for the driver's name. */}
+          {/* Here, not in the header: the header keeps its room for the driver's name. The office's plate for this driver, kept in sync. */}
           <View style={styles.langRow}>
+            {driver.plate ? <Plate plate={driver.plate} size="sm" accessibilityLabel={s.trips.yourTruck(driver.plate)} /> : <View />}
             <LanguageSwitch />
           </View>
           {offlineSince ? <Banner tone="warning" title={s.common.noInternet} message={offlineMessage(offlineSince, s)} /> : null}
@@ -154,7 +156,7 @@ function TripCard({ trip, onPress }: { trip: DriverTrip; onPress: () => void }) 
 
 
 const styles = StyleSheet.create({
-  langRow: { alignItems: "flex-end", marginTop: -spacing.sm },
+  langRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: -spacing.sm },
   list: { padding: spacing.lg, gap: spacing.md, width: "100%", maxWidth: DRIVER_MAX_WIDTH, alignSelf: "center", flexGrow: 1 },
   card: { minHeight: MIN_TOUCH_SIZE, borderWidth: 1, borderRadius: radius.md, padding: spacing.lg, gap: spacing.sm },
   header: { gap: spacing.md },

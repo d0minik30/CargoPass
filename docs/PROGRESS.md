@@ -20,7 +20,7 @@ Report template (keep it short):
 | Dominik (captain) | Backend: shipments, declaration, driver routes | Real Craiova / Târgoviște trip matches ANAF's notifications (several invoices per shipment, 2-invoice PDFs, net = gross); next: real-model run on the demo laptop |
 | Roby | AI extraction (`backend/src/modules/ai`) | Invoice and CMR weight safeguards verified on case 02 with the local model. |
 | Krisztian | ANAF simulator (`backend/src/modules/anaf`) | Simulator, research numbers, 6 test cases, pitch text and slides done (accuracy now Ministral 3B 98% in PITCH.md, empty-app demo); next: backup video, app name |
-| Dávid | Operator web app (Expo web) | Driver picked on New shipment, quieter notes, 10 min AI wait; teammates' changes checked live; next: dress rehearsal on the shared backend |
+| Dávid | Operator web app (Expo web) | Driver plate required and synced to the phone; driver picked on New shipment; next: dress rehearsal on the shared backend |
 | Aron | Driver Android app | Tested on the Android emulator; RO/EN switch stays rounded on Android; next: driver flow on the shared backend |
 
 ---
@@ -1011,6 +1011,17 @@ Ran `npm.cmd run ai:accuracy` from `backend/` with LM Studio, provider `openai-c
 - **Blocked by:** nothing.
 
 ## Dávid: operator web app
+
+### 2026-12-06 12:00 · Driver plate required, kept in sync with the phone
+- **Done:** adding a driver needs a truck plate (office form and backend); Edit cannot clear it; old drivers
+  without one show "No truck plate: press Edit and add one". The phone re-reads its driver on every My trips
+  poll and shows the plate; an accepted truck change becomes the driver's usual plate.
+- **Changed:** backend `drivers.routes.ts` (`POST /drivers` plate required, PATCH plate optional, never null),
+  `vehicle.ts`; web `AddDriverForm`, `DriversScreen`, `services/shipments.ts`; phone `DriverContext`
+  (`refreshMe`), `MyTripsScreen`, app strings `trips.yourTruck`. Tests updated.
+- **Others must do:** Dominik, Aron: FYIs in HANDOFFS. Anyone calling `POST /drivers` must send a plate.
+- **Next:** dress rehearsal on the shared backend (`REHEARSAL.md`).
+- **Blocked by:** nothing
 
 ### 2026-12-06 11:15 · Driver on New shipment, quieter notes, longer AI wait
 - **Done:** New shipment has a Driver card (pick or add a driver, saved on the draft; reading keeps it), so
